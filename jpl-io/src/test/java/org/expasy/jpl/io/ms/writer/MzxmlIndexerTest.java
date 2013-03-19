@@ -1,0 +1,54 @@
+package org.expasy.jpl.io.ms.writer;
+
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
+import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.io.ms.reader.MzxmlReader;
+import org.junit.Assert;
+import org.junit.Test;
+
+import java.io.File;
+
+/**
+ * @author: fnikitin
+ * Date: 3/8/13
+ */
+public class MzxmlIndexerTest {
+
+	// weird jrap exception handling !!
+	//@Test //(expected = IOException.class)
+	public void testReadNotIndexedFile() throws Exception {
+
+		String filename = getClass().getResource("notIndexed.mzXML").getFile();
+
+		File file = new File(filename);
+
+		MzxmlReader reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
+		reader.acceptUnsortedSpectra();
+
+		reader.next();
+		reader.next();
+	}
+
+	@Test
+	public void testIndexation() throws Exception {
+
+		String filename = getClass().getResource("notIndexed.mzXML").getFile();
+
+		String out = System.getProperty("java.io.tmpdir") + File.separatorChar + "indexed.mzXML";
+
+		MzxmlIndexer indexer = new MzxmlIndexer();
+		indexer.write(filename, out);
+
+		File file = new File(out);
+
+		MzxmlReader reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
+		reader.acceptUnsortedSpectra();
+
+		MsnSpectrum<SpectrumMetaData> spectrum = reader.next();
+		Assert.assertEquals(186, spectrum.size());
+
+		spectrum = reader.next();
+		Assert.assertEquals(14420, spectrum.size());
+	}
+}
