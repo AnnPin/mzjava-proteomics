@@ -1,0 +1,227 @@
+/**
+ * Copyright (c) 2010, SIB. All rights reserved.
+ *
+ * SIB (Swiss Institute of Bioinformatics) - http://www.isb-sib.ch Host -
+ * https://sourceforge.net/projects/javaprotlib/
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ * Redistributions of source code must retain the above copyright notice, this
+ * list of conditions and the following disclaimer. Redistributions in binary
+ * form must reproduce the above copyright notice, this list of conditions and
+ * the following disclaimer in the documentation and/or other materials provided
+ * with the distribution. Neither the name of the SIB/GENEBIO nor the names of
+ * its contributors may be used to endorse or promote products derived from this
+ * software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED. IN NO EVENT SHALL SIB/GENEBIO BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+package org.expasy.jpl.io.ms.writer;
+
+import com.google.common.base.Preconditions;
+import org.expasy.jpl.core.mol.MassTable;
+import org.expasy.jpl.core.mol.modif.ModificationList;
+import org.expasy.jpl.core.mol.polymer.pept.Peptide;
+import org.expasy.jpl.core.ms.spectrum.IonType;
+import org.expasy.jpl.core.ms.spectrum.MetaData;
+import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
+import org.expasy.jpl.io.ms.MSLib2JPLSeqConverter;
+
+import java.io.IOException;
+import java.io.Writer;
+import java.text.NumberFormat;
+
+import static com.google.common.base.Preconditions.checkNotNull;
+
+/**
+ * @author ohorlach
+ * @version sqrt -1
+ */
+public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends MetaData> {
+
+    private static final MSLib2JPLSeqConverter CONVERTER = MSLib2JPLSeqConverter.getInstance();
+
+    private final Writer writer;
+    private NumberFormat mzFormat;
+    private NumberFormat intensityFormat;
+
+    public AbstractSptxtWriter(Writer writer, PeakList.Precision precision) {
+
+        setMzFormat(PeakListPrecisionFormat.getMzFormat(precision));
+        setIntensityFormat(PeakListPrecisionFormat.getIntensityFormat(precision));
+
+        checkNotNull(writer);
+
+        this.writer = writer;
+    }
+
+    public void setMzFormat(NumberFormat mzFormat) {
+
+        this.mzFormat = mzFormat;
+    }
+
+    public void setIntensityFormat(NumberFormat intensityFormat) {
+
+        this.intensityFormat = intensityFormat;
+    }
+
+    public void write(PeakList<? extends A> peakList, M metaData, Peptide peptide) throws IOException {
+
+        writeHeader(peakList, metaData, peptide, writer);
+        writePeaks(peakList, metaData, peptide, writer);
+        writer.write("\n");
+    }
+
+    protected void writePeaks(PeakList<? extends A> peakList, M metaData, Peptide peptide, Writer writer) throws IOException {
+
+        if (peakList.size() == 0) return;
+
+        double intensityScale = 10000 / peakList.getIntensityAt(peakList.getMostIntenseIndex());
+
+        for (int i = 0; i < peakList.size(); i++) {
+
+            writer.write(formatMz(peakList.getMzAt(i)));
+            writer.write("\t");
+            writer.write(formatIntensity(peakList.getIntensityAt(i) * intensityScale));
+            writer.write("\t");
+            writer.write(formatAnnotations(i, peakList));
+            writer.write("\n");
+        }
+    }
+
+    protected abstract String formatAnnotations(int peakIndex, PeakList<? extends A> peakList) throws IOException;
+
+    // TODO: deal with Protein Description
+    private void writeHeader(PeakList<? extends A> peakList, M metaData, Peptide peptide, Writer writer) throws IOException {
+
+        Preconditions.checkArgument(peakList.getPrecursor().getChargeList().length == 1, "The sptxt format can only represent a single charge for a precursor");
+
+        writeName(peakList, metaData, peptide, writer);
+        writeLibId(peakList, metaData, peptide, writer);
+        writeMw(peakList, metaData, peptide, writer);
+        writePrecursorMz(peakList, metaData, peptide, writer);
+        writeFullName(peakList, metaData, peptide, writer);
+        writeComment(peakList, metaData, peptide, writer);
+
+        writeNumPeaks(peakList, metaData, peptide, writer);
+    }
+
+    private void writeNumPeaks(PeakList<? extends A> peakList, M metaData, Peptide peptide, Writer writer) throws IOException {
+
+        writer.write("NumPeaks: ");
+        writer.write(String.valueOf(peakList.size()));
+        writer.write("\n");
+    }
+
+    private void writeComment(PeakList<? extends A> peakList, M metaData, Peptide peptide, Writer writer) throws IOException {
+
+        writer.write("Comment: Mz_exact=");
+        writer.write(formatMz((peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
+        writer.write(" Mz_diff=");
+        writer.write(formatMz((peakList.getPrecursor().getMolecularWeight() + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge() - (peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
+        writer.write(" Parent=");
+        writer.write(formatMz((peakList.getPrecursor().getMolecularWeight() + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
+        writer.write(" PrecursorIntensity=");
+        writer.write(formatIntensity(peakList.getPrecursor().getIntensity()));
+        writer.write(" TotalIonCurrent=");
+        writer.write(formatMz(peakList.getTotalIonCurrent()));
+
+        // Parent: Observed parent m/z
+        // SPTXT
+        //  PrecursorIntensity=5.2e+05
+        // MSP
+        //  Mz_diff: Observed–Theoretical m/z
+        //  Mz_exact: Exact theoretical m/z for parent ion
+
+        // modifications
+        writer.write(" Mods=");
+
+        if (peptide.hasModifications()) {
+
+            int[] indices = peptide.getModificationIndexes();
+
+            writer.write(Integer.toString(indices.length));
+
+            // Mods=2/4,C,Carbamidomethyl/6,C,Carbamidomethyl
+            for (int index : indices) {
+
+                writer.write("/");
+                writer.write(Integer.toString(index));
+                writer.write(",");
+                writer.write(peptide.getSymbolAt(index).toString());
+                writer.write(",");
+
+                // Monoisotopic context
+                ModificationList modifs = peptide.getModificationsAt(index);
+
+                double modifMw = modifs.getMolecularWeight();
+
+                writer.write(CONVERTER.getModifName(peptide, modifMw));
+            }
+        } else {
+            writer.write("0");
+        }
+        writer.write("\n");
+    }
+
+    private void writeFullName(PeakList<? extends A> peakList, M metaData, Peptide peptide, Writer writer) throws IOException {
+
+        writer.write("FullName: ");
+        writer.write(peptide.toSymbolString());
+        writer.write("/");
+        writer.write(String.valueOf(peakList.getPrecursor().getCharge()));
+        writer.write("\n");
+    }
+
+    private void writePrecursorMz(PeakList<? extends A> peakList, M metaData, Peptide peptide, Writer writer) throws IOException {
+
+        writer.write("PrecursorMZ: ");
+        // exact mz of the peptide ion
+        writer.write(formatMz((peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
+        writer.write("\n");
+    }
+
+    private void writeMw(PeakList<? extends A> peakList, M metaData, Peptide peptide, Writer writer) throws IOException {
+
+        // exact molecular mass of the peptide ion
+        writer.write("MW: ");
+        writer.write(formatMz(peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)));
+        writer.write("\n");
+    }
+
+    protected abstract void writeLibId(PeakList<? extends A> peakList, MetaData metaData, Peptide peptide, Writer writer) throws IOException;
+
+    private void writeName(PeakList<? extends A> peakList, MetaData metaData, Peptide peptide, Writer writer) throws IOException {
+
+        writer.write("Name: ");
+        writer.write(peptide.toSymbolString());
+        writer.write("/");
+        writer.write(String.valueOf(peakList.getPrecursor().getCharge()));
+        writer.write("\n");
+    }
+
+    protected String formatMz(double mz) {
+
+        return mzFormat.format(mz);
+    }
+
+    protected String formatIntensity(double intensity) {
+
+        return intensityFormat.format(intensity);
+    }
+
+    public void close() throws IOException {
+
+        writer.close();
+    }
+}
