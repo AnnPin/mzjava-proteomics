@@ -205,7 +205,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
                     double intensity =
                             Double.parseDouble(matcher.group(2));
 
-                    List<LibraryPeakAnnotation> annots = null;
+                    List<LibraryPeakAnnotation> annots;
 
                     try {
 
@@ -290,7 +290,6 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
                     } catch (IllegalArgumentException e) {
 
                         status = LibrarySpectrumMetaData.Status.UNKNOWN;
-                        System.out.println(fields[1].toUpperCase());                      //sout
                     }
                     spectrum.getMetaData().setStatus(status);
                 } else {

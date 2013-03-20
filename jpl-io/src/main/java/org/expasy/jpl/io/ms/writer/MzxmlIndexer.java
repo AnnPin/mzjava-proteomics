@@ -50,7 +50,7 @@ public class MzxmlIndexer {
 		// copy to out channel
 		FileChannel channel = rin.getChannel();
 		
-		String line = null;
+		String line;
 		
 		Map<Integer, Long> offsets = new HashMap<Integer, Long>();
 		long lastLineOffset = 0;

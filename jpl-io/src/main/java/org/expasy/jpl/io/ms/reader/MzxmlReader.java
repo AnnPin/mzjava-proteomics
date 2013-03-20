@@ -28,6 +28,7 @@
 package org.expasy.jpl.io.ms.reader;
 
 
+import com.google.common.base.Optional;
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.ms.lc.RetentionTime;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
@@ -188,7 +189,7 @@ public final class MzxmlReader extends AbstractMsReader<MsnSpectrum<SpectrumMeta
     }
 
     @Override
-    protected MsnSpectrum<SpectrumMetaData> parseNextEntry(ParseContext context) throws IOException {
+    protected Optional<MsnSpectrum<SpectrumMetaData>> parseNextEntry(ParseContext context) throws IOException {
 
         int spectraIndex = context.getNumberOfEntryParsed();
 
