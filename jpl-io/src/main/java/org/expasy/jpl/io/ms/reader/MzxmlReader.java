@@ -189,7 +189,7 @@ public final class MzxmlReader extends AbstractMsReader<MsnSpectrum<SpectrumMeta
     }
 
     @Override
-    protected Optional<MsnSpectrum<SpectrumMetaData>> parseNextEntry(ParseContext context) throws IOException {
+    protected MsnSpectrum<SpectrumMetaData> parseNextEntry(ParseContext context) throws IOException {
 
         int spectraIndex = context.getNumberOfEntryParsed();
 
