@@ -28,7 +28,6 @@
 package org.expasy.jpl.io.ms.reader;
 
 
-import com.google.common.base.Optional;
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.ms.lc.RetentionTime;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
