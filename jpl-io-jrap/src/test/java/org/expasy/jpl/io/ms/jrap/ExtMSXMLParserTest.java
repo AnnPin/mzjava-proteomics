@@ -29,7 +29,7 @@ public class ExtMSXMLParserTest {
 	@Test
     public void testShortFile() throws Exception {
 
-        File file = new File(getClass().getResource("../reader/mzxml_test.mzXML").getFile());
+        File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 
         ExtMSXMLParser jrapParser = new ExtMSXMLParser(file.getAbsolutePath());
 

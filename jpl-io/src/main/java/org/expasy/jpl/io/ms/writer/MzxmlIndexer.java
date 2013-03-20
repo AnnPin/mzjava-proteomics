@@ -38,7 +38,10 @@ public class MzxmlIndexer {
 
 		if (outFile.exists()) {
 
-			outFile.delete();
+			if(!outFile.delete()) {
+
+                throw new IllegalStateException("Could not delete " + outFile);
+            }
 		}
 		
 		// output file

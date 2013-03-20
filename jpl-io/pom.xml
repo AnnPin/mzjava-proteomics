@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>jpl-io</groupId>
+    <groupId>org.expasy.jpl2</groupId>
     <artifactId>jpl-io</artifactId>
     <version>2.0</version>
 
@@ -18,15 +18,16 @@
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-all</artifactId>
-            <version>1.9.5</version>
+            <version>1.9.0</version>
+            <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>jpl-commons</groupId>
+            <groupId>org.expasy.jpl2</groupId>
             <artifactId>jpl-common</artifactId>
             <version>2.0</version>
         </dependency>
         <dependency>
-            <groupId>jpl-core</groupId>
+            <groupId>org.expasy.jpl2</groupId>
             <artifactId>jpl-core</artifactId>
             <version>2.0</version>
         </dependency>

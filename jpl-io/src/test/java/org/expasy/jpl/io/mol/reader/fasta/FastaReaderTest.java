@@ -102,6 +102,6 @@ public class FastaReaderTest {
 
 		Map<String, ProteinSequence> proteins = fastaReader.process();
 
-		System.out.println(proteins);
+        Assert.assertEquals("{sasas=VCNQIEFLNTEFK, asasas=QAEELIQQEHADQAEIR}", proteins.toString());
 	}
 }
