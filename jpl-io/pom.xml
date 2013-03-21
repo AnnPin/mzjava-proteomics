@@ -6,6 +6,8 @@
 
     <name>JPL2 IO</name>
 
+    <description>Classes to read and write common mass spectrometry file formats</description>
+
     <parent>
         <groupId>org.expasy.jpl2</groupId>
         <artifactId>jpl2</artifactId>
@@ -16,11 +18,6 @@
     <artifactId>jpl-io</artifactId>
 
     <dependencies>
-        <dependency>
-            <groupId>org.expasy.jpl2</groupId>
-            <artifactId>jpl-common</artifactId>
-            <version>2.0</version>
-        </dependency>
         <dependency>
             <groupId>org.expasy.jpl2</groupId>
             <artifactId>jpl-core</artifactId>
