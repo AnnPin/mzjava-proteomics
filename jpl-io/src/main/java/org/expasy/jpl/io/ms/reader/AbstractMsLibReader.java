@@ -30,6 +30,7 @@ package org.expasy.jpl.io.ms.reader;
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.Mass;
+import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
@@ -279,7 +280,8 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
                     }
 
                     precursor = new Peak();
-                    precursor.setMzAndCharge(currentPrecursorPeptide.calculateMz(IonType.p, charge), charge);   //Todo this should be red from file, calculating the precursor m/z hides the error in the m/z measurement
+                    double chargeMass = charge > 0 ? MassTable.PROTON_MASS : MassTable.ELECTRON_MASS;
+                    precursor.setMzAndCharge(currentPrecursorPeptide.calculateMz(IonType.p, charge, chargeMass), charge);   //Todo this should be red from file, calculating the precursor m/z hides the error in the m/z measurement
 
                 } else if("Status".equals(fields[0])) {
 

@@ -1,12 +1,13 @@
 package org.expasy.jpl.io.ms.writer;
 
-import org.junit.Assert;
+import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.junit.Assert;
 import org.junit.Test;
 
 import java.io.StringWriter;
@@ -171,7 +172,7 @@ public class SptxtWriterTest {
         PeakList.Precision precision = PeakList.Precision.DOUBLE;
         PeptideSpectrum spectrum = new PeptideSpectrum(metaData, new Peptide("PEPTIDE"), precision);
         spectrum.setMsLevel(2);
-        spectrum.getPrecursor().setValues(spectrum.getPeptide().calculateMz(IonType.p, -1) + .0123, 132, -1);
+        spectrum.getPrecursor().setValues(spectrum.getPeptide().calculateMz(IonType.p, -1, MassTable.ELECTRON_MASS) + .0123, 132, -1);
 
         Writer sw = new StringWriter();
 
