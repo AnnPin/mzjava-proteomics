@@ -142,7 +142,6 @@ public class DtaReaderTest {
         assertEquals(59, count);
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     public void testReadWithPB3() throws IOException {
 

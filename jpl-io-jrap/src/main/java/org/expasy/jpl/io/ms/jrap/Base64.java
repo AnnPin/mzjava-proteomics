@@ -115,8 +115,7 @@ public final class Base64 {
 		 * -9,-9,-9,-9,-9,-9,-9,-9,-9,-9,-9,-9 // Decimal 244 - 255
 		 */
 	    };
-	
-	@SuppressWarnings("unused")
+
 	private final static byte BAD_ENCODING = -9; // Indicates error in encoding
 	private final static byte WHITE_SPACE_ENC = -5; // Indicates white space in
 	// encoding
