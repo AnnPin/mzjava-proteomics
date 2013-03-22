@@ -8,15 +8,16 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import java.io.File;
+import java.io.IOException;
 
 /**
- * @author: fnikitin
+ * @author fnikitin
  * Date: 3/8/13
  */
 public class MzxmlIndexerTest {
 
 	// weird jrap exception handling !!
-	//@Test //(expected = IOException.class)
+	@Test (expected = IOException.class)
 	public void testReadNotIndexedFile() throws Exception {
 
 		String filename = getClass().getResource("notIndexed.mzXML").getFile();

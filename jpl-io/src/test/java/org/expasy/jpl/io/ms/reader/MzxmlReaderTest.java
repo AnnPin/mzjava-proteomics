@@ -187,30 +187,6 @@ public class MzxmlReaderTest {
         assertEquals(1, spectra.size());
     }
 
-//    @Test todo
-//    public void testSpecStats() throws ParseException {
-//        reader.parse(file);
-//
-//        Iterator<MsnSpectrum<SpectrumMetaData>> it = reader.iterator();
-//
-//        List<MsnSpectrum<SpectrumMetaData>> spectra = it.nextToList(500);
-//
-//        PeakListRunStats stats =
-//                PeakListRunStats.newInstance(spectra.iterator(),
-//                        new Transformer<MsnSpectrum<SpectrumMetaData>, PeakList>() {
-//
-//                            public PeakList apply(MsnSpectrum<SpectrumMetaData> scan) {
-//                                return scan.getPeakList();
-//                            }
-//                        });
-//        System.out.println(spectra);
-//        Assert.assertEquals(3, spectra.size());
-//        Assert.assertEquals(193, stats.getPeakNumberMin());
-//        Assert.assertEquals(1733, stats.getPeakNumberMax());
-//        Assert.assertEquals(782, stats.getPeakNumberAvg());
-//
-//    }
-
     @Test
     public void testGetExpInfos() throws IOException {
 

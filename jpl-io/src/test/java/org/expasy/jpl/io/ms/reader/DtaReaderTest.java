@@ -175,27 +175,6 @@ public class DtaReaderTest {
         assertEquals(59, sp.getMetaData().getScanNumbers().get(0).getValue());
     }
 
-//    @Test  todo
-//    public void testSpecStats() throws ParseException {
-//        reader.parse(file);
-//
-//        List<MsnSpectrum<SpectrumMetaData>> spectra = reader.iterator().nextToList(10);
-//
-//        PeakListRunStats stats =
-//                PeakListRunStats.newInstance(spectra.iterator(),
-//                        new Transformer<MsnSpectrum<SpectrumMetaData>, PeakList>() {
-//
-//                            public PeakList apply(MsnSpectrum<SpectrumMetaData> scan) {
-//                                return scan.getPeakList();
-//                            }
-//                        });
-//
-//        Assert.assertEquals(153, stats.getPeakNumberMin());
-//        Assert.assertEquals(1905, stats.getPeakNumberMax());
-//        Assert.assertEquals(649, stats.getPeakNumberAvg());
-//
-//    }
-
     @Test
     public void testReadWithFilter() throws IOException {
 

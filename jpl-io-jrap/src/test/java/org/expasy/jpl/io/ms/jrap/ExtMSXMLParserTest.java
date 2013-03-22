@@ -1,6 +1,7 @@
 package org.expasy.jpl.io.ms.jrap;
 
 import org.junit.Assert;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import java.io.File;
@@ -36,7 +37,8 @@ public class ExtMSXMLParserTest {
         Assert.assertEquals(3, jrapParser.getScanCount());
     }
 
-    //@Test
+    @Ignore
+    @Test
     public void testBigFile() throws Exception {
 
         String filename = "/home/fredji/Desktop/Bogus.mzXML";
