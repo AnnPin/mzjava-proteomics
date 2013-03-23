@@ -25,7 +25,7 @@
         </dependency>
         <dependency>
             <groupId>org.expasy.jpl2</groupId>
-            <artifactId>jpl-jrap</artifactId>
+            <artifactId>jpl-io-jrap</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
