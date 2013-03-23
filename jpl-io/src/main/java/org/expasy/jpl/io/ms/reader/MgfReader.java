@@ -190,13 +190,15 @@ public final class MgfReader extends AbstractMgfReader<MsnSpectrum<SpectrumMetaD
     /**
      * Called if there are any tags that are not handled by MgfReader
      *
+     * This is meant to be over ridden by subclasses that want to
+     * parse tags that the MgfReader does not know about
      *
      * @param tag the characters in the line before the first =
      * @param value the characters in the line after the first =
      * @param spectrum the spectrum that is being read
      * @return true of this handled the tag, false otherwise
      */
-    @SuppressWarnings("UnusedParameters")
+    @SuppressWarnings("UnusedParameters") //This is meant to be over ridden by subclasses that want to parse tags that the MgfReader does not know about
     protected boolean parseUnknownTag(String tag, String value, MsnSpectrum<SpectrumMetaData> spectrum) {
 
         return false;

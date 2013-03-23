@@ -139,12 +139,13 @@ public class MSXMLParser {
 		indexHandler = new SAX2IndexHandler();
 		
 		// Create parser
-		try {
-			parser = XMLReaderFactory.createXMLReader(DEFAULT_PARSER_NAME);
-		} catch (Exception e) {
-			System.err.println("error: Unable to instantiate parser ("
-			    + DEFAULT_PARSER_NAME + ")");
-		}
+
+        try {
+            parser = XMLReaderFactory.createXMLReader(DEFAULT_PARSER_NAME);
+        } catch (SAXException e) {
+            throw new IllegalStateException("error: Unable to instantiate parser ("
+			    + DEFAULT_PARSER_NAME + ")", e);
+        }
 		
 		// Set parser features
 		try {

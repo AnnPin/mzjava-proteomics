@@ -38,7 +38,10 @@ public class MzxmlIndexer {
 
 		if (outFile.exists()) {
 
-			outFile.delete();
+			if(!outFile.delete()) {
+
+                throw new IllegalStateException("Could not delete " + outFile);
+            }
 		}
 		
 		// output file
@@ -47,7 +50,7 @@ public class MzxmlIndexer {
 		// copy to out channel
 		FileChannel channel = rin.getChannel();
 		
-		String line = null;
+		String line;
 		
 		Map<Integer, Long> offsets = new HashMap<Integer, Long>();
 		long lastLineOffset = 0;
