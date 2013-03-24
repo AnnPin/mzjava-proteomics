@@ -1,2 +1,2 @@
-# Make all line endings lf so that there is no issues with xml parsing on windows
-text eol=lf
+# Leave the line endings unchanged so that there is no issues with xml parsing on windows
+* -text
