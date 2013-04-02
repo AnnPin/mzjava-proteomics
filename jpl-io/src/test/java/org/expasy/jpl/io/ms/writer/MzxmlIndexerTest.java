@@ -5,6 +5,7 @@ import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.io.ms.reader.MzxmlReader;
 import org.junit.Assert;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import java.io.File;
@@ -17,7 +18,7 @@ import java.io.IOException;
 public class MzxmlIndexerTest {
 
 	// weird jrap exception handling !!
-	@Test (expected = IOException.class)
+	@Ignore @Test (expected = IOException.class)
 	public void testReadNotIndexedFile() throws Exception {
 
 		String filename = getClass().getResource("notIndexed.mzXML").getFile();
