@@ -57,7 +57,7 @@ import java.util.regex.Pattern;
  * @author ohorlache
  * @version 1.0
  */
-public final class MgfReader extends AbstractMgfReader<MsnSpectrum<SpectrumMetaData>> {
+public class MgfReader extends AbstractMgfReader<MsnSpectrum<SpectrumMetaData>> {
 
     private static final Pattern PAT_PEP_MASS = Pattern.compile("^(\\d+\\.?\\d*)\\s*(\\d+\\.?\\d*)?\\s*([\\d\\s*,?\\s*]*)?");
 
