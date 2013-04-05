@@ -220,7 +220,7 @@ public final class MSLib2JPLSeqConverter implements Function<String, String> {
         if (DOUBLE2ID_MODS.containsKey(name)) {
             return DOUBLE2ID_MODS.get(name);
         } else if (UNIMOD_MANAGER.hasModif(name)) {
-            return UNIMOD_MANAGER.getModif(name).getLabel();
+            return UNIMOD_MANAGER.getModif(name).getLabel().get();
         } else {
             if (isWarningEnabled) {
                 System.err.println("warning: no modification found for value "

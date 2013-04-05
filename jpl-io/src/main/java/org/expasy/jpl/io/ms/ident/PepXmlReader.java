@@ -27,10 +27,9 @@
  */
 package org.expasy.jpl.io.ms.ident;
 
-import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.AAMassTable;
+import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.MassTable;
-import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.modif.Modification;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.SearchResult;
@@ -46,7 +45,6 @@ import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
 import java.io.InputStream;
 import java.math.BigInteger;
-import java.text.NumberFormat;
 
 import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRunSummary;
 import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery;
@@ -59,11 +57,8 @@ public class PepXmlReader {
 
     private MassTable<AminoAcid> aaMassTable = AAMassTable.getInstance();
 
-    private final NumberFormat format = NumberFormat.getNumberInstance();
-
     public PepXmlReader() {
 
-        format.setMaximumFractionDigits(3);
     }
 
     public void parse(InputStream inputStream, IdentParserCallback callback) {
@@ -147,20 +142,17 @@ public class PepXmlReader {
             double totalMass = modAaMass.getMass();
             double mass = totalMass - aaMassTable.lookupResidueMass(peptide.getSymbolAt(modPosition));
 
-            String label = format.format(mass);
-            peptide.addModificationAt(modPosition, new Modification(label, new NumericMass(Double.parseDouble(label))));
+            peptide.addModificationAt(modPosition, new Modification(mass));
         }
         if(modInfo.getModNtermMass() != null) {
 
             double mass = modInfo.getModNtermMass();
-            String label = format.format(mass);
-            peptide.addNTermModification(new Modification(label, new NumericMass(Double.parseDouble(label))));
+            peptide.addNTermModification(new Modification(mass));
         }
         if(modInfo.getModCtermMass() != null) {
 
             double mass = modInfo.getModCtermMass();
-            String label = format.format(mass);
-            peptide.addCTermModification(new Modification(label, new NumericMass(Double.parseDouble(label))));
+            peptide.addCTermModification(new Modification(mass));
         }
     }
 
