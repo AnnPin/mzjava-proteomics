@@ -31,6 +31,7 @@ import org.expasy.jpl.commons.app.URIBuilder;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotationComparator;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
@@ -59,7 +60,7 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
         LibrarySpectrumMetaData metaData;
         double delta = 0.000001;
 
-        Comparator<PeakAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
+        Comparator<LibraryPeakAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
 
         //Spectrum 0
         spectrum = reader.next();

@@ -55,8 +55,8 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T, I
 
     protected ParseContext context;
 
-	// Set a condition for all parsed T-objects.
-    private Predicate<T> condition;
+	// Set a predicate for all parsed T-objects.
+    private Predicate<T> predicate;
 
     private ProgressBar progressBar;
 
@@ -200,9 +200,9 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T, I
         return context;
     }
 
-    public void setCondition(Predicate<T> condition) {
+    public void setPredicate(Predicate<T> predicate) {
 
-        this.condition = condition;
+        this.predicate = predicate;
     }
 
     public void setProgressBar(ProgressBar bar) {
@@ -296,7 +296,7 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T, I
         }
 
         // exit loop if object {@code next} is selected
-        return waitingObject == null || condition == null || condition.apply(waitingObject);
+        return waitingObject == null || predicate == null || predicate.apply(waitingObject);
 
     }
 

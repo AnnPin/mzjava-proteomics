@@ -30,9 +30,6 @@ package org.expasy.jpl.io.ms;
 
 import com.google.common.base.Function;
 import org.expasy.jpl.commons.builder.BuilderException;
-import org.expasy.jpl.commons.record.DataRecord;
-import org.expasy.jpl.commons.record.DataTable;
-import org.expasy.jpl.commons.record.DataTableFactory;
 
 import java.io.Serializable;
 import java.util.Map;
@@ -63,14 +60,14 @@ import java.util.Properties;
  * @version 1.0
  *
  */
-public final class MassSpectrumInfos implements DataRecord, Serializable {
+public final class MassSpectrumInfos implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    private static final DataTableFactory ANNOT_FACTORY;
+    /*private static final DataTableFactory ANNOT_FACTORY;
     private static final DataTableFactory.TypeManager TYPED_FIELD_MANAGER =
             DataTableFactory.TypeManager.getInstance();
-
+    */
     public enum ParentType {
         RAW,
         PROCESSED
@@ -95,47 +92,7 @@ public final class MassSpectrumInfos implements DataRecord, Serializable {
     public static final String DATA_PROC_SW_NAME = "DPSoftName";
     public static final String DATA_PROC_SW_VERSION = "DPSoftVersion";
 
-    private static final String[] FIELDS =
-            new String[] {SCAN_COUNT, FILE_NAME, FILE_PARENT, FILE_PARENT_TYPE,
-                    MS_MANUFACTURER, MS_MODEL, MS_IONISATION, MS_ANALYSER, MS_DETECTOR,
-                    MS_SW_TYPE, MS_SW_NAME, MS_SW_VERSION, DATA_PROC_CENTROIDED,
-                    DATA_PROC_SW_TYPE, DATA_PROC_SW_NAME, DATA_PROC_SW_VERSION};
-
-    static {
-        // create new field types
-        TYPED_FIELD_MANAGER.addType(ParentType.class,
-                new Function<String, ParentType>() {
-
-                    public ParentType apply(String object) {
-                        if (object.equals("RAWData")) {
-                            return ParentType.RAW;
-                        } else if (object.equals("processedData")) {
-                            return ParentType.PROCESSED;
-                        } else {
-                            throw new IllegalStateException(object
-                                    + ": bad type object");
-                        }
-                    }
-
-                });
-
-        DataTableFactory.Builder BUILDER = new DataTableFactory.Builder();
-
-        for (String field : FIELDS) {
-            if (field.equals(FILE_PARENT_TYPE)) {
-                BUILDER.addField(FILE_PARENT_TYPE, TYPED_FIELD_MANAGER
-                        .getType(ParentType.class));
-            } else if (field.equals(SCAN_COUNT)) {
-                BUILDER.addField(SCAN_COUNT, DataTableFactory.TypeManager.INTEGER);
-            } else if (field.equals(DATA_PROC_CENTROIDED)) {
-                BUILDER.addField(DATA_PROC_CENTROIDED, DataTableFactory.TypeManager.BOOLEAN);
-            } else {
-                BUILDER.addField(field);
-            }
-        }
-
-        ANNOT_FACTORY = BUILDER.build();
-    }
+    private Properties props;
 
     public static class Builder {
 
@@ -237,59 +194,33 @@ public final class MassSpectrumInfos implements DataRecord, Serializable {
         }
     }
 
-    private final DataTable.Record annot;
-
     public MassSpectrumInfos(Builder builder) {
-        annot = ANNOT_FACTORY.newTable().addNewRecord(builder.props);
+
+        props = builder.props;
     }
 
-    public Object getValue(String name) {
-        return annot.getValue(name);
-    }
+    public String getValue(String key) {
 
-    public ParentType getParentType() {
-        return (ParentType) annot.getValue(FILE_PARENT_TYPE);
+        if (!props.containsKey(key)) {
+            return "";
+        }
+        return props.getProperty(key);
     }
 
     public int getScanCount() {
-        if (!annot.hasValue(SCAN_COUNT)) {
-            return -1;
-        }
-        return (Integer) annot.getValue(SCAN_COUNT);
+
+        return Integer.parseInt(getValue(SCAN_COUNT));
     }
 
     public boolean isCentroided() {
-        return (Boolean) annot.getValue(DATA_PROC_CENTROIDED);
+
+        return Boolean.parseBoolean(getValue(DATA_PROC_CENTROIDED));
     }
 
-    public boolean hasValue(String name) {
-        return annot.hasValue(name);
-    }
-
-    public DataTableFactory.TypeManager.IType getFieldType(String name) {
-        return annot.getFieldType(name);
-    }
-
-    public boolean hasField(String name) {
-        return annot.hasField(name);
-    }
-
-    public Map<String, DataTableFactory.TypeManager.IType> getFields() {
-        return ANNOT_FACTORY.getFields();
-    }
-
+    @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder();
-
-        for (String field : FIELDS) {
-            if (annot.hasValue(field)) {
-                sb.append(field);
-                sb.append(" -> ");
-                sb.append(annot.getValue(field));
-                sb.append("\n");
-            }
-        }
-
-        return sb.toString();
+        return "MassSpectrumInfos{" +
+                "props=" + props +
+                '}';
     }
 }

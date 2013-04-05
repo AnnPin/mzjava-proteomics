@@ -28,10 +28,9 @@
 package org.expasy.jpl.io.ms.reader;
 
 import com.google.common.base.Function;
+import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
 import org.expasy.jpl.commons.base.pb.ConsoleProgressBar;
-import org.expasy.jpl.commons.pred.ConditionImpl;
-import org.expasy.jpl.commons.pred.op.impl.OperatorLowerThan;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
@@ -78,21 +77,21 @@ public class DtaReaderTest {
         System.out.print(Calendar.getInstance().getTime() + "\n");
     }
 
-    private static Predicate<MsnSpectrum<SpectrumMetaData>> sizeFilter(int max) {
-        // show how to access mslevel from a spectrum
-	    Function<MsnSpectrum<SpectrumMetaData>, Integer> spec2size =
-                new Function<MsnSpectrum<SpectrumMetaData>, Integer>() {
+    class PeakNumMaxPredicate implements Predicate<MsnSpectrum<SpectrumMetaData>> {
 
-                    public Integer apply(MsnSpectrum<SpectrumMetaData> object) {
-                        return object.size();
-                    }
+        private int max;
 
-                };
+        public PeakNumMaxPredicate(int num) {
 
-        return new ConditionImpl.Builder<MsnSpectrum<SpectrumMetaData>, Integer>(max)
-                .accessor(spec2size).operator(OperatorLowerThan.newInstance())
-                .build();
+            Preconditions.checkArgument(num > 0);
+            this.max = num;
+        }
 
+        @Override
+        public boolean apply(MsnSpectrum<SpectrumMetaData> spectrum) {
+
+            return spectrum.size() <= max;
+        }
     }
 
     @Test(expected = IOException.class)
@@ -179,7 +178,7 @@ public class DtaReaderTest {
     public void testReadWithFilter() throws IOException {
 
 
-        reader.setCondition(sizeFilter(100));
+        reader.setPredicate(new PeakNumMaxPredicate(100));
 
         int count = 0;
         while (reader.hasNext()) {

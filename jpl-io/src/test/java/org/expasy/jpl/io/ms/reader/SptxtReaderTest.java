@@ -58,7 +58,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
         LibrarySpectrumMetaData metaData;
         double delta = 0.000001;
 
-        Comparator<PeakAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
+        Comparator<LibraryPeakAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
 
         //Spectrum 0
         spectrum = reader.next();

@@ -27,9 +27,8 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
-import com.google.common.base.Function;
-import org.expasy.jpl.commons.pred.Condition;
-import org.expasy.jpl.commons.pred.ConditionImpl;
+import com.google.common.base.Preconditions;
+import com.google.common.base.Predicate;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
@@ -62,21 +61,21 @@ public class MzxmlReaderTest {
         reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
     }
 
+    private static class msLevelFilterPredicate implements Predicate<MsnSpectrum<SpectrumMetaData>> {
 
-    private static Condition<MsnSpectrum<SpectrumMetaData>> msLevelFilter(int level) {
-        // show how to access mslevel from a spectrum
-        Function<MsnSpectrum<SpectrumMetaData>, Integer> sp2level =
-                new Function<MsnSpectrum<SpectrumMetaData>, Integer>() {
+        private int msLevel;
 
-                    public Integer apply(MsnSpectrum<SpectrumMetaData> object) {
-                        return object.getMsLevel();
-                    }
+        public msLevelFilterPredicate(int msLevel) {
 
-                };
+            Preconditions.checkArgument(msLevel > 0);
+            this.msLevel = msLevel;
+        }
 
-        return new ConditionImpl.Builder<MsnSpectrum<SpectrumMetaData>, Integer>(level).accessor(
-                sp2level).build();
+        @Override
+        public boolean apply(MsnSpectrum<SpectrumMetaData> spectrum) {
 
+            return spectrum.getMsLevel() == msLevel;
+        }
     }
 
     @Test
@@ -126,7 +125,7 @@ public class MzxmlReaderTest {
     @Test
     public void testBuildMS1Next() throws ParseException, IOException {
 
-        reader.setCondition(msLevelFilter(1));
+        reader.setPredicate(new msLevelFilterPredicate(1));
 
         int count = 0;
         while (reader.hasNext()) {
@@ -140,7 +139,7 @@ public class MzxmlReaderTest {
     @Test
     public void testBuildMS2Next() throws ParseException, IOException {
 
-        reader.setCondition(msLevelFilter(2));
+        reader.setPredicate(new msLevelFilterPredicate(2));
 
         int count = 0;
         while (reader.hasNext()) {
@@ -153,7 +152,7 @@ public class MzxmlReaderTest {
     @Test
     public void testBuildMS1() throws ParseException, IOException {
 
-        reader.setCondition(msLevelFilter(1));
+        reader.setPredicate(new msLevelFilterPredicate(1));
 
         List<MsnSpectrum<SpectrumMetaData>> spectra = new ArrayList<MsnSpectrum<SpectrumMetaData>>();
 
@@ -171,7 +170,7 @@ public class MzxmlReaderTest {
     @Test
     public void testBuildMS2() throws ParseException, IOException {
 
-        reader.setCondition(msLevelFilter(2));
+        reader.setPredicate(new msLevelFilterPredicate(2));
 
         List<MsnSpectrum<SpectrumMetaData>> spectra = new ArrayList<MsnSpectrum<SpectrumMetaData>>();
         
@@ -192,9 +191,8 @@ public class MzxmlReaderTest {
 
         MassSpectrumInfos infos = reader.getExperimentInfos();
 
-        Assert.assertEquals(true, infos.getValue(MassSpectrumInfos.FILE_NAME).toString().endsWith("mzxml_test.mzXML"));
+        Assert.assertTrue(infos.getValue(MassSpectrumInfos.FILE_NAME).endsWith("mzxml_test.mzXML"));
         Assert.assertEquals("threeSpectra.mzXML", infos.getValue(MassSpectrumInfos.FILE_PARENT));
-        Assert.assertEquals(MassSpectrumInfos.ParentType.RAW, infos.getValue(MassSpectrumInfos.FILE_PARENT_TYPE));
         Assert.assertEquals("ThermoFinnigan", infos.getValue(MassSpectrumInfos.MS_MANUFACTURER));
         Assert.assertEquals("unknown", infos.getValue(MassSpectrumInfos.MS_MODEL));
         Assert.assertEquals("ESI", infos.getValue(MassSpectrumInfos.MS_IONISATION));
@@ -209,9 +207,6 @@ public class MzxmlReaderTest {
 
         Assert.assertEquals(3, infos.getScanCount());
         Assert.assertFalse(infos.isCentroided());
-
-        Object value = infos.getValue(MassSpectrumInfos.DATA_PROC_CENTROIDED);
-        Assert.assertEquals(Boolean.class, value.getClass());
     }
 
     /*@Test
