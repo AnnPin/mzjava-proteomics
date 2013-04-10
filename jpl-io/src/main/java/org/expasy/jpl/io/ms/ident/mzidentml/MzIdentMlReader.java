@@ -1,0 +1,286 @@
+/**
+ * Copyright (c) 2010, SIB. All rights reserved.
+ *
+ * SIB (Swiss Institute of Bioinformatics) - http://www.isb-sib.ch Host -
+ * https://sourceforge.net/projects/javaprotlib/
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ * Redistributions of source code must retain the above copyright notice, this
+ * list of conditions and the following disclaimer. Redistributions in binary
+ * form must reproduce the above copyright notice, this list of conditions and
+ * the following disclaimer in the documentation and/or other materials provided
+ * with the distribution. Neither the name of the SIB/GENEBIO nor the names of
+ * its contributors may be used to endorse or promote products derived from this
+ * software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED. IN NO EVENT SHALL SIB/GENEBIO BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+package org.expasy.jpl.io.ms.ident.mzidentml;
+
+import com.google.common.base.Optional;
+import org.expasy.jpl.core.mol.MassTable;
+import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.polymer.pept.Peptide;
+import org.expasy.jpl.core.ms.ident.SearchResult;
+import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
+import org.expasy.jpl.core.ms.lc.RetentionTimeList;
+import org.expasy.jpl.core.ms.lc.TimeUnit;
+import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
+import org.expasy.jpl.io.ms.ident.IdentParserCallback;
+import org.expasy.jpl.io.ms.ident.mzidentml.v110.*;
+
+import javax.xml.bind.JAXBContext;
+import javax.xml.bind.JAXBElement;
+import javax.xml.bind.JAXBException;
+import javax.xml.bind.Unmarshaller;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * @author ohorlach
+ * @version sqrt -1
+ */
+public class MzIdentMlReader {
+
+    public static final String SCAN_NUMBER_CV = "MS:1000797";
+    public static final String RETENTION_TIME_CV = "MS:1001114";
+    public static final String TITLE_CV = "MS:1000796";
+
+    private final Map<String, String> cvScoreMap = new HashMap<String, String>();
+
+    private Pattern patternInteger = Pattern.compile("(\\d+)");
+    private HashMap<String, PeptideType> peptideRefMap = null;
+
+    public MzIdentMlReader() {
+
+        addScoreCv("MS:1001171", "ionscore");
+        addScoreCv("MS:1001172", "expectation_value");
+        addScoreCv("MS:1002012", "mdscore");
+    }
+
+    public void addScoreCv(String cv, String scoreName) {
+
+        cvScoreMap.put(cv, scoreName);
+    }
+
+    public void parse(InputStream inputStream, IdentParserCallback callback) {
+
+        peptideRefMap = null;
+
+        try {
+
+            Class<MzIdentMLType> docClass = MzIdentMLType.class;
+
+            String packageName = docClass.getPackage().getName();
+            JAXBContext jc = JAXBContext.newInstance(packageName);
+            Unmarshaller u = jc.createUnmarshaller();
+            MzIdentMLType doc = (MzIdentMLType)((JAXBElement)u.unmarshal(inputStream)).getValue();
+
+            for(SpectrumIdentificationListType identList : doc.getDataCollection().getAnalysisData().getSpectrumIdentificationList()) {
+
+                for(SpectrumIdentificationResultType idResult : identList.getSpectrumIdentificationResult()) {
+
+                    CVParamMap idResultCVParamMap = convertToCVMap(idResult.getParamGroup());
+
+                    String title = idResultCVParamMap.getString(TITLE_CV, "");
+                    ScanNumberList scanNumbers = idResultCVParamMap.getScanNumberList(SCAN_NUMBER_CV);
+                    RetentionTimeList retentionTimes = idResultCVParamMap.getRetentionTimeList(RETENTION_TIME_CV);
+                    int index = extractInteger(idResult.getSpectrumID());
+
+                    for(SpectrumIdentificationItemType idItem : idResult.getSpectrumIdentificationItem()){
+
+                        CVParamMap idItemCVParamMap = convertToCVMap(idItem.getParamGroup());
+
+                        SpectrumIdentifier identifier = new SpectrumIdentifier();
+                        identifier.setSpectrum(title);
+                        identifier.addRetentionTime(retentionTimes);
+                        identifier.addScanNumber(scanNumbers);
+                        identifier.setIndex(index);
+                        identifier.setAssumedCharge(idItem.getChargeState());
+                        identifier.setPrecursorNeutralMass(MassTable.calculateMw(idItem.getExperimentalMassToCharge(), idItem.getChargeState()));
+
+                        SearchResult searchResult = new SearchResult();
+
+                        for (String cv : cvScoreMap.keySet()) {
+                            if(idItemCVParamMap.containsKey(cv)) {
+
+                                searchResult.addScore(cvScoreMap.get(cv), idItemCVParamMap.getDouble(cv, Double.NaN));
+                            }
+                        }
+//                        searchResult.setNumMatchedIons();
+                        Optional<Peptide> peptideOptional = getPeptide(idItem.getPeptideRef(), doc.getSequenceCollection());
+                        if (peptideOptional.isPresent()) {
+                            searchResult.setPeptide(peptideOptional.get());
+                        }
+                        searchResult.setRank(idItem.getRank());
+                        searchResult.setMassDiff(idItem.getExperimentalMassToCharge() - idItem.getCalculatedMassToCharge());
+//                        searchResult.setNumMissedCleavages();
+                        searchResult.setRejected(false);
+//                        searchResult.setTotalNumIons();
+
+                        callback.resultRead(identifier, searchResult);
+                    }
+                }
+            }
+        } catch (JAXBException e) {
+
+            throw new IllegalStateException(e);
+        }
+    }
+
+    protected Optional<Peptide> getPeptide(String peptideRef, SequenceCollectionType sequenceCollection) {
+
+        if (peptideRefMap == null) {
+            peptideRefMap = new HashMap<String, PeptideType>();
+
+            for(PeptideType peptideType : sequenceCollection.getPeptide()) {
+
+                peptideRefMap.put(peptideType.getId(), peptideType);
+            }
+        }
+
+        if (peptideRefMap.containsKey(peptideRef)) {
+
+            PeptideType peptideType = peptideRefMap.get(peptideRef);
+            Peptide peptide = new Peptide(peptideType.getPeptideSequence());
+            for(ModificationType modType : peptideType.getModification()) {
+
+                Double deltaMass = modType.getMonoisotopicMassDelta();
+                Modification mod = new Modification(deltaMass);
+
+                int index = modType.getLocation() - 1;
+                if (index >= 0 && index < peptide.size()) {
+
+                    peptide.addModificationAt(index, mod);
+                } else if(index < 0){
+
+                    peptide.addNTermModification(mod);
+                } else {
+
+                    peptide.addCTermModification(mod);
+                }
+            }
+
+            return Optional.of(peptide);
+        } else {
+
+            return Optional.absent();
+        }
+    }
+
+    private int extractInteger(String value) {
+
+        Matcher matcher = patternInteger.matcher(value);
+
+        if(matcher.find()) {
+
+            return Integer.parseInt(matcher.group(0));
+        } else {
+
+            throw new IllegalStateException("Cannot extract integer from " + value);
+        }
+    }
+
+    private CVParamMap convertToCVMap(List<AbstractParamType> paramGroup) {
+
+        if(paramGroup == null || paramGroup.isEmpty()) return new CVParamMap();
+
+        CVParamMap paramMap = new CVParamMap();
+        for(AbstractParamType paramType : paramGroup) {
+
+            if (paramType instanceof CVParamType) {
+
+                CVParamType cvParamType = (CVParamType)paramType;
+                paramMap.put(cvParamType.getAccession(), cvParamType);
+            }
+        }
+
+        return paramMap;
+    }
+
+    /**
+     * Provides convenient methods to parse values and provide default values if a key is missing
+     */
+    private static class CVParamMap extends HashMap<String, CVParamType> {
+
+        public String getString(String accession, String defaultValue) {
+
+            CVParamType paramType = get(accession);
+            if(paramType == null) return defaultValue;
+            else return paramType.getValue();
+        }
+
+        public ScanNumberList getScanNumberList(String accession) {
+
+            CVParamType cvParamType = get(accession);
+            if(cvParamType == null) return new ScanNumberList();
+
+            try {
+                int scanNumber = Integer.parseInt(cvParamType.getValue());
+
+                return new ScanNumberList(scanNumber);
+            } catch (NumberFormatException e) {
+
+                throw new UnsupportedOperationException("Cannot yet parse scan number like " + cvParamType.getValue());
+            }
+        }
+
+        public RetentionTimeList getRetentionTimeList(String accession) {
+
+            CVParamType cvParamType = get(accession);
+            if(cvParamType == null) return new RetentionTimeList();
+
+            String unit = cvParamType.getUnitName();
+
+            TimeUnit timeUnit;
+            if("second".equals(unit)) {
+
+                timeUnit = TimeUnit.SECOND;
+            } else {
+
+                throw new UnsupportedOperationException("Cannot parse units = " + unit);
+            }
+
+            double time;
+            try {
+                time = Double.parseDouble(cvParamType.getValue());
+            } catch (NumberFormatException e) {
+
+                throw new UnsupportedOperationException("Time values of " + cvParamType.getValue() + " are not yet suported");
+            }
+
+            RetentionTimeList retentionTimes = new RetentionTimeList();
+            retentionTimes.add(time, timeUnit);
+
+            return retentionTimes;
+        }
+
+        public double getDouble(String accession, double defaultValue) {
+
+            CVParamType cvParamType = get(accession);
+            if(cvParamType == null) return defaultValue;
+
+            try {
+
+                return Double.parseDouble(cvParamType.getValue());
+            } catch (NumberFormatException e) {
+
+                throw new NumberFormatException("Could not format the mascot score " + cvParamType.getValue() + " as a double");
+            }
+        }
+    }
+}
