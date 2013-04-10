@@ -113,7 +113,7 @@ public class SptxtWriter extends AbstractSptxtWriter<FragmentAnnotation, MetaDat
                     sb.append(annot.getCharge());
                 }
 
-                double mzDiff = annot.getMzDiff(peakList.getMzAt(peakIndex));
+                double mzDiff = annot.getTheoreticalMz() - peakList.getMzAt(peakIndex);
                 if (mzDiff != 0) {
 
                     sb.append("/");

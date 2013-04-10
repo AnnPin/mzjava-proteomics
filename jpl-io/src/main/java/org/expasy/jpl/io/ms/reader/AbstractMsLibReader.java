@@ -532,7 +532,8 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
 
                     // compute the isotopic difference between this peak and the
                     // previous one
-                    double mzTheoDiff = (currentMz - mzDiff) - (lastMz - prevAnnot.getMzDiff(previousMz));
+
+                    double mzTheoDiff = (currentMz - mzDiff) - (lastMz - (prevAnnot.getTheoreticalMz() - previousMz));
                     double mwTheoDiff = mzTheoDiff * charge;
 
                     c13NumberInLastPeak = ((int) (mwTheoDiff + 0.5)) + c13NumberInLastPeak;
