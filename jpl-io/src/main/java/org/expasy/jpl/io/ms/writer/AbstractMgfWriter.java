@@ -177,7 +177,7 @@ public abstract class AbstractMgfWriter<M extends MetaData> {
         this.writer.write("\n");
     }
 
-    private void writeCharge(PeakList peakList, M metaData, Writer writer) throws IOException {
+    protected void writeCharge(PeakList peakList, M metaData, Writer writer) throws IOException {
 
         int[] charges = peakList.getPrecursor().getChargeList();
 
