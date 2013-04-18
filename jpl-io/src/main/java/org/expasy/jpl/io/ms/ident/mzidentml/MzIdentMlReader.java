@@ -30,6 +30,7 @@ package org.expasy.jpl.io.ms.ident.mzidentml;
 import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.polymer.modif.unimod.UnimodManager;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.SearchResult;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -66,7 +67,16 @@ public class MzIdentMlReader {
     private HashMap<String, PeptideType> peptideRefMap = null;
 
     public MzIdentMlReader() {
-
+        addScoreCv("MS:1001330", "X\\!Tandem:expect");
+        addScoreCv("MS:1001331", "X\\!Tandem:hyperscore");
+        addScoreCv("MS:1001328", "OMSSA:evalue");
+        addScoreCv("MS:1001329", "OMSSA:pvalue");
+        addScoreCv("MS:1002049", "MS-GF:RawScore");
+        addScoreCv("MS:1002050", "MS-GF:DeNovoScore");
+        addScoreCv("MS:1002052", "MS-GF:SpecEValue");
+        addScoreCv("MS:1002053", "MS-GF:EValue");
+        addScoreCv("MS:1002054", "MS-GF:QValue");
+        addScoreCv("MS:1002055", "MS-GF:PepQValue");
         addScoreCv("MS:1001171", "ionscore");
         addScoreCv("MS:1001172", "expectation_value");
         addScoreCv("MS:1002012", "mdscore");
@@ -117,16 +127,15 @@ public class MzIdentMlReader {
 
                         for (String cv : cvScoreMap.keySet()) {
                             if(idItemCVParamMap.containsKey(cv)) {
-
                                 searchResult.addScore(cvScoreMap.get(cv), idItemCVParamMap.getDouble(cv, Double.NaN));
                             }
                         }
+                        searchResult.setRank(idItem.getRank());
 //                        searchResult.setNumMatchedIons();
                         Optional<Peptide> peptideOptional = getPeptide(idItem.getPeptideRef(), doc.getSequenceCollection());
                         if (peptideOptional.isPresent()) {
                             searchResult.setPeptide(peptideOptional.get());
                         }
-                        searchResult.setRank(idItem.getRank());
                         searchResult.setMassDiff(idItem.getExperimentalMassToCharge() - idItem.getCalculatedMassToCharge());
 //                        searchResult.setNumMissedCleavages();
                         searchResult.setRejected(false);
@@ -160,7 +169,15 @@ public class MzIdentMlReader {
             for(ModificationType modType : peptideType.getModification()) {
 
                 Double deltaMass = modType.getMonoisotopicMassDelta();
-                Modification mod = new Modification(deltaMass);
+                List<CVParamType> modTypes = modType.getCvParam();
+                Modification mod;
+                if (modTypes.isEmpty()) {
+                    mod = new Modification(deltaMass);
+                } else {
+                    String name = modTypes.get(0).getName();
+                    deltaMass = UnimodManager.getInstance().getModif(name).getMolecularWeight();
+                    mod = new Modification(name,deltaMass);
+                }
 
                 int index = modType.getLocation() - 1;
                 if (index >= 0 && index < peptide.size()) {

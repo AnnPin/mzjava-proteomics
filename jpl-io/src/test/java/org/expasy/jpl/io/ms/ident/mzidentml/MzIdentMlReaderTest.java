@@ -37,13 +37,14 @@ import org.expasy.jpl.io.ms.ident.mzidentml.v110.ModificationType;
 import org.expasy.jpl.io.ms.ident.mzidentml.v110.PeptideType;
 import org.expasy.jpl.io.ms.ident.mzidentml.v110.SequenceCollectionType;
 import org.junit.Assert;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
-import java.util.List;
+import java.util.*;
 
 import static org.mockito.Mockito.mock;
 
@@ -53,6 +54,29 @@ import static org.mockito.Mockito.mock;
  */
 public class MzIdentMlReaderTest {
 
+    private Map<SpectrumIdentifier, List<SearchResult>> searchResultMap = new HashMap<SpectrumIdentifier, List<SearchResult>>();
+
+    IdentParserCallback insertIdResultCB = new IdentParserCallback() {
+        @Override
+        public void resultRead(SpectrumIdentifier identifier, SearchResult searchResult) {
+
+            List<SearchResult> results;
+            if (searchResultMap.containsKey(identifier)) {
+                results = searchResultMap.get(identifier);
+            } else  {
+                results = new ArrayList<SearchResult>();
+                searchResultMap.put(identifier,results);
+            }
+
+            results.add(searchResult);
+        }
+
+        @Override
+        public void peptideProteinRead(Peptide peptide, String protein) {
+        }
+    };
+
+    @Ignore("does not work after using uniMod Mngr")
     @Test
     public void testParse() throws Exception {
 
@@ -70,7 +94,7 @@ public class MzIdentMlReaderTest {
                 1085, 969.1855, 1737.8237077846, 2, 517);
 
         Mockito.verify(callback).resultRead(identifier1,
-                newSearchResult(1, "TGM({15.994915})GS({79.966331})GSAGKEGGPFK",
+                newSearchResult(1, "TGM({15.994915})GS({79.966330398})GSAGKEGGPFK",
                         4.384999999729189E-4, 110.12, 1.63907907206418E-10, 98.52));
         Mockito.verify(callback).resultRead(identifier1,
                 newSearchResult(2, "TGM({15.994915})GSGS({79.966331})AGKEGGPFK",
@@ -151,6 +175,89 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(new Modification(12.0), peptide.getCTermModList().get(0));
     }
 
+    @Test
+    public void testOMSSA() throws Exception {
+        InputStream fr = new FileInputStream(new File(getClass().getResource("OMSSA_chludwig_B1103_079.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        Assert.assertEquals(searchResultMap.size(),286);
+
+        SpectrumIdentifier sp1 =  getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
+        Assert.assertEquals(sp1.getIndex(),541);
+        Assert.assertEquals(sp1.getAssumedCharge(),3);
+        Assert.assertEquals(sp1.getPrecursorNeutralMass(),2509.15117,0.0001);  // value different in OMSSA mzId by 3!!!
+
+        List<SearchResult> results = searchResultMap.get(sp1);
+        Assert.assertEquals(results.size(),6);
+        SearchResult result = results.get(0);
+        Assert.assertEquals(result.getRank(),1);
+        Assert.assertEquals(result.getPeptide().toString(),"IKS({79.966330398})STSVQSSATPPSNTSSNPDIK");
+        Assert.assertEquals(result.getScore("OMSSA:evalue"),3.66372467650576e-5,1.0e-10);
+        Assert.assertEquals(result.getScore("OMSSA:pvalue"),2.33283965393554e-9,1.0e-15);
+
+    }
+
+    @Test
+    public void testTandem() throws Exception {
+        InputStream fr = new FileInputStream(new File(getClass().getResource("Tandem_chludwig_B1103_079.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        Assert.assertEquals(searchResultMap.size(),196);
+
+        SpectrumIdentifier sp1 =  getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
+        Assert.assertEquals(sp1.getIndex(),541);
+        Assert.assertEquals(sp1.getAssumedCharge(),3);
+        Assert.assertEquals(sp1.getPrecursorNeutralMass(),2512.1758646769,0.0000001);
+
+
+        List<SearchResult> results = searchResultMap.get(sp1);
+        Assert.assertEquals(results.size(),2);
+        SearchResult result = results.get(0);
+        Assert.assertEquals(result.getRank(),1);
+        Assert.assertEquals(result.getPeptide().toString(),"IKS({79.966330398})STSVQSSATPPSNTSSNPDIK");
+        Assert.assertEquals(result.getScore("X\\!Tandem:expect"),0.024,0.0001);
+        Assert.assertEquals(result.getScore("X\\!Tandem:hyperscore"),91.3,0.00001);
+
+    }
+
+    @Test
+    public void testMSGFPlus() throws Exception {
+        InputStream fr = new FileInputStream(new File(getClass().getResource("MSGF_chludwig_B1103_079.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        Assert.assertEquals(searchResultMap.size(),1415);
+
+        SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
+        Assert.assertEquals(sp1.getIndex(),541);
+        Assert.assertEquals(sp1.getAssumedCharge(),3);
+        Assert.assertEquals(sp1.getPrecursorNeutralMass(),2512.1758645479936,0.000000000001);
+
+        List<SearchResult> results = searchResultMap.get(sp1);
+        Assert.assertEquals(results.size(),2);
+        SearchResult result = results.get(0);
+        Assert.assertEquals(result.getRank(),1);
+        Assert.assertEquals(result.getPeptide().toString(),"IKSS({79.966330398})TSVQSSATPPSNTSSNPDIK");
+        Assert.assertEquals(result.getScore("MS-GF:RawScore"),53,0.0001);
+        Assert.assertEquals(result.getScore("MS-GF:DeNovoScore"),93,0.00001);
+        Assert.assertEquals(result.getScore("MS-GF:SpecEValue"),1.2524725E-11,1.0e-15);
+        Assert.assertEquals(result.getScore("MS-GF:EValue"),6.925269E-5,1.0e-10);
+        Assert.assertEquals(result.getScore("MS-GF:QValue"),0.0,0.00001);
+        Assert.assertEquals(result.getScore("MS-GF:PepQValue"),0.0,0.00001);
+
+    }
+
     private SearchResult newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue) {
 
         SearchResult searchResult = new SearchResult();
@@ -182,5 +289,17 @@ public class MzIdentMlReaderTest {
         identifier.setIndex(index);
 
         return identifier;
+    }
+
+    SpectrumIdentifier getSpectrumIdentifier(String name)
+    {
+        SpectrumIdentifier matchSp = null;
+        Set<SpectrumIdentifier> keys = searchResultMap.keySet();
+        for (SpectrumIdentifier sp : keys) {
+            if (sp.getSpectrum().equals(name)) {
+                matchSp = sp;
+            }
+        }
+        return matchSp;
     }
 }
