@@ -28,7 +28,7 @@
 package org.expasy.jpl.io.ms.ident;
 
 import org.expasy.jpl.core.mol.chem.CompositionMassFactory;
-import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.SearchResult;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -99,8 +99,8 @@ public class MaxQuantReaderTest {
         Peptide actualPeptide = reader.makePeptide(results);
 
         Peptide expectedPeptide = new Peptide("AALTQMPQFKK");
-        expectedPeptide.addNTermModification(new Modification("ac", CompositionMassFactory.getInstance().getComposition("H2C2O")));
-        expectedPeptide.addModificationAt(5, new Modification("ox", CompositionMassFactory.getInstance().getComposition("O")));
+        expectedPeptide.addNTermModification(ModificationFactory.newModification("ac", CompositionMassFactory.getInstance().getComposition("H2C2O")));
+        expectedPeptide.addModificationAt(5, ModificationFactory.newModification("ox", CompositionMassFactory.getInstance().getComposition("O")));
 
         Assert.assertEquals(expectedPeptide, actualPeptide);
     }

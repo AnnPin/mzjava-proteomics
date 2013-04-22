@@ -48,7 +48,7 @@ public class MSLib2JPLSeqConverterTest {
 
         String converted = converter.apply("IYQYIQSR|Mods=2/3,Y,Phospho/3,Y,Oxidation");
 
-        Assert.assertEquals("IYQY({79.98})({15.99})IQSR", converted);
+        Assert.assertEquals("IYQY(79.98, 15.99)IQSR", converted);
 
 	    Peptide peptide = new Peptide(converted);
 

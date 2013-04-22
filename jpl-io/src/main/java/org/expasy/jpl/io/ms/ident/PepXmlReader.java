@@ -30,7 +30,7 @@ package org.expasy.jpl.io.ms.ident;
 import org.expasy.jpl.core.mol.AAMassTable;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.MassTable;
-import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.SearchResult;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -142,17 +142,17 @@ public class PepXmlReader {
             double totalMass = modAaMass.getMass();
             double mass = totalMass - aaMassTable.lookupResidueMass(peptide.getSymbolAt(modPosition));
 
-            peptide.addModificationAt(modPosition, new Modification(mass));
+            peptide.addModificationAt(modPosition, ModificationFactory.newModification(mass));
         }
         if(modInfo.getModNtermMass() != null) {
 
             double mass = modInfo.getModNtermMass();
-            peptide.addNTermModification(new Modification(mass));
+            peptide.addNTermModification(ModificationFactory.newModification(mass));
         }
         if(modInfo.getModCtermMass() != null) {
 
             double mass = modInfo.getModCtermMass();
-            peptide.addCTermModification(new Modification(mass));
+            peptide.addCTermModification(ModificationFactory.newModification(mass));
         }
     }
 

@@ -32,6 +32,7 @@ import com.google.common.collect.Lists;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.chem.CompositionMassFactory;
 import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.SearchResult;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -57,9 +58,9 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
 
     public MaxQuantReader() {
 
-        addModification("de", new Modification("de", CompositionMassFactory.getInstance().getComposition("H-1N-1O")));
-        addModification("ox", new Modification("ox", CompositionMassFactory.getInstance().getComposition("O")));
-        addModification("ac", new Modification("ac", CompositionMassFactory.getInstance().getComposition("H2C2O")));
+        addModification("de", ModificationFactory.newModification("de", CompositionMassFactory.getInstance().getComposition("H-1N-1O")));
+        addModification("ox", ModificationFactory.newModification("ox", CompositionMassFactory.getInstance().getComposition("O")));
+        addModification("ac", ModificationFactory.newModification("ac", CompositionMassFactory.getInstance().getComposition("H2C2O")));
     }
 
     public void addModification(String symbol, Modification modification) {

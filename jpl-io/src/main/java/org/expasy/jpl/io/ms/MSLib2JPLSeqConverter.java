@@ -75,35 +75,31 @@ public final class MSLib2JPLSeqConverter implements Function<String, String> {
 
         ID2DOUBLE_MODS = new HashMap<String, String>();
 
-        ID2DOUBLE_MODS.put("Oxidation", "({15.99})");
-        ID2DOUBLE_MODS.put("Carbamidomethyl", "({57.02})");
-        ID2DOUBLE_MODS.put("ICAT_light", "({227.12})");
-        ID2DOUBLE_MODS.put("ICAT_heavy", "({236.12})");
-        ID2DOUBLE_MODS.put("AB_old_ICATd0", "({442.22})"); // 442.224991
-        ID2DOUBLE_MODS.put("AB_old_ICATd8", "({450.27})"); // 450.275205
-        ID2DOUBLE_MODS.put("Acetyl", "({42.01})");
-        ID2DOUBLE_MODS.put("Deamidation", "({0.98})");
-        ID2DOUBLE_MODS.put("Pyro-cmC", "({-17.02})");
-        ID2DOUBLE_MODS.put("Pyro-glu", "({-17.02})");
-        ID2DOUBLE_MODS.put("Pyro_glu", "({-18.01})");
-        ID2DOUBLE_MODS.put("Glu->pyro-Glu", "({-18.02})");
-        ID2DOUBLE_MODS.put("Amide", "({-0.98})");
-        ID2DOUBLE_MODS.put("Phospho", "({79.98})");
-        ID2DOUBLE_MODS.put("Methyl", "({14.02})");
-        ID2DOUBLE_MODS.put("Carbamyl", "({43.01})");
-        ID2DOUBLE_MODS.put("Pyro-carbamidomethyl", "({39.99})");
-        ID2DOUBLE_MODS.put("Label:13C(6)15N(4)", "({10.008269})"); // R[166]
-        ID2DOUBLE_MODS.put("Label:13C(6)15N(2)", "({8.014199})"); // K[136]
+        ID2DOUBLE_MODS.put("Oxidation", "(15.99)");
+        ID2DOUBLE_MODS.put("Carbamidomethyl", "(57.02)");
+        ID2DOUBLE_MODS.put("ICAT_light", "(227.12)");
+        ID2DOUBLE_MODS.put("ICAT_heavy", "(236.12)");
+        ID2DOUBLE_MODS.put("AB_old_ICATd0", "(442.22)"); // 442.224991
+        ID2DOUBLE_MODS.put("AB_old_ICATd8", "(450.27)"); // 450.275205
+        ID2DOUBLE_MODS.put("Acetyl", "(42.01)");
+        ID2DOUBLE_MODS.put("Deamidation", "(0.98)");
+        ID2DOUBLE_MODS.put("Pyro-cmC", "(-17.02)");
+        ID2DOUBLE_MODS.put("Pyro-glu", "(-17.02)");
+        ID2DOUBLE_MODS.put("Pyro_glu", "(-18.01)");
+        ID2DOUBLE_MODS.put("Glu->pyro-Glu", "(-18.02)");
+        ID2DOUBLE_MODS.put("Amide", "(-0.98)");
+        ID2DOUBLE_MODS.put("Phospho", "(79.98)");
+        ID2DOUBLE_MODS.put("Methyl", "(14.02)");
+        ID2DOUBLE_MODS.put("Carbamyl", "(43.01)");
+        ID2DOUBLE_MODS.put("Pyro-carbamidomethyl", "(39.99)");
+        ID2DOUBLE_MODS.put("Label:13C(6)15N(4)", "(10.008269)"); // R[166]
+        ID2DOUBLE_MODS.put("Label:13C(6)15N(2)", "(8.014199)"); // K[136]
     }
 
     private boolean isWarningEnabled = false;
 
     public static MSLib2JPLSeqConverter getInstance() {
         return INSTANCE;
-    }
-
-    public void enableWarnings() {
-        this.isWarningEnabled = true;
     }
 
     /**
@@ -119,8 +115,6 @@ public final class MSLib2JPLSeqConverter implements Function<String, String> {
      *        modifications in msp/sptxt Comment-Mods format (SEQ:MODS).
      */
     public String apply(String seqAndMods) {
-        boolean isNterm = false;
-        boolean isCterm = false;
 
         String[] seqNmods = seqAndMods.split("\\|");
 
@@ -186,12 +180,10 @@ public final class MSLib2JPLSeqConverter implements Function<String, String> {
 
                 // add acetyl on nterm
                 if (pos == -1 || (pos == 0 && modif.equals("Acetyl"))) {
-                    seq = "H" + modification + "_" + seq;
+                    seq = modification + "_" + seq;
                     shift++;
-                    isNterm = true;
                 } else if (pos == -2) {
-                    seq += "_OH" + modification;
-                    isCterm = true;
+                    seq += modification;
                 } else {
                     pos += shift;
 
@@ -203,15 +195,7 @@ public final class MSLib2JPLSeqConverter implements Function<String, String> {
             }
         }
 
-        if (isNterm && !isCterm) {
-            seq += "_OH";
-        }
-
-        if (!isNterm && isCterm) {
-            seq = "H_" + seq;
-        }
-
-        return seq;
+        return seq.replace(")(", ", ");
     }
 
     public String getModifName(Peptide peptide, double value) {

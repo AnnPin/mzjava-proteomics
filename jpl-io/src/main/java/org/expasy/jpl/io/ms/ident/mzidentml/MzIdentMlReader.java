@@ -30,6 +30,7 @@ package org.expasy.jpl.io.ms.ident.mzidentml;
 import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.mol.polymer.modif.unimod.UnimodManager;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.SearchResult;
@@ -172,11 +173,11 @@ public class MzIdentMlReader {
                 List<CVParamType> modTypes = modType.getCvParam();
                 Modification mod;
                 if (modTypes.isEmpty()) {
-                    mod = new Modification(deltaMass);
+                    mod = ModificationFactory.newModification(deltaMass);
                 } else {
                     String name = modTypes.get(0).getName();
                     deltaMass = UnimodManager.getInstance().getModif(name).getMolecularWeight();
-                    mod = new Modification(name,deltaMass);
+                    mod = ModificationFactory.newModification(name,deltaMass);
                 }
 
                 int index = modType.getLocation() - 1;

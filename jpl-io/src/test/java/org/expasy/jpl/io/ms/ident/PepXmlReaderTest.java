@@ -28,7 +28,7 @@
 package org.expasy.jpl.io.ms.ident;
 
 import junit.framework.TestCase;
-import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.SearchResult;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -62,7 +62,7 @@ public class PepXmlReaderTest extends TestCase {
         reader.parse(fr, callback);
 
         final Peptide expectedPeptide = new Peptide("ATLEEAEGESGVEDDAATGSSNK");
-        expectedPeptide.addModificationAt(9, new Modification(79.965971591));
+        expectedPeptide.addModificationAt(9, ModificationFactory.newModification(79.965971591));
 
         final SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier();
         expectedIdentifier.setSpectrum("chludwig_B1103_063.03375.03375.2");

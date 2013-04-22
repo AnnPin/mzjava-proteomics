@@ -27,7 +27,7 @@
  */
 package org.expasy.jpl.io.ms.ident.mzidentml;
 
-import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.SearchResult;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -169,10 +169,10 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(1, peptide.getNTermModList().size());
         Assert.assertEquals(1, peptide.getCTermModList().size());
         Assert.assertArrayEquals(new int[]{0, 7}, peptide.getModificationIndexes());
-        Assert.assertEquals(new Modification(42.0), peptide.getNTermModList().get(0));
-        Assert.assertEquals(new Modification(50.0), peptide.getModificationsAt(0).get(0));
-        Assert.assertEquals(new Modification(80.0), peptide.getModificationsAt(7).get(0));
-        Assert.assertEquals(new Modification(12.0), peptide.getCTermModList().get(0));
+        Assert.assertEquals(ModificationFactory.newModification(42.0), peptide.getNTermModList().get(0));
+        Assert.assertEquals(ModificationFactory.newModification(50.0), peptide.getModificationsAt(0).get(0));
+        Assert.assertEquals(ModificationFactory.newModification(80.0), peptide.getModificationsAt(7).get(0));
+        Assert.assertEquals(ModificationFactory.newModification(12.0), peptide.getCTermModList().get(0));
     }
 
     @Test
@@ -187,17 +187,17 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(searchResultMap.size(),286);
 
         SpectrumIdentifier sp1 =  getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
-        Assert.assertEquals(sp1.getIndex(),541);
-        Assert.assertEquals(sp1.getAssumedCharge(),3);
-        Assert.assertEquals(sp1.getPrecursorNeutralMass(),2509.15117,0.0001);  // value different in OMSSA mzId by 3!!!
+        Assert.assertEquals(541, sp1.getIndex());
+        Assert.assertEquals(3, sp1.getAssumedCharge());
+        Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass(), 0.0001);
 
         List<SearchResult> results = searchResultMap.get(sp1);
-        Assert.assertEquals(results.size(),6);
+        Assert.assertEquals(6, results.size());
         SearchResult result = results.get(0);
-        Assert.assertEquals(result.getRank(),1);
-        Assert.assertEquals(result.getPeptide().toString(),"IKS({79.966330398})STSVQSSATPPSNTSSNPDIK");
-        Assert.assertEquals(result.getScore("OMSSA:evalue"),3.66372467650576e-5,1.0e-10);
-        Assert.assertEquals(result.getScore("OMSSA:pvalue"),2.33283965393554e-9,1.0e-15);
+        Assert.assertEquals(1, result.getRank());
+        Assert.assertEquals("IKS(79.966330398)STSVQSSATPPSNTSSNPDIK", result.getPeptide().toString());
+        Assert.assertEquals(3.66372467650576e-5, result.getScore("OMSSA:evalue"), 1.0e-10);
+        Assert.assertEquals(2.33283965393554e-9, result.getScore("OMSSA:pvalue"), 1.0e-15);
 
     }
 
@@ -210,22 +210,21 @@ public class MzIdentMlReaderTest {
         searchResultMap.clear();
         reader.parse(fr, insertIdResultCB);
 
-        Assert.assertEquals(searchResultMap.size(),196);
+        Assert.assertEquals(196, searchResultMap.size());
 
         SpectrumIdentifier sp1 =  getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
-        Assert.assertEquals(sp1.getIndex(),541);
-        Assert.assertEquals(sp1.getAssumedCharge(),3);
-        Assert.assertEquals(sp1.getPrecursorNeutralMass(),2512.1758646769,0.0000001);
+        Assert.assertEquals(541, sp1.getIndex());
+        Assert.assertEquals(3, sp1.getAssumedCharge());
+        Assert.assertEquals(2512.1758646769, sp1.getPrecursorNeutralMass(), 0.0000001);
 
 
         List<SearchResult> results = searchResultMap.get(sp1);
         Assert.assertEquals(results.size(),2);
         SearchResult result = results.get(0);
         Assert.assertEquals(result.getRank(),1);
-        Assert.assertEquals(result.getPeptide().toString(),"IKS({79.966330398})STSVQSSATPPSNTSSNPDIK");
-        Assert.assertEquals(result.getScore("X\\!Tandem:expect"),0.024,0.0001);
-        Assert.assertEquals(result.getScore("X\\!Tandem:hyperscore"),91.3,0.00001);
-
+        Assert.assertEquals("IKS(79.966330398)STSVQSSATPPSNTSSNPDIK", result.getPeptide().toString());
+        Assert.assertEquals(0.024, result.getScore("X\\!Tandem:expect"), 0.0001);
+        Assert.assertEquals(91.3, result.getScore("X\\!Tandem:hyperscore"), 0.00001);
     }
 
     @Test
@@ -237,25 +236,24 @@ public class MzIdentMlReaderTest {
         searchResultMap.clear();
         reader.parse(fr, insertIdResultCB);
 
-        Assert.assertEquals(searchResultMap.size(),1415);
+        Assert.assertEquals(1415, searchResultMap.size());
 
         SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
-        Assert.assertEquals(sp1.getIndex(),541);
-        Assert.assertEquals(sp1.getAssumedCharge(),3);
-        Assert.assertEquals(sp1.getPrecursorNeutralMass(),2512.1758645479936,0.000000000001);
+        Assert.assertEquals(541, sp1.getIndex());
+        Assert.assertEquals(3, sp1.getAssumedCharge());
+        Assert.assertEquals(2512.1758645479936, sp1.getPrecursorNeutralMass(), 0.000000000001);
 
         List<SearchResult> results = searchResultMap.get(sp1);
-        Assert.assertEquals(results.size(),2);
+        Assert.assertEquals(2, results.size());
         SearchResult result = results.get(0);
-        Assert.assertEquals(result.getRank(),1);
-        Assert.assertEquals(result.getPeptide().toString(),"IKSS({79.966330398})TSVQSSATPPSNTSSNPDIK");
-        Assert.assertEquals(result.getScore("MS-GF:RawScore"),53,0.0001);
-        Assert.assertEquals(result.getScore("MS-GF:DeNovoScore"),93,0.00001);
-        Assert.assertEquals(result.getScore("MS-GF:SpecEValue"),1.2524725E-11,1.0e-15);
-        Assert.assertEquals(result.getScore("MS-GF:EValue"),6.925269E-5,1.0e-10);
-        Assert.assertEquals(result.getScore("MS-GF:QValue"),0.0,0.00001);
-        Assert.assertEquals(result.getScore("MS-GF:PepQValue"),0.0,0.00001);
-
+        Assert.assertEquals(1, result.getRank());
+        Assert.assertEquals("IKSS(79.966330398)TSVQSSATPPSNTSSNPDIK", result.getPeptide().toString());
+        Assert.assertEquals((double) 53, result.getScore("MS-GF:RawScore"), 0.0001);
+        Assert.assertEquals((double) 93, result.getScore("MS-GF:DeNovoScore"), 0.00001);
+        Assert.assertEquals(1.2524725E-11, result.getScore("MS-GF:SpecEValue"), 1.0e-15);
+        Assert.assertEquals(6.925269E-5, result.getScore("MS-GF:EValue"), 1.0e-10);
+        Assert.assertEquals(0.0, result.getScore("MS-GF:QValue"), 0.00001);
+        Assert.assertEquals(0.0, result.getScore("MS-GF:PepQValue"), 0.00001);
     }
 
     private SearchResult newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue) {

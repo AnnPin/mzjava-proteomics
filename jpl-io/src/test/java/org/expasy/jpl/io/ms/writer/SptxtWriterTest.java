@@ -1,6 +1,5 @@
 package org.expasy.jpl.io.ms.writer;
 
-import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
@@ -163,34 +162,6 @@ public class SptxtWriterTest {
 
         writer.write(spectrum);
         writer.close();
-    }
-
-    @Test
-    public void testNegativeCharge() throws Exception {
-
-        SpectrumMetaData metaData = new SpectrumMetaData();
-        PeakList.Precision precision = PeakList.Precision.DOUBLE;
-        PeptideSpectrum spectrum = new PeptideSpectrum(metaData, new Peptide("PEPTIDE"), precision);
-        spectrum.setMsLevel(2);
-        spectrum.getPrecursor().setValues(spectrum.getPeptide().calculateMz(IonType.p, -1, MassTable.ELECTRON_MASS) + .0123, 132, -1);
-
-        Writer sw = new StringWriter();
-
-        SptxtWriter writer = new SptxtWriter(sw, precision);
-        writer.setMaxAnnotationToWrite(1);
-
-        writer.write(spectrum);
-        writer.close();
-
-        final String expected = "Name: PEPTIDE/-1\n" +
-                "LibID: 1\n" +
-                "MW: 798.3526879533\n" +
-                "PrecursorMZ: -798.3526879533\n" +
-                "FullName: PEPTIDE/-1\n" +
-                "Comment: Mz_exact=-798.3526879533 Mz_diff=0.0123000000 Parent=-798.3403879533 PrecursorIntensity=132.0000000000 TotalIonCurrent=0.0000000000 Mods=0\n" +
-                "NumPeaks: 0\n" +
-                "\n";
-        Assert.assertEquals(expected, sw.toString());
     }
 
     @Test
