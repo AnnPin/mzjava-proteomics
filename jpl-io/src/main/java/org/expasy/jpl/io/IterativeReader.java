@@ -27,34 +27,36 @@
  */
 package org.expasy.jpl.io;
 
+import java.io.IOException;
+
 /**
  * @author nikitin
  * @version 1.0
  */
-public interface IterativeReader<T, E extends Exception> {
+public interface IterativeReader<T> {
 
-    static final IterativeReader<Object, Exception> EMPTY_READER = new IterativeReader<Object, Exception>() {
+    static final IterativeReader<Object> EMPTY_READER = new IterativeReader<Object>() {
         @Override
-        public boolean hasNext() throws Exception {
+        public boolean hasNext() throws IOException {
 
             return false;
         }
 
         @Override
-        public Object next() throws Exception {
+        public Object next() throws IOException {
 
             return null;
         }
 
         @Override
-        public void close() throws Exception {
+        public void close() throws IOException {
 
         }
     };
 
-    boolean hasNext() throws E;
+    boolean hasNext() throws IOException;
 
-    T next() throws E;
+    T next() throws IOException;
 
-    void close() throws E;
+    void close() throws IOException;
 }
