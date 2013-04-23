@@ -27,10 +27,8 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
-import com.google.common.base.Function;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
-import org.expasy.jpl.commons.base.pb.ConsoleProgressBar;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
@@ -107,60 +105,6 @@ public class DtaReaderTest {
     }
 
     @Test
-    public void testReadWithPB() throws IOException {
-        ConsoleProgressBar pb = ConsoleProgressBar.newInstance(0, 59);
-
-        pb.setBarLength(10);
-
-        reader.setProgressBar(pb);
-
-        int count = 0;
-
-        while (reader.hasNext()) {
-            reader.next();
-            count++;
-        }
-        assertEquals(59, count);
-    }
-
-    @Test
-    public void testReadWithPB2() throws IOException {
-
-        ConsoleProgressBar pb = ConsoleProgressBar.indeterminate();
-
-        pb.setBarLength(10);
-        pb.setRefreshBarPeriod(10);
-
-        reader.setProgressBar(pb);
-
-        int count = 0;
-        while (reader.hasNext()) {
-            reader.next();
-            count++;
-        }
-        assertEquals(59, count);
-    }
-
-    @Test
-    public void testReadWithPB3() throws IOException {
-
-        ConsoleProgressBar pb = ConsoleProgressBar.indeterminate();
-
-        pb.setBarLength(10);
-        pb.setRefreshBarPeriod(10);
-
-        reader.setProgressBar(pb);
-
-        int count = 0;
-        while (reader.hasNext()) {
-
-            reader.next();
-            count++;
-        }
-        assertEquals(59, count);
-    }
-
-    @Test
     public void testReadTwice() throws ParseException, IOException {
 
         MsnSpectrum<SpectrumMetaData> sp = null;
@@ -177,14 +121,16 @@ public class DtaReaderTest {
     @Test
     public void testReadWithFilter() throws IOException {
 
-
-        reader.setPredicate(new PeakNumMaxPredicate(100));
+        PeakNumMaxPredicate pred = new PeakNumMaxPredicate(100);
 
         int count = 0;
         while (reader.hasNext()) {
 
-            reader.next();
-            count++;
+            if (pred.apply(reader.next())) {
+
+                count++;
+            }
+
         }
 
         assertEquals(12, count);

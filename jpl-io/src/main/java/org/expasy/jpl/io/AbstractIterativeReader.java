@@ -29,10 +29,7 @@ package org.expasy.jpl.io;
 
 
 import com.google.common.base.Preconditions;
-import com.google.common.base.Predicate;
 import org.expasy.jpl.commons.app.URIBuilder;
-import org.expasy.jpl.commons.base.pb.ConsoleProgressBar;
-import org.expasy.jpl.commons.base.pb.ProgressBar;
 
 import java.io.*;
 import java.net.URI;
@@ -44,21 +41,17 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * Generic iterative reader over repetitive occurrences of T objects.
  *
  * @author fnikitin
- * @param <T>
+ *
+ * @param <T> the read object type
  */
-public abstract class AbstractIterativeReader<T> implements IterativeReader<T, IOException> {
+public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
 
     protected Reader reader;
 
-    // the next parsed object
-    private T waitingObject;
+    // a parsed object waiting for a call to T next())
+    private T waitingForDelivery;
 
     protected ParseContext context;
-
-	// Set a predicate for all parsed T-objects.
-    private Predicate<T> predicate;
-
-    private ProgressBar progressBar;
 
     protected AbstractIterativeReader(File file) throws IOException {
 
@@ -90,12 +83,6 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T, I
         this.reader = reader;
 
         context = new ParseContext(reader, source);
-
-	    if (progressBar != null
-			    && progressBar instanceof ConsoleProgressBar) {
-		    // start progression
-		    ((ConsoleProgressBar) progressBar).start();
-	    }
     }
 
     /**
@@ -103,9 +90,91 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T, I
      */
     protected abstract T parseNextEntry(ParseContext context) throws IOException;
 
+    /**
+     * @return the context
+     */
+    public ParseContext getContext() {
+        return context;
+    }
+
+    @Override
+    public boolean hasNext() throws IOException {
+
+        if (context.isEndOfFile()) {
+
+            return false;
+        }
+
+        // if no object awaiting -> parse next entry
+        if (waitingForDelivery == null) {
+
+            parseNextEntryAndWaitForDelivery();
+        }
+
+        // if no object yet awaiting -> nothing more to parse
+        if (waitingForDelivery == null) {
+
+            context.setEndOfFile(true);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public T next() throws IOException {
+
+        // parse the next entry if not yet done
+        if (waitingForDelivery == null) {
+
+            parseNextEntryAndWaitForDelivery();
+        }
+
+        // store the next entry
+        T tmp = waitingForDelivery;
+
+        // ready for next parsing
+        waitingForDelivery = null;
+
+        return tmp;
+    }
+
+    @Override
+    public void close() throws IOException {
+
+        reader.close();
+    }
+
+    /**
+     * Get the next entry and store it before next() is called.
+     *
+     * @throws IOException if entry parse error.
+     */
+    private void parseNextEntryAndWaitForDelivery() throws IOException {
+
+        try {
+
+            waitingForDelivery = parseNextEntry(context);
+
+            if (waitingForDelivery != null) {
+
+                context.incrementParsedEntryNumber();
+            }
+        } catch (IOException e) {
+
+            // no need to continue the parsing
+            waitingForDelivery = null;
+
+            throw new IOException(
+                    "cannot parse entry, context=[" + context + "]", e);
+        }
+
+    }
+
     public static final class ParseContext {
 
-	    private LineNumberReader currentReader;
+        private LineNumberReader currentReader;
 
         private int numberOfEntryParsed;
         private boolean isEOFReached;
@@ -116,13 +185,13 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T, I
 
             checkNotNull(source);
 
-	        if (source != null) {
+            if (source != null) {
 
                 this.source = source;
-	        } else {
+            } else {
 
-		        this.source = URIBuilder.UNDEFINED_URI;
-	        }
+                this.source = URIBuilder.UNDEFINED_URI;
+            }
 
             isEOFReached = false;
         }
@@ -182,8 +251,8 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T, I
         public String toString() {
             StringBuilder sb = new StringBuilder();
 
-	        sb.append("source:");
-	        sb.append(source);
+            sb.append("source:");
+            sb.append(source);
             if (currentReader != null) {
                 sb.append(", line:");
                 sb.append(currentReader.getLineNumber());
@@ -191,117 +260,5 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T, I
 
             return sb.toString();
         }
-    }
-
-    /**
-     * @return the context
-     */
-    public ParseContext getContext() {
-        return context;
-    }
-
-    public void setPredicate(Predicate<T> predicate) {
-
-        this.predicate = predicate;
-    }
-
-    public void setProgressBar(ProgressBar bar) {
-
-        this.progressBar = bar;
-    }
-
-    @Override
-    public boolean hasNext() throws IOException {
-
-        if (context.isEndOfFile()) {
-            return false;
-        }
-
-        // get the next parsed entry
-        if (waitingObject == null) {
-            nextValidEntry();
-        }
-
-        // if nothing waiting for delivery -> EOF
-        if (waitingObject == null) {
-            context.setEndOfFile(true);
-
-            if (progressBar != null
-                    && progressBar instanceof ConsoleProgressBar) {
-                // stop progression
-                ((ConsoleProgressBar) progressBar).stop();
-            }
-            return false;
-        }
-
-        return true;
-    }
-
-    @Override
-    public T next() throws IOException {
-
-        // parse the next entry if not yet done
-        if (waitingObject == null) {
-            nextValidEntry();
-        }
-
-        // store the next entry
-        T tmp = waitingObject;
-
-        // ready for next parsing
-        waitingObject = null;
-
-        return tmp;
-    }
-
-    /**
-     * Get the next entry (satisfying the applied condition if defined).
-     *
-     * @throws IOException if entry parse error.
-     */
-    private void nextValidEntry() throws IOException {
-
-        while (true) {
-            try {
-                boolean breakLoop = parseAndTestNextEntry();
-                if (breakLoop) {
-                    break;
-                }
-            } catch (IOException e) {
-                // no need to continue the parsing
-                waitingObject = null;
-
-                throw new IOException(
-                    "cannot parse entry, context=[" + context + "]", e);
-            }
-        }
-    }
-
-    /**
-     * Parse the next entry and validate.
-     *
-     * @return false if the next parsed entry is not satisfying the defined
-     *         condition.
-     */
-    protected boolean parseAndTestNextEntry() throws IOException {
-
-        waitingObject = parseNextEntry(context);
-
-        if (waitingObject != null) {
-            context.incrementParsedEntryNumber();
-
-            if (progressBar != null) {
-                progressBar.setValue(context.getNumberOfEntryParsed());
-            }
-        }
-
-        // exit loop if object {@code next} is selected
-        return waitingObject == null || predicate == null || predicate.apply(waitingObject);
-
-    }
-
-    public void close() throws IOException {
-
-        reader.close();
     }
 }

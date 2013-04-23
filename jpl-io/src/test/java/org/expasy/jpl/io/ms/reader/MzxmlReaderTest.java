@@ -40,8 +40,6 @@ import org.junit.Test;
 import java.io.File;
 import java.io.IOException;
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 
@@ -125,12 +123,17 @@ public class MzxmlReaderTest {
     @Test
     public void testBuildMS1Next() throws ParseException, IOException {
 
-        reader.setPredicate(new msLevelFilterPredicate(1));
+        msLevelFilterPredicate pred = new msLevelFilterPredicate(1);
 
         int count = 0;
         while (reader.hasNext()) {
-            reader.next();
-            count++;
+
+            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+
+            if (pred.apply(scan)) {
+
+                count++;
+            }
         }
 
         assertEquals(2, count);
@@ -139,51 +142,19 @@ public class MzxmlReaderTest {
     @Test
     public void testBuildMS2Next() throws ParseException, IOException {
 
-        reader.setPredicate(new msLevelFilterPredicate(2));
+        msLevelFilterPredicate pred = new msLevelFilterPredicate(2);
 
         int count = 0;
         while (reader.hasNext()) {
-            reader.next();
-            count++;
+
+            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+
+            if (pred.apply(scan)) {
+
+                count++;
+            }
         }
         assertEquals(1, count);
-    }
-
-    @Test
-    public void testBuildMS1() throws ParseException, IOException {
-
-        reader.setPredicate(new msLevelFilterPredicate(1));
-
-        List<MsnSpectrum<SpectrumMetaData>> spectra = new ArrayList<MsnSpectrum<SpectrumMetaData>>();
-
-        int count = 0;
-        while (reader.hasNext()) {
-
-            spectra.add(reader.next());
-            count++;
-
-            Assert.assertTrue(count <= 2);
-        }
-        assertEquals(2, spectra.size());
-    }
-
-    @Test
-    public void testBuildMS2() throws ParseException, IOException {
-
-        reader.setPredicate(new msLevelFilterPredicate(2));
-
-        List<MsnSpectrum<SpectrumMetaData>> spectra = new ArrayList<MsnSpectrum<SpectrumMetaData>>();
-        
-        int count = 0;
-        while (reader.hasNext()) {
-            
-            spectra.add(reader.next());
-            count++;
-            
-            Assert.assertTrue(count <= 1);
-        }
-
-        assertEquals(1, spectra.size());
     }
 
     @Test
@@ -207,6 +178,12 @@ public class MzxmlReaderTest {
 
         Assert.assertEquals(3, infos.getScanCount());
         Assert.assertFalse(infos.isCentroided());
+    }
+
+    @Test
+    public void testGetNumOfMaximumIteration() throws IOException {
+
+        Assert.assertEquals(3, reader.getNumOfMaximumIteration());
     }
 
     /*@Test
