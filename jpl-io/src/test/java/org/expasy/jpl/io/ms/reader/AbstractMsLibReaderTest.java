@@ -64,6 +64,6 @@ public class AbstractMsLibReaderTest {
 
         Peptide peptide = msReader.parsePeptide("IYQYIQSR", "Mods=2/3,Y,Phospho/3,Y,Oxidation");
 
-        Assert.assertEquals(new Peptide("IYQY(Phospho, Oxidation)IQSR"), peptide);
+        Assert.assertEquals(Peptide.parsePeptide("IYQY(Phospho, Oxidation)IQSR"), peptide);
     }
 }

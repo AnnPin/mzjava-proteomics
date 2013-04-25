@@ -169,8 +169,8 @@ public class MzIdentMlReaderTest {
 
         Assert.assertEquals(4, peptideMatch.getModificationCount());
         Assert.assertEquals(42.0, peptideMatch.getModifications(EnumSet.of(ModAttachment.N_TERM)).get(0).getMassShift(), 0.00001);
-        Assert.assertEquals(50.0, peptideMatch.getModificationsAt(0, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00001);
-        Assert.assertEquals(80.0, peptideMatch.getModificationsAt(7, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00001);
+        Assert.assertEquals(50.0, peptideMatch.getModifications(0, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00001);
+        Assert.assertEquals(80.0, peptideMatch.getModifications(7, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00001);
         Assert.assertEquals(12.0, peptideMatch.getModifications(EnumSet.of(ModAttachment.C_TERM)).get(0).getMassShift(), 0.00001);
     }
 
@@ -196,7 +196,7 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(1, result.getRank());
         Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
         Assert.assertEquals(1, result.getModificationCount());
-        Assert.assertEquals(79.966331, result.getModificationsAt(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
+        Assert.assertEquals(79.966331, result.getModifications(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
         Assert.assertEquals(3.66372467650576e-5, result.getScore("OMSSA:evalue"), 1.0e-10);
         Assert.assertEquals(2.33283965393554e-9, result.getScore("OMSSA:pvalue"), 1.0e-15);
 
@@ -225,7 +225,7 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(result.getRank(),1);
         Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
         Assert.assertEquals(1, result.getModificationCount());
-        Assert.assertEquals(79.966, result.getModificationsAt(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
+        Assert.assertEquals(79.966, result.getModifications(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
         Assert.assertEquals(0.024, result.getScore("X\\!Tandem:expect"), 0.0001);
         Assert.assertEquals(91.3, result.getScore("X\\!Tandem:hyperscore"), 0.00001);
     }
@@ -252,7 +252,7 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(1, result.getRank());
         Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
         Assert.assertEquals(1, result.getModificationCount());
-        Assert.assertEquals(79.96633092500001, result.getModificationsAt(3, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
+        Assert.assertEquals(79.96633092500001, result.getModifications(3, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
         Assert.assertEquals((double) 53, result.getScore("MS-GF:RawScore"), 0.0001);
         Assert.assertEquals((double) 93, result.getScore("MS-GF:DeNovoScore"), 0.00001);
         Assert.assertEquals(1.2524725E-11, result.getScore("MS-GF:SpecEValue"), 1.0e-15);

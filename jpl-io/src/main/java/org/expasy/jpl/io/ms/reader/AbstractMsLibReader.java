@@ -276,7 +276,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
                     }
 
                     try {
-                        currentPrecursorPeptide = new Peptide(currentPrecursorSequence);
+                        currentPrecursorPeptide = Peptide.parsePeptide(currentPrecursorSequence);
                     } catch (IllegalStateException e) {
                         throw new IOException(e);
                     }
@@ -653,7 +653,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
 
 
         Matcher seqMatcher = extractSequence.matcher(sequence);
-        Peptide peptide = new Peptide(seqMatcher.replaceAll(""));
+        Peptide peptide = Peptide.parsePeptide(seqMatcher.replaceAll(""));
 
         Matcher modMatcher = extractModsPattern.matcher(mods);
 
@@ -665,7 +665,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
             Optional<Modification> modificationOpt = ModificationFactory.getModification(modName);
             if (modificationOpt.isPresent()) {
 
-                peptide.addModificationAt(index, modificationOpt.get());
+                peptide.addModification(index, modificationOpt.get());
             } else {
 
                 throw new IllegalStateException("Do not have a modification for \"" + modName + "\"");

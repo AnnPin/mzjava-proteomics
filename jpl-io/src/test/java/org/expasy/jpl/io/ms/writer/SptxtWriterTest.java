@@ -34,7 +34,7 @@ public class SptxtWriterTest {
         metaData.setSpectrumIndex(0);
 
         //Spectrum 0
-        Peptide peptide = new Peptide("AAAAYIYEAVNK");
+        Peptide peptide = Peptide.parsePeptide("AAAAYIYEAVNK");
         PeptideSpectrum spectrum = new PeptideSpectrum(metaData, peptide, prec);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
         spectrum.addSorted(new double[]{396.26 + 0.02, 414.26 - 0.17, 543.3 + -0.02}, new double[]{277.0, 216.0, 248.0});
@@ -47,10 +47,10 @@ public class SptxtWriterTest {
         spectra.add(spectrum);
 
         //Spectrum 1
-        peptide = new Peptide("AFNPVCGTDGVTYDNECLLC");
-        peptide.addModificationAt(5, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModificationAt(16, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModificationAt(19, mockMod("Carbamidomethyl", 57.02146));
+        peptide = Peptide.parsePeptide("AFNPVCGTDGVTYDNECLLC");
+        peptide.addModification(5, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModification(16, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModification(19, mockMod("Carbamidomethyl", 57.02146));
 
         spectrum = new PeptideSpectrum(metaData, peptide, prec);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
@@ -152,7 +152,7 @@ public class SptxtWriterTest {
 
         SpectrumMetaData metaData = new SpectrumMetaData();
         PeakList.Precision precision = PeakList.Precision.DOUBLE;
-        PeptideSpectrum spectrum = new PeptideSpectrum(metaData, new Peptide("PEPTIDE"), precision);
+        PeptideSpectrum spectrum = new PeptideSpectrum(metaData, Peptide.parsePeptide("PEPTIDE"), precision);
         spectrum.setMsLevel(2);
         spectrum.getPrecursor().setValues(562.876, 132, 2, 3);
 
@@ -177,7 +177,7 @@ public class SptxtWriterTest {
         metaData.setSpectrumIndex(0);
 
         //Spectrum 0
-        Peptide peptide = new Peptide("AAAAYIYEAVNK");
+        Peptide peptide = Peptide.parsePeptide("AAAAYIYEAVNK");
         Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, precision);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
 
@@ -191,10 +191,10 @@ public class SptxtWriterTest {
         writer.write(spectrum, spectrum.getMetaData(), peptide);
 
         //Spectrum 1
-        peptide = new Peptide("AFNPVCGTDGVTYDNECLLC");
-        peptide.addModificationAt(5, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModificationAt(16, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModificationAt(19, mockMod("Carbamidomethyl", 57.02146));
+        peptide = Peptide.parsePeptide("AFNPVCGTDGVTYDNECLLC");
+        peptide.addModification(5, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModification(16, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModification(19, mockMod("Carbamidomethyl", 57.02146));
 
         spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, precision);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
@@ -239,7 +239,7 @@ public class SptxtWriterTest {
         LibrarySpectrumMetaData metaData = new LibrarySpectrumMetaData();
 
         //Spectrum 0
-        Peptide peptide = new Peptide("AAAAYIYEAVNK");
+        Peptide peptide = Peptide.parsePeptide("AAAAYIYEAVNK");
         LibrarySpectrum spectrum =
                 new LibrarySpectrum(metaData, peptide, precision);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
@@ -254,10 +254,10 @@ public class SptxtWriterTest {
         writer.write(spectrum);
 
         //Spectrum 1
-        peptide = new Peptide("AFNPVCGTDGVTYDNECLLC");
-        peptide.addModificationAt(5, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModificationAt(16, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModificationAt(19, mockMod("Carbamidomethyl", 57.02146));
+        peptide = Peptide.parsePeptide("AFNPVCGTDGVTYDNECLLC");
+        peptide.addModification(5, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModification(16, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModification(19, mockMod("Carbamidomethyl", 57.02146));
 
         spectrum = new LibrarySpectrum(metaData, peptide, precision);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));

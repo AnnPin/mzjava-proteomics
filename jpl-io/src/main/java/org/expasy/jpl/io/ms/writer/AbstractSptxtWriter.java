@@ -29,8 +29,8 @@ package org.expasy.jpl.io.ms.writer;
 
 import com.google.common.base.Preconditions;
 import org.expasy.jpl.core.mol.MassTable;
+import org.expasy.jpl.core.mol.modif.ModAttachment;
 import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.modif.ModificationList;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.IonType;
 import org.expasy.jpl.core.ms.spectrum.MetaData;
@@ -40,6 +40,8 @@ import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import java.io.IOException;
 import java.io.Writer;
 import java.text.NumberFormat;
+import java.util.EnumSet;
+import java.util.List;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -154,7 +156,7 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
             for (int index : indices) {
 
                 // Monoisotopic context
-                ModificationList modifs = peptide.getModificationsAt(index);
+                List<Modification> modifs = peptide.getModificationsAt(index, EnumSet.allOf(ModAttachment.class));
 
                 for (Modification modification : modifs) {
 
