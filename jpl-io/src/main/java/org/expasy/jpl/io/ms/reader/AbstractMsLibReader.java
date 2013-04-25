@@ -27,16 +27,18 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
+import com.google.common.base.Optional;
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.NumericMass;
+import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
-import org.expasy.jpl.io.ms.MSLib2JPLSeqConverter;
 import org.expasy.jpl.io.ms.MassSpectrumInfos;
 
 import java.io.IOException;
@@ -68,9 +70,9 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
 
     private static final Pattern PAT_LIB_ID =
             Pattern.compile("LibI[Dd]:\\s+(" + RegexConstants.INTEGER + ")");
-
-    private static final MSLib2JPLSeqConverter SEQ_CONVERTER =
-            MSLib2JPLSeqConverter.getInstance();
+                                                                       //index, aa, mod name
+    private static final Pattern extractModsPattern = Pattern.compile("/(\\d+),[A-Z],(\\w+)");
+    private static final Pattern extractSequence = Pattern.compile("[\\[\\(\\{][^\\[^\\(^\\{]+[\\]\\)\\}]");
 
     private static final Pattern MODS_ALL_PATTERN =
             Pattern.compile("(Mods=\\S+)");
@@ -270,7 +272,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
                     if (matcher.find()) {
 
                         // .. with modifs (convert sequence to good format)
-                        currentPrecursorSequence = SEQ_CONVERTER.apply(currentPrecursorSequence + "|" + matcher.group());
+                        currentPrecursorSequence = parsePeptide(currentPrecursorSequence, matcher.group()).toString(); //todo fix hack
                     }
 
                     try {
@@ -645,5 +647,31 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
     public MassSpectrumInfos getExperimentInfos() throws IOException {
 
         return EMPTY_INFOS;
+    }
+
+    public Peptide parsePeptide(String sequence, String mods) {
+
+
+        Matcher seqMatcher = extractSequence.matcher(sequence);
+        Peptide peptide = new Peptide(seqMatcher.replaceAll(""));
+
+        Matcher modMatcher = extractModsPattern.matcher(mods);
+
+        while (modMatcher.find()) {
+
+            int index = Integer.parseInt(modMatcher.group(1));
+            String modName = modMatcher.group(2);
+
+            Optional<Modification> modificationOpt = ModificationFactory.getModification(modName);
+            if (modificationOpt.isPresent()) {
+
+                peptide.addModificationAt(index, modificationOpt.get());
+            } else {
+
+                throw new IllegalStateException("Do not have a modification for \"" + modName + "\"");
+            }
+        }
+
+        return peptide;
     }
 }

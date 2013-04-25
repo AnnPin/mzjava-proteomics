@@ -25,36 +25,45 @@
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-package org.expasy.jpl.io.ms;
+package org.expasy.jpl.io.ms.reader;
 
-import org.expasy.jpl.core.mol.modif.Modification;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
+import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.junit.Assert;
 import org.junit.Test;
+import org.mockito.Mockito;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.io.File;
+import java.io.Reader;
+import java.net.URI;
 
 /**
  * @author ohorlach
  * @version sqrt -1
  */
-public class MSLib2JPLSeqConverterTest {
+public class AbstractMsLibReaderTest {
 
     @Test
-    public void testTransform() throws Exception {
+    public void testParseMods() throws Exception {
 
-        MSLib2JPLSeqConverter converter = new MSLib2JPLSeqConverter();
+        Reader reader = Mockito.mock(Reader.class);
+        URI uri = new File("/here/is/file").toURI();
+        AbstractMsLibReader msReader = new AbstractMsLibReader(reader, uri, PeakList.Precision.DOUBLE, true) {
+            @Override
+            public String getPeakRegExp() {
 
-        String converted = converter.apply("IYQYIQSR|Mods=2/3,Y,Phospho/3,Y,Oxidation");
+                return "";
+            }
 
-        Assert.assertEquals("IYQY(79.98, 15.99)IQSR", converted);
+            @Override
+            public String getPeakNumberToken() {
 
-	    Peptide peptide = new Peptide(converted);
+                return "";
+            }
+        };
 
-        List<Modification> mods = new ArrayList<Modification>();
+        Peptide peptide = msReader.parsePeptide("IYQYIQSR", "Mods=2/3,Y,Phospho/3,Y,Oxidation");
 
-	    peptide.getAllModifications(mods);
-        Assert.assertEquals(2, mods.size());
+        Assert.assertEquals(new Peptide("IYQY(Phospho, Oxidation)IQSR"), peptide);
     }
 }

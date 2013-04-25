@@ -28,9 +28,9 @@
 package org.expasy.jpl.io.ms.ident;
 
 import junit.framework.TestCase;
-import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.ident.SearchResult;
+import org.expasy.jpl.core.ms.ident.ModificationMatch;
+import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberDiscrete;
 import org.junit.Assert;
@@ -61,8 +61,7 @@ public class PepXmlReaderTest extends TestCase {
         PepXmlReader reader = new PepXmlReader();
         reader.parse(fr, callback);
 
-        final Peptide expectedPeptide = new Peptide("ATLEEAEGESGVEDDAATGSSNK");
-        expectedPeptide.addModificationAt(9, ModificationFactory.newModification(79.965971591));
+        final String expectedPeptide = "ATLEEAEGESGVEDDAATGSSNK";
 
         final SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier();
         expectedIdentifier.setSpectrum("chludwig_B1103_063.03375.03375.2");
@@ -72,26 +71,26 @@ public class PepXmlReaderTest extends TestCase {
         expectedIdentifier.setIndex(1);
 
 
-        final SearchResult expectedSearchResult = new SearchResult();
-        expectedSearchResult.setRank(1);
-        expectedSearchResult.setPeptide(expectedPeptide);
-        expectedSearchResult.setNumMatchedIons(33);
-        expectedSearchResult.setTotalNumIons(44);
-        expectedSearchResult.setMassDiff(0.0080);
-        expectedSearchResult.setNumMissedCleavages(0);
-        expectedSearchResult.setRejected(false);
-        expectedSearchResult.addScore("ascore", 0.0);
-        expectedSearchResult.addScore("bscore", 9.7);
-        expectedSearchResult.addScore("nextscore", 72.0);
-        expectedSearchResult.addScore("yscore", 11.1);
-        expectedSearchResult.addScore("cscore", 0.0);
-        expectedSearchResult.addScore("xscore", 0.0);
-        expectedSearchResult.addScore("zscore", 0.0);
-        expectedSearchResult.addScore("hyperscore", 123.4);
-        expectedSearchResult.addScore("expect", 7.4E-12);
+        final PeptideMatch expectedPeptideMatch = new PeptideMatch(expectedPeptide);
+        expectedPeptideMatch.addModificationMatch(9, new ModificationMatch(79.965971591));
+        expectedPeptideMatch.setRank(1);
+        expectedPeptideMatch.setNumMatchedIons(33);
+        expectedPeptideMatch.setTotalNumIons(44);
+        expectedPeptideMatch.setMassDiff(0.0080);
+        expectedPeptideMatch.setNumMissedCleavages(0);
+        expectedPeptideMatch.setRejected(false);
+        expectedPeptideMatch.addScore("ascore", 0.0);
+        expectedPeptideMatch.addScore("bscore", 9.7);
+        expectedPeptideMatch.addScore("nextscore", 72.0);
+        expectedPeptideMatch.addScore("yscore", 11.1);
+        expectedPeptideMatch.addScore("cscore", 0.0);
+        expectedPeptideMatch.addScore("xscore", 0.0);
+        expectedPeptideMatch.addScore("zscore", 0.0);
+        expectedPeptideMatch.addScore("hyperscore", 123.4);
+        expectedPeptideMatch.addScore("expect", 7.4E-12);
 
-        Mockito.verify(callback).peptideProteinRead(expectedPeptide, "YLR196W");
-        Mockito.verify(callback).resultRead(expectedIdentifier, expectedSearchResult);
+//        Mockito.verify(callback).peptideProteinRead(expectedPeptide, "YLR196W");
+        Mockito.verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
     }
 
     public void test2() throws Exception {
@@ -103,7 +102,7 @@ public class PepXmlReaderTest extends TestCase {
         PepXmlReader reader = new PepXmlReader();
         reader.parse(fr, callback);
 
-        Mockito.verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(SearchResult.class));
+        Mockito.verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
     }
 
     public void testPeprmlXml() throws Exception {
@@ -123,10 +122,10 @@ public class PepXmlReaderTest extends TestCase {
     private class MockIdentParserCallback implements IdentParserCallback {
 
         List<SpectrumIdentifier> idList = new ArrayList<SpectrumIdentifier>();
-        List<SearchResult> resultList = new ArrayList<SearchResult>();
+        List<PeptideMatch> resultList = new ArrayList<PeptideMatch>();
 
         @Override
-        public void resultRead(SpectrumIdentifier identifier, SearchResult searchResult) {
+        public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
 
             idList.add(identifier);
             resultList.add(searchResult);

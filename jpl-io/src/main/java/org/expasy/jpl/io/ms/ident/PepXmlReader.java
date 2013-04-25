@@ -30,9 +30,9 @@ package org.expasy.jpl.io.ms.ident;
 import org.expasy.jpl.core.mol.AAMassTable;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.MassTable;
-import org.expasy.jpl.core.mol.modif.ModificationFactory;
-import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.ident.SearchResult;
+import org.expasy.jpl.core.mol.modif.ModAttachment;
+import org.expasy.jpl.core.ms.ident.ModificationMatch;
+import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberInterval;
@@ -103,56 +103,55 @@ public class PepXmlReader {
 
     private void processSearchHit(IdentParserCallback callback, SpectrumIdentifier identifier, SpectrumQuery.SearchResult.SearchHit searchHit) {
 
-        SearchResult searchResult = new SearchResult();
-        searchResult.setRank((int)searchHit.getHitRank());
-        searchResult.setNumMatchedIons(intValue(searchHit.getNumMatchedIons()));
-        searchResult.setTotalNumIons(intValue(searchHit.getTotNumIons()));
-        searchResult.setMassDiff(parseDouble(searchHit.getMassdiff()));
-        searchResult.setNumMissedCleavages(intValue(searchHit.getNumMissedCleavages()));
-        searchResult.setRejected(parseBoolean(searchHit.getIsRejected()));
+        String  peptideSequence = searchHit.getPeptide();
 
-        Peptide peptide = new Peptide(searchHit.getPeptide());
+        PeptideMatch peptideMatch = new PeptideMatch(peptideSequence);
+        peptideMatch.setRank((int) searchHit.getHitRank());
+        peptideMatch.setNumMatchedIons(intValue(searchHit.getNumMatchedIons()));
+        peptideMatch.setTotalNumIons(intValue(searchHit.getTotNumIons()));
+        peptideMatch.setMassDiff(parseDouble(searchHit.getMassdiff()));
+        peptideMatch.setNumMissedCleavages(intValue(searchHit.getNumMissedCleavages()));
+        peptideMatch.setRejected(parseBoolean(searchHit.getIsRejected()));
 
         SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo = searchHit.getModificationInfo();
-        if(modInfo != null) copyModInfo(peptide, modInfo);
+        if(modInfo != null) copyModInfo(peptideMatch, modInfo);
 
         for(NameValueType searchScore : searchHit.getSearchScore()) {
 
             final String name = searchScore.getName();
             final double value = parseDouble(searchScore.getValueAttribute());
-            searchResult.addScore(name, value);
+            peptideMatch.addScore(name, value);
         }
 
-        readAnalysisResult(searchHit, searchResult);
+        readAnalysisResult(searchHit, peptideMatch);
 
-        searchResult.setPeptide(peptide);
-        callback.peptideProteinRead(peptide, searchHit.getProtein());
-        for(SpectrumQuery.SearchResult.SearchHit.AlternativeProtein altProtein : searchHit.getAlternativeProtein()) {
-
-            callback.peptideProteinRead(peptide, altProtein.getProtein());
-        }
-        callback.resultRead(identifier, searchResult);
+//        callback.peptideProteinRead(peptideSequence, searchHit.getProtein()); todo
+//        for(SpectrumQuery.SearchResult.SearchHit.AlternativeProtein altProtein : searchHit.getAlternativeProtein()) {
+//
+//            callback.peptideProteinRead(peptideSequence, altProtein.getProtein());
+//        }
+        callback.resultRead(identifier, peptideMatch);
     }
 
-    private void copyModInfo(Peptide peptide, SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo) {
+    private void copyModInfo(PeptideMatch peptideMatch, SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo) {
 
         for (SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass : modInfo.getModAminoacidMass()) {
 
             int modPosition = modAaMass.getPosition().intValue() - 1;
             double totalMass = modAaMass.getMass();
-            double mass = totalMass - aaMassTable.lookupResidueMass(peptide.getSymbolAt(modPosition));
+            double mass = totalMass - aaMassTable.lookupResidueMass(peptideMatch.getSymbolAt(modPosition));
 
-            peptide.addModificationAt(modPosition, ModificationFactory.newModification(mass));
+            peptideMatch.addModificationMatch(modPosition, new ModificationMatch(mass));
         }
         if(modInfo.getModNtermMass() != null) {
 
             double mass = modInfo.getModNtermMass();
-            peptide.addNTermModification(ModificationFactory.newModification(mass));
+            peptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(mass));
         }
         if(modInfo.getModCtermMass() != null) {
 
             double mass = modInfo.getModCtermMass();
-            peptide.addCTermModification(ModificationFactory.newModification(mass));
+            peptideMatch.addModificationMatch(ModAttachment.C_TERM, new ModificationMatch(mass));
         }
     }
 
@@ -161,7 +160,7 @@ public class PepXmlReader {
         return integer == null ? 0 : integer.intValue();
     }
 
-    private void readAnalysisResult(SpectrumQuery.SearchResult.SearchHit searchHit, SearchResult searchResult) {
+    private void readAnalysisResult(SpectrumQuery.SearchResult.SearchHit searchHit, PeptideMatch searchResult) {
 
         for(SpectrumQuery.SearchResult.SearchHit.AnalysisResult analysisResult : searchHit.getAnalysisResult()) {
 

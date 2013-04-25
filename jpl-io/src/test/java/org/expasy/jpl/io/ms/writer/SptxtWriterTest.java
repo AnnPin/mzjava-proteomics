@@ -1,13 +1,14 @@
 package org.expasy.jpl.io.ms.writer;
 
 import org.expasy.jpl.core.mol.NumericMass;
-import org.expasy.jpl.core.mol.modif.ModificationFactory;
+import org.expasy.jpl.core.mol.modif.Modification;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
+import org.mockito.Mockito;
 
 import java.io.StringWriter;
 import java.io.Writer;
@@ -25,7 +26,7 @@ import java.util.List;
  */
 public class SptxtWriterTest {
 
-    public static List<PeptideSpectrum> setup(PeakList.Precision prec) throws ParseException {
+    public List<PeptideSpectrum> setup(PeakList.Precision prec) throws ParseException {
 
         List<PeptideSpectrum> spectra = new ArrayList<PeptideSpectrum>();
 
@@ -47,9 +48,9 @@ public class SptxtWriterTest {
 
         //Spectrum 1
         peptide = new Peptide("AFNPVCGTDGVTYDNECLLC");
-        peptide.addModificationAt(5, ModificationFactory.valueOf(57.02146));
-        peptide.addModificationAt(16, ModificationFactory.valueOf(57.02146));
-        peptide.addModificationAt(19, ModificationFactory.valueOf(57.02146));
+        peptide.addModificationAt(5, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModificationAt(16, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModificationAt(19, mockMod("Carbamidomethyl", 57.02146));
 
         spectrum = new PeptideSpectrum(metaData, peptide, prec);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
@@ -191,9 +192,9 @@ public class SptxtWriterTest {
 
         //Spectrum 1
         peptide = new Peptide("AFNPVCGTDGVTYDNECLLC");
-        peptide.addModificationAt(5, ModificationFactory.valueOf(57.02146));
-        peptide.addModificationAt(16, ModificationFactory.valueOf(57.02146));
-        peptide.addModificationAt(19, ModificationFactory.valueOf(57.02146));
+        peptide.addModificationAt(5, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModificationAt(16, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModificationAt(19, mockMod("Carbamidomethyl", 57.02146));
 
         spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, precision);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
@@ -254,9 +255,9 @@ public class SptxtWriterTest {
 
         //Spectrum 1
         peptide = new Peptide("AFNPVCGTDGVTYDNECLLC");
-        peptide.addModificationAt(5, ModificationFactory.valueOf(57.02146));
-        peptide.addModificationAt(16, ModificationFactory.valueOf(57.02146));
-        peptide.addModificationAt(19, ModificationFactory.valueOf(57.02146));
+        peptide.addModificationAt(5, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModificationAt(16, mockMod("Carbamidomethyl", 57.02146));
+        peptide.addModificationAt(19, mockMod("Carbamidomethyl", 57.02146));
 
         spectrum = new LibrarySpectrum(metaData, peptide, precision);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
@@ -288,6 +289,15 @@ public class SptxtWriterTest {
                 "256.590\t10000.000\tb5-17^2/0.05\n\n";
 
         Assert.assertEquals(expectedString, sw.toString());
+    }
+
+    private Modification mockMod(String label, double mw) {
+
+        Modification mod = Mockito.mock(Modification.class);
+        Mockito.when(mod.getLabel()).thenReturn(label);
+        Mockito.when(mod.getMolecularWeight()).thenReturn(mw);
+
+        return mod;
     }
 }
 

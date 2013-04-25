@@ -27,10 +27,12 @@
  */
 package org.expasy.jpl.io.ms.ident;
 
-import org.expasy.jpl.core.mol.chem.CompositionMassFactory;
+import org.expasy.jpl.core.mol.chem.AtomicSymbol;
+import org.expasy.jpl.core.mol.chem.Formula;
+import org.expasy.jpl.core.mol.modif.ModAttachment;
 import org.expasy.jpl.core.mol.modif.ModificationFactory;
-import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.ident.SearchResult;
+import org.expasy.jpl.core.ms.ident.ModificationMatch;
+import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
 import org.junit.Assert;
@@ -66,15 +68,14 @@ public class MaxQuantReaderTest {
         expectedIdentifier.setPrecursorNeutralMass(2260.9881);
         expectedIdentifier.setSpectrum("KH63_cow_MFGM_band5.4155.4155.2");
 
-        SearchResult expectedSearchResult = new SearchResult();
-        expectedSearchResult.setRank(0);
-        expectedSearchResult.setPeptide(new Peptide("AAANFFSASCVPCADQSSFPK"));
-        expectedSearchResult.setNumMissedCleavages(0);
-        expectedSearchResult.setTotalNumIons(25);
-        expectedSearchResult.addScore("score", 96.848);
-        expectedSearchResult.addScore("delta-score", 68.299);
+        PeptideMatch expectedPeptideMatch = new PeptideMatch("AAANFFSASCVPCADQSSFPK");
+        expectedPeptideMatch.setRank(0);
+        expectedPeptideMatch.setNumMissedCleavages(0);
+        expectedPeptideMatch.setTotalNumIons(25);
+        expectedPeptideMatch.addScore("score", 96.848);
+        expectedPeptideMatch.addScore("delta-score", 68.299);
 
-        Mockito.verify(callback, times(1)).resultRead(expectedIdentifier, expectedSearchResult);
+        Mockito.verify(callback, times(1)).resultRead(expectedIdentifier, expectedPeptideMatch);
     }
 
     @Test
@@ -86,7 +87,7 @@ public class MaxQuantReaderTest {
 
         maxQuantReader.parse(new File(getClass().getResource("max_quant_2_msms.txt").getFile()), callback);
 
-        Mockito.verify(callback, times(7490)).resultRead(any(SpectrumIdentifier.class), any(SearchResult.class));
+        Mockito.verify(callback, times(7490)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
     }
 
     @Test
@@ -96,12 +97,12 @@ public class MaxQuantReaderTest {
 
         ResultSet results = mock(ResultSet.class);
         Mockito.when(results.getString("Modified sequence")).thenReturn("_(ac)AALTQM(ox)PQFKK_");
-        Peptide actualPeptide = reader.makePeptide(results);
+        PeptideMatch actualMatchBuilder = reader.makePeptide(results);
 
-        Peptide expectedPeptide = new Peptide("AALTQMPQFKK");
-        expectedPeptide.addNTermModification(ModificationFactory.newModification("ac", CompositionMassFactory.getInstance().getComposition("H2C2O")));
-        expectedPeptide.addModificationAt(5, ModificationFactory.newModification("ox", CompositionMassFactory.getInstance().getComposition("O")));
+        PeptideMatch expectedPeptideMatch = new PeptideMatch("AALTQMPQFKK");
+        expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(ModificationFactory.newModification("ac", new Formula(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O))));
+        expectedPeptideMatch.addModificationMatch(5, new ModificationMatch(ModificationFactory.newModification("ox", new Formula(AtomicSymbol.O))));
 
-        Assert.assertEquals(expectedPeptide, actualPeptide);
+        Assert.assertEquals(expectedPeptideMatch, actualMatchBuilder);
     }
 }

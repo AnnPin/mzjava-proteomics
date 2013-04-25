@@ -2,8 +2,7 @@ package org.expasy.jpl.io.ms.ident;
 
 
 import org.apache.commons.io.FilenameUtils;
-import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.ident.SearchResult;
+import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 
 import java.io.File;
@@ -45,15 +44,14 @@ public abstract class AbstractPsmCsvReader {
 
             while (results.next()) {
 
-                Peptide peptide = makePeptide(results);
 
-                SearchResult searchResult = makeSearchResults(results);
-                searchResult.setPeptide(peptide);
+                PeptideMatch searchResult = makePeptide(results);
+                setValues(searchResult, results);
 
-                for (String accessionNumber : getAccessionNumbers(results)) {
-
-                    callback.peptideProteinRead(peptide, accessionNumber);
-                }
+//                for (String accessionNumber : getAccessionNumbers(results)) {
+//
+//                    callback.peptideProteinRead(peptide, accessionNumber);
+//                }
 
                 callback.resultRead(getSpectrumId(results), searchResult);
             }
@@ -73,6 +71,6 @@ public abstract class AbstractPsmCsvReader {
 
     protected abstract SpectrumIdentifier getSpectrumId(ResultSet results) throws SQLException;
     protected abstract Collection<String> getAccessionNumbers(ResultSet results) throws SQLException;
-    protected abstract Peptide makePeptide(ResultSet results) throws SQLException;
-    protected abstract SearchResult makeSearchResults(ResultSet results) throws SQLException;
+    protected abstract PeptideMatch makePeptide(ResultSet results) throws SQLException;
+    protected abstract void setValues(PeptideMatch peptideMatch, ResultSet results) throws SQLException;
 }

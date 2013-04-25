@@ -28,21 +28,23 @@
 package org.expasy.jpl.io.ms.ident;
 
 import com.google.common.base.Preconditions;
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.ListMultimap;
 import com.google.common.collect.Lists;
 import org.expasy.jpl.core.mol.AminoAcid;
-import org.expasy.jpl.core.mol.chem.CompositionMassFactory;
+import org.expasy.jpl.core.mol.chem.AtomicSymbol;
+import org.expasy.jpl.core.mol.chem.Formula;
+import org.expasy.jpl.core.mol.modif.ModAttachment;
 import org.expasy.jpl.core.mol.modif.Modification;
 import org.expasy.jpl.core.mol.modif.ModificationFactory;
-import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.ident.SearchResult;
+import org.expasy.jpl.core.ms.ident.ModificationMatch;
+import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -58,9 +60,9 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
 
     public MaxQuantReader() {
 
-        addModification("de", ModificationFactory.newModification("de", CompositionMassFactory.getInstance().getComposition("H-1N-1O")));
-        addModification("ox", ModificationFactory.newModification("ox", CompositionMassFactory.getInstance().getComposition("O")));
-        addModification("ac", ModificationFactory.newModification("ac", CompositionMassFactory.getInstance().getComposition("H2C2O")));
+        addModification("de", ModificationFactory.newModification("de", new Formula(AtomicSymbol.H, -1).add(AtomicSymbol.N, -1).add(AtomicSymbol.O)));
+        addModification("ox", ModificationFactory.newModification("ox", new Formula(AtomicSymbol.O)));
+        addModification("ac", ModificationFactory.newModification("ac", new Formula(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O)));
     }
 
     public void addModification(String symbol, Modification modification) {
@@ -71,12 +73,14 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
     }
 
     @Override
-    public Peptide makePeptide(ResultSet results) throws SQLException {
-
-        Peptide peptide = new Peptide();
+    public PeptideMatch makePeptide(ResultSet results) throws SQLException {
 
         Matcher matcher = aaPattern.matcher(results.getString("Modified sequence"));
 
+        List<AminoAcid> sequence = new ArrayList<AminoAcid>();
+        ListMultimap<Object, ModificationMatch> modMatchMap = ArrayListMultimap.create();
+
+        int size = 0;
         while (matcher.find()) {
 
             String modAA = matcher.group(1);
@@ -87,19 +91,36 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
 
                 if("_".equals(modAA)) {
 
-                    peptide.addNTermModification(modificationMap.get(mod));
+                    modMatchMap.put(size == 0 ? ModAttachment.N_TERM : ModAttachment.C_TERM,
+                            new ModificationMatch(modificationMap.get(mod)));
                 } else {
 
-                    peptide.addAminoAcid(AminoAcid.valueOf(modAA));
-                    peptide.addModificationAt(peptide.size() - 1, modificationMap.get(mod));
+                    sequence.add(AminoAcid.valueOf(modAA));
+                    modMatchMap.put(size, new ModificationMatch(modificationMap.get(mod)));
+                    size += 1;
                 }
             } else {
 
-                peptide.addAminoAcid(AminoAcid.valueOf(unModAA));
+                sequence.add(AminoAcid.valueOf(unModAA));
+                size += 1;
             }
         }
 
-        return peptide;
+        PeptideMatch peptideMatch = new PeptideMatch(sequence);
+        for(Object key : modMatchMap.keySet()) {
+
+            for(ModificationMatch modMatch : modMatchMap.get(key)) {
+
+                if (key instanceof Integer) {
+
+                    peptideMatch.addModificationMatch((Integer)key, modMatch);
+                } else if(key instanceof ModAttachment){
+
+                    peptideMatch.addModificationMatch((ModAttachment)key, modMatch);
+                }
+            }
+        }
+        return peptideMatch;
     }
 
     @Override
@@ -128,17 +149,14 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
     }
 
     @Override
-    protected SearchResult makeSearchResults(ResultSet results) throws SQLException {
+    protected void setValues(PeptideMatch peptideMatch, ResultSet results) throws SQLException {
 
-        SearchResult searchResult = new SearchResult();
-        searchResult.setRank(0);
+        peptideMatch.setRank(0);
 
-//                searchResult.setMassDiff(results.getDouble("Mass Error [ppm]"));
-        searchResult.setNumMissedCleavages(results.getInt("Missed cleavages"));
-        searchResult.setTotalNumIons(results.getInt("Number of Matches"));
-        searchResult.addScore("score", results.getDouble("Score"));
-        searchResult.addScore("delta-score", results.getDouble("Delta score"));
-
-        return searchResult;
+//        peptideMatch.setMassDiff(results.getDouble("Mass Error [ppm]"));
+        peptideMatch.setNumMissedCleavages(results.getInt("Missed cleavages"));
+        peptideMatch.setTotalNumIons(results.getInt("Number of Matches"));
+        peptideMatch.addScore("score", results.getDouble("Score"));
+        peptideMatch.addScore("delta-score", results.getDouble("Delta score"));
     }
 }

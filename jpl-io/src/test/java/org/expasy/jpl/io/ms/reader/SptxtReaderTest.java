@@ -33,7 +33,6 @@ import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotationComparator;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
-import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -117,8 +116,8 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
                 "LibID: 0\n" +
                 "MW: 1660.88\n" +
                 "PrecursorMZ: 830.44\n" +
-                "FullName: H_QTVLPGA({42.00})V({42.00})SLTFGGTK_HO/2\n" +
-                "Comment: Mz_exact=830.4406798827 Mz_diff=0.0000000000 Parent=830.4406798827 PrecursorIntensity=1.0000000000 TotalIonCurrent=11214.7190228701 Mods=2/6,A,42.0/7,V,42.0\n" +
+                "FullName: H_QTVLPGA(Acetyl)V(Acetyl)SLTFGGTK_HO/2\n" +
+                "Comment: Mz_exact=830.4406798827 Mz_diff=0.0000000000 Parent=830.4406798827 PrecursorIntensity=1.0000000000 TotalIonCurrent=11214.7190228701 Mods=2/6,A,Acetyl/7,V,Acetyl\n" +
                 "NumPeaks: 7\n" +
                 "200.24\t184.8787170549\t?\n" +
                 "228.03\t117.7986311401\t?\n" +
@@ -150,7 +149,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 		//Spectrum 0
 		LibrarySpectrum spectrum = reader.next();
 
-		spectrum.sortAnnotations(FragmentAnnotationComparator.newInstance());
+		spectrum.sortAnnotations(FragmentAnnotationComparator.<LibraryPeakAnnotation>newInstance());
 
 		checkPeaksSpectrum0(spectrum, 0.000001);
 	}

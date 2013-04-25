@@ -27,9 +27,9 @@
  */
 package org.expasy.jpl.io.ms.ident.mzidentml;
 
-import org.expasy.jpl.core.mol.modif.ModificationFactory;
+import org.expasy.jpl.core.mol.modif.ModAttachment;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.ident.SearchResult;
+import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
 import org.expasy.jpl.io.ms.ident.IdentParserCallback;
@@ -54,17 +54,17 @@ import static org.mockito.Mockito.mock;
  */
 public class MzIdentMlReaderTest {
 
-    private Map<SpectrumIdentifier, List<SearchResult>> searchResultMap = new HashMap<SpectrumIdentifier, List<SearchResult>>();
+    private Map<SpectrumIdentifier, List<PeptideMatch>> searchResultMap = new HashMap<SpectrumIdentifier, List<PeptideMatch>>();
 
     IdentParserCallback insertIdResultCB = new IdentParserCallback() {
         @Override
-        public void resultRead(SpectrumIdentifier identifier, SearchResult searchResult) {
+        public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
 
-            List<SearchResult> results;
+            List<PeptideMatch> results;
             if (searchResultMap.containsKey(identifier)) {
                 results = searchResultMap.get(identifier);
             } else  {
-                results = new ArrayList<SearchResult>();
+                results = new ArrayList<PeptideMatch>();
                 searchResultMap.put(identifier,results);
             }
 
@@ -163,16 +163,15 @@ public class MzIdentMlReaderTest {
         List<PeptideType> peptides = sequenceCollection.getPeptide();
         peptides.add(peptideType);
 
-        Peptide peptide = reader.getPeptide("peptide_3_5", sequenceCollection).get();
 
-        Assert.assertEquals(2, peptide.getModifiedResidueCount());
-        Assert.assertEquals(1, peptide.getNTermModList().size());
-        Assert.assertEquals(1, peptide.getCTermModList().size());
-        Assert.assertArrayEquals(new int[]{0, 7}, peptide.getModificationIndexes());
-        Assert.assertEquals(ModificationFactory.newModification(42.0), peptide.getNTermModList().get(0));
-        Assert.assertEquals(ModificationFactory.newModification(50.0), peptide.getModificationsAt(0).get(0));
-        Assert.assertEquals(ModificationFactory.newModification(80.0), peptide.getModificationsAt(7).get(0));
-        Assert.assertEquals(ModificationFactory.newModification(12.0), peptide.getCTermModList().get(0));
+        PeptideMatch peptideMatch = reader.readPeptide("peptide_3_5", sequenceCollection);
+
+
+        Assert.assertEquals(4, peptideMatch.getModificationCount());
+        Assert.assertEquals(42.0, peptideMatch.getModifications(EnumSet.of(ModAttachment.N_TERM)).get(0).getMassShift(), 0.00001);
+        Assert.assertEquals(50.0, peptideMatch.getModificationsAt(0, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00001);
+        Assert.assertEquals(80.0, peptideMatch.getModificationsAt(7, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00001);
+        Assert.assertEquals(12.0, peptideMatch.getModifications(EnumSet.of(ModAttachment.C_TERM)).get(0).getMassShift(), 0.00001);
     }
 
     @Test
@@ -191,11 +190,13 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(3, sp1.getAssumedCharge());
         Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass(), 0.0001);
 
-        List<SearchResult> results = searchResultMap.get(sp1);
+        List<PeptideMatch> results = searchResultMap.get(sp1);
         Assert.assertEquals(6, results.size());
-        SearchResult result = results.get(0);
+        PeptideMatch result = results.get(0);
         Assert.assertEquals(1, result.getRank());
-        Assert.assertEquals("IKS(79.966330398)STSVQSSATPPSNTSSNPDIK", result.getPeptide().toString());
+        Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
+        Assert.assertEquals(1, result.getModificationCount());
+        Assert.assertEquals(79.966331, result.getModificationsAt(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
         Assert.assertEquals(3.66372467650576e-5, result.getScore("OMSSA:evalue"), 1.0e-10);
         Assert.assertEquals(2.33283965393554e-9, result.getScore("OMSSA:pvalue"), 1.0e-15);
 
@@ -218,11 +219,13 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(2512.1758646769, sp1.getPrecursorNeutralMass(), 0.0000001);
 
 
-        List<SearchResult> results = searchResultMap.get(sp1);
+        List<PeptideMatch> results = searchResultMap.get(sp1);
         Assert.assertEquals(results.size(),2);
-        SearchResult result = results.get(0);
+        PeptideMatch result = results.get(0);
         Assert.assertEquals(result.getRank(),1);
-        Assert.assertEquals("IKS(79.966330398)STSVQSSATPPSNTSSNPDIK", result.getPeptide().toString());
+        Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
+        Assert.assertEquals(1, result.getModificationCount());
+        Assert.assertEquals(79.966, result.getModificationsAt(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
         Assert.assertEquals(0.024, result.getScore("X\\!Tandem:expect"), 0.0001);
         Assert.assertEquals(91.3, result.getScore("X\\!Tandem:hyperscore"), 0.00001);
     }
@@ -243,11 +246,13 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(3, sp1.getAssumedCharge());
         Assert.assertEquals(2512.1758645479936, sp1.getPrecursorNeutralMass(), 0.000000000001);
 
-        List<SearchResult> results = searchResultMap.get(sp1);
+        List<PeptideMatch> results = searchResultMap.get(sp1);
         Assert.assertEquals(2, results.size());
-        SearchResult result = results.get(0);
+        PeptideMatch result = results.get(0);
         Assert.assertEquals(1, result.getRank());
-        Assert.assertEquals("IKSS(79.966330398)TSVQSSATPPSNTSSNPDIK", result.getPeptide().toString());
+        Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
+        Assert.assertEquals(1, result.getModificationCount());
+        Assert.assertEquals(79.96633092500001, result.getModificationsAt(3, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
         Assert.assertEquals((double) 53, result.getScore("MS-GF:RawScore"), 0.0001);
         Assert.assertEquals((double) 93, result.getScore("MS-GF:DeNovoScore"), 0.00001);
         Assert.assertEquals(1.2524725E-11, result.getScore("MS-GF:SpecEValue"), 1.0e-15);
@@ -256,21 +261,20 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(0.0, result.getScore("MS-GF:PepQValue"), 0.00001);
     }
 
-    private SearchResult newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue) {
+    private PeptideMatch newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue) {
 
-        SearchResult searchResult = new SearchResult();
-        searchResult.setRank(rank);
-        searchResult.setPeptide(new Peptide(seq));
-        searchResult.setMassDiff(massDiff);
-        searchResult.addScore("expectation_value", expectationValue);
-        searchResult.addScore("ionscore", ionscore);
+        PeptideMatch matchBuilder = new PeptideMatch(seq);
+        matchBuilder.setRank(rank);
+        matchBuilder.setMassDiff(massDiff);
+        matchBuilder.addScore("expectation_value", expectationValue);
+        matchBuilder.addScore("ionscore", ionscore);
 
-        return searchResult;
+        return matchBuilder;
     }
 
-    private SearchResult newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue, double mdScore) {
+    private PeptideMatch newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue, double mdScore) {
 
-        SearchResult searchResult = newSearchResult(rank, seq, massDiff, ionscore, expectationValue);
+        PeptideMatch searchResult = newSearchResult(rank, seq, massDiff, ionscore, expectationValue);
         searchResult.addScore("mdscore", mdScore);
 
         return searchResult;

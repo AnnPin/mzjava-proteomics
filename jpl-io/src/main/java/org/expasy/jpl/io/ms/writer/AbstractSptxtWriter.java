@@ -29,13 +29,13 @@ package org.expasy.jpl.io.ms.writer;
 
 import com.google.common.base.Preconditions;
 import org.expasy.jpl.core.mol.MassTable;
+import org.expasy.jpl.core.mol.modif.Modification;
 import org.expasy.jpl.core.mol.modif.ModificationList;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.IonType;
 import org.expasy.jpl.core.ms.spectrum.MetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
-import org.expasy.jpl.io.ms.MSLib2JPLSeqConverter;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -48,8 +48,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * @version sqrt -1
  */
 public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends MetaData> {
-
-    private static final MSLib2JPLSeqConverter CONVERTER = MSLib2JPLSeqConverter.getInstance();
 
     private final Writer writer;
     private NumberFormat mzFormat;
@@ -155,18 +153,19 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
             // Mods=2/4,C,Carbamidomethyl/6,C,Carbamidomethyl
             for (int index : indices) {
 
-                writer.write("/");
-                writer.write(Integer.toString(index));
-                writer.write(",");
-                writer.write(peptide.getSymbolAt(index).toString());
-                writer.write(",");
-
                 // Monoisotopic context
                 ModificationList modifs = peptide.getModificationsAt(index);
 
-                double modifMw = modifs.getMolecularWeight();
+                for (Modification modification : modifs) {
 
-                writer.write(CONVERTER.getModifName(peptide, modifMw));
+                    writer.write("/");
+                    writer.write(Integer.toString(index));
+                    writer.write(",");
+                    writer.write(peptide.getSymbolAt(index).toString());
+                    writer.write(",");
+
+                    writer.write(modification.getLabel());
+                }
             }
         } else {
             writer.write("0");

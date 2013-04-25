@@ -29,11 +29,11 @@ package org.expasy.jpl.io.ms.ident.mzidentml;
 
 import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.MassTable;
+import org.expasy.jpl.core.mol.modif.ModAttachment;
 import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.mol.polymer.modif.unimod.UnimodManager;
-import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.ident.SearchResult;
+import org.expasy.jpl.core.ms.ident.ModificationMatch;
+import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
@@ -124,25 +124,21 @@ public class MzIdentMlReader {
                         identifier.setAssumedCharge(idItem.getChargeState());
                         identifier.setPrecursorNeutralMass(MassTable.calculateMw(idItem.getExperimentalMassToCharge(), idItem.getChargeState()));
 
-                        SearchResult searchResult = new SearchResult();
+                        PeptideMatch peptideMatch = readPeptide(idItem.getPeptideRef(), doc.getSequenceCollection());
 
                         for (String cv : cvScoreMap.keySet()) {
                             if(idItemCVParamMap.containsKey(cv)) {
-                                searchResult.addScore(cvScoreMap.get(cv), idItemCVParamMap.getDouble(cv, Double.NaN));
+                                peptideMatch.addScore(cvScoreMap.get(cv), idItemCVParamMap.getDouble(cv, Double.NaN));
                             }
                         }
-                        searchResult.setRank(idItem.getRank());
-//                        searchResult.setNumMatchedIons();
-                        Optional<Peptide> peptideOptional = getPeptide(idItem.getPeptideRef(), doc.getSequenceCollection());
-                        if (peptideOptional.isPresent()) {
-                            searchResult.setPeptide(peptideOptional.get());
-                        }
-                        searchResult.setMassDiff(idItem.getExperimentalMassToCharge() - idItem.getCalculatedMassToCharge());
-//                        searchResult.setNumMissedCleavages();
-                        searchResult.setRejected(false);
-//                        searchResult.setTotalNumIons();
+                        peptideMatch.setRank(idItem.getRank());
+//                        peptideMatch.setNumMatchedIons();
+                        peptideMatch.setMassDiff(idItem.getExperimentalMassToCharge() - idItem.getCalculatedMassToCharge());
+//                        peptideMatch.setNumMissedCleavages();
+                        peptideMatch.setRejected(false);
+//                        peptideMatch.setTotalNumIons();
 
-                        callback.resultRead(identifier, searchResult);
+                        callback.resultRead(identifier, peptideMatch);
                     }
                 }
             }
@@ -152,7 +148,7 @@ public class MzIdentMlReader {
         }
     }
 
-    protected Optional<Peptide> getPeptide(String peptideRef, SequenceCollectionType sequenceCollection) {
+    protected PeptideMatch readPeptide(String peptideRef, SequenceCollectionType sequenceCollection) {
 
         if (peptideRefMap == null) {
             peptideRefMap = new HashMap<String, PeptideType>();
@@ -163,40 +159,42 @@ public class MzIdentMlReader {
             }
         }
 
+
         if (peptideRefMap.containsKey(peptideRef)) {
 
             PeptideType peptideType = peptideRefMap.get(peptideRef);
-            Peptide peptide = new Peptide(peptideType.getPeptideSequence());
+            PeptideMatch peptideMatch = new PeptideMatch(peptideType.getPeptideSequence());
+
             for(ModificationType modType : peptideType.getModification()) {
 
                 Double deltaMass = modType.getMonoisotopicMassDelta();
                 List<CVParamType> modTypes = modType.getCvParam();
-                Modification mod;
-                if (modTypes.isEmpty()) {
-                    mod = ModificationFactory.newModification(deltaMass);
-                } else {
-                    String name = modTypes.get(0).getName();
-                    deltaMass = UnimodManager.getInstance().getModif(name).getMolecularWeight();
-                    mod = ModificationFactory.newModification(name,deltaMass);
-                }
 
                 int index = modType.getLocation() - 1;
-                if (index >= 0 && index < peptide.size()) {
+                ModificationMatch modificationMatch = new ModificationMatch(deltaMass);
 
-                    peptide.addModificationAt(index, mod);
-                } else if(index < 0){
+                if (!modTypes.isEmpty()) {
 
-                    peptide.addNTermModification(mod);
+                    Optional<Modification> modOpt = UnimodManager.getInstance().getModif(modTypes.get(0).getName());
+                    if(modOpt.isPresent()) modificationMatch.addModification(modOpt.get());
+                }
+
+                if (index < 0) {
+
+                    peptideMatch.addModificationMatch(ModAttachment.N_TERM, modificationMatch);
+                } else if(index == peptideType.getPeptideSequence().length()) {
+
+                    peptideMatch.addModificationMatch(ModAttachment.C_TERM, modificationMatch);
                 } else {
 
-                    peptide.addCTermModification(mod);
+                    peptideMatch.addModificationMatch(index, modificationMatch);
                 }
             }
 
-            return Optional.of(peptide);
+            return peptideMatch;
         } else {
 
-            return Optional.absent();
+            throw new IllegalStateException("Do not have peptide " + peptideRef);
         }
     }
 
