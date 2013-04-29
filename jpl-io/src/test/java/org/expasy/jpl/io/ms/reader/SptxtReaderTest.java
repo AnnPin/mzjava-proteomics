@@ -79,31 +79,6 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
         return new LibraryPeakAnnotation(ionType, charge, residueNumber, isotopeCount, massShift);
     }
 
-	/*@Test
-	public void testDeduceNumOfIsotopeAlgo() throws Exception {
-
-		// AAAAYIYEAVNK/1
-		Peptide peptide = new Peptide("IYEAVNK");
-
-		// 792.3000 316.0 y7 - 44 / -0.16, y7 - 45 / 0.87 15 / 15 1.1
-		double obsMz = 792.3;
-		double exactMz = peptide.calculateMz(IonType.y, 1) - 44;
-		// obsMz=792.3, exactMz=792.4512445687, mzdiff=-0.15124456870000813
-		System.out.println("obsMz="+obsMz+ ", exactMz=" + exactMz + ", mzdiff="+(obsMz - exactMz));
-
-		// 793.3000 532.0 y7 - 44 i / 0.00 15 / 15 1.6
-		obsMz = 793.3;
-		exactMz = peptide.calculateMzWithC13(IonType.y, 1, 1) - 44;
-		// obsMz=793.3, exactMz=793.4545994066999, mzdiff=-0.1545994066999583
-		System.out.println("obsMz=" + obsMz + ", exactMz=" + exactMz + ", mzdiff=" + (obsMz - exactMz));
-
-		// 794.5000 261.0 y7 - 44 i / 0.20 12 / 15 0.8
-		obsMz = 794.5;
-		exactMz = peptide.calculateMzWithC13(IonType.y, 2, 1) - 44;
-		// obsMz=794.5, exactMz=794.4579542447, mzdiff=0.0420457553000233
-		System.out.println("obsMz=" + obsMz + ", exactMz=" + exactMz + ", mzdiff=" + (obsMz - exactMz));
-	}*/
-
     /**
      * Tests that sptxt files with more than one peak with the same m/z can be read
      *
@@ -118,6 +93,35 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
                 "PrecursorMZ: 830.44\n" +
                 "FullName: H_QTVLPGA(Acetyl)V(Acetyl)SLTFGGTK_HO/2\n" +
                 "Comment: Mz_exact=830.4406798827 Mz_diff=0.0000000000 Parent=830.4406798827 PrecursorIntensity=1.0000000000 TotalIonCurrent=11214.7190228701 Mods=2/6,A,Acetyl/7,V,Acetyl\n" +
+                "NumPeaks: 7\n" +
+                "200.24\t184.8787170549\t?\n" +
+                "228.03\t117.7986311401\t?\n" +
+                "239.05\t55.916716442\t?\n" +
+                "239.05\t128.4803916584\t?\n" +
+                "245.03\t66.5542929067\t?\n" +
+                "247.32\t76.9717943561\t?\n" +
+                "248.11\t1062.9090318199\ty2/-0.05");
+
+        SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        Assert.assertEquals(true, reader.hasNext());
+
+        LibrarySpectrum spectrum = reader.next();
+        Assert.assertEquals(6, spectrum.size());
+        Assert.assertArrayEquals(new int[]{5}, spectrum.getAnnotationIndexes());
+
+        Assert.assertEquals(false, reader.hasNext());
+    }
+
+    @Test
+    public void testModificationsRead() throws Exception {
+
+        StringReader stringReader = new StringReader("Name: QTVLPGAVSLTFGGTK/2\n" +
+                "LibID: 0\n" +
+                "MW: 1660.88\n" +
+                "PrecursorMZ: 830.44\n" +
+                "FullName: H_QTVLPGA(Deamidation)V(Acetyl)SLTFGGTK_HO/2\n" +
+                "Comment: Mz_exact=830.4406798827 Mz_diff=0.0000000000 Parent=830.4406798827 PrecursorIntensity=1.0000000000 TotalIonCurrent=11214.7190228701 Mods=2/6,A,Deamidation/7,V,Acetyl\n" +
                 "NumPeaks: 7\n" +
                 "200.24\t184.8787170549\t?\n" +
                 "228.03\t117.7986311401\t?\n" +

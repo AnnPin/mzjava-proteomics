@@ -36,7 +36,6 @@ import org.expasy.jpl.core.mol.chem.AtomicSymbol;
 import org.expasy.jpl.core.mol.chem.Formula;
 import org.expasy.jpl.core.mol.modif.ModAttachment;
 import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.modif.ModificationFactory;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -60,9 +59,9 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
 
     public MaxQuantReader() {
 
-        addModification("de", ModificationFactory.newModification("de", new Formula(AtomicSymbol.H, -1).add(AtomicSymbol.N, -1).add(AtomicSymbol.O)));
-        addModification("ox", ModificationFactory.newModification("ox", new Formula(AtomicSymbol.O)));
-        addModification("ac", ModificationFactory.newModification("ac", new Formula(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O)));
+        addModification("de", new Modification("de", new Formula(AtomicSymbol.H, -1).add(AtomicSymbol.N, -1).add(AtomicSymbol.O), 0));
+        addModification("ox", new Modification("ox", new Formula(AtomicSymbol.O), 0));
+        addModification("ac", new Modification("ac", new Formula(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O), 0));
     }
 
     public void addModification(String symbol, Modification modification) {

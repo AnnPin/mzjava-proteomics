@@ -27,7 +27,7 @@
  */
 package org.expasy.jpl.io.ms.ident.mzidentml;
 
-import com.google.common.base.Optional;
+import com.google.common.base.Function;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.modif.ModAttachment;
 import org.expasy.jpl.core.mol.modif.Modification;
@@ -67,7 +67,10 @@ public class MzIdentMlReader {
     private Pattern patternInteger = Pattern.compile("(\\d+)");
     private HashMap<String, PeptideType> peptideRefMap = null;
 
+    private final Function<String, Modification> modConverterFunction;
+
     public MzIdentMlReader() {
+
         addScoreCv("MS:1001330", "X\\!Tandem:expect");
         addScoreCv("MS:1001331", "X\\!Tandem:hyperscore");
         addScoreCv("MS:1001328", "OMSSA:evalue");
@@ -81,6 +84,14 @@ public class MzIdentMlReader {
         addScoreCv("MS:1001171", "ionscore");
         addScoreCv("MS:1001172", "expectation_value");
         addScoreCv("MS:1002012", "mdscore");
+
+        modConverterFunction = new Function<String, Modification>() {
+            @Override
+            public Modification apply(String input) {
+
+                return UnimodManager.getModification(input).orNull();
+            }
+        };
     }
 
     public void addScoreCv(String cv, String scoreName) {
@@ -175,8 +186,9 @@ public class MzIdentMlReader {
 
                 if (!modTypes.isEmpty()) {
 
-                    Optional<Modification> modOpt = UnimodManager.getInstance().getModif(modTypes.get(0).getName());
-                    if(modOpt.isPresent()) modificationMatch.addModification(modOpt.get());
+                    Modification mod = modConverterFunction.apply(modTypes.get(0).getName());
+                    if(mod != null) modificationMatch.addModification(mod);
+                    else throw new IllegalStateException("Cannot find a modification for " + mod);
                 }
 
                 if (index < 0) {

@@ -30,7 +30,7 @@ package org.expasy.jpl.io.ms.ident;
 import org.expasy.jpl.core.mol.chem.AtomicSymbol;
 import org.expasy.jpl.core.mol.chem.Formula;
 import org.expasy.jpl.core.mol.modif.ModAttachment;
-import org.expasy.jpl.core.mol.modif.ModificationFactory;
+import org.expasy.jpl.core.mol.modif.Modification;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -100,8 +100,8 @@ public class MaxQuantReaderTest {
         PeptideMatch actualMatchBuilder = reader.makePeptide(results);
 
         PeptideMatch expectedPeptideMatch = new PeptideMatch("AALTQMPQFKK");
-        expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(ModificationFactory.newModification("ac", new Formula(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O))));
-        expectedPeptideMatch.addModificationMatch(5, new ModificationMatch(ModificationFactory.newModification("ox", new Formula(AtomicSymbol.O))));
+        expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(new Modification("ac", new Formula(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O), 0)));
+        expectedPeptideMatch.addModificationMatch(5, new ModificationMatch(new Modification("ox", new Formula(AtomicSymbol.O), 0)));
 
         Assert.assertEquals(expectedPeptideMatch, actualMatchBuilder);
     }
