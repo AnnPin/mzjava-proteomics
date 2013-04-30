@@ -34,7 +34,6 @@ import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.polymer.modif.unimod.UnimodManager;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
@@ -45,7 +44,10 @@ import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
 import java.text.ParseException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -68,7 +70,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
     private static final Pattern PAT_LIB_ID =
             Pattern.compile("LibI[Dd]:\\s+(" + RegexConstants.INTEGER + ")");
                                                                        //index, aa, mod name
-    private static final Pattern extractModsPattern = Pattern.compile("/(\\d+),[A-Z],(\\w+)");
+    private static final Pattern extractModsPattern = Pattern.compile("/(\\d+),[A-Z],([^/]+)");
     private static final Pattern extractSequence = Pattern.compile("[\\[\\(\\{][^\\[^\\(^\\{]+[\\]\\)\\}]");
 
     private static final Pattern MODS_ALL_PATTERN =
@@ -103,7 +105,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
     private double lastMz;
     private List<LibraryPeakAnnotation> lastAnnots;
 
-    private final Function<String, Modification> modConverterFunction = new DefaultStringToModificationFunction();
+    private final Function<String, Modification> modConverterFunction;
 
     static {
         ENTRY_DELIMITOR =
@@ -118,13 +120,14 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
         COMMENT_PATTERN = Pattern.compile("^Comment:\\s*(.+)");
     }
 
-    public AbstractMsLibReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean fetchAnnotations) throws IOException {
+    public AbstractMsLibReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean readAnnotations, Function<String, Modification> modConverterFunction) throws IOException {
 
         super(reader, spectraSource, precision);
 
         this.precision = precision;
+        this.modConverterFunction = modConverterFunction;
 
-        if (fetchAnnotations) {
+        if (readAnnotations) {
 
             peakPattern = Pattern.compile(getPeakRegExp());
         }
@@ -667,37 +670,10 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
                 peptide.addModification(index, modification);
             } else {
 
-                throw new IllegalStateException("Do not have a modification for \"" + modName + "\"");
+                throw new IllegalStateException("Do not have a modification for \"" + modName + "\" from mods string " + mods + " on " + sequence);
             }
         }
 
         return peptide;
-    }
-
-    private static class DefaultStringToModificationFunction implements Function<String, Modification> {
-
-        private final Map<String, String> spTxtToPsiMsName = new HashMap<String, String>();
-
-        private DefaultStringToModificationFunction() {
-
-            spTxtToPsiMsName.put("ICAT_light", "ICAT-C");
-            spTxtToPsiMsName.put("ICAT_heavy", "ICAT-C:13C(9)");
-            spTxtToPsiMsName.put("AB_old_ICATd0", "ICAT-D");
-            spTxtToPsiMsName.put("AB_old_ICATd8", "ICAT-D:2H(8)");
-            spTxtToPsiMsName.put("Deamidation", "Deamidated");
-            spTxtToPsiMsName.put("Pyro-cmC", "Pyro-carbamidomethyl");
-            spTxtToPsiMsName.put("Pyro-glu", "Gln->pyro-Glu ");
-            spTxtToPsiMsName.put("Pyro_glu", "Glu->pyro-Glu");
-            spTxtToPsiMsName.put("Amide", "Amidated");
-        }
-
-        @Override
-        public Modification apply(String input) {
-
-            if(spTxtToPsiMsName.containsKey(input))
-                input = spTxtToPsiMsName.get(input);
-
-            return UnimodManager.getModification(input).orNull();
-        }
     }
 }

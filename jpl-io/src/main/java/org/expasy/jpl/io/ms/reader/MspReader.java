@@ -27,6 +27,7 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
+import org.expasy.jpl.core.mol.modif.unimod.UnimodModConverterFunction;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 
 import java.io.File;
@@ -69,7 +70,7 @@ public final class MspReader extends AbstractMsLibReader {
 
     public MspReader(Reader reader, URI spectrumSource, PeakList.Precision precision, boolean fetchAnnotations) throws IOException {
 
-        super(reader, spectrumSource, precision, fetchAnnotations);
+        super(reader, spectrumSource, precision, fetchAnnotations, new UnimodModConverterFunction());
     }
 
     @Override

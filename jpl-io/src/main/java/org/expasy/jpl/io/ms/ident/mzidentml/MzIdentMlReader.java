@@ -31,7 +31,7 @@ import com.google.common.base.Function;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.modif.ModAttachment;
 import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.polymer.modif.unimod.UnimodManager;
+import org.expasy.jpl.core.mol.modif.unimod.UnimodModConverterFunction;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -85,13 +85,7 @@ public class MzIdentMlReader {
         addScoreCv("MS:1001172", "expectation_value");
         addScoreCv("MS:1002012", "mdscore");
 
-        modConverterFunction = new Function<String, Modification>() {
-            @Override
-            public Modification apply(String input) {
-
-                return UnimodManager.getModification(input).orNull();
-            }
-        };
+        modConverterFunction = new UnimodModConverterFunction();
     }
 
     public void addScoreCv(String cv, String scoreName) {

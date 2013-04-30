@@ -27,6 +27,7 @@
  */
 package org.expasy.jpl.io.ms.ident;
 
+import com.google.common.base.Function;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ListMultimap;
@@ -53,7 +54,7 @@ import java.util.regex.Pattern;
  */
 public class MaxQuantReader extends AbstractPsmCsvReader {
 
-    private Map<String, Modification> modificationMap = new HashMap<String, Modification>();
+    private final MaxQuantModConverterFunction modConverterFunction = new MaxQuantModConverterFunction();
 
     private Pattern aaPattern = Pattern.compile("(.)\\((..)\\)|([A-Z])");
 
@@ -68,7 +69,7 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
 
         Preconditions.checkNotNull(symbol);
 
-        modificationMap.put(symbol, modification);
+        modConverterFunction.put(symbol, modification);
     }
 
     @Override
@@ -91,11 +92,11 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
                 if("_".equals(modAA)) {
 
                     modMatchMap.put(size == 0 ? ModAttachment.N_TERM : ModAttachment.C_TERM,
-                            new ModificationMatch(modificationMap.get(mod)));
+                            new ModificationMatch(modConverterFunction.apply(mod)));
                 } else {
 
                     sequence.add(AminoAcid.valueOf(modAA));
-                    modMatchMap.put(size, new ModificationMatch(modificationMap.get(mod)));
+                    modMatchMap.put(size, new ModificationMatch(modConverterFunction.apply(mod)));
                     size += 1;
                 }
             } else {
@@ -157,5 +158,21 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
         peptideMatch.setTotalNumIons(results.getInt("Number of Matches"));
         peptideMatch.addScore("score", results.getDouble("Score"));
         peptideMatch.addScore("delta-score", results.getDouble("Delta score"));
+    }
+
+    private static class MaxQuantModConverterFunction implements Function<String, Modification> {
+
+        private Map<String, Modification> modificationMap = new HashMap<String, Modification>();
+
+        @Override
+        public Modification apply(String input) {
+
+            return modificationMap.get(input);
+        }
+
+        public void put(String name, Modification modification) {
+
+            modificationMap.put(name, modification);
+        }
     }
 }

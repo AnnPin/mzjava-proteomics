@@ -30,6 +30,7 @@ package org.expasy.jpl.io.ms.reader;
 import org.expasy.jpl.commons.app.URIBuilder;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
+import org.expasy.jpl.core.mol.modif.unimod.UnimodModConverterFunction;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotationComparator;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
@@ -38,6 +39,7 @@ import org.junit.Test;
 
 import java.io.File;
 import java.io.FileReader;
+import java.io.IOException;
 import java.io.StringReader;
 import java.util.Comparator;
 
@@ -245,4 +247,34 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 		checkPeak(762.1734, 10.2, 70, spectrum, delta, nAnt(-0.04, IonType.b, 1, 6, 0, new NumericMass(-13.0)));
 		checkPeak(762.937, 42.3, 71, spectrum, delta, nAnt(-0.01, IonType.b, 1, 5, 0, new NumericMass(0.0)));
 	}
+
+    public static void main(String[] args) throws IOException {
+
+        UnimodModConverterFunction modConverterFunction = new UnimodModConverterFunction();
+        modConverterFunction.putTranslate("ICAT_light", "ICAT-C");
+        modConverterFunction.putTranslate("ICAT_heavy", "ICAT-C:13C(9)");
+        modConverterFunction.putTranslate("AB_old_ICATd0", "ICAT-D");
+        modConverterFunction.putTranslate("AB_old_ICATd8", "ICAT-D:2H(8)");
+        modConverterFunction.putTranslate("Deamidation", "Deamidated");
+        modConverterFunction.putTranslate("Pyro-cmC", "Pyro-carbamidomethyl");
+        modConverterFunction.putTranslate("Pyro-glu", "Gln->pyro-Glu ");
+        modConverterFunction.putTranslate("Pyro_glu", "Glu->pyro-Glu");
+        modConverterFunction.putTranslate("Amide", "Amidated");
+
+        modConverterFunction.putTranslate("15.995001193000007", "Oxidation");
+//        modConverterFunction.putTranslate("-16.041999893999986", "Deamidated"); //hack this is wrong
+
+        SptxtReader reader = new SptxtReader(new File("C:\\Users\\ohorlach\\Documents\\tmp\\FFP.sptxt"), PeakList.Precision.DOUBLE, true, modConverterFunction);
+
+        int count = 0;
+        while (reader.hasNext()) {
+
+            reader.next();
+            count += 1;
+
+            if(count % 100 == 0) System.out.println(count);                      //sout
+        }
+
+        System.out.println("Size " + count);                      //sout
+    }
 }
