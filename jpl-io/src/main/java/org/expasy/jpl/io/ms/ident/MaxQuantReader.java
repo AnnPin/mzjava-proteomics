@@ -27,16 +27,16 @@
  */
 package org.expasy.jpl.io.ms.ident;
 
-import com.google.common.base.Function;
-import com.google.common.base.Preconditions;
+import com.google.common.base.Optional;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ListMultimap;
 import com.google.common.collect.Lists;
 import org.expasy.jpl.core.mol.AminoAcid;
-import org.expasy.jpl.core.mol.chem.AtomicSymbol;
-import org.expasy.jpl.core.mol.chem.Formula;
+import org.expasy.jpl.core.mol.modif.CompositeModResolver;
 import org.expasy.jpl.core.mol.modif.ModAttachment;
 import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.modif.ModificationResolver;
+import org.expasy.jpl.core.mol.modif.unimod.UnimodmodModResolver;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -44,7 +44,9 @@ import org.expasy.jpl.core.ms.lc.TimeUnit;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -54,22 +56,27 @@ import java.util.regex.Pattern;
  */
 public class MaxQuantReader extends AbstractPsmCsvReader {
 
-    private final MaxQuantModConverterFunction modConverterFunction = new MaxQuantModConverterFunction();
+    private final ModificationResolver modResolver;
 
     private Pattern aaPattern = Pattern.compile("(.)\\((..)\\)|([A-Z])");
 
     public MaxQuantReader() {
 
-        addModification("de", new Modification("de", new Formula(AtomicSymbol.H, -1).add(AtomicSymbol.N, -1).add(AtomicSymbol.O), 0));
-        addModification("ox", new Modification("ox", new Formula(AtomicSymbol.O), 0));
-        addModification("ac", new Modification("ac", new Formula(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O), 0));
+        this.modResolver = makeDefaultModResolver();
     }
 
-    public void addModification(String symbol, Modification modification) {
+    public MaxQuantReader(ModificationResolver modResolver) {
 
-        Preconditions.checkNotNull(symbol);
+        this.modResolver = new CompositeModResolver(modResolver, makeDefaultModResolver(), modResolver);
+    }
 
-        modConverterFunction.put(symbol, modification);
+    private UnimodmodModResolver makeDefaultModResolver() {
+
+        UnimodmodModResolver modResolver = new UnimodmodModResolver();
+        modResolver.putTranslate("de", "Deamidated");
+        modResolver.putTranslate("ox", "Oxidation");
+        modResolver.putTranslate("ac", "Acetyl");
+        return modResolver;
     }
 
     @Override
@@ -89,14 +96,18 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
 
             if(modAA != null) {
 
+                Optional<Modification> modOpt = modResolver.resolve(mod);
                 if("_".equals(modAA)) {
 
-                    modMatchMap.put(size == 0 ? ModAttachment.N_TERM : ModAttachment.C_TERM,
-                            new ModificationMatch(modConverterFunction.apply(mod)));
+                    if (modOpt.isPresent()) {
+                        modMatchMap.put(size == 0 ? ModAttachment.N_TERM : ModAttachment.C_TERM, new ModificationMatch(modOpt.get()));
+                    }
                 } else {
 
                     sequence.add(AminoAcid.valueOf(modAA));
-                    modMatchMap.put(size, new ModificationMatch(modConverterFunction.apply(mod)));
+                    if (modOpt.isPresent()) {
+                        modMatchMap.put(size, new ModificationMatch(modOpt.get()));
+                    }
                     size += 1;
                 }
             } else {
@@ -158,21 +169,5 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
         peptideMatch.setTotalNumIons(results.getInt("Number of Matches"));
         peptideMatch.addScore("score", results.getDouble("Score"));
         peptideMatch.addScore("delta-score", results.getDouble("Delta score"));
-    }
-
-    private static class MaxQuantModConverterFunction implements Function<String, Modification> {
-
-        private Map<String, Modification> modificationMap = new HashMap<String, Modification>();
-
-        @Override
-        public Modification apply(String input) {
-
-            return modificationMap.get(input);
-        }
-
-        public void put(String name, Modification modification) {
-
-            modificationMap.put(name, modification);
-        }
     }
 }

@@ -28,9 +28,8 @@
 package org.expasy.jpl.io.ms.reader;
 
 
-import com.google.common.base.Function;
-import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.modif.unimod.UnimodManager;
+import org.expasy.jpl.core.mol.modif.ModificationResolver;
+import org.expasy.jpl.core.mol.modif.unimod.UnimodmodModResolver;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 
 import java.io.File;
@@ -38,8 +37,6 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
-import java.util.HashMap;
-import java.util.Map;
 
 
 /**
@@ -60,32 +57,32 @@ public final class SptxtReader extends AbstractMsLibReader {
 
     public SptxtReader(File file, PeakList.Precision precision) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, true, new DefaultStringToModificationFunction());
+        this(new FileReader(file), file.toURI(), precision, true, new UnimodmodModResolver());
     }
 
-    public SptxtReader(File file, PeakList.Precision precision, boolean fetchAnnotations, Function<String, Modification> modConverterFunction) throws IOException {
+    public SptxtReader(File file, PeakList.Precision precision, boolean fetchAnnotations, ModificationResolver modResolver) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, fetchAnnotations, modConverterFunction);
+        this(new FileReader(file), file.toURI(), precision, fetchAnnotations, modResolver);
     }
 
     public SptxtReader(File file, PeakList.Precision precision, boolean fetchAnnotations) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, fetchAnnotations, new DefaultStringToModificationFunction());
+        this(new FileReader(file), file.toURI(), precision, fetchAnnotations, new UnimodmodModResolver());
     }
 
     public SptxtReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(reader, spectraSource, precision, true, new DefaultStringToModificationFunction());
+        this(reader, spectraSource, precision, true, new UnimodmodModResolver());
     }
 
     public SptxtReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean fetchAnnotations) throws IOException {
 
-        this(reader, spectraSource, precision, fetchAnnotations, new DefaultStringToModificationFunction());
+        this(reader, spectraSource, precision, fetchAnnotations, new UnimodmodModResolver());
     }
 
-    public SptxtReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean fetchAnnotations, Function<String, Modification> modConverterFunction) throws IOException {
+    public SptxtReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean fetchAnnotations, ModificationResolver modResolver) throws IOException {
 
-        super(reader, spectraSource, precision, fetchAnnotations, modConverterFunction);
+        super(reader, spectraSource, precision, fetchAnnotations, modResolver);
     }
 
     @Override
@@ -96,32 +93,5 @@ public final class SptxtReader extends AbstractMsLibReader {
     @Override
     public String getPeakNumberToken() {
         return NUMBER_PEAKS_TOKEN;
-    }
-
-    private static class DefaultStringToModificationFunction implements Function<String, Modification> {
-
-        private final Map<String, String> spTxtToPsiMsName = new HashMap<String, String>();
-
-        private DefaultStringToModificationFunction() {
-
-            spTxtToPsiMsName.put("ICAT_light", "ICAT-C");
-            spTxtToPsiMsName.put("ICAT_heavy", "ICAT-C:13C(9)");
-            spTxtToPsiMsName.put("AB_old_ICATd0", "ICAT-D");
-            spTxtToPsiMsName.put("AB_old_ICATd8", "ICAT-D:2H(8)");
-            spTxtToPsiMsName.put("Deamidation", "Deamidated");
-            spTxtToPsiMsName.put("Pyro-cmC", "Pyro-carbamidomethyl");
-            spTxtToPsiMsName.put("Pyro-glu", "Gln->pyro-Glu ");
-            spTxtToPsiMsName.put("Pyro_glu", "Glu->pyro-Glu");
-            spTxtToPsiMsName.put("Amide", "Amidated");
-        }
-
-        @Override
-        public Modification apply(String input) {
-
-            if(spTxtToPsiMsName.containsKey(input))
-                input = spTxtToPsiMsName.get(input);
-
-            return UnimodManager.getModification(input).orNull();
-        }
     }
 }

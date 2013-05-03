@@ -100,8 +100,8 @@ public class MaxQuantReaderTest {
         PeptideMatch actualMatchBuilder = reader.makePeptide(results);
 
         PeptideMatch expectedPeptideMatch = new PeptideMatch("AALTQMPQFKK");
-        expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(new Modification("ac", new Formula(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O), 0)));
-        expectedPeptideMatch.addModificationMatch(5, new ModificationMatch(new Modification("ox", new Formula(AtomicSymbol.O), 0)));
+        expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(new Modification("Acetyl", new Formula(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O))));
+        expectedPeptideMatch.addModificationMatch(5, new ModificationMatch(new Modification("Oxidation", new Formula(AtomicSymbol.O))));
 
         Assert.assertEquals(expectedPeptideMatch, actualMatchBuilder);
     }

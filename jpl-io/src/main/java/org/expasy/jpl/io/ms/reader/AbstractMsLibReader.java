@@ -27,13 +27,14 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
-import com.google.common.base.Function;
+import com.google.common.base.Optional;
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.modif.ModificationResolver;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
@@ -105,7 +106,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
     private double lastMz;
     private List<LibraryPeakAnnotation> lastAnnots;
 
-    private final Function<String, Modification> modConverterFunction;
+    private final ModificationResolver modResolver;
 
     static {
         ENTRY_DELIMITOR =
@@ -120,12 +121,12 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
         COMMENT_PATTERN = Pattern.compile("^Comment:\\s*(.+)");
     }
 
-    public AbstractMsLibReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean readAnnotations, Function<String, Modification> modConverterFunction) throws IOException {
+    public AbstractMsLibReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean readAnnotations, ModificationResolver modResolver) throws IOException {
 
         super(reader, spectraSource, precision);
 
         this.precision = precision;
-        this.modConverterFunction = modConverterFunction;
+        this.modResolver = modResolver;
 
         if (readAnnotations) {
 
@@ -664,10 +665,10 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
             int index = Integer.parseInt(modMatcher.group(1));
             String modName = modMatcher.group(2);
 
-            Modification modification = modConverterFunction.apply(modName);
-            if (modification != null) {
+            Optional<Modification> modificationOpt = modResolver.resolve(modName);
+            if (modificationOpt.isPresent()) {
 
-                peptide.addModification(index, modification);
+                peptide.addModification(index, modificationOpt.get());
             } else {
 
                 throw new IllegalStateException("Do not have a modification for \"" + modName + "\" from mods string " + mods + " on " + sequence);

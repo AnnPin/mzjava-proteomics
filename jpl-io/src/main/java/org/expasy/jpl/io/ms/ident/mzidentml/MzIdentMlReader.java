@@ -27,11 +27,12 @@
  */
 package org.expasy.jpl.io.ms.ident.mzidentml;
 
-import com.google.common.base.Function;
+import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.modif.ModAttachment;
 import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.modif.unimod.UnimodModConverterFunction;
+import org.expasy.jpl.core.mol.modif.ModificationResolver;
+import org.expasy.jpl.core.mol.modif.unimod.UnimodmodModResolver;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -67,9 +68,16 @@ public class MzIdentMlReader {
     private Pattern patternInteger = Pattern.compile("(\\d+)");
     private HashMap<String, PeptideType> peptideRefMap = null;
 
-    private final Function<String, Modification> modConverterFunction;
+    private final ModificationResolver modResolver;
 
     public MzIdentMlReader() {
+
+        this(new UnimodmodModResolver());
+    }
+
+    public MzIdentMlReader(ModificationResolver modResolver) {
+
+        this.modResolver = modResolver;
 
         addScoreCv("MS:1001330", "X\\!Tandem:expect");
         addScoreCv("MS:1001331", "X\\!Tandem:hyperscore");
@@ -84,8 +92,6 @@ public class MzIdentMlReader {
         addScoreCv("MS:1001171", "ionscore");
         addScoreCv("MS:1001172", "expectation_value");
         addScoreCv("MS:1002012", "mdscore");
-
-        modConverterFunction = new UnimodModConverterFunction();
     }
 
     public void addScoreCv(String cv, String scoreName) {
@@ -180,9 +186,9 @@ public class MzIdentMlReader {
 
                 if (!modTypes.isEmpty()) {
 
-                    Modification mod = modConverterFunction.apply(modTypes.get(0).getName());
-                    if(mod != null) modificationMatch.addModification(mod);
-                    else throw new IllegalStateException("Cannot find a modification for " + mod);
+                    Optional<Modification> modOpt = modResolver.resolve(modTypes.get(0).getName());
+                    if(modOpt.isPresent()) modificationMatch.addModification(modOpt.get());
+                    else throw new IllegalStateException("Cannot find a modification for " + modTypes.get(0).getName());
                 }
 
                 if (index < 0) {
