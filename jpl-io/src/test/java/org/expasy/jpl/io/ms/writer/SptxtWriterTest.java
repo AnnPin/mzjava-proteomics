@@ -1,7 +1,7 @@
 package org.expasy.jpl.io.ms.writer;
 
 import org.expasy.jpl.core.mol.NumericMass;
-import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;

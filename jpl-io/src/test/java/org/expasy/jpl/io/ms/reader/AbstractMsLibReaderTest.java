@@ -27,7 +27,7 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
-import org.expasy.jpl.core.mol.modif.unimod.UnimodmodModResolver;
+import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.junit.Assert;
@@ -49,7 +49,7 @@ public class AbstractMsLibReaderTest {
 
         Reader reader = Mockito.mock(Reader.class);
         URI uri = new File("/here/is/file").toURI();
-        AbstractMsLibReader msReader = new AbstractMsLibReader(reader, uri, PeakList.Precision.DOUBLE, true, new UnimodmodModResolver()) {
+        AbstractMsLibReader msReader = new AbstractMsLibReader(reader, uri, PeakList.Precision.DOUBLE, true, new UnimodModificationResolver()) {
             @Override
             public String getPeakRegExp() {
 

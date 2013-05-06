@@ -1,6 +1,7 @@
 package org.expasy.jpl.io.ms.ident;
 
 
+import com.google.common.base.Optional;
 import org.apache.commons.io.FilenameUtils;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -17,6 +18,8 @@ import java.util.Properties;
  * Date: 4/9/13
  */
 public abstract class AbstractPsmCsvReader {
+
+    private int lineNumber;
 
     public void parse(File file, IdentParserCallback callback) {
 
@@ -39,21 +42,27 @@ public abstract class AbstractPsmCsvReader {
             Statement stmt = conn.createStatement();
 
             // Select the ID and NAME columns from sample.csv
-//            ResultSet results = stmt.executeQuery("SELECT 'Raw file', 'Scan number', 'Scan index', 'Precursor', 'Sequence', 'Modifications', 'Modified sequence', 'Proteins', 'Charge' ,'Fragmentation', 'Mass analyzer', 'm/z', 'Mass', 'Mass Error [ppm]', 'Simple Mass Error [ppm]', 'Retention time', 'Score', 'Delta score' FROM " + FilenameUtils.removeExtension(file.getName()));
             ResultSet results = stmt.executeQuery("SELECT * FROM " + FilenameUtils.removeExtension(file.getName()));
+
+            lineNumber = 0;
 
             while (results.next()) {
 
+                Optional<PeptideMatch> peptideMatch = makePeptideMatch(results);
 
-                PeptideMatch searchResult = makePeptide(results);
-                setValues(searchResult, results);
+                if (peptideMatch.isPresent()) {
 
-//                for (String accessionNumber : getAccessionNumbers(results)) {
-//
-//                    callback.peptideProteinRead(peptide, accessionNumber);
-//                }
+                    setValues(peptideMatch.get(), results);
 
-                callback.resultRead(getSpectrumId(results), searchResult);
+                    for (String accessionNumber : getAccessionNumbers(results)) {
+
+                        callback.peptideProteinRead(peptideMatch.get().toPeptide(), accessionNumber);
+                    }
+
+                    callback.resultRead(getSpectrumId(results), peptideMatch.get());
+                }
+
+                lineNumber++;
             }
 
             // clean up
@@ -69,8 +78,13 @@ public abstract class AbstractPsmCsvReader {
         }
     }
 
+    public int getLineNumber() {
+
+        return lineNumber;
+    }
+
     protected abstract SpectrumIdentifier getSpectrumId(ResultSet results) throws SQLException;
     protected abstract Collection<String> getAccessionNumbers(ResultSet results) throws SQLException;
-    protected abstract PeptideMatch makePeptide(ResultSet results) throws SQLException;
+    protected abstract Optional<PeptideMatch> makePeptideMatch(ResultSet results) throws SQLException;
     protected abstract void setValues(PeptideMatch peptideMatch, ResultSet results) throws SQLException;
 }

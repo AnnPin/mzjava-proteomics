@@ -27,10 +27,11 @@
  */
 package org.expasy.jpl.io.ms.ident;
 
+import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.chem.AtomicSymbol;
 import org.expasy.jpl.core.mol.chem.Formula;
-import org.expasy.jpl.core.mol.modif.ModAttachment;
-import org.expasy.jpl.core.mol.modif.Modification;
+import org.expasy.jpl.core.mol.modification.ModAttachment;
+import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -97,12 +98,12 @@ public class MaxQuantReaderTest {
 
         ResultSet results = mock(ResultSet.class);
         Mockito.when(results.getString("Modified sequence")).thenReturn("_(ac)AALTQM(ox)PQFKK_");
-        PeptideMatch actualMatchBuilder = reader.makePeptide(results);
+        Optional<PeptideMatch> actualMatchBuilder = reader.makePeptideMatch(results);
 
         PeptideMatch expectedPeptideMatch = new PeptideMatch("AALTQMPQFKK");
         expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(new Modification("Acetyl", new Formula(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O))));
         expectedPeptideMatch.addModificationMatch(5, new ModificationMatch(new Modification("Oxidation", new Formula(AtomicSymbol.O))));
 
-        Assert.assertEquals(expectedPeptideMatch, actualMatchBuilder);
+        Assert.assertEquals(expectedPeptideMatch, actualMatchBuilder.get());
     }
 }

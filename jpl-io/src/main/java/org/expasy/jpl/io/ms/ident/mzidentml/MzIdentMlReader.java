@@ -29,10 +29,10 @@ package org.expasy.jpl.io.ms.ident.mzidentml;
 
 import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.MassTable;
-import org.expasy.jpl.core.mol.modif.ModAttachment;
-import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.modif.ModificationResolver;
-import org.expasy.jpl.core.mol.modif.unimod.UnimodmodModResolver;
+import org.expasy.jpl.core.mol.modification.ModAttachment;
+import org.expasy.jpl.core.mol.modification.Modification;
+import org.expasy.jpl.core.mol.modification.ModificationResolver;
+import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -72,7 +72,7 @@ public class MzIdentMlReader {
 
     public MzIdentMlReader() {
 
-        this(new UnimodmodModResolver());
+        this(new UnimodModificationResolver());
     }
 
     public MzIdentMlReader(ModificationResolver modResolver) {
