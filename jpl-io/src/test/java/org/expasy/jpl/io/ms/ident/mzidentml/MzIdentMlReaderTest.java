@@ -27,9 +27,9 @@
  */
 package org.expasy.jpl.io.ms.ident.mzidentml;
 
-import org.expasy.jpl.core.mol.modif.ModAttachment;
-import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.modif.unimod.UnimodManager;
+import org.expasy.jpl.core.mol.modification.ModAttachment;
+import org.expasy.jpl.core.mol.modification.Modification;
+import org.expasy.jpl.core.mol.modification.unimod.UnimodManager;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;

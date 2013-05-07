@@ -32,11 +32,11 @@ import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ListMultimap;
 import com.google.common.collect.Lists;
 import org.expasy.jpl.core.mol.AminoAcid;
-import org.expasy.jpl.core.mol.modif.CompositeModResolver;
-import org.expasy.jpl.core.mol.modif.ModAttachment;
-import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.modif.ModificationResolver;
-import org.expasy.jpl.core.mol.modif.unimod.UnimodmodModResolver;
+import org.expasy.jpl.core.mol.modification.CompositeModResolver;
+import org.expasy.jpl.core.mol.modification.ModAttachment;
+import org.expasy.jpl.core.mol.modification.Modification;
+import org.expasy.jpl.core.mol.modification.ModificationResolver;
+import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -70,9 +70,9 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
         this.modResolver = new CompositeModResolver(modResolver, makeDefaultModResolver(), modResolver);
     }
 
-    private UnimodmodModResolver makeDefaultModResolver() {
+    private UnimodModificationResolver makeDefaultModResolver() {
 
-        UnimodmodModResolver modResolver = new UnimodmodModResolver();
+        UnimodModificationResolver modResolver = new UnimodModificationResolver();
         modResolver.putTranslate("de", "Deamidated");
         modResolver.putTranslate("ox", "Oxidation");
         modResolver.putTranslate("ac", "Acetyl");
@@ -80,7 +80,7 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
     }
 
     @Override
-    public PeptideMatch makePeptide(ResultSet results) throws SQLException {
+    public Optional<PeptideMatch> makePeptideMatch(ResultSet results) throws SQLException {
 
         Matcher matcher = aaPattern.matcher(results.getString("Modified sequence"));
 
@@ -131,7 +131,7 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
                 }
             }
         }
-        return peptideMatch;
+        return Optional.of(peptideMatch);
     }
 
     @Override

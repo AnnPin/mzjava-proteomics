@@ -28,8 +28,8 @@
 package org.expasy.jpl.io.ms.reader;
 
 
-import org.expasy.jpl.core.mol.modif.ModificationResolver;
-import org.expasy.jpl.core.mol.modif.unimod.UnimodmodModResolver;
+import org.expasy.jpl.core.mol.modification.ModificationResolver;
+import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 
 import java.io.File;
@@ -57,7 +57,7 @@ public final class SptxtReader extends AbstractMsLibReader {
 
     public SptxtReader(File file, PeakList.Precision precision) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, true, new UnimodmodModResolver());
+        this(new FileReader(file), file.toURI(), precision, true, new UnimodModificationResolver());
     }
 
     public SptxtReader(File file, PeakList.Precision precision, boolean fetchAnnotations, ModificationResolver modResolver) throws IOException {
@@ -67,17 +67,17 @@ public final class SptxtReader extends AbstractMsLibReader {
 
     public SptxtReader(File file, PeakList.Precision precision, boolean fetchAnnotations) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, fetchAnnotations, new UnimodmodModResolver());
+        this(new FileReader(file), file.toURI(), precision, fetchAnnotations, new UnimodModificationResolver());
     }
 
     public SptxtReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(reader, spectraSource, precision, true, new UnimodmodModResolver());
+        this(reader, spectraSource, precision, true, new UnimodModificationResolver());
     }
 
     public SptxtReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean fetchAnnotations) throws IOException {
 
-        this(reader, spectraSource, precision, fetchAnnotations, new UnimodmodModResolver());
+        this(reader, spectraSource, precision, fetchAnnotations, new UnimodModificationResolver());
     }
 
     public SptxtReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean fetchAnnotations, ModificationResolver modResolver) throws IOException {

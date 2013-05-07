@@ -33,8 +33,8 @@ import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.NumericMass;
-import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.modif.ModificationResolver;
+import org.expasy.jpl.core.mol.modification.Modification;
+import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
@@ -107,6 +107,12 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
     private List<LibraryPeakAnnotation> lastAnnots;
 
     private final ModificationResolver modResolver;
+    private SpectrumSkipListener listener;
+
+    public interface SpectrumSkipListener {
+
+        void spectrumSkipped(String title, int lineNumber);
+    }
 
     static {
         ENTRY_DELIMITOR =
@@ -146,6 +152,11 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
         // parse all entry block
         scanner = new Scanner(context.getCurrentReader());
         scanner.useDelimiter(ENTRY_DELIMITOR);
+    }
+
+    public void setSpectrumSkipListener(SpectrumSkipListener listener) {
+
+        this.listener = listener;
     }
 
     protected MassSpectrumInfos parseExperimentInfos() throws IOException {

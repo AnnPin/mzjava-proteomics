@@ -30,7 +30,7 @@ package org.expasy.jpl.io.ms.ident;
 import org.expasy.jpl.core.mol.AAMassTable;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.MassTable;
-import org.expasy.jpl.core.mol.modif.ModAttachment;
+import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
