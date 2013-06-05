@@ -31,8 +31,10 @@ import org.expasy.jpl.core.mol.AAMassTable;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
+import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
+import org.expasy.jpl.core.ms.ident.SearchResultMap;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberInterval;
@@ -59,6 +61,19 @@ public class PepXmlReader {
 
     public PepXmlReader() {
 
+    }
+
+    public void parse(InputStream inputStream, final SearchResultMap searchResultMap) {
+
+        parse(inputStream, new IdentParserCallback() {
+            @Override
+            public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
+                searchResultMap.put(identifier, searchResult);
+            }
+
+            @Override
+            public void peptideProteinRead(Peptide peptide, String proteinAccession) {}
+        });
     }
 
     public void parse(InputStream inputStream, IdentParserCallback callback) {
