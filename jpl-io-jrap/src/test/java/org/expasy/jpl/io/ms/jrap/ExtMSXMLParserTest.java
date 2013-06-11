@@ -1,7 +1,6 @@
 package org.expasy.jpl.io.ms.jrap;
 
 import org.junit.Assert;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import java.io.File;
@@ -19,12 +18,10 @@ public class ExtMSXMLParserTest {
 				getClass().getResource("threeSpectra.mzXML").getFile();
 
 		ExtMSXMLParser parser = new ExtMSXMLParser(filename);
-		ExtScan s = parser.rap(1);
+		ExtScan s = parser.rap(3);
 
-		System.out.println(s);
-		System.out.println("Prec intensity: " + s.getPrecursorIntensity());
-		System.out.println("Prec charge: " + s.getPrecursorCharge());
-		System.out.println("frag type: " + s.getActivationMethod());
+        Assert.assertEquals(309.587, s.getPrecursorIntensity(), 0.01);
+        Assert.assertEquals(3, s.getPrecursorCharge());
 	}
 
 	@Test
@@ -35,16 +32,5 @@ public class ExtMSXMLParserTest {
         ExtMSXMLParser jrapParser = new ExtMSXMLParser(file.getAbsolutePath());
 
         Assert.assertEquals(3, jrapParser.getScanCount());
-    }
-
-    @Ignore
-    @Test
-    public void testBigFile() throws Exception {
-
-        String filename = "/home/fredji/Desktop/Bogus.mzXML";
-
-        ExtMSXMLParser jrapParser = new ExtMSXMLParser(filename);
-
-        System.out.println("SCAN NUMBER="+jrapParser.getScanCount());
     }
 }
