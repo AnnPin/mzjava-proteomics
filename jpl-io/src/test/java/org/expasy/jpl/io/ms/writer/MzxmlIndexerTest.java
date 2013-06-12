@@ -1,8 +1,9 @@
 package org.expasy.jpl.io.ms.writer;
 
-import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.Spectrum;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.io.ms.reader.MzxmlReader;
 import org.junit.Assert;
 import org.junit.Ignore;
@@ -47,7 +48,7 @@ public class MzxmlIndexerTest {
 		MzxmlReader reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
 		reader.acceptUnsortedSpectra();
 
-		MsnSpectrum<SpectrumMetaData> spectrum = reader.next();
+        Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum = reader.next();
 		Assert.assertEquals(186, spectrum.size());
 
 		spectrum = reader.next();

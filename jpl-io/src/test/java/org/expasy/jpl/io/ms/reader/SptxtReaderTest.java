@@ -53,14 +53,13 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
         SptxtReader reader = new SptxtReader(new File(getClass().getResource("sptxt_test.sptxt").getFile()), PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        LibrarySpectrum spectrum;
         LibrarySpectrumMetaData metaData;
         double delta = 0.000001;
 
         Comparator<LibraryPeakAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
 
         //Spectrum 0
-        spectrum = reader.next();
+        LibrarySpectrum spectrum = reader.next();
         spectrum.sortAnnotations(annotationComparator);
         precursor = spectrum.getPrecursor();
         Assert.assertEquals(384.1813, precursor.getMz(), 0.01);

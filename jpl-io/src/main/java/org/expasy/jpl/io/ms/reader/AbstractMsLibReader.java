@@ -66,7 +66,7 @@ import java.util.regex.Pattern;
  * @author nikitin
  * @version 1.0
  */
-public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectrum> {
+public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAnnotation, LibrarySpectrumMetaData, LibrarySpectrum> {
 
     private static final Pattern PAT_LIB_ID =
             Pattern.compile("LibI[Dd]:\\s+(" + RegexConstants.INTEGER + ")");

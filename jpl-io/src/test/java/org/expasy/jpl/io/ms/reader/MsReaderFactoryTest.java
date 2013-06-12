@@ -4,6 +4,7 @@ import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.io.IterativeReader;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -31,8 +32,8 @@ public class MsReaderFactoryTest {
 
 		file = new File(getClass().getResource("dta_test.dta").getFile());
 
-		AbstractMsReader<MsnSpectrum<SpectrumMetaData>> reader =
-				factory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE).get();
+        IterativeReader<MsnSpectrum<SpectrumMetaData>> reader =
+                factory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE).get();
 
 		Assert.assertTrue(reader instanceof DtaReader);
 	}
@@ -42,8 +43,8 @@ public class MsReaderFactoryTest {
 
 		file = new File(getClass().getResource("mgf_test.mgf").getFile());
 
-		AbstractMsReader<MsnSpectrum<SpectrumMetaData>> reader =
-				factory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE).get();
+        IterativeReader<MsnSpectrum<SpectrumMetaData>> reader =
+                factory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE).get();
 
 		Assert.assertTrue(reader instanceof MgfReader);
 	}
@@ -53,8 +54,8 @@ public class MsReaderFactoryTest {
 
 		file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 
-		AbstractMsReader<MsnSpectrum<SpectrumMetaData>> reader =
-				factory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE).get();
+        IterativeReader<MsnSpectrum<SpectrumMetaData>> reader =
+                factory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE).get();
 
 		Assert.assertTrue(reader instanceof MzxmlReader);
 	}
@@ -64,8 +65,8 @@ public class MsReaderFactoryTest {
 
 		file = new File(getClass().getResource("msp_test.msp").getFile());
 
-		AbstractMsReader<LibrarySpectrum> reader =
-				factory.newLibrarySpectraReader(file, PeakList.Precision.DOUBLE).get();
+        IterativeReader<LibrarySpectrum> reader =
+                factory.newLibrarySpectraReader(file, PeakList.Precision.DOUBLE).get();
 
 		Assert.assertTrue(reader instanceof MspReader);
 	}
@@ -75,8 +76,8 @@ public class MsReaderFactoryTest {
 
 		file = new File(getClass().getResource("sptxt_test.sptxt").getFile());
 
-		AbstractMsReader<LibrarySpectrum> reader =
-				factory.newLibrarySpectraReader(file, PeakList.Precision.DOUBLE).get();
+        IterativeReader<LibrarySpectrum> reader =
+                factory.newLibrarySpectraReader(file, PeakList.Precision.DOUBLE).get();
 
 		Assert.assertTrue(reader instanceof SptxtReader);
 	}

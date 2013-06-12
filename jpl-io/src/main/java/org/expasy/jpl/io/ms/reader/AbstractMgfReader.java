@@ -30,6 +30,8 @@ package org.expasy.jpl.io.ms.reader;
 import gnu.trove.list.array.TIntArrayList;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.Spectrum;
+import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.io.ms.MassSpectrumInfos;
 
 import java.io.IOException;
@@ -43,7 +45,7 @@ import java.util.regex.Pattern;
  * @author ohorlache
  * @version 1.0
  */
-public abstract class AbstractMgfReader<S extends Spectrum> extends AbstractMsReader<S> {
+public abstract class AbstractMgfReader<A extends FragmentAnnotation, M extends SpectrumMetaData, S extends Spectrum<A, M>> extends AbstractMsReader<A, M, S> {
 
     private static final Pattern PAT_CHARGE = Pattern.compile("([-+]?)(\\d+)([-+]?)");
     private static final Pattern PAT_COMMENT = Pattern.compile("^[#/!;].*");
