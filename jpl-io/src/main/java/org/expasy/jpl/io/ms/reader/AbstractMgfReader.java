@@ -103,45 +103,39 @@ public abstract class AbstractMgfReader<A extends FragmentAnnotation, M extends 
         LineNumberReader reader = context.getCurrentReader();
 
         S spectrum = newSpectrum(context, precision);
-	    spectrum.getPrecursor().setMzAndCharge(0, defaultCharge);
+        spectrum.getPrecursor().setMzAndCharge(0, defaultCharge);
         spectrum.setMsLevel(1);
 
         boolean readMs1 = true;
+        boolean readPeaks = false;
 
-        try {
+        for (String line = reader.readLine(); line != null; line = reader.readLine()) {
 
-            boolean readPeaks = false;
-            for (String line = reader.readLine(); line != null; line = reader.readLine()) {
+            if (line.length() > 0 && Character.isDigit(line.charAt(0))) {
 
-                if (line.length() > 0 && Character.isDigit(line.charAt(0))) {
+                readPeaks = handlePeakLine(spectrum, line);
+            } else if (line.startsWith("BEGIN IONS")) {
 
-                    readPeaks = handlePeakLine(spectrum, line);
-                } else if (line.startsWith("BEGIN IONS")) {
+                readMs1 = false;
+                handleBeginIonLine(spectrum, line);
+            } else if ((readMs1 && readPeaks && line.length() == 0) || line.startsWith("END IONS")) {
 
-                    readMs1 = false;
-                    handleBeginIonLine(spectrum, line);
-                } else if ((readMs1 && readPeaks && line.length() == 0) || line.startsWith("END IONS")) {
+                handleEndIonLine(spectrum, line);
+                break;
+            } else if(line.contains("=")){
 
-                    handleEndIonLine(spectrum, line);
-                    break;
-                } else if(line.contains("=")){
+                final int index = line.indexOf('=');
+                handleTagLine(line.substring(0, index), line.substring(index + 1, line.length()), spectrum);
+            } else if(matches(line, PAT_COMMENT)){
 
-                    final int index = line.indexOf('=');
-                    handleTagLine(line.substring(0, index), line.substring(index + 1, line.length()), spectrum);
-                } else if(matches(line, PAT_COMMENT)){
+                handleComment(spectrum, line);
+            } else {
 
-                    handleComment(spectrum, line);
-                } else {
-
-                    handleUnknownLine(spectrum, line);
-                }
+                handleUnknownLine(spectrum, line);
             }
-
-            if (!readPeaks) spectrum = null;
-        } catch (IOException e) {
-            throw new IOException(e.getMessage()
-                    + ": parsing error @l" + context.getLineNumber(), e);
         }
+
+        if (!readPeaks) spectrum = null;
 
         return spectrum;
     }
