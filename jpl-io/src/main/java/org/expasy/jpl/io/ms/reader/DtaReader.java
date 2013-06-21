@@ -34,6 +34,7 @@ import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.io.ms.MassSpectrumInfos;
 
 import java.io.*;
@@ -55,7 +56,7 @@ import java.util.regex.Pattern;
  * @version 1.0
  *
  */
-public final class DtaReader extends AbstractMsReader<MsnSpectrum<SpectrumMetaData>> {
+public final class DtaReader extends AbstractMsReader<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> {
 
     private static final Pattern PAT_PREC =
             Pattern.compile("(" + RegexConstants.REAL + ")\\s+("

@@ -111,7 +111,7 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
         writeMw(peakList, metaData, peptide, writer);
         writePrecursorMz(peakList, metaData, peptide, writer);
         writeFullName(peakList, metaData, peptide, writer);
-        writeComment(peakList, metaData, peptide, writer);
+        writeComment(peakList, metaData, peptide, writer); writer.write("\n");
 
         writeNumPeaks(peakList, metaData, peptide, writer);
     }
@@ -123,7 +123,7 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
         writer.write("\n");
     }
 
-    private void writeComment(PeakList<? extends A> peakList, M metaData, Peptide peptide, Writer writer) throws IOException {
+    protected void writeComment(PeakList<? extends A> peakList, M metaData, Peptide peptide, Writer writer) throws IOException {
 
         writer.write("Comment: Mz_exact=");
         writer.write(formatMz((peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
@@ -172,7 +172,6 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
         } else {
             writer.write("0");
         }
-        writer.write("\n");
     }
 
     private void writeFullName(PeakList<? extends A> peakList, M metaData, Peptide peptide, Writer writer) throws IOException {

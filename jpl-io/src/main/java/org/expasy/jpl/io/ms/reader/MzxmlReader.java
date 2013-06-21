@@ -33,6 +33,7 @@ import org.expasy.jpl.core.ms.lc.RetentionTime;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
 import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.io.MaxIterationCountAware;
 import org.expasy.jpl.io.ms.MassSpectrumInfos;
 import org.expasy.jpl.io.ms.jrap.*;
@@ -50,7 +51,7 @@ import java.util.regex.Pattern;
  * @author nikitin
  * @version 1.0
  */
-public final class MzxmlReader extends AbstractMsReader<MsnSpectrum<SpectrumMetaData>> implements MaxIterationCountAware {
+public final class MzxmlReader extends AbstractMsReader<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> implements MaxIterationCountAware {
 
     /*
       * XML Duration Data Type is used to specify a time interval.

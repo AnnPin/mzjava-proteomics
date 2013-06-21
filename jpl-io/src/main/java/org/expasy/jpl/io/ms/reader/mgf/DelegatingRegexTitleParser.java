@@ -30,8 +30,9 @@ package org.expasy.jpl.io.ms.reader.mgf;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.RetentionTimeInterval;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
-import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
+import org.expasy.jpl.core.ms.spectrum.Spectrum;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.openide.util.lookup.ServiceProvider;
 
 import java.util.ArrayList;
@@ -46,10 +47,10 @@ import java.util.regex.Pattern;
  * @version 1.0
  */
 @ServiceProvider(service=TitleParser.class)
-public class DelegatingRegexTitleParser implements TitleParser<SpectrumMetaData> {
+public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
 
-    private final List<TitleParser<SpectrumMetaData>> titleParsers = new ArrayList<TitleParser<SpectrumMetaData>>();
-    private TitleParser<SpectrumMetaData> defaultTitleParser;
+    private final List<TitleParser<FragmentAnnotation, SpectrumMetaData>> titleParsers = new ArrayList<TitleParser<FragmentAnnotation, SpectrumMetaData>>();
+    private TitleParser<FragmentAnnotation, SpectrumMetaData> defaultTitleParser;
 
     public DelegatingRegexTitleParser() {
 
@@ -63,11 +64,11 @@ public class DelegatingRegexTitleParser implements TitleParser<SpectrumMetaData>
     }
 
     @Override
-    public boolean parseTitle(String title, MsnSpectrum<SpectrumMetaData> spectrum) {
+    public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
         if(defaultTitleParser.parseTitle(title, spectrum)) return true;
 
-        for(TitleParser<SpectrumMetaData> titleParser : titleParsers) {
+        for(TitleParser<FragmentAnnotation, SpectrumMetaData> titleParser : titleParsers) {
 
             if(titleParser.parseTitle(title, spectrum)) {
 
@@ -85,12 +86,12 @@ public class DelegatingRegexTitleParser implements TitleParser<SpectrumMetaData>
         return SpectrumMetaData.class;
     }
 
-    private static class TitleParser1 implements TitleParser<SpectrumMetaData> {
+    private static class TitleParser1 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
 
         private Pattern pattern = Pattern.compile("^([^\\.]+)\\.(\\d+)\\.(\\d+)\\.(\\d+)");
 
         @Override
-        public boolean parseTitle(String title, MsnSpectrum<SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
             Matcher matcher = pattern.matcher(title);
 
@@ -118,12 +119,12 @@ public class DelegatingRegexTitleParser implements TitleParser<SpectrumMetaData>
         }
     }
 
-    private static class TitleParser2 implements TitleParser<SpectrumMetaData> {
+    private static class TitleParser2 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
 
         private Pattern pattern = Pattern.compile("[Ss]can\\s[Nn]umber\\s?(\\d+)");
 
         @Override
-        public boolean parseTitle(String title, MsnSpectrum<SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
             Matcher matcher = pattern.matcher(title);
 
@@ -150,12 +151,12 @@ public class DelegatingRegexTitleParser implements TitleParser<SpectrumMetaData>
         }
     }
 
-    private static class TitleParser3 implements TitleParser<SpectrumMetaData> {
+    private static class TitleParser3 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
 
         private Pattern pattern = Pattern.compile("[Ss]can\\s*(\\d+)");
 
         @Override
-        public boolean parseTitle(String title, MsnSpectrum<SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
             Matcher matcher = pattern.matcher(title);
 
@@ -182,14 +183,14 @@ public class DelegatingRegexTitleParser implements TitleParser<SpectrumMetaData>
         }
     }
 
-    private static class TitleParser4 implements TitleParser<SpectrumMetaData> {
+    private static class TitleParser4 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
 
         private Pattern scanNumberPattern = Pattern.compile("survey:S(\\d+)");
         private Pattern retentionTimePattern = Pattern.compile("start:(\\d+\\.?\\d+)[,\\s]end:(\\d+\\.?\\d+)");
         private Pattern precursorIntensityPattern = Pattern.compile("parent_area:(\\d+\\.?\\d+)");
 
         @Override
-        public boolean parseTitle(String title, MsnSpectrum<SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
             Matcher scanNumberMatcher = scanNumberPattern.matcher(title);
             Matcher retentionTimeMatcher = retentionTimePattern.matcher(title);

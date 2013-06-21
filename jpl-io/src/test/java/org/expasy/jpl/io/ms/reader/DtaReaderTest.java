@@ -29,10 +29,8 @@ package org.expasy.jpl.io.ms.reader;
 
 import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
-import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
-import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
-import org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException;
+import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -75,7 +73,7 @@ public class DtaReaderTest {
         System.out.print(Calendar.getInstance().getTime() + "\n");
     }
 
-    class PeakNumMaxPredicate implements Predicate<MsnSpectrum<SpectrumMetaData>> {
+    class PeakNumMaxPredicate implements Predicate<Spectrum<FragmentAnnotation, SpectrumMetaData>> {
 
         private int max;
 
@@ -86,7 +84,7 @@ public class DtaReaderTest {
         }
 
         @Override
-        public boolean apply(MsnSpectrum<SpectrumMetaData> spectrum) {
+        public boolean apply(Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
             return spectrum.size() <= max;
         }
@@ -107,8 +105,7 @@ public class DtaReaderTest {
     @Test
     public void testReadTwice() throws ParseException, IOException {
 
-        MsnSpectrum<SpectrumMetaData> sp = null;
-
+        Spectrum<FragmentAnnotation, SpectrumMetaData> sp = null;
         while (reader.hasNext()) {
 
             sp = reader.next();
@@ -144,7 +141,7 @@ public class DtaReaderTest {
 		reader = new DtaReader(new File(filename), PeakList.Precision.DOUBLE);
 		reader.acceptUnsortedSpectra();
 
-		MsnSpectrum<SpectrumMetaData> spectrum = reader.next();
+        Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum = reader.next();
 
 		assertEquals(346, spectrum.size());
 	}

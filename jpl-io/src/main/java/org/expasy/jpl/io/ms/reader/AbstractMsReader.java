@@ -2,7 +2,7 @@ package org.expasy.jpl.io.ms.reader;
 
 
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.expasy.jpl.io.AbstractIterativeReader;
 import org.expasy.jpl.io.ms.MassSpectrumInfos;
 
@@ -14,7 +14,7 @@ import java.util.List;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public abstract class AbstractMsReader<S extends Spectrum> extends AbstractIterativeReader<S> {
+public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A, M>> extends AbstractIterativeReader<S> {
 
 	protected static final MassSpectrumInfos EMPTY_INFOS = new MassSpectrumInfos.Builder().build();
 
@@ -60,7 +60,8 @@ public abstract class AbstractMsReader<S extends Spectrum> extends AbstractItera
 	 */
 	protected abstract String parseHeader(ParseContext context) throws IOException;
 
-	public String getHeader() {
+	@SuppressWarnings("UnusedDeclaration")
+    public String getHeader() {
 
 		return header;
 	}
@@ -73,7 +74,7 @@ public abstract class AbstractMsReader<S extends Spectrum> extends AbstractItera
 	 * @param intensities              the peak's intensities.
 	 * @throws org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException if reader is not allowed to add unsorted peaklists.
 	 */
-	protected void addPeaksToSpectrum(MsnSpectrum<SpectrumMetaData> spectrum, double[] mzs, double[] intensities) {
+	protected void addPeaksToSpectrum(Spectrum<A, M> spectrum, double[] mzs, double[] intensities) {
 
 		checkNotNull(spectrum);
 
@@ -106,7 +107,7 @@ public abstract class AbstractMsReader<S extends Spectrum> extends AbstractItera
 	 * @return the index at which the peak was added
 	 * @throws org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException if reader is not allowed to add unsorted peaklists.
 	 */
-	protected int addPeakToSpectrum(MsnSpectrum<SpectrumMetaData> spectrum, double mz, double intensity) {
+	protected int addPeakToSpectrum(Spectrum<A, M> spectrum, double mz, double intensity) {
 
 		checkNotNull(spectrum);
 
@@ -136,7 +137,7 @@ public abstract class AbstractMsReader<S extends Spectrum> extends AbstractItera
 	 * @return the index at which the peak was added
 	 * @throws org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException if reader is not allowed to add unsorted peaklists.
 	 */
-	protected int addPeakToSpectrum(LibrarySpectrum spectrum, double mz, double intensity, List<? extends LibraryPeakAnnotation> annots) {
+	protected int addPeakToSpectrum(Spectrum<A, M> spectrum, double mz, double intensity, List<A> annots) {
 
 		checkNotNull(spectrum);
 
