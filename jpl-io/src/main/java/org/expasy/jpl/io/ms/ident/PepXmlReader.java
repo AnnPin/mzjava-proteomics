@@ -41,10 +41,15 @@ import org.expasy.jpl.core.ms.spectrum.ScanNumberInterval;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.NameValueType;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.PeptideprophetResult;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+import org.xml.sax.XMLReader;
+import org.xml.sax.helpers.XMLReaderFactory;
 
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
+import javax.xml.transform.sax.SAXSource;
 import java.io.InputStream;
 import java.math.BigInteger;
 
@@ -83,9 +88,17 @@ public class PepXmlReader {
             Class<MsmsPipelineAnalysis> docClass = MsmsPipelineAnalysis.class;
 
             String packageName = docClass.getPackage().getName();
+            XMLReader reader = XMLReaderFactory.createXMLReader();
+            reader.setFeature("http://apache.org/xml/features/allow-java-encodings", true);
+            NamespaceFilterXMLReader filter = new NamespaceFilterXMLReader("http://regis-web.systemsbiology.net/pepXML");
+            filter.setParent(reader);
+
+            InputSource is = new InputSource(inputStream);
+            SAXSource ss = new SAXSource(filter, is);
+
             JAXBContext jc = JAXBContext.newInstance(packageName);
             Unmarshaller u = jc.createUnmarshaller();
-            MsmsPipelineAnalysis doc = (MsmsPipelineAnalysis) u.unmarshal(inputStream);
+            MsmsPipelineAnalysis doc = (MsmsPipelineAnalysis) u.unmarshal(ss);
 
             for (MsmsRunSummary msmsRunSummary : doc.getMsmsRunSummary()) {
                 for (SpectrumQuery query : msmsRunSummary.getSpectrumQuery()) {
@@ -111,6 +124,9 @@ public class PepXmlReader {
                 }
         }
         } catch (JAXBException e) {
+
+            throw new IllegalStateException(e);
+        } catch (SAXException e) {
 
             throw new IllegalStateException(e);
         }
