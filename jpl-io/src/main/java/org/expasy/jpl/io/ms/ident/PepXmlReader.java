@@ -105,7 +105,15 @@ public class PepXmlReader {
 
                         for (SpectrumQuery.SearchResult.SearchHit searchHit : result.getSearchHit()) {
 
-                            processSearchHit(callback, identifier, searchHit);
+                            String  peptideSequence = searchHit.getPeptide();
+                            boolean discardSeq = true;
+                            discardSeq = peptideSequence.contains("B") || peptideSequence.contains("J")
+                                    || peptideSequence.contains("O") || peptideSequence.contains("U")
+                                    || peptideSequence.contains("X") || peptideSequence.contains("Z");
+
+                            if (!discardSeq) {
+                                processSearchHit(callback, identifier, searchHit);
+                            }
                         }
                     }
                 }

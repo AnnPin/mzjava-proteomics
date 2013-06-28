@@ -135,6 +135,7 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
         writer.write(formatIntensity(peakList.getPrecursor().getIntensity()));
         writer.write(" TotalIonCurrent=");
         writer.write(formatMz(peakList.getTotalIonCurrent()));
+        writer.write(" Protein=\"unknown\"");
 
         // Parent: Observed parent m/z
         // SPTXT
