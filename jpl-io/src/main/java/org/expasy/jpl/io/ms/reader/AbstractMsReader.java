@@ -1,10 +1,12 @@
 package org.expasy.jpl.io.ms.reader;
 
 
-import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.MetaData;
+import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.Spectrum;
+import org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.expasy.jpl.io.AbstractIterativeReader;
-import org.expasy.jpl.io.ms.MassSpectrumInfos;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,8 +17,6 @@ import java.util.List;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A, M>> extends AbstractIterativeReader<S> {
-
-	protected static final MassSpectrumInfos EMPTY_INFOS = new MassSpectrumInfos.Builder().build();
 
 	protected PeakList.Precision precision;
 	private boolean acceptUnsortedSpectra;
@@ -46,9 +46,6 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 
 		acceptUnsortedSpectra = true;
 	}
-
-    // @return the informations on the MS experiment.
-    public abstract MassSpectrumInfos getExperimentInfos() throws IOException;
 
 	/**
 	 * This is called on reader initialization.  Subclasses should parse any information that occurs

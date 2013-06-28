@@ -155,9 +155,10 @@ public class Bytes {
 	}
 	
 	public static double[][] byteQuadsToMzIntDoubles(byte[] bytes,
-	    int peakNumber, int precision) {
+	    int peakNumber, int precisionInBytes) {
+
 		// number of couple mz-int ()
-		int mzIntNumber = bytes.length / (precision * 2);
+		int mzIntNumber = bytes.length / (precisionInBytes * 2);
 		
 		if (mzIntNumber != peakNumber) {
 			throw new IllegalArgumentException("bad number of peaks: expected "
@@ -168,25 +169,25 @@ public class Bytes {
 		int peakIndex = 0;
 		int fieldIndex = 0;
 		
-		if (precision <= 0)
-			System.err.println("FLOATBYTES <= 0!!!");
-		
 		/* TODO: do not understand why they do not read the last float ???? */
 		// for (int i = 0; i < bytes.length - floatBytes; i += precision)
 		
-		for (int i = 0; i < bytes.length; i += precision) {
-			double result = 0;
+		for (int i = 0; i < bytes.length; i += precisionInBytes) {
+			double result;
 			
-			if (precision == 4) {
+			if (precisionInBytes == 4) {
 				result =
 				    quadletToFloat(bytes[i], bytes[i + 1], bytes[i + 2],
 				        bytes[i + 3]);
-			} else {
+			} else if (precisionInBytes == 8) {
 				result =
 				    octletToDouble(bytes[i], bytes[i + 1], bytes[i + 2],
 				        bytes[i + 3], bytes[i + 4], bytes[i + 5], bytes[i + 6],
 				        bytes[i + 7]);
-			}
+			} else {
+
+                throw new IllegalArgumentException("bad byte precision " + precisionInBytes);
+            }
 			
 			// BUG FIXED: for a precision higher than 4 bytes all the other
 			// bytes will be ignored
@@ -204,8 +205,6 @@ public class Bytes {
 				peakIndex++;
 			}
 		}
-		
-		bytes = null;
 		
 		return tmpMassIntensityList;
 	}

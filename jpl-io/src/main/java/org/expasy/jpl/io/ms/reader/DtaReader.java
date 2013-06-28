@@ -35,7 +35,6 @@ import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
-import org.expasy.jpl.io.ms.MassSpectrumInfos;
 
 import java.io.*;
 import java.net.URI;
@@ -111,7 +110,7 @@ public final class DtaReader extends AbstractMsReader<FragmentAnnotation, Spectr
         Matcher matcher = PAT_PREC.matcher(precursorBuffer);
 
         SpectrumMetaData metaData = new SpectrumMetaData();
-        metaData.setSpectrumIndex(context.getNumberOfEntryParsed());
+        metaData.setSpectrumIndex(context.getNumberOfParsedEntry());
         metaData.addScanNumber(metaData.getSpectrumIndex() + 1);
         metaData.setSpectrumSource(context.getSource());
 
@@ -185,10 +184,5 @@ public final class DtaReader extends AbstractMsReader<FragmentAnnotation, Spectr
             }
         }
         return buf;
-    }
-
-    public MassSpectrumInfos getExperimentInfos() throws IOException {
-
-        return EMPTY_INFOS;
     }
 }

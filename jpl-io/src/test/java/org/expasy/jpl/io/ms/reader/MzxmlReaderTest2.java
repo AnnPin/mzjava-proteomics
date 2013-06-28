@@ -44,13 +44,13 @@ import java.io.IOException;
  */
 public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>>{
 
-    private MzxmlReader reader;
+    private MzxmlJrapReader reader;
 
     @Before
     public void setup() throws IOException {
         File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 
-        reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
+        reader = new MzxmlJrapReader(file, PeakList.Precision.DOUBLE);
     }
 
     @Test
@@ -2484,7 +2484,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
 
 		File file = new File(getClass().getResource("mzxml-unsorted_test.mzXML").getFile());
 
-		reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
+		reader = new MzxmlJrapReader(file, PeakList.Precision.DOUBLE);
 		reader.acceptUnsortedSpectra();
 
 		MsnSpectrum<SpectrumMetaData> spectrum = reader.next();
@@ -2498,7 +2498,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
 
 		File file = new File(getClass().getResource("mzxml-unsorted_test.mzXML").getFile());
 
-		reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
+		reader = new MzxmlJrapReader(file, PeakList.Precision.DOUBLE);
 
 		reader.next();
 	}

@@ -39,7 +39,6 @@ import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
-import org.expasy.jpl.io.ms.MassSpectrumInfos;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -157,11 +156,6 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
     public void setSpectrumSkipListener(SpectrumSkipListener listener) {
 
         this.listener = listener;
-    }
-
-    protected MassSpectrumInfos parseExperimentInfos() throws IOException {
-
-        return new MassSpectrumInfos.Builder().build();
     }
 
 	@Override
@@ -656,11 +650,6 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
         // ^X => X!Tandem
         // 19 spectra for the peptide ion found by the search engine
         //
-    }
-
-    public MassSpectrumInfos getExperimentInfos() throws IOException {
-
-        return EMPTY_INFOS;
     }
 
     public Peptide parsePeptide(String sequence, String mods) {

@@ -32,7 +32,6 @@ import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.Spectrum;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
-import org.expasy.jpl.io.ms.MassSpectrumInfos;
 
 import java.io.IOException;
 import java.io.LineNumberReader;
@@ -238,10 +237,4 @@ public abstract class AbstractMgfReader<A extends FragmentAnnotation, M extends 
         }
         return charges;
     }
-
-    public MassSpectrumInfos getExperimentInfos() throws IOException {
-
-        return EMPTY_INFOS;
-    }
-
 }

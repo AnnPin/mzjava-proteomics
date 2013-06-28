@@ -1,106 +1,305 @@
-/**
- * Copyright (c) 2010, SIB. All rights reserved.
- *
- * SIB (Swiss Institute of Bioinformatics) - http://www.isb-sib.ch Host -
- * https://sourceforge.net/projects/javaprotlib/
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- * Redistributions of source code must retain the above copyright notice, this
- * list of conditions and the following disclaimer. Redistributions in binary
- * form must reproduce the above copyright notice, this list of conditions and
- * the following disclaimer in the documentation and/or other materials provided
- * with the distribution. Neither the name of the SIB/GENEBIO nor the names of
- * its contributors may be used to endorse or promote products derived from this
- * software without specific prior written permission.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
- * ARE DISCLAIMED. IN NO EVENT SHALL SIB/GENEBIO BE LIABLE FOR ANY DIRECT,
- * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
 package org.expasy.jpl.io.ms.reader;
 
-
+import com.google.common.base.Optional;
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.ms.lc.RetentionTime;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
-import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
+import org.expasy.jpl.core.ms.spectrum.Peak;
+import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.io.MaxIterationCountAware;
-import org.expasy.jpl.io.ms.MassSpectrumInfos;
-import org.expasy.jpl.io.ms.jrap.*;
+import org.expasy.jpl.io.ms.jrap.Base64;
+import org.expasy.jpl.io.ms.jrap.Bytes;
+import org.expasy.jpl.io.ms.reader.xml.XMLEventUtils;
 
-import java.io.File;
-import java.io.IOException;
+import javax.xml.stream.XMLEventReader;
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.events.Characters;
+import javax.xml.stream.events.StartElement;
+import javax.xml.stream.events.XMLEvent;
+import java.io.*;
+import java.net.URI;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
+import java.util.zip.DataFormatException;
 
 /**
- * A simple mzXML reader based on jrap
- * (http://sashimi.sourceforge.net/software_glossolalia.html#RAP).
- *
- * @author nikitin
- * @version 1.0
+ * @author fnikitin
+ * Date: 6/24/13
  */
-public final class MzxmlReader extends AbstractMsReader<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> implements MaxIterationCountAware {
+public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<FragmentAnnotation, M, MsnSpectrum<M>> implements MaxIterationCountAware {
 
-    /*
-      * XML Duration Data Type is used to specify a time interval.
-      *
-      * The time interval is specified in the following form "PnYnMnDTnHnMnS"
-      * where:
-      *
-      * P indicates the period (required) nY indicates the number of years nM
-      * indicates the number of months nD indicates the number of days T
-      * indicates the start of a time section (required if you are going to
-      * specify hours, minutes, or seconds) nH indicates the number of hours nM
-      * indicates the number of minutes nS indicates the number of seconds
-      */
-    /**
-     * simplified pattern for mzXML retention time
-     */
-    private static final Pattern DURATION_PATTERN =
-            Pattern.compile("PT(" + RegexConstants.REAL + ")([SM])");
+    private static final Pattern DURATION_PATTERN = Pattern.compile("PT(" + RegexConstants.REAL + ")([SM])");
 
-    private File file;
-    private ExtMSXMLParser jrapParser;
-    private int lastSpectrum;
-	private MassSpectrumInfos infos;
+    private XMLEventReader reader;
+    private int expectedScanNumber;
 
-    public MzxmlReader(File file, PeakList.Precision precision) throws IOException {
+    protected MzxmlReader(File file, PeakList.Precision precision) throws IOException {
 
         super(file, precision);
-
-        this.file = file;
-
-        init();
     }
 
-    private void init() throws IOException {
+    @Override
+    protected void init(Reader reader, URI source) throws IOException {
 
-	    // override the context
-        context = new ParseContext(file.toURI());
+        XMLInputFactory xmlif = XMLInputFactory.newInstance();
+        xmlif.setProperty("javax.xml.stream.isCoalescing", Boolean.TRUE);
 
-        jrapParser = new ExtMSXMLParser(file.getAbsolutePath());
+        try {
+
+            LineNumberReader lnr = new LineNumberReader(reader);
+
+            this.reader = xmlif.createXMLEventReader(lnr);
+
+            context = new ParseContext(lnr, source);
+
+        } catch (XMLStreamException e) {
+
+            throw new IOException(e);
+        }
+    }
+
+    @Override
+    protected String parseHeader(ParseContext context) throws IOException {
+
+        Writer writer = new StringWriter();
+
+        try {
+
+            Optional<StartElement> optStartRun = XMLEventUtils.seekStartElement(reader, "msRun");
+
+            if (optStartRun.isPresent()) {
+
+                StartElement startRun = optStartRun.get();
+
+                expectedScanNumber = Integer.parseInt(getMandatoryAttribute(startRun, "scanCount"));
+
+                startRun.writeAsEncodedUnicode(writer);
+
+                XMLEventUtils.writeAllUntilStartElement(reader, "scan", writer);
+
+                writer.close();
+
+                return writer.toString();
+            } else {
+
+                throw new XMLStreamException("missing msRun start element!");
+            }
+        } catch (XMLStreamException e) {
+
+            throw new IOException("error while seeking msRun from parseHeader()!", e);
+        }
+    }
+
+    @Override
+    public int getNumOfMaximumIteration() {
+
+        return expectedScanNumber;
+    }
+
+    @Override
+    protected MsnSpectrum<M> parseNextEntry(ParseContext context) throws IOException {
+
+        M metadata = newSpectrumMetaData();
+
+        metadata.setSpectrumIndex(context.getNumberOfParsedEntry());
+        metadata.setSpectrumSource(context.getSource());
+
+        try {
+
+            // parse <scan>
+            Optional<StartElement> optionalStartScan = XMLEventUtils.seekStartElement(reader, "scan");
+
+            if (!optionalStartScan.isPresent()) {
+
+                context.setEndOfParsing(true);
+
+                // no more spectrum to read
+                return null;
+            }
+
+            StartElement startScan = optionalStartScan.get();
+
+            // create new spectrum + set infos from scan attributes
+            MsnSpectrum<M> spectrum = newSpectrum(metadata, startScan);
+
+            if (spectrum.getMsLevel() > 1) {
+
+                // parse <precursorMz>
+                Optional<StartElement> optPrecMzStartElement = XMLEventUtils.nextStartElementIf(reader, "precursorMz");
+
+                if (optPrecMzStartElement.isPresent()) {
+
+                    // create new Precursor and set spectrum
+                    setNewSpectrumPrecursor(spectrum, optPrecMzStartElement.get());
+                }
+            }
+
+            // parse <peaks>
+            StartElement startPeaks =
+                    getMandatoryXMLEvent(XMLEventUtils.nextStartElementIf(reader, "peaks"), "missing <peaks> xml element!");
+
+            // decode, [decompress] and add peaks to spectrum
+            handlePeaks(spectrum, Integer.parseInt(getMandatoryAttribute(startScan, "peaksCount")), startPeaks);
+
+            return spectrum;
+
+        } catch (XMLStreamException e) {
+
+            throw new IOException(e);
+        }
+    }
+
+    /**
+     * @return a new M that extends SpectrumMetaData
+     */
+    protected M newSpectrumMetaData() {
+
+        //noinspection unchecked
+        return (M) new SpectrumMetaData();
+    }
+
+    /**
+     * Create a spectrum
+     *
+     * @param metadata the spectrum metadata
+     * @param scanElement the container providing data to spectrum
+     * @return a new instance of MsnSpectrum<M>
+     */
+    protected MsnSpectrum<M> newSpectrum(M metadata, StartElement scanElement) throws XMLStreamException {
+
+        MsnSpectrum<M> spectrum = new MsnSpectrum<M>(metadata, precision);
+
+        metadata.addScanNumber(Integer.parseInt(getMandatoryAttribute(scanElement, "num")));
+        spectrum.setMsLevel(Integer.parseInt(getMandatoryAttribute(scanElement, "msLevel")));
+
+        Optional<String> optRetentionTime = XMLEventUtils.getOptionalAttribute(scanElement, "retentionTime");
+
+        if (optRetentionTime.isPresent()) {
+
+            RetentionTime rt = mzXMLDuration2retentionTime(optRetentionTime.get());
+            metadata.addRetentionTime(rt);
+        }
+
+        return spectrum;
+    }
+
+    private void setNewSpectrumPrecursor(MsnSpectrum<M> spectrum, StartElement precMzStartElement) throws XMLStreamException {
+
+        // get mandatory precursor intensity
+        double precursorIntensity = Double.parseDouble(getMandatoryAttribute(precMzStartElement, "precursorIntensity"));
+
+        // get mandatory precursor mz
+        double precursorMz = Double.parseDouble(getMandatoryXMLEvent(XMLEventUtils.nextCharacters(reader),
+                "missing precursor mz value!").getData());
+
+        // get optional charge
+        Optional<String> optPrecursorCharge = XMLEventUtils.getOptionalAttribute(precMzStartElement, "precursorCharge");
+
+        Peak precursor;
+        if (optPrecursorCharge.isPresent()) {
+
+            int precursorCharge = Integer.parseInt(optPrecursorCharge.get());
+
+            precursor = new Peak(precursorMz, precursorIntensity, precursorCharge);
+        } else {
+
+            precursor = new Peak(precursorMz, precursorIntensity);
+        }
+
+        // get optional activation method
+        Optional<String> optActivationMethod = XMLEventUtils.getOptionalAttribute(precMzStartElement,"activationMethod");
+
+        if (optActivationMethod.isPresent()) {
+
+            spectrum.getMetaData().setFragMethod(optActivationMethod.get());
+        }
+
+        spectrum.setPrecursor(precursor);
+    }
+
+    private void handlePeaks(MsnSpectrum<M> spectrum, int expectedPeakCount, StartElement startPeaks) throws XMLStreamException {
+
+        // parse attributes
+        int bitPrecision = Integer.parseInt(getMandatoryAttribute(startPeaks, "precision"));
+        String pairOrder = getMandatoryAttribute(startPeaks, "pairOrder");
+
+        // parse characters
+        Characters peaksCharacters =
+                getMandatoryXMLEvent(XMLEventUtils.seekNextCharacters(reader), "missing <peaks> base64 data!");
+
+        if (pairOrder.equals("m/z-int")) {
+
+            int bytePrecision = bitPrecision / 8;
+
+            // decode [and uncompress] Base64 string peaks to bytes
+            byte[] peaksBytes = decodePeaksCharacters(startPeaks, peaksCharacters, bytePrecision,
+                    expectedPeakCount);
+
+            // add peaks to spectrum
+            addmMzIntPairOrderEncodedPeaks(spectrum, peaksBytes, expectedPeakCount, bytePrecision);
+        }
+        else
+            throw newXMLStreamException(startPeaks, "decode only m/z-int pairOrder peaks!");
+    }
+
+    private byte[] decodePeaksCharacters(StartElement startPeaks, Characters peaksCharacters,
+                                       int bytePrecision, int expectedPeakCount) throws XMLStreamException {
+
+        Optional<String> optCompressedLen = XMLEventUtils.getOptionalAttribute(startPeaks, "compressedLen");
+
+        int compressedLen = (optCompressedLen.isPresent()) ? Integer.parseInt(optCompressedLen.get()) : 0;
+
+        String peaksBase64Data = peaksCharacters.getData();
+
+        // Decode peaks base64 char data to bytes
+        byte[] peaksBytes = Base64.decode(peaksBase64Data);
+
+        // Uncompression (optional)
+        if (compressedLen > 0) {
+
+            // 2 values per peak, precision/8 bytes per value
+            int uncompressedLen = (expectedPeakCount * bytePrecision * 2);
+
+            try {
+                peaksBytes = Bytes.uncompress(peaksBytes, compressedLen, uncompressedLen);
+            } catch (DataFormatException e) {
+
+                throw newXMLStreamException(startPeaks, "Cannot uncompress peaks!");
+            }
+        }
+
+        // m/z + int
+        int expectedByteCount = expectedPeakCount * bytePrecision * 2;
+
+        if (peaksBytes.length != expectedByteCount) {
+
+            throw newXMLStreamException(peaksCharacters, "peak bytes expected="+expectedByteCount+", actual="+peaksBytes.length
+                    +", actual base64 peaks="+peaksBase64Data+": error while parsing <peaks> characters!");
+        }
+
+        return peaksBytes;
+    }
+
+    protected void addmMzIntPairOrderEncodedPeaks(MsnSpectrum<M> spectrum, byte[] peaksBytes,
+                                      int expectedPeakCount, int bytePrecision) {
+
+        double[][] mzsAndIntensities = Bytes.byteQuadsToMzIntDoubles(peaksBytes, expectedPeakCount, bytePrecision);
+
+        if (mzsAndIntensities != null) {
+
+            addPeaksToSpectrum(spectrum, mzsAndIntensities[0], mzsAndIntensities[1]);
+        }
     }
 
     private static RetentionTime mzXMLDuration2retentionTime(
             final String duration) {
 
-        if (duration == null) {
-            throw new IllegalStateException("undefined retention time.");
-        }
-
-        final Matcher matcher = DURATION_PATTERN.matcher(duration);
+        Matcher matcher = DURATION_PATTERN.matcher(duration);
         double retentionTime = 0;
         char retentionTimeUnit = 'S';
 
@@ -112,188 +311,32 @@ public final class MzxmlReader extends AbstractMsReader<FragmentAnnotation, Spec
         return new RetentionTimeDiscrete(retentionTime, (retentionTimeUnit == 'S') ? TimeUnit.SECOND : TimeUnit.MINUTE);
     }
 
-	@Override
-	protected String parseHeader(ParseContext context) throws IOException {
+    private String getMandatoryAttribute(StartElement startElement, String attributeName) throws XMLStreamException {
 
-		return "";
-	}
+        Optional<String> optAttribute = XMLEventUtils.getOptionalAttribute(startElement, attributeName);
 
-    private static String ParentType2String(int type) {
-        switch (type) {
-            case ParentFile.TYPE_RAW:
-                return "RAWData";
-            case ParentFile.TYPE_PROCESSED:
-                return "processedData";
-            default:
-                throw new IllegalArgumentException(type + ": bad parent type");
+        if (optAttribute.isPresent()) {
+
+            return optAttribute.get();
         }
+
+        throw newXMLStreamException(startElement,"mandatory attribute "+attributeName+" is missing from start element "+startElement.getName().getLocalPart()+"!");
     }
 
-    private MassSpectrumInfos parseExperimentInfos() {
+    private <E extends XMLEvent> E getMandatoryXMLEvent(Optional<E> mandatoryEvent, String message) throws XMLStreamException {
 
-        MassSpectrumInfos.Builder infosBuilder =
-                new MassSpectrumInfos.Builder();
+        if (mandatoryEvent.isPresent()) {
 
-        infosBuilder.filename(file.getAbsolutePath());
-
-        /** header infos */
-        MZXMLFileInfo infos = jrapParser.getHeaderInfo();
-
-        if (infos != null) {
-
-            // data processing
-            DataProcessingInfo dp = infos.getDataProcessing();
-
-            if (dp != null) {
-                SoftwareInfo[] softs = dp.getSoftwareUsed();
-
-                if (softs != null && softs.length > 0) {
-                    SoftwareInfo dpSoftInfos = softs[0];
-
-                    infosBuilder.centroided(String.valueOf(dp.getCentroided()));
-
-                    if (dpSoftInfos != null) {
-                        infosBuilder.dpSoftName(dpSoftInfos.name).dpSoftType(
-                                dpSoftInfos.type)
-                                .dpSoftVersion(dpSoftInfos.version);
-                    }
-                }
-            }
-
-            // instrument infos
-            MSInstrumentInfo instrInfos = infos.getInstrumentInfo();
-            if (instrInfos != null) {
-                SoftwareInfo msSoftInfos = instrInfos.getSoftwareInfo();
-
-                infosBuilder.analyser(instrInfos.getMassAnalyzer()).detector(
-                        instrInfos.getDetector()).ionisation(
-                        instrInfos.getIonization()).manufacturer(
-                        instrInfos.getManufacturer())
-                        .msModel(instrInfos.getModel());
-
-                if (msSoftInfos != null) {
-                    infosBuilder.msSoftName(msSoftInfos.name).msSoftType(
-                            msSoftInfos.type).msSoftVersion(msSoftInfos.version);
-                }
-            }
-
-            ParentFile parent = infos.getParentFiles()[0];
-            infosBuilder.fileParent(parent.getURI()).fileParentType(
-                    ParentType2String(parent.getType()));
+            return mandatoryEvent.get();
         }
 
-        if (jrapParser.getScanCount() > 0) {
-            infosBuilder.scanCount(String.valueOf(jrapParser.getScanCount()));
-        }
-
-        return infosBuilder.build();
+        throw newXMLStreamException(mandatoryEvent.get(), message + ": XMLEvent is missing!");
     }
 
-    @Override
-    protected MsnSpectrum<SpectrumMetaData> parseNextEntry(ParseContext context) throws IOException {
+    private XMLStreamException newXMLStreamException(XMLEvent event, String message) {
 
-        int spectraIndex = context.getNumberOfEntryParsed();
+        context.setColumnNumber(event.getLocation().getColumnNumber());
 
-        // no more spectra
-        if (spectraIndex > jrapParser.getScanCount()
-                || context.getNumberOfEntryParsed() >= jrapParser.getScanCount()) {
-            return null;
-        }
-
-        // get the next scan
-        ExtScan s = jrapParser.rap(spectraIndex + 1);
-
-        MsnSpectrum<SpectrumMetaData> spectrum;
-        SpectrumMetaData metaData = new SpectrumMetaData();
-        metaData.setSpectrumIndex(spectraIndex);
-        metaData.setSpectrumSource(context.getSource());
-
-        // make peak list
-        if (s.getPeaksCount() == 0) {
-
-            spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, precision);
-            spectrum.setMsLevel(s.getMsLevel());
-        } else {
-
-            spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, s.getPeaksCount(), precision);
-            spectrum.setMsLevel(s.getMsLevel());
-
-            double[][] mzsAndIntensities = s.getDoubleMassIntensityList();
-
-            if (mzsAndIntensities != null) {
-
-	            addPeaksToSpectrum(spectrum, mzsAndIntensities[0], mzsAndIntensities[1]);
-            }
-
-            // the following is true when same peak has already been inserted reducing the peak list
-            /*if (s.getPeaksCount() != spectrum.size()) {
-
-                System.err.println("parsed peaks count="
-                        + spectrum.size() + ", expected=" + s.getPeaksCount());
-            } */
-        }
-
-        metaData.addScanNumber(s.getNum());
-
-        // set RT
-        String rtString = s.getRetentionTime();
-        RetentionTime rt;
-
-        // make RT adn set scan if defined
-        if (rtString != null) {
-            rt = mzXMLDuration2retentionTime(rtString);
-            metaData.addRetentionTime(rt);
-        }
-
-        if (s.getMsLevel() >= 2) {
-            int charge = (s.getPrecursorCharge() < 0) ? 0 : s.getPrecursorCharge();
-
-            double precIntensity = s.getPrecursorIntensity();
-
-            Peak precursor = spectrum.getPrecursor();
-            precursor.setMzAndCharge(s.getPrecursorMz(), charge);
-
-            if (precIntensity != -1) {
-                precursor.setIntensity(precIntensity);
-            }
-            metaData.setFragMethod(s.getActivationMethod());
-
-            // get the scan number
-            int scanNumber = s.getNum();
-
-            if (scanNumber > 1
-                    && s.getMsLevel() > jrapParser.rap(scanNumber - 1).getMsLevel()) {
-                lastSpectrum = jrapParser.rap(scanNumber - 1).getNum();
-            }
-
-            metaData.setParentScanNumber(new ScanNumberDiscrete(lastSpectrum));
-        }
-
-        // set base base peak intensity if defined
-        if (s.getBasePeakIntensity() > 0) {
-            metaData.setBasePeakIntensity(s.getBasePeakIntensity());
-        }
-        // set base base peak mz if defined
-        if (s.getBasePeakMz() > 0) {
-            metaData.setBasePeakMz(s.getBasePeakMz());
-        }
-
-        return spectrum;
-    }
-
-    public MassSpectrumInfos getExperimentInfos() {
-
-        if (infos == null) {
-
-	        infos = parseExperimentInfos();
-        }
-
-        return infos;
-    }
-
-    @Override
-    public int getNumOfMaximumIteration() {
-
-        return jrapParser.getScanCount();
+        return new XMLStreamException(message);
     }
 }

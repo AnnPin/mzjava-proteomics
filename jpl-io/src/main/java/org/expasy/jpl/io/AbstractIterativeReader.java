@@ -28,7 +28,6 @@
 package org.expasy.jpl.io;
 
 
-import com.google.common.base.Preconditions;
 import org.expasy.jpl.commons.app.URIBuilder;
 
 import java.io.*;
@@ -55,20 +54,9 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
 
     protected AbstractIterativeReader(File file) throws IOException {
 
-        init(file);
-    }
+        checkNotNull(file);
 
-	private void init(File file) throws IOException {
-
-		Preconditions.checkArgument(file != null, "File cannot be null!");
-
-		//noinspection ConstantConditions
-		init(new FileReader(file), file.toURI());
-	}
-
-	protected AbstractIterativeReader(Reader reader) throws IOException {
-
-        this(reader, null);
+        init(new FileReader(file), file.toURI());
     }
 
     protected AbstractIterativeReader(Reader reader, URI source) throws IOException {
@@ -76,9 +64,9 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
         init(reader, source);
     }
 
-    private void init(Reader reader, URI source) throws IOException {
+    protected void init(Reader reader, URI source) throws IOException {
 
-        checkNotNull(reader != null);
+        checkNotNull(reader);
 
         this.reader = reader;
 
@@ -100,7 +88,7 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
     @Override
     public boolean hasNext() throws IOException {
 
-        if (context.isEndOfFile()) {
+        if (context.isEndOfParsing()) {
 
             return false;
         }
@@ -114,7 +102,7 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
         // if no object yet awaiting -> nothing more to parse
         if (waitingForDelivery == null) {
 
-            context.setEndOfFile(true);
+            context.setEndOfParsing(true);
 
             return false;
         }
@@ -169,7 +157,6 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
             throw new IOException(
                     "cannot parse entry, context=[" + context + "]", e);
         }
-
     }
 
     public static final class ParseContext {
@@ -177,7 +164,8 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
         private LineNumberReader currentReader;
 
         private int numberOfEntryParsed;
-        private boolean isEOFReached;
+        private boolean isEOPReached;
+        private int columnNumber=-1;
 
         private final URI source;
 
@@ -193,19 +181,22 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
                 this.source = URIBuilder.UNDEFINED_URI;
             }
 
-            isEOFReached = false;
+            isEOPReached = false;
         }
 
         public ParseContext(Reader reader, URI source) {
 
             this(source);
 
-            if (reader instanceof LineNumberReader) {
+            if (reader != null) {
 
-                currentReader = (LineNumberReader)reader;
-            } else {
+                if (reader instanceof LineNumberReader) {
 
-                currentReader = new LineNumberReader(reader);
+                    currentReader = (LineNumberReader)reader;
+                } else {
+
+                    currentReader = new LineNumberReader(reader);
+                }
             }
         }
 
@@ -218,21 +209,28 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
             return source;
         }
 
-        /**
-         * @return the lineNumber or -1 if unavailable
-         */
-        public int getLineNumber() {
+        // @return the lineNumber or -1 if unavailable
+        public final int getLineNumber() {
 
             if (currentReader == null) {
+
                 return -1;
             }
-            return currentReader.getLineNumber();
+
+            return currentReader.getLineNumber()+1;
         }
 
-        /**
-         * @return the numberOfEntryParsed
-         */
-        public int getNumberOfEntryParsed() {
+        public final int getColumnNumber() {
+
+            return columnNumber;
+        }
+
+        public void setColumnNumber(int columnNumber) {
+
+            this.columnNumber = columnNumber;
+        }
+
+        public int getNumberOfParsedEntry() {
             return numberOfEntryParsed;
         }
 
@@ -240,22 +238,28 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
             this.numberOfEntryParsed++;
         }
 
-        public boolean isEndOfFile() {
-            return isEOFReached;
+        public boolean isEndOfParsing() {
+            return isEOPReached;
         }
 
-        public void setEndOfFile(boolean bool) {
-            isEOFReached = bool;
+        public void setEndOfParsing(boolean bool) {
+            isEOPReached = bool;
         }
 
         public String toString() {
             StringBuilder sb = new StringBuilder();
 
-            sb.append("source:");
+            sb.append("source=");
             sb.append(source);
-            if (currentReader != null) {
-                sb.append(", line:");
-                sb.append(currentReader.getLineNumber());
+
+            if (getLineNumber() != -1) {
+                sb.append(", line=");
+                sb.append(getLineNumber());
+            }
+            if (getColumnNumber() != -1) {
+
+               sb.append(", column=");
+               sb.append(getColumnNumber());
             }
 
             return sb.toString();

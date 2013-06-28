@@ -373,7 +373,7 @@ public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMe
     protected S newSpectrum(ParseContext context, PeakList.Precision precision) {
 
         SpectrumMetaData metaData = new SpectrumMetaData();
-        metaData.setSpectrumIndex(context.getNumberOfEntryParsed());
+        metaData.setSpectrumIndex(context.getNumberOfParsedEntry());
         metaData.setSpectrumSource(context.getSource());
 
         //noinspection unchecked
