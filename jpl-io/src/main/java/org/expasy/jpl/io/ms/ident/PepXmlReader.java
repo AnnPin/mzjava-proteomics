@@ -31,18 +31,25 @@ import org.expasy.jpl.core.mol.AAMassTable;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
+import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
+import org.expasy.jpl.core.ms.ident.SearchResultMap;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberInterval;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.NameValueType;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.PeptideprophetResult;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+import org.xml.sax.XMLReader;
+import org.xml.sax.helpers.XMLReaderFactory;
 
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
+import javax.xml.transform.sax.SAXSource;
 import java.io.InputStream;
 import java.math.BigInteger;
 
@@ -61,6 +68,19 @@ public class PepXmlReader {
 
     }
 
+    public void parse(InputStream inputStream, final SearchResultMap searchResultMap) {
+
+        parse(inputStream, new IdentParserCallback() {
+            @Override
+            public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
+                searchResultMap.put(identifier, searchResult);
+            }
+
+            @Override
+            public void peptideProteinRead(Peptide peptide, String proteinAccession) {}
+        });
+    }
+
     public void parse(InputStream inputStream, IdentParserCallback callback) {
 
         try {
@@ -68,9 +88,17 @@ public class PepXmlReader {
             Class<MsmsPipelineAnalysis> docClass = MsmsPipelineAnalysis.class;
 
             String packageName = docClass.getPackage().getName();
+            XMLReader reader = XMLReaderFactory.createXMLReader();
+            reader.setFeature("http://apache.org/xml/features/allow-java-encodings", true);
+            NamespaceFilterXMLReader filter = new NamespaceFilterXMLReader("http://regis-web.systemsbiology.net/pepXML");
+            filter.setParent(reader);
+
+            InputSource is = new InputSource(inputStream);
+            SAXSource ss = new SAXSource(filter, is);
+
             JAXBContext jc = JAXBContext.newInstance(packageName);
             Unmarshaller u = jc.createUnmarshaller();
-            MsmsPipelineAnalysis doc = (MsmsPipelineAnalysis) u.unmarshal(inputStream);
+            MsmsPipelineAnalysis doc = (MsmsPipelineAnalysis) u.unmarshal(ss);
 
             for (MsmsRunSummary msmsRunSummary : doc.getMsmsRunSummary()) {
                 for (SpectrumQuery query : msmsRunSummary.getSpectrumQuery()) {
@@ -90,12 +118,23 @@ public class PepXmlReader {
 
                         for (SpectrumQuery.SearchResult.SearchHit searchHit : result.getSearchHit()) {
 
-                            processSearchHit(callback, identifier, searchHit);
+                            String  peptideSequence = searchHit.getPeptide();
+                            boolean discardSeq = true;
+                            discardSeq = peptideSequence.contains("B") || peptideSequence.contains("J")
+                                    || peptideSequence.contains("O") || peptideSequence.contains("U")
+                                    || peptideSequence.contains("X") || peptideSequence.contains("Z");
+
+                            if (!discardSeq) {
+                                processSearchHit(callback, identifier, searchHit);
+                            }
                         }
                     }
                 }
         }
         } catch (JAXBException e) {
+
+            throw new IllegalStateException(e);
+        } catch (SAXException e) {
 
             throw new IllegalStateException(e);
         }
