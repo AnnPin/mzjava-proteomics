@@ -40,12 +40,16 @@ import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
 import org.expasy.jpl.io.ms.ident.IdentParserCallback;
+import org.expasy.jpl.io.ms.ident.NamespaceFilterXMLReader;
 import org.expasy.jpl.io.ms.ident.mzidentml.v110.*;
+import org.xml.sax.*;
+import org.xml.sax.helpers.XMLReaderFactory;
 
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBElement;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
+import javax.xml.transform.sax.SAXSource;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
@@ -107,10 +111,19 @@ public class MzIdentMlReader {
 
             Class<MzIdentMLType> docClass = MzIdentMLType.class;
 
+            XMLReader reader = XMLReaderFactory.createXMLReader();
+            reader.setFeature("http://apache.org/xml/features/allow-java-encodings", true);
+
+            NamespaceFilterXMLReader filter = new NamespaceFilterXMLReader("http://psidev.info/psi/pi/mzIdentML/1.1");
+            filter.setParent(reader);
+
+            InputSource is = new InputSource(inputStream);
+            SAXSource ss = new SAXSource(filter, is);
+
             String packageName = docClass.getPackage().getName();
             JAXBContext jc = JAXBContext.newInstance(packageName);
             Unmarshaller u = jc.createUnmarshaller();
-            MzIdentMLType doc = (MzIdentMLType)((JAXBElement)u.unmarshal(inputStream)).getValue();
+            MzIdentMLType doc = (MzIdentMLType)((JAXBElement)u.unmarshal(ss)).getValue();
 
             for(SpectrumIdentificationListType identList : doc.getDataCollection().getAnalysisData().getSpectrumIdentificationList()) {
 
@@ -154,6 +167,15 @@ public class MzIdentMlReader {
                 }
             }
         } catch (JAXBException e) {
+
+            throw new IllegalStateException(e);
+        } catch (SAXNotSupportedException e) {
+
+            throw new IllegalStateException(e);
+        } catch (SAXNotRecognizedException e) {
+
+            throw new IllegalStateException(e);
+        } catch (SAXException e) {
 
             throw new IllegalStateException(e);
         }

@@ -115,8 +115,30 @@ public class PepXmlReaderTest extends TestCase {
         reader.parse(fr, callback);
 
         Assert.assertEquals(2, callback.idList.size());
+    }
 
+    public void testNoXmlNs() throws Exception {
 
+        InputStream fr = new FileInputStream(new File(getClass().getResource("pep_xml_no_xmlns.pep.xml").getFile()));
+
+        IdentParserCallback callback = mock(IdentParserCallback.class);
+
+        PepXmlReader reader = new PepXmlReader();
+        reader.parse(fr, callback);
+
+        Mockito.verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
+    }
+
+    public void testCp1252Encoding() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("pep_xml_cp1252.pep.xml").getFile()));
+
+        IdentParserCallback callback = mock(IdentParserCallback.class);
+
+        PepXmlReader reader = new PepXmlReader();
+        reader.parse(fr, callback);
+
+        Mockito.verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
     }
 
     private class MockIdentParserCallback implements IdentParserCallback {
