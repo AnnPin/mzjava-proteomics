@@ -23,7 +23,7 @@ public class XMLEventUtilsTest {
     @Before
     public void setup() {
 
-        file = new File(getClass().getResource("../mzxml_test.mzXML").getFile());
+        file = new File(getClass().getResource("xml_event_utils.mzXML").getFile());
     }
 
     private XMLEventReader newReader(File file) throws IOException, XMLStreamException {

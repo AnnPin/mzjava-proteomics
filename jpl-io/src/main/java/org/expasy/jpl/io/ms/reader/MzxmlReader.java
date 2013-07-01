@@ -1,6 +1,8 @@
 package org.expasy.jpl.io.ms.reader;
 
 import com.google.common.base.Optional;
+import org.expasy.jpl.commons.utils.BytesUtils;
+import org.expasy.jpl.commons.utils.PrimitiveArrayUtils;
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.ms.lc.RetentionTime;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
@@ -11,8 +13,7 @@ import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.io.MaxIterationCountAware;
-import org.expasy.jpl.io.ms.jrap.Base64;
-import org.expasy.jpl.io.ms.jrap.Bytes;
+import org.expasy.jpl.io.ms.reader.mzxml.Base64Utils;
 import org.expasy.jpl.io.ms.reader.xml.XMLEventUtils;
 
 import javax.xml.stream.XMLEventReader;
@@ -23,9 +24,12 @@ import javax.xml.stream.events.StartElement;
 import javax.xml.stream.events.XMLEvent;
 import java.io.*;
 import java.net.URI;
+import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.DataFormatException;
+
+import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
  * @author fnikitin
@@ -37,10 +41,25 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
     private XMLEventReader reader;
     private int expectedScanNumber;
+    private double[] mzInts;
 
     public MzxmlReader(File file, PeakList.Precision precision) throws IOException {
 
+        this(file, precision, 200);
+    }
+
+    /**
+     *
+     * @param file the mzxml file to read
+     * @param precision the peak precision
+     * @param initialCapacity set initial peaks capacity
+     * @throws IOException
+     */
+    public MzxmlReader(File file, PeakList.Precision precision, int initialCapacity) throws IOException {
+
         super(file, precision);
+
+        mzInts = new double[initialCapacity*2];
     }
 
     @Override
@@ -56,7 +75,6 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
             this.reader = xmlif.createXMLEventReader(lnr);
 
             context = new ParseContext(lnr, source);
-
         } catch (XMLStreamException e) {
 
             throw new IOException(e);
@@ -127,16 +145,13 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
             // create new spectrum + set infos from scan attributes
             MsnSpectrum<M> spectrum = newSpectrum(metadata, startScan);
 
-            if (spectrum.getMsLevel() > 1) {
+             // parse <precursorMz>
+            Optional<StartElement> optPrecMzStartElement = XMLEventUtils.nextStartElementIf(reader, "precursorMz");
 
-                // parse <precursorMz>
-                Optional<StartElement> optPrecMzStartElement = XMLEventUtils.nextStartElementIf(reader, "precursorMz");
+            if (optPrecMzStartElement.isPresent()) {
 
-                if (optPrecMzStartElement.isPresent()) {
-
-                    // create new Precursor and set spectrum
-                    setNewSpectrumPrecursor(spectrum, optPrecMzStartElement.get());
-                }
+                // create new Precursor and set spectrum
+                setNewSpectrumPrecursor(spectrum, optPrecMzStartElement.get());
             }
 
             // parse <peaks>
@@ -224,27 +239,52 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
     private void handlePeaks(MsnSpectrum<M> spectrum, int expectedPeakCount, StartElement startPeaks) throws XMLStreamException {
 
-        // parse attributes
+        // parse precision for mzs and intensities primitives
         int bitPrecision = Integer.parseInt(getMandatoryAttribute(startPeaks, "precision"));
+
+        if (bitPrecision != 32 && bitPrecision != 64) throw newXMLStreamException(startPeaks, bitPrecision+": illegal peaks precision!");
+
+        // parse metadata about peak pair order
         String pairOrder = getMandatoryAttribute(startPeaks, "pairOrder");
 
-        // parse characters
-        Characters peaksCharacters =
-                getMandatoryXMLEvent(XMLEventUtils.seekNextCharacters(reader), "missing <peaks> base64 data!");
-
+        // decode only m/z-int peak pair order by now
         if (pairOrder.equals("m/z-int")) {
+
+            // parse base64 peak content
+            Characters peaksCharacters =
+                    getMandatoryXMLEvent(XMLEventUtils.seekNextCharacters(reader), "missing <peaks> base64 data!");
 
             int bytePrecision = bitPrecision / 8;
 
             // decode [and uncompress] Base64 string peaks to bytes
-            byte[] peaksBytes = decodePeaksCharacters(startPeaks, peaksCharacters, bytePrecision,
-                    expectedPeakCount);
+            byte[] peaksBytes = decodePeaksCharacters(startPeaks, peaksCharacters, bytePrecision, expectedPeakCount);
+
+            // 1st grow if needed (instanciate a bigger array)
+            if (mzInts.length < expectedPeakCount*2) mzInts = PrimitiveArrayUtils.grow(mzInts, expectedPeakCount*2-mzInts.length);
+
+            // 2nd fill with 0
+            Arrays.fill(mzInts, 0);
+
+            // convert bytes to doubles and load mzInts array
+            if (bytePrecision == 4)
+                BytesUtils.quadsToDoubles(peaksBytes, mzInts);
+            else
+                BytesUtils.octetsToDoubles(peaksBytes, mzInts);
 
             // add peaks to spectrum
-            addmMzIntPairOrderEncodedPeaks(spectrum, peaksBytes, expectedPeakCount, bytePrecision);
+            addPeaksToSpectrum(spectrum, mzInts, expectedPeakCount);
         }
-        else
-            throw newXMLStreamException(startPeaks, "decode only m/z-int pairOrder peaks!");
+        else throw newXMLStreamException(startPeaks, pairOrder+": cannot decode peaks pair order (only m/z-int)!");
+    }
+
+    private void addPeaksToSpectrum(MsnSpectrum<M> spectrum, double[] mzIntensities, int peakCount) {
+
+        checkNotNull(spectrum);
+
+        for (int i = 0; i < peakCount*2; i+=2) {
+
+            spectrum.add(mzIntensities[i], mzIntensities[i+1]);
+        }
     }
 
     private byte[] decodePeaksCharacters(StartElement startPeaks, Characters peaksCharacters,
@@ -257,7 +297,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         String peaksBase64Data = peaksCharacters.getData();
 
         // Decode peaks base64 char data to bytes
-        byte[] peaksBytes = Base64.decode(peaksBase64Data);
+        byte[] peaksBytes = Base64Utils.decode(peaksBase64Data);
 
         // Uncompression (optional)
         if (compressedLen > 0) {
@@ -266,7 +306,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
             int uncompressedLen = (expectedPeakCount * bytePrecision * 2);
 
             try {
-                peaksBytes = Bytes.uncompress(peaksBytes, compressedLen, uncompressedLen);
+                peaksBytes = BytesUtils.uncompress(peaksBytes, compressedLen, uncompressedLen);
             } catch (DataFormatException e) {
 
                 throw newXMLStreamException(startPeaks, "Cannot uncompress peaks!");
@@ -283,17 +323,6 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         }
 
         return peaksBytes;
-    }
-
-    protected void addmMzIntPairOrderEncodedPeaks(MsnSpectrum<M> spectrum, byte[] peaksBytes,
-                                      int expectedPeakCount, int bytePrecision) {
-
-        double[][] mzsAndIntensities = Bytes.byteQuadsToMzIntDoubles(peaksBytes, expectedPeakCount, bytePrecision);
-
-        if (mzsAndIntensities != null) {
-
-            addPeaksToSpectrum(spectrum, mzsAndIntensities[0], mzsAndIntensities[1]);
-        }
     }
 
     private static RetentionTime mzXMLDuration2retentionTime(
