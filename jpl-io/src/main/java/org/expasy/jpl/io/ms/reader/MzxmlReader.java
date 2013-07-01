@@ -38,7 +38,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     private XMLEventReader reader;
     private int expectedScanNumber;
 
-    protected MzxmlReader(File file, PeakList.Precision precision) throws IOException {
+    public MzxmlReader(File file, PeakList.Precision precision) throws IOException {
 
         super(file, precision);
     }
