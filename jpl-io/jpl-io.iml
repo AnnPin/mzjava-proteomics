@@ -22,6 +22,7 @@
     <orderEntry type="library" name="Maven: concurrent:concurrent:1.3.4" level="project" />
     <orderEntry type="library" name="Maven: commons-io:commons-io:2.3" level="project" />
     <orderEntry type="library" name="Maven: com.google.guava:guava:14.0" level="project" />
+    <orderEntry type="library" name="Maven: commons-codec:commons-codec:1.4" level="project" />
     <orderEntry type="module" module-name="jpl-io-jrap" />
     <orderEntry type="library" name="Maven: org.netbeans.api:org-openide-util-lookup:RELEASE73" level="project" />
     <orderEntry type="library" name="Maven: net.sourceforge.csvjdbc:csvjdbc:1.0.12" level="project" />

@@ -1,6 +1,7 @@
 package org.expasy.jpl.io.ms.reader;
 
 import com.google.common.base.Optional;
+import org.apache.commons.codec.binary.Base64;
 import org.expasy.jpl.commons.utils.BytesUtils;
 import org.expasy.jpl.commons.utils.PrimitiveArrayUtils;
 import org.expasy.jpl.commons.utils.RegexConstants;
@@ -13,7 +14,6 @@ import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.io.MaxIterationCountAware;
-import org.expasy.jpl.io.ms.reader.mzxml.Base64Utils;
 import org.expasy.jpl.io.ms.reader.xml.XMLEventUtils;
 
 import javax.xml.stream.XMLEventReader;
@@ -42,6 +42,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     private XMLEventReader reader;
     private int expectedScanNumber;
     private double[] mzInts;
+    private final Base64 base64;
 
     public MzxmlReader(File file, PeakList.Precision precision) throws IOException {
 
@@ -60,6 +61,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         super(file, precision);
 
         mzInts = new double[initialCapacity*2];
+        base64 = new Base64();
     }
 
     @Override
@@ -297,7 +299,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         String peaksBase64Data = peaksCharacters.getData();
 
         // Decode peaks base64 char data to bytes
-        byte[] peaksBytes = Base64Utils.decode(peaksBase64Data);
+        byte[] peaksBytes = base64.decode(peaksBase64Data);
 
         // Uncompression (optional)
         if (compressedLen > 0) {
