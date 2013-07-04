@@ -148,6 +148,36 @@ public class XMLEventUtils {
         return Optional.absent();
     }
 
+    public static String getMandatoryAttribute(StartElement startElement, String attributeName, String... alternateNames) throws XMLStreamException {
+
+        Optional<String> optAttribute = XMLEventUtils.getOptionalAttribute(startElement, attributeName);
+
+        if (optAttribute.isPresent()) {
+
+            return optAttribute.get();
+        } else {
+
+            for(String name : alternateNames) {
+
+                optAttribute = XMLEventUtils.getOptionalAttribute(startElement, name);
+
+                if(optAttribute.isPresent()) return optAttribute.get();
+            }
+        }
+
+        throw new XMLStreamException("mandatory attribute "+attributeName+" is missing from start element "+startElement.getName().getLocalPart()+"!");
+    }
+
+    public static <E extends XMLEvent> E getMandatoryXMLEvent(Optional<E> mandatoryEvent, String message) throws XMLStreamException {
+
+        if (mandatoryEvent.isPresent()) {
+
+            return mandatoryEvent.get();
+        }
+
+        throw new XMLStreamException(message + ": XMLEvent is missing!");
+    }
+
     /**
      * Return every events except if is a start element named <code>tagName</code>
      * @param reader

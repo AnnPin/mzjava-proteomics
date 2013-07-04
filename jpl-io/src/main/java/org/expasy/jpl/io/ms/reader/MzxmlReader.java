@@ -107,8 +107,9 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
             if (optStartRun.isPresent()) {
 
                 StartElement startRun = optStartRun.get();
+                context.setColumnNumber(startRun.getLocation().getColumnNumber());
 
-                expectedScanNumber = Integer.parseInt(getMandatoryAttribute(startRun, "scanCount"));
+                expectedScanNumber = Integer.parseInt(XMLEventUtils.getMandatoryAttribute(startRun, "scanCount"));
 
                 startRun.writeAsEncodedUnicode(writer);
 
@@ -117,10 +118,10 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
                 writer.close();
 
                 return writer.toString();
-            } else {
-
-                throw new XMLStreamException("missing msRun start element!");
             }
+
+            throw new XMLStreamException("missing msRun start element!");
+
         } catch (XMLStreamException e) {
 
             throw new IOException("error while seeking msRun from parseHeader()!", e);
@@ -170,10 +171,10 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             // parse <peaks>
             StartElement startPeaks =
-                    getMandatoryXMLEvent(XMLEventUtils.nextStartElementIf(reader, "peaks"), "missing <peaks> xml element!");
+                    XMLEventUtils.getMandatoryXMLEvent(XMLEventUtils.nextStartElementIf(reader, "peaks"), "missing <peaks> xml element!");
 
             // decode, [decompress] and add peaks to spectrum
-            handlePeaks(spectrum, Integer.parseInt(getMandatoryAttribute(startScan, "peaksCount")), startPeaks);
+            handlePeaks(spectrum, Integer.parseInt(XMLEventUtils.getMandatoryAttribute(startScan, "peaksCount")), startPeaks);
 
             return spectrum;
 
@@ -202,9 +203,10 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     protected MsnSpectrum<M> newSpectrum(M metadata, StartElement scanElement) throws XMLStreamException {
 
         MsnSpectrum<M> spectrum = new MsnSpectrum<M>(metadata, precision);
+        context.setColumnNumber(scanElement.getLocation().getColumnNumber());
 
-        metadata.addScanNumber(Integer.parseInt(getMandatoryAttribute(scanElement, "num")));
-        spectrum.setMsLevel(Integer.parseInt(getMandatoryAttribute(scanElement, "msLevel")));
+        metadata.addScanNumber(Integer.parseInt(XMLEventUtils.getMandatoryAttribute(scanElement, "num")));
+        spectrum.setMsLevel(Integer.parseInt(XMLEventUtils.getMandatoryAttribute(scanElement, "msLevel")));
 
         Optional<String> optRetentionTime = XMLEventUtils.getOptionalAttribute(scanElement, "retentionTime");
 
@@ -220,10 +222,10 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     private void setNewSpectrumPrecursor(MsnSpectrum<M> spectrum, StartElement precMzStartElement) throws XMLStreamException {
 
         // get mandatory precursor intensity
-        double precursorIntensity = Double.parseDouble(getMandatoryAttribute(precMzStartElement, "precursorIntensity"));
+        double precursorIntensity = Double.parseDouble(XMLEventUtils.getMandatoryAttribute(precMzStartElement, "precursorIntensity"));
 
         // get mandatory precursor mz
-        double precursorMz = Double.parseDouble(getMandatoryXMLEvent(XMLEventUtils.nextCharacters(reader),
+        double precursorMz = Double.parseDouble(XMLEventUtils.getMandatoryXMLEvent(XMLEventUtils.nextCharacters(reader),
                 "missing precursor mz value!").getData());
 
         // get optional charge
@@ -254,19 +256,19 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     private void handlePeaks(MsnSpectrum<M> spectrum, int expectedPeakCount, StartElement startPeaks) throws XMLStreamException {
 
         // parse precision for mzs and intensities primitives
-        int bitPrecision = Integer.parseInt(getMandatoryAttribute(startPeaks, "precision"));
+        int bitPrecision = Integer.parseInt(XMLEventUtils.getMandatoryAttribute(startPeaks, "precision"));
 
         if (bitPrecision != 32 && bitPrecision != 64) throw newXMLStreamException(startPeaks, bitPrecision+": illegal peaks precision!");
 
         // parse metadata about peak pair order
-        String pairOrder = getMandatoryAttribute(startPeaks, "pairOrder", "contentType");
+        String pairOrder = XMLEventUtils.getMandatoryAttribute(startPeaks, "pairOrder", "contentType");
 
         // decode only m/z-int peak pair order by now
         if (pairOrder.equals("m/z-int")) {
 
             // parse base64 peak content
             Characters peaksCharacters =
-                    getMandatoryXMLEvent(XMLEventUtils.seekNextCharacters(reader), "missing <peaks> base64 data!");
+                    XMLEventUtils.getMandatoryXMLEvent(XMLEventUtils.seekNextCharacters(reader), "missing <peaks> base64 data!");
 
             int bytePrecision = bitPrecision / 8;
 
@@ -352,48 +354,6 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         }
 
         return new RetentionTimeDiscrete(retentionTime, (retentionTimeUnit == 'S') ? TimeUnit.SECOND : TimeUnit.MINUTE);
-    }
-
-    private String getMandatoryAttribute(StartElement startElement, String attributeName) throws XMLStreamException {
-
-        Optional<String> optAttribute = XMLEventUtils.getOptionalAttribute(startElement, attributeName);
-
-        if (optAttribute.isPresent()) {
-
-            return optAttribute.get();
-        }
-
-        throw newXMLStreamException(startElement,"mandatory attribute "+attributeName+" is missing from start element "+startElement.getName().getLocalPart()+"!");
-    }
-
-    private String getMandatoryAttribute(StartElement startElement, String attributeName, String... alternateNames) throws XMLStreamException {
-
-        Optional<String> optAttribute = XMLEventUtils.getOptionalAttribute(startElement, attributeName);
-
-        if (optAttribute.isPresent()) {
-
-            return optAttribute.get();
-        } else {
-
-            for(String name : alternateNames) {
-
-                optAttribute = XMLEventUtils.getOptionalAttribute(startElement, name);
-
-                if(optAttribute.isPresent()) return optAttribute.get();
-            }
-        }
-
-        throw newXMLStreamException(startElement,"mandatory attribute "+attributeName+" is missing from start element "+startElement.getName().getLocalPart()+"!");
-    }
-
-    private <E extends XMLEvent> E getMandatoryXMLEvent(Optional<E> mandatoryEvent, String message) throws XMLStreamException {
-
-        if (mandatoryEvent.isPresent()) {
-
-            return mandatoryEvent.get();
-        }
-
-        throw newXMLStreamException(mandatoryEvent.get(), message + ": XMLEvent is missing!");
     }
 
     private XMLStreamException newXMLStreamException(XMLEvent event, String message) {
