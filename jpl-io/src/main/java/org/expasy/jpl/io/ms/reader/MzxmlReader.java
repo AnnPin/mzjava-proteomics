@@ -84,6 +84,18 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     }
 
     @Override
+    public void close() throws IOException {
+
+        try {
+
+            reader.close();
+        } catch (XMLStreamException e) {
+
+            throw new IOException(e);
+        }
+    }
+
+    @Override
     protected String parseHeader(ParseContext context) throws IOException {
 
         Writer writer = new StringWriter();
