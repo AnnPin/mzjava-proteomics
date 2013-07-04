@@ -55,7 +55,11 @@ public class MzxmlReaderTest3 extends AbstractReaderTest<FragmentAnnotation, Spe
         double delta = 0.000001;
 
         spectrum = reader.next();
+        spectrum = reader.next();
+        spectrum = reader.next();
 
         Assert.assertFalse(reader.hasNext());
+
+        reader.close();
     }
 }

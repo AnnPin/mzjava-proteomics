@@ -247,7 +247,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         if (bitPrecision != 32 && bitPrecision != 64) throw newXMLStreamException(startPeaks, bitPrecision+": illegal peaks precision!");
 
         // parse metadata about peak pair order
-        String pairOrder = getMandatoryAttribute(startPeaks, "pairOrder");
+        String pairOrder = getMandatoryAttribute(startPeaks, "pairOrder", "contentType");
 
         // decode only m/z-int peak pair order by now
         if (pairOrder.equals("m/z-int")) {
@@ -349,6 +349,26 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         if (optAttribute.isPresent()) {
 
             return optAttribute.get();
+        }
+
+        throw newXMLStreamException(startElement,"mandatory attribute "+attributeName+" is missing from start element "+startElement.getName().getLocalPart()+"!");
+    }
+
+    private String getMandatoryAttribute(StartElement startElement, String attributeName, String... alternateNames) throws XMLStreamException {
+
+        Optional<String> optAttribute = XMLEventUtils.getOptionalAttribute(startElement, attributeName);
+
+        if (optAttribute.isPresent()) {
+
+            return optAttribute.get();
+        } else {
+
+            for(String name : alternateNames) {
+
+                optAttribute = XMLEventUtils.getOptionalAttribute(startElement, name);
+
+                if(optAttribute.isPresent()) return optAttribute.get();
+            }
         }
 
         throw newXMLStreamException(startElement,"mandatory attribute "+attributeName+" is missing from start element "+startElement.getName().getLocalPart()+"!");
