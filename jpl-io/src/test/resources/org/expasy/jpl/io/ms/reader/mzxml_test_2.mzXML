@@ -55,6 +55,22 @@ http://sashimi.sourceforge.net/schema_revision/mzXML_3.2 ">
               scanType="Full"
               centroided="0"
               msLevel="2"
+              peaksCount="0"
+              polarity="-"
+              retentionTime="PT10.599S"
+              msInstrumentID="1">
+            <precursorMz precursorIntensity="0" activationMethod="CID">1039.8056640625</precursorMz>
+            <peaks compressionType="none"
+                   compressedLen="0"
+                   precision="64"
+                   byteOrder="network"
+                   contentType="m/z-int">
+            </peaks>
+        </scan>
+        <scan num="6"
+              scanType="Full"
+              centroided="0"
+              msLevel="2"
               peaksCount="34401"
               polarity="-"
               retentionTime="PT10.599S"

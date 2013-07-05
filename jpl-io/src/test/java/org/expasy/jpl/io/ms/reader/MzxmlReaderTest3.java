@@ -57,6 +57,7 @@ public class MzxmlReaderTest3 extends AbstractReaderTest<FragmentAnnotation, Spe
         spectrum = reader.next();
         spectrum = reader.next();
         spectrum = reader.next();
+        spectrum = reader.next();
 
         Assert.assertFalse(reader.hasNext());
 

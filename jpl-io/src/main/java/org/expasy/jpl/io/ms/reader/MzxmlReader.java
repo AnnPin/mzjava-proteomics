@@ -39,7 +39,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
     private static final Pattern DURATION_PATTERN = Pattern.compile("PT(" + RegexConstants.REAL + ")([SM])");
 
-    private XMLEventReader reader;
+    private XMLEventReader xmlEventReader;
     private int expectedScanNumber;
     private double[] mzInts;
     private final Base64 base64;
@@ -74,8 +74,8 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             LineNumberReader lnr = new LineNumberReader(reader);
 
-            this.reader = xmlif.createXMLEventReader(lnr);
-
+            this.xmlEventReader = xmlif.createXMLEventReader(lnr);
+            this.reader = lnr;
             context = new ParseContext(lnr, source);
         } catch (XMLStreamException e) {
 
@@ -88,7 +88,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
         try {
 
-            reader.close();
+            xmlEventReader.close();
         } catch (XMLStreamException e) {
 
             throw new IOException(e);
@@ -102,7 +102,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
         try {
 
-            Optional<StartElement> optStartRun = XMLEventUtils.seekStartElement(reader, "msRun");
+            Optional<StartElement> optStartRun = XMLEventUtils.seekStartElement(xmlEventReader, "msRun");
 
             if (optStartRun.isPresent()) {
 
@@ -113,7 +113,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
                 startRun.writeAsEncodedUnicode(writer);
 
-                XMLEventUtils.writeAllUntilStartElement(reader, "scan", writer);
+                XMLEventUtils.writeAllUntilStartElement(xmlEventReader, "scan", writer);
 
                 writer.close();
 
@@ -145,7 +145,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         try {
 
             // parse <scan>
-            Optional<StartElement> optionalStartScan = XMLEventUtils.seekStartElement(reader, "scan");
+            Optional<StartElement> optionalStartScan = XMLEventUtils.seekStartElement(xmlEventReader, "scan");
 
             if (!optionalStartScan.isPresent()) {
 
@@ -161,7 +161,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
             MsnSpectrum<M> spectrum = newSpectrum(metadata, startScan);
 
              // parse <precursorMz>
-            Optional<StartElement> optPrecMzStartElement = XMLEventUtils.nextStartElementIf(reader, "precursorMz");
+            Optional<StartElement> optPrecMzStartElement = XMLEventUtils.nextStartElementIf(xmlEventReader, "precursorMz");
 
             if (optPrecMzStartElement.isPresent()) {
 
@@ -171,10 +171,13 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             // parse <peaks>
             StartElement startPeaks =
-                    XMLEventUtils.getMandatoryXMLEvent(XMLEventUtils.nextStartElementIf(reader, "peaks"), "missing <peaks> xml element!");
+                    XMLEventUtils.getMandatoryXMLEvent(XMLEventUtils.nextStartElementIf(xmlEventReader, "peaks"), "missing <peaks> xml element!");
 
             // decode, [decompress] and add peaks to spectrum
-            handlePeaks(spectrum, Integer.parseInt(XMLEventUtils.getMandatoryAttribute(startScan, "peaksCount")), startPeaks);
+            int peaksCount = Integer.parseInt(XMLEventUtils.getMandatoryAttribute(startScan, "peaksCount"));
+            if (peaksCount > 0) {
+                handlePeaks(spectrum, peaksCount, startPeaks);
+            }
 
             return spectrum;
 
@@ -216,6 +219,11 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
             metadata.addRetentionTime(rt);
         }
 
+        if(metadata.getScanNumbers().getFirst().getValue() == 820) {
+
+            System.out.println("here");                      //sout
+        }
+
         return spectrum;
     }
 
@@ -225,7 +233,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         double precursorIntensity = Double.parseDouble(XMLEventUtils.getMandatoryAttribute(precMzStartElement, "precursorIntensity"));
 
         // get mandatory precursor mz
-        double precursorMz = Double.parseDouble(XMLEventUtils.getMandatoryXMLEvent(XMLEventUtils.nextCharacters(reader),
+        double precursorMz = Double.parseDouble(XMLEventUtils.getMandatoryXMLEvent(XMLEventUtils.nextCharacters(xmlEventReader),
                 "missing precursor mz value!").getData());
 
         // get optional charge
@@ -268,7 +276,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             // parse base64 peak content
             Characters peaksCharacters =
-                    XMLEventUtils.getMandatoryXMLEvent(XMLEventUtils.seekNextCharacters(reader), "missing <peaks> base64 data!");
+                    XMLEventUtils.getMandatoryXMLEvent(XMLEventUtils.seekNextCharacters(xmlEventReader), "missing <peaks> base64 data!");
 
             int bytePrecision = bitPrecision / 8;
 
