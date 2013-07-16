@@ -217,6 +217,7 @@ public abstract class AbstractMgfWriter<M extends MetaData> {
 
     public void close() throws IOException {
 
+        System.out.println("close ");
         writer.close();
     }
 }
