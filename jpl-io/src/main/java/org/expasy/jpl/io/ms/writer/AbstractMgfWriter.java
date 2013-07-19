@@ -124,7 +124,7 @@ public abstract class AbstractMgfWriter<M extends MetaData> {
     protected void writeMs2Header(PeakList peakList, M metaData, Writer writer) throws IOException {
 
         writeTitle(peakList, metaData, writer);
-        writePepmass(peakList, metaData, writer);
+        writePepmass(peakList, writer);
         writeCharge(peakList, metaData, writer);
         writeScans(peakList, metaData, writer);
         writeRtInSeconds(peakList, metaData, writer);
@@ -143,7 +143,7 @@ public abstract class AbstractMgfWriter<M extends MetaData> {
         }
     }
 
-    protected void writePepmass(PeakList peakList, M metaData, Writer writer) throws IOException {
+    protected void writePepmass(PeakList peakList, Writer writer) throws IOException {
 
         Peak precursor = peakList.getPrecursor();
 
