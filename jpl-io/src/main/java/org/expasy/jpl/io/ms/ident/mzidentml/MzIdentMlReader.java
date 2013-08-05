@@ -93,9 +93,9 @@ public class MzIdentMlReader {
         addScoreCv("MS:1002053", "MS-GF:EValue");
         addScoreCv("MS:1002054", "MS-GF:QValue");
         addScoreCv("MS:1002055", "MS-GF:PepQValue");
-        addScoreCv("MS:1001171", "ionscore");
-        addScoreCv("MS:1001172", "expectation_value");
-        addScoreCv("MS:1002012", "mdscore");
+        addScoreCv("MS:1001171", "Mascot:score");
+        addScoreCv("MS:1001172", "Mascot:expectation value");
+        addScoreCv("MS:1002012", "Mascot:delta score");
     }
 
     public void addScoreCv(String cv, String scoreName) {

@@ -309,8 +309,8 @@ public class MzIdentMlReaderTest {
         PeptideMatch matchBuilder = new PeptideMatch(seq);
         matchBuilder.setRank(rank);
         matchBuilder.setMassDiff(massDiff);
-        matchBuilder.addScore("expectation_value", expectationValue);
-        matchBuilder.addScore("ionscore", ionscore);
+        matchBuilder.addScore("Mascot:expectation value", expectationValue);
+        matchBuilder.addScore("Mascot:score", ionscore);
 
         return matchBuilder;
     }
@@ -320,8 +320,8 @@ public class MzIdentMlReaderTest {
         PeptideMatch matchBuilder = new PeptideMatch(seq);
         matchBuilder.setRank(rank);
         matchBuilder.setMassDiff(massDiff);
-        matchBuilder.addScore("expectation_value", expectationValue);
-        matchBuilder.addScore("ionscore", ionscore);
+        matchBuilder.addScore("Mascot:expectation value", expectationValue);
+        matchBuilder.addScore("Mascot:score", ionscore);
 
         for (ExpectedModMatch expectedModMatch : modMatches) {
 
@@ -334,7 +334,7 @@ public class MzIdentMlReaderTest {
     private PeptideMatch newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue, double mdScore, ExpectedModMatch... expectedModMatches) {
 
         PeptideMatch searchResult = newSearchResult(rank, seq, massDiff, ionscore, expectationValue, expectedModMatches);
-        searchResult.addScore("mdscore", mdScore);
+        searchResult.addScore("Mascot:delta score", mdScore);
 
         return searchResult;
     }
