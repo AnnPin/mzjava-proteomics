@@ -240,6 +240,7 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(79.966331, result.getModifications(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
         Assert.assertEquals(3.66372467650576e-5, result.getScore("OMSSA:evalue"), 1.0e-10);
         Assert.assertEquals(2.33283965393554e-9, result.getScore("OMSSA:pvalue"), 1.0e-15);
+        Assert.assertTrue(result.containsProtein("YFL021W"));
 
     }
 

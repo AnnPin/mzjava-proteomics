@@ -51,6 +51,7 @@ import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
 import javax.xml.transform.sax.SAXSource;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,6 +72,7 @@ public class MzIdentMlReader {
 
     private Pattern patternInteger = Pattern.compile("(\\d+)");
     private HashMap<String, PeptideType> peptideRefMap = null;
+    private HashMap<String, List<String>> peptideIDProteinMap = null;
 
     private final ModificationResolver modResolver;
 
@@ -124,6 +126,8 @@ public class MzIdentMlReader {
             JAXBContext jc = JAXBContext.newInstance(packageName);
             Unmarshaller u = jc.createUnmarshaller();
             MzIdentMLType doc = (MzIdentMLType)((JAXBElement)u.unmarshal(ss)).getValue();
+
+            readPeptideIDProteinMap(doc);
 
             for(SpectrumIdentificationListType identList : doc.getDataCollection().getAnalysisData().getSpectrumIdentificationList()) {
 
@@ -181,6 +185,37 @@ public class MzIdentMlReader {
         }
     }
 
+    protected void readPeptideIDProteinMap(MzIdentMLType doc) {
+
+        SequenceCollectionType seqCollection = doc.getSequenceCollection();
+        if (seqCollection==null) return;
+
+        List<DBSequenceType> proteins = seqCollection.getDBSequence();
+        if (proteins==null || proteins.size()==0) return;
+
+        HashMap<String,String> protIDACMap = new HashMap<String,String>();
+        for (DBSequenceType protein : proteins) {
+            protIDACMap.put(protein.getId(),protein.getAccession());
+        }
+
+        List<PeptideEvidenceType> peptideProteinMap = seqCollection.getPeptideEvidence();
+        if (peptideProteinMap==null || peptideProteinMap.size()==0) return;
+
+        peptideIDProteinMap = new HashMap<String,List<String>>();
+        for (PeptideEvidenceType entry : peptideProteinMap) {
+            if (peptideIDProteinMap.containsKey(entry.getPeptideRef())) {
+                List<String> acs = peptideIDProteinMap.get(entry.getPeptideRef());
+                if (!acs.contains(entry.getDBSequenceRef()))  {
+                    acs.add(protIDACMap.get(entry.getDBSequenceRef()));
+                }
+            } else {
+                List<String> acs = new ArrayList<String>();
+                acs.add(protIDACMap.get(entry.getDBSequenceRef()));
+                peptideIDProteinMap.put(entry.getPeptideRef(),acs);
+            }
+        }
+    }
+
     protected PeptideMatch readPeptide(String peptideRef, SequenceCollectionType sequenceCollection) {
 
         if (peptideRefMap == null) {
@@ -191,7 +226,6 @@ public class MzIdentMlReader {
                 peptideRefMap.put(peptideType.getId(), peptideType);
             }
         }
-
 
         if (peptideRefMap.containsKey(peptideRef)) {
 
@@ -223,6 +257,10 @@ public class MzIdentMlReader {
 
                     peptideMatch.addModificationMatch(index, modificationMatch);
                 }
+            }
+
+            if (peptideIDProteinMap!=null && peptideIDProteinMap.containsKey(peptideRef)) {
+                peptideMatch.addProteinACs(peptideIDProteinMap.get(peptideRef));
             }
 
             return peptideMatch;
