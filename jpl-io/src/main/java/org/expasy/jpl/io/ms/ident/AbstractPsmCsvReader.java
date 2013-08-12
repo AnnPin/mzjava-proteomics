@@ -7,6 +7,7 @@ import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 
 import java.io.File;
+import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.sql.*;
@@ -17,13 +18,20 @@ import java.util.Properties;
  * @author fnikitin
  * Date: 4/9/13
  */
-public abstract class AbstractPsmCsvReader {
+public abstract class AbstractPsmCsvReader implements PsmReader {
 
     private int lineNumber;
 
+    @Override
     public void parse(File file, IdentParserCallback callback) {
 
         parse(file, "\t", callback);
+    }
+
+    @Override
+    public void parse(InputStream inputStream, IdentParserCallback callback) {
+
+        throw new UnsupportedOperationException("Can only parse csv from files");
     }
 
     public void parse(File file, String delimiter, IdentParserCallback callback) {

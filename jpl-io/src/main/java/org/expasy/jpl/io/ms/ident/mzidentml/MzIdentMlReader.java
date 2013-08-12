@@ -41,6 +41,7 @@ import org.expasy.jpl.core.ms.lc.TimeUnit;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
 import org.expasy.jpl.io.ms.ident.IdentParserCallback;
 import org.expasy.jpl.io.ms.ident.NamespaceFilterXMLReader;
+import org.expasy.jpl.io.ms.ident.PsmReader;
 import org.expasy.jpl.io.ms.ident.mzidentml.v110.*;
 import org.xml.sax.*;
 import org.xml.sax.helpers.XMLReaderFactory;
@@ -50,7 +51,7 @@ import javax.xml.bind.JAXBElement;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
 import javax.xml.transform.sax.SAXSource;
-import java.io.InputStream;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -62,7 +63,7 @@ import java.util.regex.Pattern;
  * @author ohorlach
  * @version sqrt -1
  */
-public class MzIdentMlReader {
+public class MzIdentMlReader implements PsmReader {
 
     public static final String SCAN_NUMBER_CV = "MS:1000797";
     public static final String RETENTION_TIME_CV = "MS:1001114";
@@ -103,6 +104,18 @@ public class MzIdentMlReader {
     public void addScoreCv(String cv, String scoreName) {
 
         cvScoreMap.put(cv, scoreName);
+    }
+
+    @Override
+    public void parse(File file, IdentParserCallback callback) {
+
+        try {
+
+            parse(new BufferedInputStream(new FileInputStream(file)), callback);
+        } catch (FileNotFoundException e) {
+
+            throw new IllegalStateException(e);
+        }
     }
 
     public void parse(InputStream inputStream, IdentParserCallback callback) {

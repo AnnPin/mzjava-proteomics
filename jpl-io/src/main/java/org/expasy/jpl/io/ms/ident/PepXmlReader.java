@@ -50,7 +50,7 @@ import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
 import javax.xml.transform.sax.SAXSource;
-import java.io.InputStream;
+import java.io.*;
 import java.math.BigInteger;
 
 import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRunSummary;
@@ -60,7 +60,7 @@ import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRu
  * @author ohorlach
  * @version 1.0
  */
-public class PepXmlReader {
+public class PepXmlReader implements PsmReader {
 
     private MassTable<AminoAcid> aaMassTable = AAMassTable.getInstance();
 
@@ -79,6 +79,17 @@ public class PepXmlReader {
             @Override
             public void peptideProteinRead(Peptide peptide, String proteinAccession) {}
         });
+    }
+
+    @Override
+    public void parse(File file, IdentParserCallback callback) {
+
+        try {
+            parse(new BufferedInputStream(new FileInputStream(file)), callback);
+        } catch (FileNotFoundException e) {
+
+            throw new IllegalStateException(e);
+        }
     }
 
     public void parse(InputStream inputStream, IdentParserCallback callback) {
@@ -119,8 +130,7 @@ public class PepXmlReader {
                         for (SpectrumQuery.SearchResult.SearchHit searchHit : result.getSearchHit()) {
 
                             String  peptideSequence = searchHit.getPeptide();
-                            boolean discardSeq = true;
-                            discardSeq = peptideSequence.contains("B") || peptideSequence.contains("J")
+                            boolean discardSeq = peptideSequence.contains("B") || peptideSequence.contains("J")
                                     || peptideSequence.contains("O") || peptideSequence.contains("U")
                                     || peptideSequence.contains("X") || peptideSequence.contains("Z");
 
