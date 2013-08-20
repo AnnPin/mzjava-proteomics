@@ -27,23 +27,26 @@
  */
 package org.expasy.jpl.io.ms.ident;
 
-import com.google.common.base.Preconditions;
-import org.apache.commons.io.FilenameUtils;
+import com.google.common.base.Optional;
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.ListMultimap;
+import com.google.common.collect.Lists;
 import org.expasy.jpl.core.mol.AminoAcid;
-import org.expasy.jpl.core.mol.chem.CompositionMassFactory;
-import org.expasy.jpl.core.mol.modif.Modification;
-import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.ident.SearchResult;
+import org.expasy.jpl.core.mol.modification.CompositeModResolver;
+import org.expasy.jpl.core.mol.modification.ModAttachment;
+import org.expasy.jpl.core.mol.modification.Modification;
+import org.expasy.jpl.core.mol.modification.ModificationResolver;
+import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
+import org.expasy.jpl.core.ms.ident.ModificationMatch;
+import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
 
-import java.io.File;
-import java.io.UnsupportedEncodingException;
-import java.net.URLEncoder;
-import java.sql.*;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Properties;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -51,102 +54,40 @@ import java.util.regex.Pattern;
  * @author ohorlach
  * @version sqrt -1
  */
-public class MaxQuantReader {
+public class MaxQuantReader extends AbstractPsmCsvReader {
 
-    private Map<String, Modification> modificationMap = new HashMap<String, Modification>();
+    private final ModificationResolver modResolver;
 
     private Pattern aaPattern = Pattern.compile("(.)\\((..)\\)|([A-Z])");
 
     public MaxQuantReader() {
 
-        addModification("de", new Modification("de", CompositionMassFactory.getInstance().getComposition("H-1N-1O")));
-        addModification("ox", new Modification("ox", CompositionMassFactory.getInstance().getComposition("O")));
-        addModification("ac", new Modification("ac", CompositionMassFactory.getInstance().getComposition("H2C2O")));
+        this.modResolver = makeDefaultModResolver();
     }
 
-    public void addModification(String symbol, Modification modification) {
+    public MaxQuantReader(ModificationResolver modResolver) {
 
-        Preconditions.checkNotNull(symbol);
-
-        modificationMap.put(symbol, modification);
+        this.modResolver = new CompositeModResolver(modResolver, makeDefaultModResolver(), modResolver);
     }
 
-    public void parse(File file, IdentParserCallback callback) {
+    private UnimodModificationResolver makeDefaultModResolver() {
 
-        parse(file, "\t", callback);
+        UnimodModificationResolver modResolver = new UnimodModificationResolver();
+        modResolver.putTranslate("de", "Deamidated");
+        modResolver.putTranslate("ox", "Oxidation");
+        modResolver.putTranslate("ac", "Acetyl");
+        return modResolver;
     }
 
-    public void parse(File file, String delimiter, IdentParserCallback callback) {
-
-        try {
-            // load the driver into memory
-            Class.forName("org.relique.jdbc.csv.CsvDriver");
-
-            Properties props = new Properties();
-            props.put("fileExtension", ".txt");
-            // create a connection. The first command line parameter is assumed to
-            //  be the directory in which the .csv files are held
-            Connection conn = DriverManager.getConnection("jdbc:relique:csv:" + file.getParent() + "?separator=" + URLEncoder.encode(delimiter, "UTF-8"), props);
-
-            // create a Statement object to execute the query with
-            Statement stmt = conn.createStatement();
-
-            // Select the ID and NAME columns from sample.csv
-//            ResultSet results = stmt.executeQuery("SELECT 'Raw file', 'Scan number', 'Scan index', 'Precursor', 'Sequence', 'Modifications', 'Modified sequence', 'Proteins', 'Charge' ,'Fragmentation', 'Mass analyzer', 'm/z', 'Mass', 'Mass Error [ppm]', 'Simple Mass Error [ppm]', 'Retention time', 'Score', 'Delta score' FROM " + FilenameUtils.removeExtension(file.getName()));
-            ResultSet results = stmt.executeQuery("SELECT * FROM " + FilenameUtils.removeExtension(file.getName()));
-
-            while (results.next()) {
-
-                int charge = parseInteger(results, "Charge");
-                int scanNumber = parseInteger(results, "Scan number");
-
-                SpectrumIdentifier identifier = new SpectrumIdentifier();
-                identifier.setAssumedCharge(charge);
-                identifier.setIndex(parseInteger(results, "Scan index"));
-                identifier.addScanNumber(scanNumber);
-                identifier.setPrecursorNeutralMass(parseDouble(results, "Mass"));
-                identifier.setSpectrum(results.getString("Raw file") + "." + scanNumber + "." + scanNumber + "." + charge);
-                identifier.addRetentionTime(parseDouble(results, "Retention time"), TimeUnit.MINUTE);
-
-                Peptide peptide = makePeptide(results);
-
-                SearchResult searchResult = new SearchResult();
-                searchResult.setRank(0);
-                searchResult.setPeptide(peptide);
-//                searchResult.setMassDiff(parseDouble(results, "Mass Error [ppm]"));
-                searchResult.setNumMissedCleavages(parseInteger(results, "Missed cleavages"));
-                searchResult.setTotalNumIons(parseInteger(results, "Number of Matches"));
-                searchResult.addScore("score", parseDouble(results, "Score"));
-                searchResult.addScore("delta-score", parseDouble(results, "Delta score"));
-
-                for(String protein : results.getString("Proteins").split(";")) {
-
-                    callback.peptideProteinRead(peptide, protein);
-                }
-
-                callback.resultRead(identifier, searchResult);
-            }
-
-            // clean up
-            results.close();
-            stmt.close();
-            conn.close();
-        } catch (ClassNotFoundException e) {
-            throw new IllegalStateException(e);
-        } catch (SQLException e) {
-            throw new IllegalStateException(e);
-        } catch (UnsupportedEncodingException e) {
-            throw new IllegalStateException(e);
-        }
-
-    }
-
-    Peptide makePeptide(ResultSet results) throws SQLException {
-
-        Peptide peptide = new Peptide();
+    @Override
+    public Optional<PeptideMatch> makePeptideMatch(ResultSet results) throws SQLException {
 
         Matcher matcher = aaPattern.matcher(results.getString("Modified sequence"));
 
+        List<AminoAcid> sequence = new ArrayList<AminoAcid>();
+        ListMultimap<Object, ModificationMatch> modMatchMap = ArrayListMultimap.create();
+
+        int size = 0;
         while (matcher.find()) {
 
             String modAA = matcher.group(1);
@@ -155,30 +96,78 @@ public class MaxQuantReader {
 
             if(modAA != null) {
 
+                Optional<Modification> modOpt = modResolver.resolve(mod);
                 if("_".equals(modAA)) {
 
-                    peptide.addNTermModification(modificationMap.get(mod));
+                    if (modOpt.isPresent()) {
+                        modMatchMap.put(size == 0 ? ModAttachment.N_TERM : ModAttachment.C_TERM, new ModificationMatch(modOpt.get()));
+                    }
                 } else {
 
-                    peptide.addAminoAcid(AminoAcid.valueOf(modAA));
-                    peptide.addModificationAt(peptide.size() - 1, modificationMap.get(mod));
+                    sequence.add(AminoAcid.valueOf(modAA));
+                    if (modOpt.isPresent()) {
+                        modMatchMap.put(size, new ModificationMatch(modOpt.get()));
+                    }
+                    size += 1;
                 }
             } else {
 
-                peptide.addAminoAcid(AminoAcid.valueOf(unModAA));
+                sequence.add(AminoAcid.valueOf(unModAA));
+                size += 1;
             }
         }
 
-        return peptide;
+        PeptideMatch peptideMatch = new PeptideMatch(sequence);
+        for(Object key : modMatchMap.keySet()) {
+
+            for(ModificationMatch modMatch : modMatchMap.get(key)) {
+
+                if (key instanceof Integer) {
+
+                    peptideMatch.addModificationMatch((Integer)key, modMatch);
+                } else if(key instanceof ModAttachment){
+
+                    peptideMatch.addModificationMatch((ModAttachment)key, modMatch);
+                }
+            }
+        }
+        return Optional.of(peptideMatch);
     }
 
-    private double parseDouble(ResultSet results, String columnLabel) throws SQLException {
+    @Override
+    protected SpectrumIdentifier getSpectrumId(ResultSet results) throws SQLException {
 
-        return Double.parseDouble(results.getString(columnLabel));
+        int charge = results.getInt("Charge");
+        int scanNumber = results.getInt("Scan number");
+
+        SpectrumIdentifier identifier = new SpectrumIdentifier();
+        identifier.setAssumedCharge(charge);
+        identifier.setIndex(results.getInt("Scan index"));
+        identifier.addScanNumber(scanNumber);
+        identifier.setPrecursorNeutralMass(results.getDouble("Mass"));
+        identifier.setSpectrum(results.getString("Raw file") + "." + scanNumber + "." + scanNumber + "." + charge);
+        identifier.addRetentionTime(results.getDouble("Retention time"), TimeUnit.MINUTE);
+
+        return identifier;
     }
 
-    private int parseInteger(ResultSet results, String columnLabel) throws SQLException {
+    @Override
+    protected Collection<String> getAccessionNumbers(ResultSet results) throws SQLException {
 
-        return Integer.parseInt(results.getString(columnLabel));
+        String[] accessions = results.getString("Proteins").split(";");
+
+        return Lists.newArrayList(accessions);
+    }
+
+    @Override
+    protected void setValues(PeptideMatch peptideMatch, ResultSet results) throws SQLException {
+
+        peptideMatch.setRank(0);
+
+//        peptideMatch.setMassDiff(results.getDouble("Mass Error [ppm]"));
+        peptideMatch.setNumMissedCleavages(results.getInt("Missed cleavages"));
+        peptideMatch.setTotalNumIons(results.getInt("Number of Matches"));
+        peptideMatch.addScore("score", results.getDouble("Score"));
+        peptideMatch.addScore("delta-score", results.getDouble("Delta score"));
     }
 }

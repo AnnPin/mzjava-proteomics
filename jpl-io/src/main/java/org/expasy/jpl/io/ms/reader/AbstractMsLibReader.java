@@ -27,17 +27,18 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
+import com.google.common.base.Optional;
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.NumericMass;
+import org.expasy.jpl.core.mol.modification.Modification;
+import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
-import org.expasy.jpl.io.ms.MSLib2JPLSeqConverter;
-import org.expasy.jpl.io.ms.MassSpectrumInfos;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -64,13 +65,13 @@ import java.util.regex.Pattern;
  * @author nikitin
  * @version 1.0
  */
-public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectrum> {
+public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAnnotation, LibrarySpectrumMetaData, LibrarySpectrum> {
 
     private static final Pattern PAT_LIB_ID =
             Pattern.compile("LibI[Dd]:\\s+(" + RegexConstants.INTEGER + ")");
-
-    private static final MSLib2JPLSeqConverter SEQ_CONVERTER =
-            MSLib2JPLSeqConverter.getInstance();
+                                                                       //index, aa, mod name
+    private static final Pattern extractModsPattern = Pattern.compile("/(\\d+),[A-Z],([^/]+)");
+    private static final Pattern extractSequence = Pattern.compile("[\\[\\(\\{][^\\[^\\(^\\{]+[\\]\\)\\}]");
 
     private static final Pattern MODS_ALL_PATTERN =
             Pattern.compile("(Mods=\\S+)");
@@ -104,6 +105,14 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
     private double lastMz;
     private List<LibraryPeakAnnotation> lastAnnots;
 
+    private final ModificationResolver modResolver;
+    private SpectrumSkipListener listener;
+
+    public interface SpectrumSkipListener {
+
+        void spectrumSkipped(String title, int lineNumber);
+    }
+
     static {
         ENTRY_DELIMITOR =
                 "(" + LINE_DELIMITOR + "\\s*"
@@ -117,13 +126,14 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
         COMMENT_PATTERN = Pattern.compile("^Comment:\\s*(.+)");
     }
 
-    public AbstractMsLibReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean fetchAnnotations) throws IOException {
+    public AbstractMsLibReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean readAnnotations, ModificationResolver modResolver) throws IOException {
 
         super(reader, spectraSource, precision);
 
         this.precision = precision;
+        this.modResolver = modResolver;
 
-        if (fetchAnnotations) {
+        if (readAnnotations) {
 
             peakPattern = Pattern.compile(getPeakRegExp());
         }
@@ -143,9 +153,9 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
         scanner.useDelimiter(ENTRY_DELIMITOR);
     }
 
-    protected MassSpectrumInfos parseExperimentInfos() throws IOException {
+    public void setSpectrumSkipListener(SpectrumSkipListener listener) {
 
-        return new MassSpectrumInfos.Builder().build();
+        this.listener = listener;
     }
 
 	@Override
@@ -270,11 +280,11 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
                     if (matcher.find()) {
 
                         // .. with modifs (convert sequence to good format)
-                        currentPrecursorSequence = SEQ_CONVERTER.apply(currentPrecursorSequence + "|" + matcher.group());
+                        currentPrecursorSequence = parsePeptide(currentPrecursorSequence, matcher.group()).toString(); //todo fix hack
                     }
 
                     try {
-                        currentPrecursorPeptide = new Peptide(currentPrecursorSequence);
+                        currentPrecursorPeptide = Peptide.parsePeptide(currentPrecursorSequence);
                     } catch (IllegalStateException e) {
                         throw new IOException(e);
                     }
@@ -532,7 +542,8 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
 
                     // compute the isotopic difference between this peak and the
                     // previous one
-                    double mzTheoDiff = (currentMz - mzDiff) - (lastMz - prevAnnot.getMzDiff(previousMz));
+
+                    double mzTheoDiff = (currentMz - mzDiff) - (lastMz - (prevAnnot.getTheoreticalMz() - previousMz));
                     double mwTheoDiff = mzTheoDiff * charge;
 
                     c13NumberInLastPeak = ((int) (mwTheoDiff + 0.5)) + c13NumberInLastPeak;
@@ -641,8 +652,29 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibrarySpectr
         //
     }
 
-    public MassSpectrumInfos getExperimentInfos() throws IOException {
+    public Peptide parsePeptide(String sequence, String mods) {
 
-        return EMPTY_INFOS;
+
+        Matcher seqMatcher = extractSequence.matcher(sequence);
+        Peptide peptide = Peptide.parsePeptide(seqMatcher.replaceAll(""));
+
+        Matcher modMatcher = extractModsPattern.matcher(mods);
+
+        while (modMatcher.find()) {
+
+            int index = Integer.parseInt(modMatcher.group(1));
+            String modName = modMatcher.group(2);
+
+            Optional<Modification> modificationOpt = modResolver.resolve(modName);
+            if (modificationOpt.isPresent()) {
+
+                peptide.addModification(index, modificationOpt.get());
+            } else {
+
+                throw new IllegalStateException("Do not have a modification for \"" + modName + "\" from mods string " + mods + " on " + sequence);
+            }
+        }
+
+        return peptide;
     }
 }

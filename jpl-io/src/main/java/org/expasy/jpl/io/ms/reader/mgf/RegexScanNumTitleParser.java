@@ -27,8 +27,9 @@
  */
 package org.expasy.jpl.io.ms.reader.mgf;
 
-import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
+import org.expasy.jpl.core.ms.spectrum.Spectrum;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -39,7 +40,7 @@ import java.util.regex.Pattern;
  * @author nikitin
  * @version 1.0
  */
-public class RegexScanNumTitleParser implements TitleParser<SpectrumMetaData> {
+public class RegexScanNumTitleParser implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
 
     private Pattern pat;
 
@@ -47,7 +48,7 @@ public class RegexScanNumTitleParser implements TitleParser<SpectrumMetaData> {
         this.pat = pat;
     }
 
-    public boolean parseTitle(String title, MsnSpectrum<SpectrumMetaData> spectrum) {
+    public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
         Matcher matcher = pat.matcher(title);
 

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="Cp1252"?>
+<?xml-stylesheet type="text/xsl" href="http://localhost/ISB/data/IMSB_Phospho/interact.pep.xsl"?>
+<msms_pipeline_analysis name="a_name"
+                        date="2011-09-11T10:15:44"
+                        xmlns="http://regis-web.systemsbiology.net/pepXML"
+                        summary_xml="c:/Inetpub/wwwroot/ISB/data/IMSB_Phospho/interact.pep.xml">
+    <analysis_summary analysis="database_refresh" time="2011-09-11T10:17:37"/>
+    <analysis_summary analysis="peptideprophet" time="2011-09-11T10:16:15">
+        <peptideprophet_summary version="PeptideProphet  (TPP v4.4 VUVUZELA rev 1, Build 201010121551 (MinGW))"
+                                author="AKeller@ISB" min_prob="0.05" options=" MINPROB=0.05 PHOSPHO "
+                                est_tot_num_correct="53364.7"/>
+
+    </analysis_summary>
+    <analysis_summary analysis="interact" time="2011-04-14T12:15:40">
+        <interact_summary filename="C:\Users\markus\data\IMSB_Phospho\mgf\interact.pep.xml"
+                          directory="/home/sorcerer/output/5372/original">
+            <inputfile name="all_samples_combined.xml"/>
+        </interact_summary>
+    </analysis_summary>
+    <dataset_derivation generation_no="0"/>
+    <msms_run_summary base_name="C:\Users\markus\data\IMSB_Phospho\mgf\chludwig_M1103_134_110313040924.c"
+                      msManufacturer="Thermo Scientific" msModel="LTQ Orbitrap XL" msIonization="NSI"
+                      msMassAnalyzer="FTMS" msDetector="unknown" raw_data_type="raw" raw_data=".mzXML">
+        <sample_enzyme name="trypsin">
+            <specificity cut="KR" no_cut="P" sense="C"/>
+        </sample_enzyme>
+        <search_summary base_name="C:\Users\markus\data\IMSB_Phospho\mgf\chludwig_M1103_134_110313040924.c"
+                        search_engine="SEQUEST" precursor_mass_type="monoisotopic" fragment_mass_type="monoisotopic"
+                        out_data_type="writer" out_data=".tgz" search_id="1">
+            <search_database local_path="/home/sorcerer/fasta/SGD_15072010_Decoy.fasta" type="AA"/>
+            <aminoacid_modification aminoacid="C" massdiff="57.0215" mass="160.0306" variable="N"/>
+            <aminoacid_modification aminoacid="M" massdiff="15.9949" mass="147.0354" variable="Y" symbol="*"/>
+            <aminoacid_modification aminoacid="S" massdiff="79.9663" mass="166.9984" variable="Y" symbol="#"/>
+            <aminoacid_modification aminoacid="T" massdiff="79.9663" mass="181.0140" variable="Y" symbol="#"/>
+            <aminoacid_modification aminoacid="Y" massdiff="79.9663" mass="243.0297" variable="Y" symbol="#"/>
+            <parameter name="peptide_mass_tol" value="50.000"/>
+            <parameter name="fragment_ion_tol" value="0.000"/>
+            <parameter name="ion_series" value=" 0 1 1 0.0 1.0 0.0 0.0 0.0 0.0 0.0 1.0 0.0"/>
+            <parameter name="max_num_differential_AA_per_mod" value="3"/>
+            <parameter name="nucleotide_reading_frame" value="0"/>
+            <parameter name="num_output_lines" value="10"/>
+            <parameter name="remove_precursor_peak" value="0"/>
+            <parameter name="ion_cutoff_percentage" value="0.0"/>
+            <parameter name="match_peak_count" value="0"/>
+            <parameter name="match_peak_allowed_error" value="1"/>
+            <parameter name="match_peak_tolerance" value="1.0"/>
+            <parameter name="protein_mass_filter" value="0 0"/>
+            <parameter name="sequence_header_filter" value=""/>
+        </search_summary>
+        <analysis_timestamp analysis="database_refresh" time="2011-04-14T12:17:58" id="1">
+            <database_refresh_timestamp database="/home/sorcerer/fasta/SGD_15072010_Decoy.fasta"/>
+        </analysis_timestamp>
+        <analysis_timestamp analysis="peptideprophet" time="2011-04-14T12:17:02" id="1"/>
+        <spectrum_query spectrum="chludwig_M1103_134_110313040924.c.09547.09547.3" start_scan="9547" end_scan="9547"
+                        precursor_neutral_mass="2223.1854" assumed_charge="3" index="1" retention_time_sec="4557.4">
+            <search_result>
+                <search_hit hit_rank="1" peptide="VVVATSSSLLHTPVDLNNETK" peptide_prev_aa="R" peptide_next_aa="L"
+                            protein="YER091C" num_tot_proteins="1" num_matched_ions="29" tot_num_ions="80"
+                            calc_neutral_pep_mass="2223.1747" massdiff="+0.010770" num_tol_term="2"
+                            num_missed_cleavages="0" is_rejected="0"
+                            protein_descr="MET6 SGDID:S000000893, Chr V from 342163-339860, reverse complement, Verified ORF, Cobalamin-independent methionine synthase, involved in methionine biosynthesis and regeneration; requires a minimum of two glutamates on the methyltetrahydrofolate substrate, similar to bacterial metE homologs">
+                    <search_score name="xcorr" value="3.568"/>
+                    <search_score name="deltacn" value="0.495"/>
+                    <search_score name="deltacnstar" value="0"/>
+                    <search_score name="spscore" value="740.1"/>
+                    <search_score name="sprank" value="1"/>
+                    <analysis_result analysis="peptideprophet">
+                        <peptideprophet_result probability="1.0000" all_ntt_prob="(1.0000,1.0000,1.0000)">
+                            <search_score_summary>
+                                <parameter name="fval" value="6.8806"/>
+                                <parameter name="ntt" value="2"/>
+                                <parameter name="nmc" value="0"/>
+                                <parameter name="massd" value="0.011"/>
+                                <parameter name="isomassd" value="0"/>
+                            </search_score_summary>
+                        </peptideprophet_result>
+                    </analysis_result>
+                </search_hit>
+            </search_result>
+        </spectrum_query>
+    </msms_run_summary>
+    <msms_run_summary base_name="C:\Users\markus\data\IMSB_Phospho\mgf\chludwig_M1103_118.c"
+                      msManufacturer="Thermo Scientific" msModel="LTQ Orbitrap XL" msIonization="NSI"
+                      msMassAnalyzer="FTMS" msDetector="unknown" raw_data_type="raw" raw_data=".mzXML">
+        <sample_enzyme name="trypsin">
+            <specificity cut="KR" no_cut="P" sense="C"/>
+        </sample_enzyme>
+        <search_summary base_name="C:\Users\markus\data\IMSB_Phospho\mgf\chludwig_M1103_118.c" search_engine="SEQUEST"
+                        precursor_mass_type="monoisotopic" fragment_mass_type="monoisotopic" out_data_type="writer"
+                        out_data=".tgz" search_id="1">
+            <search_database local_path="/home/sorcerer/fasta/SGD_15072010_Decoy.fasta" type="AA"/>
+            <aminoacid_modification aminoacid="C" massdiff="57.0215" mass="160.0306" variable="N"/>
+            <aminoacid_modification aminoacid="M" massdiff="15.9949" mass="147.0354" variable="Y" symbol="*"/>
+            <aminoacid_modification aminoacid="S" massdiff="79.9663" mass="166.9984" variable="Y" symbol="#"/>
+            <aminoacid_modification aminoacid="T" massdiff="79.9663" mass="181.0140" variable="Y" symbol="#"/>
+            <aminoacid_modification aminoacid="Y" massdiff="79.9663" mass="243.0297" variable="Y" symbol="#"/>
+            <parameter name="peptide_mass_tol" value="50.000"/>
+            <parameter name="fragment_ion_tol" value="0.000"/>
+            <parameter name="ion_series" value=" 0 1 1 0.0 1.0 0.0 0.0 0.0 0.0 0.0 1.0 0.0"/>
+            <parameter name="max_num_differential_AA_per_mod" value="3"/>
+            <parameter name="nucleotide_reading_frame" value="0"/>
+            <parameter name="num_output_lines" value="10"/>
+            <parameter name="remove_precursor_peak" value="0"/>
+            <parameter name="ion_cutoff_percentage" value="0.0"/>
+            <parameter name="match_peak_count" value="0"/>
+            <parameter name="match_peak_allowed_error" value="1"/>
+            <parameter name="match_peak_tolerance" value="1.0"/>
+            <parameter name="protein_mass_filter" value="0 0"/>
+            <parameter name="sequence_header_filter" value=""/>
+        </search_summary>
+        <analysis_timestamp analysis="database_refresh" time="2011-04-14T12:17:58" id="1">
+            <database_refresh_timestamp database="/home/sorcerer/fasta/SGD_15072010_Decoy.fasta"/>
+        </analysis_timestamp>
+        <analysis_timestamp analysis="peptideprophet" time="2011-04-14T12:17:02" id="1"/>
+        <spectrum_query spectrum="chludwig_M1103_118.c.06324.06324.3" start_scan="6324" end_scan="6324"
+                        precursor_neutral_mass="2393.9928" assumed_charge="3" index="1900" retention_time_sec="2955.2">
+            <search_result>
+                <search_hit hit_rank="1" peptide="SGSHSNDEDDVVQVPETSSPTK" peptide_prev_aa="M" peptide_next_aa="V"
+                            protein="YAL019W" num_tot_proteins="1" num_matched_ions="29" tot_num_ions="84"
+                            calc_neutral_pep_mass="2393.9860" massdiff="+0.006800" num_tol_term="2"
+                            num_missed_cleavages="0" is_rejected="0"
+                            protein_descr="FUN30 SGDID:S000000017, Chr I from 114920-118315, Verified ORF, Protein whose overexpression affects chromosome stability, potential Cdc28p substrate; homolog of Snf2p; the authentic, non-tagged protein is detected in highly purified mitochondria in high-throughput studies">
+                    <modification_info modified_peptide="SGSHS[167]NDEDDVVQVPETSSPTK">
+                        <mod_aminoacid_mass position="5" mass="166.998359"/>
+                    </modification_info>
+                    <search_score name="xcorr" value="4.026"/>
+                    <search_score name="deltacn" value="0.343"/>
+                    <search_score name="deltacnstar" value="1"/>
+                    <search_score name="spscore" value="893.0"/>
+                    <search_score name="sprank" value="2"/>
+                    <analysis_result analysis="peptideprophet">
+                        <peptideprophet_result probability="0.9936" all_ntt_prob="(0.5386,0.9936,1.0000)">
+                            <search_score_summary>
+                                <parameter name="fval" value="5.2968"/>
+                                <parameter name="ntt" value="1"/>
+                                <parameter name="nmc" value="0"/>
+                                <parameter name="massd" value="0.007"/>
+                                <parameter name="isomassd" value="0"/>
+                            </search_score_summary>
+                        </peptideprophet_result>
+                    </analysis_result>
+                </search_hit>
+            </search_result>
+        </spectrum_query>
+    </msms_run_summary>
+</msms_pipeline_analysis>

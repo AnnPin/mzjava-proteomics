@@ -27,13 +27,12 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
-import com.google.common.base.Function;
-import org.expasy.jpl.commons.pred.Condition;
-import org.expasy.jpl.commons.pred.ConditionImpl;
+import com.google.common.base.Preconditions;
+import com.google.common.base.Predicate;
+import org.apache.commons.codec.binary.Base64;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
-import org.expasy.jpl.io.ms.MassSpectrumInfos;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -41,19 +40,16 @@ import org.junit.Test;
 import java.io.File;
 import java.io.IOException;
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 
 /**
  * @author nikitin
- * @author ohorlach
  * @version 1.0
  */
 public class MzxmlReaderTest {
 
-    private MzxmlReader reader;
+    private MzxmlReader<SpectrumMetaData> reader;
 
     @Before
     public void setup() throws IOException {
@@ -62,21 +58,40 @@ public class MzxmlReaderTest {
         reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
     }
 
+    private static class msLevelFilterPredicate implements Predicate<MsnSpectrum<SpectrumMetaData>> {
 
-    private static Condition<MsnSpectrum<SpectrumMetaData>> msLevelFilter(int level) {
-        // show how to access mslevel from a spectrum
-        Function<MsnSpectrum<SpectrumMetaData>, Integer> sp2level =
-                new Function<MsnSpectrum<SpectrumMetaData>, Integer>() {
+        private int msLevel;
 
-                    public Integer apply(MsnSpectrum<SpectrumMetaData> object) {
-                        return object.getMsLevel();
-                    }
+        public msLevelFilterPredicate(int msLevel) {
 
-                };
+            Preconditions.checkArgument(msLevel > 0);
+            this.msLevel = msLevel;
+        }
 
-        return new ConditionImpl.Builder<MsnSpectrum<SpectrumMetaData>, Integer>(level).accessor(
-                sp2level).build();
+        @Override
+        public boolean apply(MsnSpectrum<SpectrumMetaData> spectrum) {
 
+            return spectrum.getMsLevel() == msLevel;
+        }
+    }
+
+    @Test
+    public void testBase64ApacheDecode() throws Exception {
+
+        byte[] expected = new byte[] {67, 45, 21, 85, 63, -107, -69, -96, 67, 52, -22, -85, 63, -84, 111, -36, 67, 90, -43, 86, 63, -89, -1, -66, 67, 98, 0, 0, 63, -74, -120, 87, 67, -123, 111, 126, 67, 31, -121, -56, 67, -122, 119, 20, 64, 47, 17, 28, 67, -116, -123, 17, 64, 16, 33, -46, 67, -115, 17, -128, 64, 117, -118, -41, 67, -115, 122, 68, 65, 38, 47, -34, 67, -114, 120, 79, 66, 41, 116, 72, 67, -106, 117, 86, 63, -112, 65, 23, 67, -105, -120, -59, 64, -24, 82, -54, 67, -103, -125, -108, 65, 25, 125, -43, 67, -101, 106, -85, 63, -104, -128, -68, 67, -99, -101, -89, 64, 31, -49, 89, 67, -94, 16, 31, 64, 7, 3, -46, 67, -94, 100, 112, 65, 98, 124, -99, 67, -92, -16, 74, 65, -70, -41, 43, 67, -90, 109, 103, 65, 17, 111, -115, 67, -89, 107, 68, 66, 6, 14, 104, 67, -88, 117, 86, 63, -64, -13, 115, 67, -88, -6, -35, 64, -79, -54, 120, 67, -87, 121, 79, 65, 12, -62, 96, 67, -84, 38, 35, 64, 86, 71, -106, 67, -80, 97, -21, 65, -111, 4, 99, 67, -79, -118, -85, 63, -85, 71, 43, 67, -75, 10, -85, 63, -75, -87, -99, 67, -71, 117, 86, 63, -121, 26, -127};
+
+        String code = "Qy0VVT+Vu6BDNOqrP6xv3ENa1VY/p/++Q2IAAD+2iFdDhW9+Qx+H" +
+                "yEOGdxRALxEcQ4yFEUAQIdJDjRGAQHWK10ONekRBJi/eQ454T0IpdEhDlnVW" +
+                "P5BBF0OXiMVA6FLKQ5mDlEEZfdVDm2qrP5iAvEOdm6dAH89ZQ6IQH0AHA9JDomR" +
+                "wQWJ8nUOk8EpButcrQ6ZtZ0ERb41Dp2tEQgYOaEOodVY/wPNzQ6j63UCxynhDqXlPQ" +
+                "QzCYEOsJiNAVkeWQ7Bh60GRBGNDsYqrP6tHK0O1Cqs/tamdQ7l1Vj+HGoE=";
+
+        Base64 base64 = new Base64();
+
+        // base 64 -> bytes (4 bytes -> 3 bytes) [Base64 holds on 6-bits]
+        byte[] bytes = base64.decode(code);
+
+        Assert.assertArrayEquals(expected, bytes);
     }
 
     @Test
@@ -92,7 +107,7 @@ public class MzxmlReaderTest {
     @Test
     public void testEmptyScan() throws ParseException, IOException {
 
-        MzxmlReader reader = new MzxmlReader(new File(getClass().getResource("emptyscan.mzXML").getFile()), PeakList.Precision.DOUBLE);
+        MzxmlJrapReader reader = new MzxmlJrapReader(new File(getClass().getResource("emptyscan.mzXML").getFile()), PeakList.Precision.DOUBLE);
 
         MsnSpectrum<SpectrumMetaData> sp = reader.next();
 
@@ -126,12 +141,17 @@ public class MzxmlReaderTest {
     @Test
     public void testBuildMS1Next() throws ParseException, IOException {
 
-        reader.setCondition(msLevelFilter(1));
+        msLevelFilterPredicate pred = new msLevelFilterPredicate(1);
 
         int count = 0;
         while (reader.hasNext()) {
-            reader.next();
-            count++;
+
+            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+
+            if (pred.apply(scan)) {
+
+                count++;
+            }
         }
 
         assertEquals(2, count);
@@ -140,78 +160,25 @@ public class MzxmlReaderTest {
     @Test
     public void testBuildMS2Next() throws ParseException, IOException {
 
-        reader.setCondition(msLevelFilter(2));
+        msLevelFilterPredicate pred = new msLevelFilterPredicate(2);
 
         int count = 0;
         while (reader.hasNext()) {
-            reader.next();
-            count++;
+
+            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+
+            if (pred.apply(scan)) {
+
+                count++;
+            }
         }
         assertEquals(1, count);
     }
 
     @Test
-    public void testBuildMS1() throws ParseException, IOException {
+    public void testGetNumOfMaximumIteration() throws IOException {
 
-        reader.setCondition(msLevelFilter(1));
-
-        List<MsnSpectrum<SpectrumMetaData>> spectra = new ArrayList<MsnSpectrum<SpectrumMetaData>>();
-
-        int count = 0;
-        while (reader.hasNext()) {
-
-            spectra.add(reader.next());
-            count++;
-
-            Assert.assertTrue(count <= 2);
-        }
-        assertEquals(2, spectra.size());
-    }
-
-    @Test
-    public void testBuildMS2() throws ParseException, IOException {
-
-        reader.setCondition(msLevelFilter(2));
-
-        List<MsnSpectrum<SpectrumMetaData>> spectra = new ArrayList<MsnSpectrum<SpectrumMetaData>>();
-        
-        int count = 0;
-        while (reader.hasNext()) {
-            
-            spectra.add(reader.next());
-            count++;
-            
-            Assert.assertTrue(count <= 1);
-        }
-
-        assertEquals(1, spectra.size());
-    }
-
-    @Test
-    public void testGetExpInfos() throws IOException {
-
-        MassSpectrumInfos infos = reader.getExperimentInfos();
-
-        Assert.assertEquals(true, infos.getValue(MassSpectrumInfos.FILE_NAME).toString().endsWith("mzxml_test.mzXML"));
-        Assert.assertEquals("threeSpectra.mzXML", infos.getValue(MassSpectrumInfos.FILE_PARENT));
-        Assert.assertEquals(MassSpectrumInfos.ParentType.RAW, infos.getValue(MassSpectrumInfos.FILE_PARENT_TYPE));
-        Assert.assertEquals("ThermoFinnigan", infos.getValue(MassSpectrumInfos.MS_MANUFACTURER));
-        Assert.assertEquals("unknown", infos.getValue(MassSpectrumInfos.MS_MODEL));
-        Assert.assertEquals("ESI", infos.getValue(MassSpectrumInfos.MS_IONISATION));
-        Assert.assertEquals("Ion Trap", infos.getValue(MassSpectrumInfos.MS_ANALYSER));
-        Assert.assertEquals("EMT", infos.getValue(MassSpectrumInfos.MS_DETECTOR));
-        Assert.assertEquals("acquisition", infos.getValue(MassSpectrumInfos.MS_SW_TYPE));
-        Assert.assertEquals("ICIS", infos.getValue(MassSpectrumInfos.MS_SW_NAME));
-        Assert.assertEquals("0", infos.getValue(MassSpectrumInfos.MS_SW_VERSION));
-        Assert.assertEquals("conversion", infos.getValue(MassSpectrumInfos.DATA_PROC_SW_TYPE));
-        Assert.assertEquals("dat2xml", infos.getValue(MassSpectrumInfos.DATA_PROC_SW_NAME));
-        Assert.assertEquals("0.2", infos.getValue(MassSpectrumInfos.DATA_PROC_SW_VERSION));
-
-        Assert.assertEquals(3, infos.getScanCount());
-        Assert.assertFalse(infos.isCentroided());
-
-        Object value = infos.getValue(MassSpectrumInfos.DATA_PROC_CENTROIDED);
-        Assert.assertEquals(Boolean.class, value.getClass());
+        Assert.assertEquals(3, reader.getNumOfMaximumIteration());
     }
 
     /*@Test
@@ -221,7 +188,7 @@ public class MzxmlReaderTest {
 
         File file = new File(filename);
 
-        reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
+        reader = new MzxmlJrapReader(file, PeakList.Precision.DOUBLE);
 
         int count=0;
         while (reader.hasNext()) {

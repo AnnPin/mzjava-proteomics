@@ -27,19 +27,36 @@
  */
 package org.expasy.jpl.io;
 
-import org.expasy.jpl.commons.base.pb.ProgressBar;
+import java.io.IOException;
 
 /**
  * @author nikitin
  * @version 1.0
  */
-public interface IterativeReader<T, E extends Exception> {
+public interface IterativeReader<T> {
 
-    boolean hasNext() throws E;
+    static final IterativeReader<Object> EMPTY_READER = new IterativeReader<Object>() {
+        @Override
+        public boolean hasNext() throws IOException {
 
-    T next() throws E;
+            return false;
+        }
 
-    void setProgressBar(ProgressBar pb);
+        @Override
+        public Object next() throws IOException {
 
-    void close() throws E;
+            return null;
+        }
+
+        @Override
+        public void close() throws IOException {
+
+        }
+    };
+
+    boolean hasNext() throws IOException;
+
+    T next() throws IOException;
+
+    void close() throws IOException;
 }

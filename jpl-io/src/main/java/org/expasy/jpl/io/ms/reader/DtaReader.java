@@ -34,7 +34,7 @@ import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
-import org.expasy.jpl.io.ms.MassSpectrumInfos;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 
 import java.io.*;
 import java.net.URI;
@@ -55,7 +55,7 @@ import java.util.regex.Pattern;
  * @version 1.0
  *
  */
-public final class DtaReader extends AbstractMsReader<MsnSpectrum<SpectrumMetaData>> {
+public final class DtaReader extends AbstractMsReader<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> {
 
     private static final Pattern PAT_PREC =
             Pattern.compile("(" + RegexConstants.REAL + ")\\s+("
@@ -110,7 +110,7 @@ public final class DtaReader extends AbstractMsReader<MsnSpectrum<SpectrumMetaDa
         Matcher matcher = PAT_PREC.matcher(precursorBuffer);
 
         SpectrumMetaData metaData = new SpectrumMetaData();
-        metaData.setSpectrumIndex(context.getNumberOfEntryParsed());
+        metaData.setSpectrumIndex(context.getNumberOfParsedEntry());
         metaData.addScanNumber(metaData.getSpectrumIndex() + 1);
         metaData.setSpectrumSource(context.getSource());
 
@@ -184,10 +184,5 @@ public final class DtaReader extends AbstractMsReader<MsnSpectrum<SpectrumMetaDa
             }
         }
         return buf;
-    }
-
-    public MassSpectrumInfos getExperimentInfos() throws IOException {
-
-        return EMPTY_INFOS;
     }
 }

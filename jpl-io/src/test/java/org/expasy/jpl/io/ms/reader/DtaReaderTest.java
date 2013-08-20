@@ -27,15 +27,10 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
-import com.google.common.base.Function;
+import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
-import org.expasy.jpl.commons.base.pb.ConsoleProgressBar;
-import org.expasy.jpl.commons.pred.ConditionImpl;
-import org.expasy.jpl.commons.pred.op.impl.OperatorLowerThan;
-import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
-import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
-import org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException;
+import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -78,21 +73,21 @@ public class DtaReaderTest {
         System.out.print(Calendar.getInstance().getTime() + "\n");
     }
 
-    private static Predicate<MsnSpectrum<SpectrumMetaData>> sizeFilter(int max) {
-        // show how to access mslevel from a spectrum
-	    Function<MsnSpectrum<SpectrumMetaData>, Integer> spec2size =
-                new Function<MsnSpectrum<SpectrumMetaData>, Integer>() {
+    class PeakNumMaxPredicate implements Predicate<Spectrum<FragmentAnnotation, SpectrumMetaData>> {
 
-                    public Integer apply(MsnSpectrum<SpectrumMetaData> object) {
-                        return object.size();
-                    }
+        private int max;
 
-                };
+        public PeakNumMaxPredicate(int num) {
 
-        return new ConditionImpl.Builder<MsnSpectrum<SpectrumMetaData>, Integer>(max)
-                .accessor(spec2size).operator(OperatorLowerThan.newInstance())
-                .build();
+            Preconditions.checkArgument(num > 0);
+            this.max = num;
+        }
 
+        @Override
+        public boolean apply(Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+
+            return spectrum.size() <= max;
+        }
     }
 
     @Test(expected = IOException.class)
@@ -108,64 +103,9 @@ public class DtaReaderTest {
     }
 
     @Test
-    public void testReadWithPB() throws IOException {
-        ConsoleProgressBar pb = ConsoleProgressBar.newInstance(0, 59);
-
-        pb.setBarLength(10);
-
-        reader.setProgressBar(pb);
-
-        int count = 0;
-
-        while (reader.hasNext()) {
-            reader.next();
-            count++;
-        }
-        assertEquals(59, count);
-    }
-
-    @Test
-    public void testReadWithPB2() throws IOException {
-
-        ConsoleProgressBar pb = ConsoleProgressBar.indeterminate();
-
-        pb.setBarLength(10);
-        pb.setRefreshBarPeriod(10);
-
-        reader.setProgressBar(pb);
-
-        int count = 0;
-        while (reader.hasNext()) {
-            reader.next();
-            count++;
-        }
-        assertEquals(59, count);
-    }
-
-    @Test
-    public void testReadWithPB3() throws IOException {
-
-        ConsoleProgressBar pb = ConsoleProgressBar.indeterminate();
-
-        pb.setBarLength(10);
-        pb.setRefreshBarPeriod(10);
-
-        reader.setProgressBar(pb);
-
-        int count = 0;
-        while (reader.hasNext()) {
-
-            reader.next();
-            count++;
-        }
-        assertEquals(59, count);
-    }
-
-    @Test
     public void testReadTwice() throws ParseException, IOException {
 
-        MsnSpectrum<SpectrumMetaData> sp = null;
-
+        Spectrum<FragmentAnnotation, SpectrumMetaData> sp = null;
         while (reader.hasNext()) {
 
             sp = reader.next();
@@ -178,14 +118,16 @@ public class DtaReaderTest {
     @Test
     public void testReadWithFilter() throws IOException {
 
-
-        reader.setCondition(sizeFilter(100));
+        PeakNumMaxPredicate pred = new PeakNumMaxPredicate(100);
 
         int count = 0;
         while (reader.hasNext()) {
 
-            reader.next();
-            count++;
+            if (pred.apply(reader.next())) {
+
+                count++;
+            }
+
         }
 
         assertEquals(12, count);
@@ -199,7 +141,7 @@ public class DtaReaderTest {
 		reader = new DtaReader(new File(filename), PeakList.Precision.DOUBLE);
 		reader.acceptUnsortedSpectra();
 
-		MsnSpectrum<SpectrumMetaData> spectrum = reader.next();
+        Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum = reader.next();
 
 		assertEquals(346, spectrum.size());
 	}

@@ -29,8 +29,9 @@ package org.expasy.jpl.io.ms.reader.mgf;
 
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
-import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
+import org.expasy.jpl.core.ms.spectrum.Spectrum;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.openide.util.lookup.ServiceProvider;
 
 import java.util.regex.Matcher;
@@ -43,12 +44,12 @@ import java.util.regex.Pattern;
  * @version 1.0
  */
 @ServiceProvider(service=TitleParser.class, position = 1000)
-public class AnalystTitleParser implements TitleParser<SpectrumMetaData> {
+public class AnalystTitleParser implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
 
     private Pattern retentionTimePattern = Pattern.compile("Elution:\\s?(\\d+\\.?\\d*)\\s?min");
 
     @Override
-    public boolean parseTitle(String title, MsnSpectrum<SpectrumMetaData> spectrum) {
+    public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
         Matcher matcher = retentionTimePattern.matcher(title);
 
