@@ -70,12 +70,12 @@ public class SptxtWriter extends AbstractSptxtWriter<FragmentAnnotation, MetaDat
 
     public void write(PeptideSpectrum spectrum) throws IOException {
 
-        write(spectrum, spectrum.getMetaData(), spectrum.getPeptide());
+        write(spectrum, spectrum.getMetaData(), spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
     }
 
     public void write(LibrarySpectrum spectrum) throws IOException {
 
-        write(spectrum, spectrum.getMetaData(), spectrum.getPeptide());
+        write(spectrum, spectrum.getMetaData(), spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
     }
 
     @Override
