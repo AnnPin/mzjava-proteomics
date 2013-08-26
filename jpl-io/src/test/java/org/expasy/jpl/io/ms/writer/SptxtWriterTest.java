@@ -14,6 +14,7 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.text.ParseException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -188,7 +189,7 @@ public class SptxtWriterTest {
         spectrum.addAnnotation(2, makeAnnotation(/*-0.98,*/ IonType.b, 1, 6, 0, new NumericMass(-17), peptide));
         spectrum.setMsLevel(2);
 
-        writer.write(spectrum, spectrum.getMetaData(), peptide);
+        writer.write(spectrum, spectrum.getMetaData(), peptide, Collections.<String>emptyList());
 
         //Spectrum 1
         peptide = Peptide.parsePeptide("AFNPVCGTDGVTYDNECLLC");
@@ -202,7 +203,7 @@ public class SptxtWriterTest {
         spectrum.addAnnotation(0, makeAnnotation(/*0.05,*/ IonType.b, 2, 5, 0, new NumericMass(-17), peptide));
         spectrum.setMsLevel(2);
 
-        writer.write(spectrum, spectrum.getMetaData(), peptide);
+        writer.write(spectrum, spectrum.getMetaData(), peptide, Collections.<String>emptyList());
 
         writer.close();
 
