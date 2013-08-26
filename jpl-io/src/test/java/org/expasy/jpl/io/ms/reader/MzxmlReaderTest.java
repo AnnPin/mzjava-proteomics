@@ -55,7 +55,7 @@ public class MzxmlReaderTest {
     public void setup() throws IOException {
         File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 
-        reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
+        reader = new MzxmlReader<SpectrumMetaData>(file, PeakList.Precision.DOUBLE);
     }
 
     private static class msLevelFilterPredicate implements Predicate<MsnSpectrum<SpectrumMetaData>> {
@@ -107,7 +107,7 @@ public class MzxmlReaderTest {
     @Test
     public void testEmptyScan() throws ParseException, IOException {
 
-        MzxmlJrapReader reader = new MzxmlJrapReader(new File(getClass().getResource("emptyscan.mzXML").getFile()), PeakList.Precision.DOUBLE);
+        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(new File(getClass().getResource("emptyscan.mzXML").getFile()), PeakList.Precision.DOUBLE);
 
         MsnSpectrum<SpectrumMetaData> sp = reader.next();
 
