@@ -52,6 +52,8 @@ import javax.xml.bind.Unmarshaller;
 import javax.xml.transform.sax.SAXSource;
 import java.io.*;
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRunSummary;
 import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery;
@@ -111,7 +113,19 @@ public class PepXmlReader implements PsmReader {
             Unmarshaller u = jc.createUnmarshaller();
             MsmsPipelineAnalysis doc = (MsmsPipelineAnalysis) u.unmarshal(ss);
 
+            List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs = new ArrayList<MsmsRunSummary.SearchSummary.AminoacidModification>();
+            List<MsmsRunSummary.SearchSummary.AminoacidModification> terminalModifs = new ArrayList<MsmsRunSummary.SearchSummary.AminoacidModification>();
+
             for (MsmsRunSummary msmsRunSummary : doc.getMsmsRunSummary()) {
+
+                List<MsmsRunSummary.SearchSummary> searchSummaryList = msmsRunSummary.getSearchSummary();
+                if (searchSummaryList!=null) {
+                    for (MsmsRunSummary.SearchSummary searchSummary : searchSummaryList) {
+
+                    }
+                }
+
+
                 for (SpectrumQuery query : msmsRunSummary.getSpectrumQuery()) {
 
                     SpectrumIdentifier identifier = new SpectrumIdentifier();
