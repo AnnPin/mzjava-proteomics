@@ -126,7 +126,7 @@ public final class DtaReader extends AbstractMsReader<FragmentAnnotation, Spectr
             double neutralMass = Double.parseDouble(matcher.group(1)) - 1;
             int z = Integer.parseInt(matcher.group(2));
 
-            double mz = MassTable.calculateMz(neutralMass, z, MassTable.PROTON_MASS);
+            double mz = MassTable.calculateMz(neutralMass, z, MassTable.ChargeCarrier.PROTON);
 
             Peak precursor = spectrum.getPrecursor();
             precursor.setValues(mz, 1, z);

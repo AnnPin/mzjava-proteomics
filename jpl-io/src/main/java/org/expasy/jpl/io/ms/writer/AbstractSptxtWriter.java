@@ -206,7 +206,7 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
 
         writer.write("PrecursorMZ: ");
         // exact mz of the peptide ion
-        writer.write(formatMz((peptide.calculateMz(IonType.p, peakList.getPrecursor().getCharge(), MassTable.PROTON_MASS))));
+        writer.write(formatMz((peptide.calculateMz(IonType.p, peakList.getPrecursor().getCharge(), MassTable.ChargeCarrier.PROTON))));
 //        writer.write(formatMz((peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
         writer.write("\n");
     }
