@@ -19,7 +19,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A, M>> extends AbstractIterativeReader<S> {
 
 	protected PeakList.Precision precision;
-	private boolean acceptUnsortedSpectra;
+    protected boolean acceptUnsortedSpectra;
 	private String header;
 
 	protected AbstractMsReader(File file, PeakList.Precision precision) throws IOException {

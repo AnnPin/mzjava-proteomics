@@ -290,8 +290,8 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
                     }
 
                     precursor = new Peak();
-                    double chargeMass = charge > 0 ? MassTable.PROTON_MASS : MassTable.ELECTRON_MASS;
-                    precursor.setMzAndCharge(currentPrecursorPeptide.calculateMz(IonType.p, charge, chargeMass), charge);   //Todo this should be red from file, calculating the precursor m/z hides the error in the m/z measurement
+                    MassTable.ChargeCarrier chargeCarrier = charge > 0 ? MassTable.ChargeCarrier.PROTON : MassTable.ChargeCarrier.ELECTRON;
+                    precursor.setMzAndCharge(currentPrecursorPeptide.calculateMz(IonType.p, charge, chargeCarrier), charge);   //Todo this should be red from file, calculating the precursor m/z hides the error in the m/z measurement
 
                 } else if("Status".equals(fields[0])) {
 
