@@ -275,17 +275,17 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
 
                     // get mods from Comment
                     matcher = MODS_ALL_PATTERN.matcher(comment);
-
-                    // create peaks based on the precursor sequence
-                    if (matcher.find()) {
-
-                        // .. with modifs (convert sequence to good format)
-                        currentPrecursorSequence = parsePeptide(currentPrecursorSequence, matcher.group()).toString(); //todo fix hack
-                    }
-
                     try {
+
+                        // create peaks based on the precursor sequence
+                        if (matcher.find()) {
+
+                            // .. with modifs (convert sequence to good format)
+                            currentPrecursorSequence = parsePeptide(currentPrecursorSequence, matcher.group()).toString(); //todo fix hack
+                        }
+
                         currentPrecursorPeptide = Peptide.parsePeptide(currentPrecursorSequence);
-                    } catch (IllegalStateException e) {
+                    } catch (ParseException e) {
                         throw new IOException(e);
                     }
 
@@ -652,7 +652,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
         //
     }
 
-    public Peptide parsePeptide(String sequence, String mods) {
+    public Peptide parsePeptide(String sequence, String mods) throws ParseException {
 
 
         Matcher seqMatcher = extractSequence.matcher(sequence);
