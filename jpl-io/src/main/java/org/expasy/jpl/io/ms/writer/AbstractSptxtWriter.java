@@ -169,13 +169,29 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
 
             int[] indices = peptide.getModificationIndexes();
 
-            writer.write(Integer.toString(indices.length));
+            writer.write(Integer.toString(peptide.getModificationCount()));
 
             // Mods=2/4,C,Carbamidomethyl/6,C,Carbamidomethyl
             for (int index : indices) {
 
+                List<Modification> mods;
+
+                if (index==0) {
+                    mods = peptide.getModificationsAt(index, EnumSet.of(ModAttachment.N_TERM));
+                    for (Modification modification : mods) {
+
+                        writer.write("/");
+                        writer.write(Integer.toString(-1));
+                        writer.write(",");
+                        writer.write(peptide.getSymbolAt(index).toString());
+                        writer.write(",");
+
+                        writer.write(modification.getLabel());
+                    }
+                }
+
                 // Monoisotopic context
-                List<Modification> mods = peptide.getModificationsAt(index, EnumSet.allOf(ModAttachment.class));
+                mods = peptide.getModificationsAt(index, EnumSet.of(ModAttachment.SIDE_CHAIN));
 
                 for (Modification modification : mods) {
 
@@ -187,6 +203,21 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
 
                     writer.write(modification.getLabel());
                 }
+
+                if (index==peptide.size()-1) {
+                    mods = peptide.getModificationsAt(index, EnumSet.of(ModAttachment.C_TERM));
+                    for (Modification modification : mods) {
+
+                        writer.write("/");
+                        writer.write(Integer.toString(-2));
+                        writer.write(",");
+                        writer.write(peptide.getSymbolAt(index).toString());
+                        writer.write(",");
+
+                        writer.write(modification.getLabel());
+                    }
+                }
+
             }
         } else {
             writer.write("0");
@@ -196,7 +227,7 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
     private void writeFullName(PeakList<? extends A> peakList, M metaData, Peptide peptide, Writer writer) throws IOException {
 
         writer.write("FullName: ");
-        writer.write(peptide.toSymbolString());
+        writer.write(peptide.toString());
         writer.write("/");
         writer.write(String.valueOf(peakList.getPrecursor().getCharge()));
         writer.write("\n");

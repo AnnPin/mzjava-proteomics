@@ -73,6 +73,35 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 	    checkPeaksSpectrum0(spectrum, delta);
     }
 
+    @Test
+    public void testAllEntries() throws Exception {
+
+        SptxtReader reader = new SptxtReader(new File(getClass().getResource("sptxt_test.sptxt").getFile()), PeakList.Precision.DOUBLE);
+
+        Peak precursor;
+        LibrarySpectrumMetaData metaData;
+        double delta = 0.000001;
+
+        Comparator<LibraryPeakAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
+
+
+        // temp change
+        int cnt = 0;
+        boolean goOn = true;
+        while (goOn) {
+            try {
+                goOn = reader.hasNext();
+            } catch (IllegalStateException e) {
+                System.out.print(e.toString());
+                continue;
+            }
+            LibrarySpectrum spectrum = reader.next();
+            cnt++;
+        }
+
+        Assert.assertEquals(cnt,5);
+    }
+
     private LibraryPeakAnnotation nAnt(IonType ionType, int charge, int residueNumber, int isotopeCount, Mass massShift) {
 
         return new LibraryPeakAnnotation(ionType, charge, residueNumber, isotopeCount, massShift);
@@ -244,4 +273,42 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 		checkPeak(762.1734, 10.2, 70, spectrum, delta, nAnt(IonType.b, 1, 6, 0, new NumericMass(-13.0)));
 		checkPeak(762.937, 42.3, 71, spectrum, delta, nAnt(IonType.b, 1, 5, 0, new NumericMass(0.0)));
 	}
+
+    @Test
+    public void testPhosphoPepSpTxt() throws Exception  {
+
+        // Phospho pep contains aa named B and c[31] as c-term modif
+
+        StringReader stringReader = new StringReader("Name: C[160]AM[147]Y[243]E[143]LVKVGHBNLVGE[143]VIRc[31]/3\n" +
+                "LibID: 14227\n" +
+                "MW: 2443.28\n" +
+                "PrecursorMZ: 814.43\n" +
+                "Status: Impure\n" +
+                "FullName: G.C[160]AM[147]Y[243]E[143]LVKVGHBNLVGE[143]VIRc[31].I/3\n" +
+                "Comment: BinaryFileOffset=69834322 DeltaCn=0.7310 FracUnassigned=0.71,3/5;0.66,12/20;0.32,24/79 Mods=6/0,C,Carbamidomethyl/2,M,Oxidation/3,Y,Phospho/4,E,Methyl/16,E,Methyl/-2,R,Methyl NMC=1 NTT=1 Nreps=1/1 OrigMaxIntensity=11 Parent=814.426 Pep=Semi-tryp Prob=0.9873 Protein=2/UPTR:Q86Z53_YEAST/UPTR:Q874H1_YEAST RawSpectrum=B06-7355_c.7367.7367.3 RetentionTime=0,0,0 Sample=1/PAC,1,1 Se=1^S1:pb=0.9873/0,fv=5.4163/0,xc=0.7080/0,dc=0.7310/0 Spec=Single XCorr=0.7080\n" +
+                "NumPeaks: 12\n" +
+                "266.9167\t1010.8\ty7-17^3/0.75,b4-91^2/0.85,b6-82^3/0.82,b6-80^3/0.14\n" +
+                "301.8333\t1187.0\ty2/-0.39,y5^2/0.65\n" +
+                "399.2500\t1408.6\ty7-17^2/0.50,y7-18^2/0.99,b6-80^2/-0.41,b6-82^2/0.61,b10-64^3/-0.60\n" +
+                "404.5502\t2847.3\t?\n" +
+                "416.1667\t1004.0\tb6-46^2/-0.48,b10-18^3/0.99,b10-17^3/0.66\n" +
+                "454.0833\t1104.2\t?\n" +
+                "503.0833\t1178.5\t?\n" +
+                "515.1667\t949.5\ty14-17^3/-0.63,y14-18^3/-0.30,b13-82^3/-0.56\n" +
+                "529.0520\t3019.2\tb13-45^3/1.00,b13-44^3/0.65\n" +
+                "538.0833\t2321.1\tb13-17^3/0.70\n" +
+                "547.0833\t929.6\t?\n" +
+                "580.2500\t1435.2\tb9-46^2/0.49\n");
+
+        SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+//        Assert.assertEquals(true, reader.hasNext());
+
+//        LibrarySpectrum spectrum = reader.next();
+//        Assert.assertEquals(6, spectrum.size());
+//        Assert.assertArrayEquals(new int[]{5}, spectrum.getAnnotationIndexes());
+
+//        Assert.assertEquals(false, reader.hasNext());
+    }
+
 }

@@ -71,7 +71,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
             Pattern.compile("LibI[Dd]:\\s+(" + RegexConstants.INTEGER + ")");
                                                                        //index, aa, mod name
     private static final Pattern extractModsPattern = Pattern.compile("/(\\d+),[A-Z],([^/]+)");
-    private static final Pattern extractSequence = Pattern.compile("[\\[\\(\\{][^\\[^\\(^\\{]+[\\]\\)\\}]");
+    private static final Pattern extractSequence = Pattern.compile("[nc]?[\\[\\(\\{][^\\[^\\(^\\{]+[\\]\\)\\}]");
 
     private static final Pattern MODS_ALL_PATTERN =
             Pattern.compile("(Mods=\\S+)");
