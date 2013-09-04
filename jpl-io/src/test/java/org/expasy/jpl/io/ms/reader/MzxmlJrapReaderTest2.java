@@ -2493,7 +2493,7 @@ public class MzxmlJrapReaderTest2 extends AbstractReaderTest<FragmentAnnotation,
 				spectrum.getMzs(null), 0.001);
 	}
 
-	@Test(expected = UnsortedPeakListException.class)
+	@Test(expected = IOException.class)
 	public void testReadUnsortedPeaksNotAccepted() throws Exception {
 
 		File file = new File(getClass().getResource("mzxml-unsorted_test.mzXML").getFile());
