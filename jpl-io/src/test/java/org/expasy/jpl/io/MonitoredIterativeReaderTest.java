@@ -68,7 +68,7 @@ public class MonitoredIterativeReaderTest {
         }
 
         @Override
-        public boolean hasNext() throws IOException {
+        public boolean hasNext() {
 
             return count < maxIteration;
         }
