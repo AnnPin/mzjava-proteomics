@@ -23,7 +23,7 @@ import java.io.IOException;
  */
 public class MsReaderFactory {
 
-	public Optional<IterativeReader<MsnSpectrum<SpectrumMetaData>>> newMsnSpectraReader(File file, PeakList.Precision precision) throws IOException {
+	public static Optional<IterativeReader<MsnSpectrum<SpectrumMetaData>>> newMsnSpectraReader(File file, PeakList.Precision precision) throws IOException {
 
 		String extension = Files.getFileExtension(file.getName()).toLowerCase();
 
@@ -42,7 +42,7 @@ public class MsReaderFactory {
         }
 	}
 
-    public Optional<IterativeReader<LibrarySpectrum>> newLibrarySpectraReader(File file, PeakList.Precision precision) throws IOException {
+    public static Optional<IterativeReader<LibrarySpectrum>> newLibrarySpectraReader(File file, PeakList.Precision precision) throws IOException {
 
         String extension = Files.getFileExtension(file.getName()).toLowerCase();
 
