@@ -38,8 +38,11 @@ import org.junit.Test;
 
 import java.io.File;
 import java.io.FileReader;
+import java.io.IOException;
 import java.io.StringReader;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 
 /**
  * @author ohorlach
@@ -73,33 +76,41 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 	    checkPeaksSpectrum0(spectrum, delta);
     }
 
-    @Test
-    public void testAllEntries() throws Exception {
+    @Test(expected = IOException.class)
+    public void testReadAllThrowIOE() throws Exception {
 
         SptxtReader reader = new SptxtReader(new File(getClass().getResource("sptxt_test.sptxt").getFile()), PeakList.Precision.DOUBLE);
 
-        Peak precursor;
-        LibrarySpectrumMetaData metaData;
-        double delta = 0.000001;
+        while (reader.hasNext()) {
 
-        Comparator<LibraryPeakAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
+            reader.next();
+        }
+    }
 
+    @Test
+    public void testReadAllCatchIOE() throws Exception {
 
-        // temp change
-        int cnt = 0;
-        boolean goOn = true;
-        while (goOn) {
+        List<String> expectedPeptideString = Arrays.asList("IYQY(Phospho)IQSR", "VC(Carbamidomethyl)VLAHHFGK", "SLY(Phospho)NLGGSKR",
+                "AALLEELFLAPVC(Carbamidomethyl)QQVPAWM(Oxidation)DDVLR", "Q(Gln->pyro-Glu)EIPEIDC(Carbamidomethyl)DQYPTRK", "AEPLAFTFSHDYR",
+                "Y(Acetyl)IVNVYQISEEGK");
+
+        SptxtReader reader = new SptxtReader(new File(getClass().getResource("sptxt_test.sptxt").getFile()), PeakList.Precision.DOUBLE);
+
+        int i = 0;
+        while (reader.hasNext()) {
             try {
-                goOn = reader.hasNext();
-            } catch (IllegalStateException e) {
-                System.out.print(e.toString());
+
+                LibrarySpectrum spectrum = reader.next();
+
+                Assert.assertEquals(expectedPeptideString.get(i), spectrum.getPeptide().toString());
+                i++;
+            } catch (IOException e) {
+
                 continue;
             }
-            LibrarySpectrum spectrum = reader.next();
-            cnt++;
         }
 
-        Assert.assertEquals(cnt,5);
+        Assert.assertEquals(7, i);
     }
 
     private LibraryPeakAnnotation nAnt(IonType ionType, int charge, int residueNumber, int isotopeCount, Mass massShift) {
@@ -186,7 +197,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 		checkPeaksSpectrum0(spectrum, 0.000001);
 	}
 
-	@Test(expected = UnsortedPeakListException.class)
+	@Test(expected = IOException.class)
 	public void testReadUnsortedPeaksNotAccepted() throws Exception {
 
 		FileReader fr = new FileReader(new File(getClass().getResource("sptxt-unsorted_test.sptxt").getFile()));

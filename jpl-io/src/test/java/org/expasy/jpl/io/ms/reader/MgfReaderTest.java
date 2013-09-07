@@ -648,7 +648,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
 	}
 
 
-	@Test(expected = UnsortedPeakListException.class)
+	@Test(expected = IOException.class)
 	public void testReadUnsortedPeaksNotAccepted() throws IOException {
 
 		String mgf =

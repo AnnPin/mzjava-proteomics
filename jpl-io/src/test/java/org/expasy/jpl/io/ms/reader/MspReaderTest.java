@@ -38,6 +38,7 @@ import org.junit.Test;
 
 import java.io.File;
 import java.io.FileReader;
+import java.io.IOException;
 import java.util.Comparator;
 
 /**
@@ -274,7 +275,7 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
 		checkPeaksSpectrum0(spectrum, 0.000001);
 	}
 
-	@Test(expected = UnsortedPeakListException.class)
+	@Test(expected = IOException.class)
 	public void testReadUnsortedPeaksNotAccepted() throws Exception {
 
 		FileReader fr = new FileReader(new File(getClass().getResource("msp-unsorted_test.msp").getFile()));

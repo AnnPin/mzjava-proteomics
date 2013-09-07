@@ -146,7 +146,7 @@ public class DtaReaderTest {
 		assertEquals(346, spectrum.size());
 	}
 
-	@Test (expected = UnsortedPeakListException.class)
+	@Test (expected = IOException.class)
 	public void testReadUnsortedPeaksNotAccepted() throws IOException {
 
 		filename = getClass().getResource("dta-unsorted_test.dta").getFile();

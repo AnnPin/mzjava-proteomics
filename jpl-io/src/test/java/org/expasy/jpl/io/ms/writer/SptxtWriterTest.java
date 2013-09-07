@@ -102,7 +102,7 @@ public class SptxtWriterTest {
                 "LibID: 2\n" +
                 "MW: 2305.964\n" +
                 "PrecursorMZ: 1152.982\n" +
-                "FullName: AFNPVCGTDGVTYDNECLLC/2\n" +
+                "FullName: AFNPVC(Carbamidomethyl)GTDGVTYDNEC(Carbamidomethyl)LLC(Carbamidomethyl)/2\n" +
                 "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=\"unknown\" Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
                 "NumPeaks: 1\n" +
                 "256.590\t10000.000\tb5-17^2/0.05\n\n";
@@ -141,7 +141,7 @@ public class SptxtWriterTest {
                 "LibID: 2\n" +
                 "MW: 2305.964\n" +
                 "PrecursorMZ: 1152.982\n" +
-                "FullName: AFNPVCGTDGVTYDNECLLC/2\n" +
+                "FullName: AFNPVC(Carbamidomethyl)GTDGVTYDNEC(Carbamidomethyl)LLC(Carbamidomethyl)/2\n" +
                 "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=\"unknown\" Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
                 "NumPeaks: 1\n" +
                 "256.590\t10000.000\tb5-17^2/0.05\n\n";
@@ -221,7 +221,7 @@ public class SptxtWriterTest {
                 "LibID: 2\n" +
                 "MW: 2305.964\n" +
                 "PrecursorMZ: 1152.982\n" +
-                "FullName: AFNPVCGTDGVTYDNECLLC/2\n" +
+                "FullName: AFNPVC(Carbamidomethyl)GTDGVTYDNEC(Carbamidomethyl)LLC(Carbamidomethyl)/2\n" +
                 "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=\"unknown\" Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
                 "NumPeaks: 1\n" +
                 "256.590\t10000.000\tb5-17^2/0.05\n\n";
@@ -284,7 +284,7 @@ public class SptxtWriterTest {
                 "LibID: 2\n" +
                 "MW: 2305.964\n" +
                 "PrecursorMZ: 1152.982\n" +
-                "FullName: AFNPVCGTDGVTYDNECLLC/2\n" +
+                "FullName: AFNPVC(Carbamidomethyl)GTDGVTYDNEC(Carbamidomethyl)LLC(Carbamidomethyl)/2\n" +
                 "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=\"unknown\" Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
                 "NumPeaks: 1\n" +
                 "256.590\t10000.000\tb5-17^2/0.05\n\n";

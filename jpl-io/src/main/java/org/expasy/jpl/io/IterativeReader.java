@@ -37,7 +37,7 @@ public interface IterativeReader<T> {
 
     static final IterativeReader<Object> EMPTY_READER = new IterativeReader<Object>() {
         @Override
-        public boolean hasNext() throws IOException {
+        public boolean hasNext() {
 
             return false;
         }
@@ -54,7 +54,7 @@ public interface IterativeReader<T> {
         }
     };
 
-    boolean hasNext() throws IOException;
+    boolean hasNext();
 
     T next() throws IOException;
 
