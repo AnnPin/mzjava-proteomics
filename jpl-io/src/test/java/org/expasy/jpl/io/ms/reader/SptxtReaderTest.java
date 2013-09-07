@@ -279,7 +279,9 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 
         // Phospho pep contains aa named B and c[31] as c-term modif
 
-        StringReader stringReader = new StringReader("Name: C[160]AM[147]Y[243]E[143]LVKVGHBNLVGE[143]VIRc[31]/3\n" +
+        StringReader stringReader = new StringReader(
+                "Name: C[160]AM[147]Y[243]E[143]LVKVGHNLVGE[143]VIRc[31]/3\n" +
+//                        "Name: C[160]AM[147]Y[243]E[143]LVKVGHBNLVGE[143]VIRc[31]/3\n" +
                 "LibID: 14227\n" +
                 "MW: 2443.28\n" +
                 "PrecursorMZ: 814.43\n" +
@@ -302,13 +304,16 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 
         SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-//        Assert.assertEquals(true, reader.hasNext());
+        Assert.assertEquals(true, reader.hasNext());
 
-//        LibrarySpectrum spectrum = reader.next();
-//        Assert.assertEquals(6, spectrum.size());
-//        Assert.assertArrayEquals(new int[]{5}, spectrum.getAnnotationIndexes());
+        String errorStr = "";
+        try {
+            LibrarySpectrum spectrum = reader.next();
+        } catch(IllegalArgumentException e) {
+            errorStr = e.toString();
+        }
 
-//        Assert.assertEquals(false, reader.hasNext());
+        Assert.assertTrue(errorStr.contains("B does not have a defined residue mass"));
     }
 
 }

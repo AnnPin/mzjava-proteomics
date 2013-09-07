@@ -128,14 +128,12 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
         if(accessionNumbers.isEmpty()) return "unknown";
 
         StringBuilder buff = new StringBuilder();
+        buff.append(accessionNumbers.size());
 
-        boolean first = true;
         for(String acc : accessionNumbers) {
 
-            if(!first) buff.append(", ");
+            buff.append("/");
             buff.append(acc);
-
-            first = false;
         }
 
         return buff.toString();
@@ -153,7 +151,7 @@ public abstract class AbstractSptxtWriter<A extends PeakAnnotation, M extends Me
         writer.write(formatIntensity(peakList.getPrecursor().getIntensity()));
         writer.write(" TotalIonCurrent=");
         writer.write(formatMz(peakList.getTotalIonCurrent()));
-        writer.write(" Protein=\"" + toProteinString(proteinAccessionNumbers) + "\"");
+        writer.write(" Protein=" + toProteinString(proteinAccessionNumbers));
 
         // Parent: Observed parent m/z
         // SPTXT
