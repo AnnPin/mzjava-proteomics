@@ -8,10 +8,7 @@ import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.ms.lc.RetentionTime;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
-import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
-import org.expasy.jpl.core.ms.spectrum.Peak;
-import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.io.MaxIterationCountAware;
 import org.expasy.jpl.io.ms.reader.xml.XMLEventUtils;
@@ -43,6 +40,8 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     private int expectedScanNumber;
     private double[] mzInts;
     private final Base64 base64;
+    private Optional<MsnSpectrum<M>> lastPrecursorSpectrum;
+    private Optional<MsnSpectrum<M>> previousSpectrum;
 
     public MzxmlReader(File file, PeakList.Precision precision) throws IOException {
 
@@ -62,6 +61,8 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
         mzInts = new double[initialCapacity*2];
         base64 = new Base64();
+
+        lastPrecursorSpectrum = previousSpectrum = Optional.absent();
     }
 
     @Override
@@ -179,6 +180,19 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
                 handlePeaks(spectrum, peaksCount, startPeaks);
             }
 
+            // if previous spectrum is the precursor of the current one
+            if (previousSpectrum.isPresent() && spectrum.getMsLevel() > previousSpectrum.get().getMsLevel()) {
+
+                lastPrecursorSpectrum = Optional.of(previousSpectrum.get());
+            }
+
+            if (lastPrecursorSpectrum.isPresent()) {
+
+                metadata.setParentScanNumber(lastPrecursorSpectrum.get().getMetaData().getScanNumbers().getFirst());
+            }
+
+            previousSpectrum = Optional.of(spectrum);
+
             return spectrum;
 
         } catch (XMLStreamException e) {
@@ -217,11 +231,6 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             RetentionTime rt = mzXMLDuration2retentionTime(optRetentionTime.get());
             metadata.addRetentionTime(rt);
-        }
-
-        if(metadata.getScanNumbers().getFirst().getValue() == 820) {
-
-            System.out.println("here");                      //sout
         }
 
         return spectrum;

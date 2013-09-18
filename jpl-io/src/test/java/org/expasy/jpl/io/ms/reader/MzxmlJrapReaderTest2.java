@@ -67,12 +67,12 @@ public class MzxmlJrapReaderTest2 extends AbstractReaderTest<FragmentAnnotation,
         Assert.assertEquals(0.0, precursor.getMz(), delta);
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(0, precursor.getCharge());
-
         metaData = spectrum.getMetaData();
 
         Assert.assertEquals("", metaData.getComment());
         Assert.assertEquals(1, spectrum.getMsLevel());
         Assert.assertEquals(1, metaData.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(-1, metaData.getParentScanNumber().getValue());
         Assert.assertEquals(0, metaData.getSpectrumIndex());
         checkRetentionTime(metaData.getRetentionTimes(), 120.04);
         Assert.assertEquals(421, spectrum.size());
@@ -509,6 +509,7 @@ public class MzxmlJrapReaderTest2 extends AbstractReaderTest<FragmentAnnotation,
         Assert.assertEquals(1, spectrum.getMsLevel());
         Assert.assertEquals("", metaData.getComment());
         Assert.assertEquals(2, metaData.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(-1, metaData.getParentScanNumber().getValue());
         Assert.assertEquals(1, metaData.getSpectrumIndex());
         checkRetentionTime(metaData.getRetentionTimes(), 59.4346);
         Assert.assertEquals(1733, spectrum.size());
@@ -2257,6 +2258,7 @@ public class MzxmlJrapReaderTest2 extends AbstractReaderTest<FragmentAnnotation,
         Assert.assertEquals("", metaData.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
         Assert.assertEquals(3, metaData.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(2, metaData.getParentScanNumber().getValue());
         Assert.assertEquals(2, metaData.getSpectrumIndex());
         checkRetentionTime(metaData.getRetentionTimes(), 61.3281);
         Assert.assertEquals(193, spectrum.size());
