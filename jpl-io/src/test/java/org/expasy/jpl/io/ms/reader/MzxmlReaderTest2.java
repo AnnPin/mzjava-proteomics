@@ -67,9 +67,11 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         Assert.assertEquals("", metaData.getComment());
         Assert.assertEquals(1, spectrum.getMsLevel());
         Assert.assertEquals(1, metaData.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(-1, metaData.getParentScanNumber().getValue());
         Assert.assertEquals(0, metaData.getSpectrumIndex());
         checkRetentionTime(metaData.getRetentionTimes(), 120.04);
         Assert.assertEquals(421, spectrum.size());
+        Assert.assertEquals(52649718, spectrum.getTotalIonCurrent(), 0.0001);    // OK
         checkPeak(400.41302490234375, 11825.0, 0, spectrum, delta);
         checkPeak(401.25518798828125, 14925.0, 1, spectrum, delta);
         checkPeak(402.1683349609375, 11160.0, 2, spectrum, delta);
@@ -503,9 +505,11 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         Assert.assertEquals(1, spectrum.getMsLevel());
         Assert.assertEquals("", metaData.getComment());
         Assert.assertEquals(2, metaData.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(-1, metaData.getParentScanNumber().getValue());
         Assert.assertEquals(1, metaData.getSpectrumIndex());
         checkRetentionTime(metaData.getRetentionTimes(), 59.4346);
         Assert.assertEquals(1733, spectrum.size());
+        //Assert.assertEquals(57661.4, spectrum.getTotalIonCurrent(), 0.0001);     // totally different value! 246943.03729248047
         checkPeak(400.0003662109375, 0.0, 0, spectrum, delta);
         checkPeak(400.0013122558594, 0.0, 1, spectrum, delta);
         checkPeak(400.0022888183594, 0.0, 2, spectrum, delta);
@@ -2251,9 +2255,11 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         Assert.assertEquals("", metaData.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
         Assert.assertEquals(3, metaData.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(2, metaData.getParentScanNumber().getValue());
         Assert.assertEquals(2, metaData.getSpectrumIndex());
         checkRetentionTime(metaData.getRetentionTimes(), 61.3281);
         Assert.assertEquals(193, spectrum.size());
+        Assert.assertEquals(3634.48, spectrum.getTotalIonCurrent(), 0.01);  // almost equals: 3634.476331293583
         checkPeak(139.10064697265625, 2.3126256465911865, 0, spectrum, delta);
         checkPeak(151.2364959716797, 1.4363934993743896, 1, spectrum, delta);
         checkPeak(154.1926727294922, 4.042624473571777, 2, spectrum, delta);
@@ -2447,6 +2453,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         checkPeak(780.1401977539062, 2.0644290447235107, 190, spectrum, delta);
         checkPeak(797.318359375, 6.513490200042725, 191, spectrum, delta);
         checkPeak(798.2409057617188, 10.807669639587402, 192, spectrum, delta);
+
         Assert.assertFalse(reader.hasNext());
     }
 
