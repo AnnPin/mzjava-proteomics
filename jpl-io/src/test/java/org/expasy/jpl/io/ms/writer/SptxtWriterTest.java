@@ -93,7 +93,7 @@ public class SptxtWriterTest {
                 "MW: 1283.663\n" +
                 "PrecursorMZ: 1283.663\n" +
                 "FullName: AAAAYIYEAVNK/1\n" +
-                "Comment: Mz_exact=1283.663 Mz_diff=0.011 Parent=1283.674 PrecursorIntensity=6955.000 TotalIonCurrent=741.000 Protein=\"unknown\" Mods=0\n" +
+                "Comment: Mz_exact=1283.663 Mz_diff=0.011 Parent=1283.674 PrecursorIntensity=6955.000 TotalIonCurrent=741.000 Protein=unknown Mods=0\n" +
                 "NumPeaks: 3\n" +
                 "396.280\t10000.000\ty4-35/-0.02\n" +
                 "414.090\t7797.834\ty4-17/0.17\n" +
@@ -103,7 +103,7 @@ public class SptxtWriterTest {
                 "MW: 2305.964\n" +
                 "PrecursorMZ: 1152.982\n" +
                 "FullName: AFNPVC(Carbamidomethyl)GTDGVTYDNEC(Carbamidomethyl)LLC(Carbamidomethyl)/2\n" +
-                "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=\"unknown\" Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
+                "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=unknown Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
                 "NumPeaks: 1\n" +
                 "256.590\t10000.000\tb5-17^2/0.05\n\n";
 
@@ -132,7 +132,7 @@ public class SptxtWriterTest {
                 "MW: 1283.663\n" +
                 "PrecursorMZ: 1283.663\n" +
                 "FullName: AAAAYIYEAVNK/1\n" +
-                "Comment: Mz_exact=1283.663 Mz_diff=0.011 Parent=1283.674 PrecursorIntensity=6955.000 TotalIonCurrent=741.000 Protein=\"unknown\" Mods=0\n" +
+                "Comment: Mz_exact=1283.663 Mz_diff=0.011 Parent=1283.674 PrecursorIntensity=6955.000 TotalIonCurrent=741.000 Protein=unknown Mods=0\n" +
                 "NumPeaks: 3\n" +
                 "396.280\t10000.000\ty4-35/-0.02\n" +
                 "414.090\t7797.834\ty4-17/0.17\n" +
@@ -142,7 +142,7 @@ public class SptxtWriterTest {
                 "MW: 2305.964\n" +
                 "PrecursorMZ: 1152.982\n" +
                 "FullName: AFNPVC(Carbamidomethyl)GTDGVTYDNEC(Carbamidomethyl)LLC(Carbamidomethyl)/2\n" +
-                "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=\"unknown\" Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
+                "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=unknown Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
                 "NumPeaks: 1\n" +
                 "256.590\t10000.000\tb5-17^2/0.05\n\n";
         Assert.assertEquals(expectedString, sw.toString());
@@ -212,7 +212,7 @@ public class SptxtWriterTest {
                 "MW: 1283.663\n" +
                 "PrecursorMZ: 1283.663\n" +
                 "FullName: AAAAYIYEAVNK/1\n" +
-                "Comment: Mz_exact=1283.663 Mz_diff=0.011 Parent=1283.674 PrecursorIntensity=6955.000 TotalIonCurrent=741.000 Protein=\"unknown\" Mods=0\n" +
+                "Comment: Mz_exact=1283.663 Mz_diff=0.011 Parent=1283.674 PrecursorIntensity=6955.000 TotalIonCurrent=741.000 Protein=unknown Mods=0\n" +
                 "NumPeaks: 3\n" +
                 "396.280\t10000.000\ty4-35/-0.02\n" +
                 "414.090\t7797.834\ty4-17/0.17\n" +
@@ -222,7 +222,7 @@ public class SptxtWriterTest {
                 "MW: 2305.964\n" +
                 "PrecursorMZ: 1152.982\n" +
                 "FullName: AFNPVC(Carbamidomethyl)GTDGVTYDNEC(Carbamidomethyl)LLC(Carbamidomethyl)/2\n" +
-                "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=\"unknown\" Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
+                "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=unknown Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
                 "NumPeaks: 1\n" +
                 "256.590\t10000.000\tb5-17^2/0.05\n\n";
 
@@ -275,7 +275,7 @@ public class SptxtWriterTest {
                 "MW: 1283.663\n" +
                 "PrecursorMZ: 1283.663\n" +
                 "FullName: AAAAYIYEAVNK/1\n" +
-                "Comment: Mz_exact=1283.663 Mz_diff=0.011 Parent=1283.674 PrecursorIntensity=6955.000 TotalIonCurrent=741.000 Protein=\"unknown\" Mods=0\n" +
+                "Comment: Mz_exact=1283.663 Mz_diff=0.011 Parent=1283.674 PrecursorIntensity=6955.000 TotalIonCurrent=741.000 Protein=unknown Mods=0\n" +
                 "NumPeaks: 3\n" +
                 "396.280\t10000.000\ty4-35/-0.02\n" +
                 "414.090\t7797.834\ty4-17/0.17\n" +
@@ -285,7 +285,7 @@ public class SptxtWriterTest {
                 "MW: 2305.964\n" +
                 "PrecursorMZ: 1152.982\n" +
                 "FullName: AFNPVC(Carbamidomethyl)GTDGVTYDNEC(Carbamidomethyl)LLC(Carbamidomethyl)/2\n" +
-                "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=\"unknown\" Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
+                "Comment: Mz_exact=1152.982 Mz_diff=0.003 Parent=1152.985 PrecursorIntensity=6955.000 TotalIonCurrent=317.000 Protein=unknown Mods=3/5,C,Carbamidomethyl/16,C,Carbamidomethyl/19,C,Carbamidomethyl\n" +
                 "NumPeaks: 1\n" +
                 "256.590\t10000.000\tb5-17^2/0.05\n\n";
 

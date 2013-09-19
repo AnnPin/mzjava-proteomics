@@ -146,14 +146,12 @@ public class MzIdentMlReader implements PsmReader {
 
             SpectraDataType spectraDataType = doc.getDataCollection().getInputs().getSpectraData().get(0);
 
-            String specFileNameRegExp = "(.+)\\.\\w+$";
-            Pattern specFileNamePattern = Pattern.compile(specFileNameRegExp);
-            Matcher matcher = specFileNamePattern.matcher(spectraDataType.getName());
-            // Check all occurance
+            String msFileLocation = spectraDataType.getLocation();
 
-            String specID = "";
-            if (matcher.find()) {
-                specID = matcher.group(1);
+            String fileName = null;
+            if (msFileLocation!=null) {
+                File tmp = new File(msFileLocation);
+                fileName = tmp.getName();
             }
 
             for(SpectrumIdentificationListType identList : doc.getDataCollection().getAnalysisData().getSpectrumIdentificationList()) {
@@ -165,6 +163,7 @@ public class MzIdentMlReader implements PsmReader {
                     ScanNumberList scanNumbers = idResultCVParamMap.getScanNumberList(SCAN_NUMBER_CV);
                     RetentionTimeList retentionTimes = idResultCVParamMap.getRetentionTimeList(RETENTION_TIME_CV);
                     int index = extractInteger(idResult.getSpectrumID());
+                    String title = idResultCVParamMap.getString(TITLE_CV, "");
 
                     for(SpectrumIdentificationItemType idItem : idResult.getSpectrumIdentificationItem()){
 
@@ -172,7 +171,8 @@ public class MzIdentMlReader implements PsmReader {
 
                         SpectrumIdentifier identifier = new SpectrumIdentifier();
 
-                        identifier.setSpectrum(specID+"-"+index);
+                        identifier.setSpectrum(title);
+                        identifier.setSpectrumFile(fileName);
                         identifier.addRetentionTime(retentionTimes);
                         identifier.addScanNumber(scanNumbers);
                         identifier.setIndex(index);

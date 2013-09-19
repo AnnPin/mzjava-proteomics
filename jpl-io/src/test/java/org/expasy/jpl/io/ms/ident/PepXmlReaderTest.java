@@ -72,7 +72,7 @@ public class PepXmlReaderTest extends TestCase {
 
 
         final PeptideMatch expectedPeptideMatch = new PeptideMatch(expectedPeptide);
-        expectedPeptideMatch.addModificationMatch(9, new ModificationMatch(79.965971591));
+        expectedPeptideMatch.addModificationMatch(9, new ModificationMatch(79.966));
         expectedPeptideMatch.setRank(1);
         expectedPeptideMatch.setNumMatchedIons(33);
         expectedPeptideMatch.setTotalNumIons(44);
@@ -88,6 +88,10 @@ public class PepXmlReaderTest extends TestCase {
         expectedPeptideMatch.addScore("zscore", 0.0);
         expectedPeptideMatch.addScore("hyperscore", 123.4);
         expectedPeptideMatch.addScore("expect", 7.4E-12);
+
+        expectedPeptideMatch.addProteinAC("YLR196W");
+        expectedPeptideMatch.setProteinNterm(false);
+        expectedPeptideMatch.setProteinCterm(false);
 
 //        Mockito.verify(callback).peptideProteinRead(expectedPeptide, "YLR196W");
         Mockito.verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
