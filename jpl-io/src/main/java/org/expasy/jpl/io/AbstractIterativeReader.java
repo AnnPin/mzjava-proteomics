@@ -147,8 +147,6 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
 
     /**
      * Get the next entry and store it before next() is called.
-     *
-     * @throws IOException if entry parse error.
      */
     private IOException parseNextEntryAndWaitForDelivery() {
 
