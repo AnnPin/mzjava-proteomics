@@ -49,7 +49,7 @@ public class MsReaderFactoryTest {
         IterativeReader<MsnSpectrum<SpectrumMetaData>> reader =
                 MsReaderFactory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE).get();
 
-		Assert.assertTrue(reader instanceof MzxmlJrapReader);
+		Assert.assertTrue(reader instanceof MzxmlReader);
 	}
 
 	@Test

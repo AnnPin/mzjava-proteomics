@@ -47,10 +47,10 @@
         scanType="Full"
         retentionTime="PT59.4346S"
         lowMz="400"
-        highMz="1600"
+        highMz="1600.014"
         basePeakMz="415.037"
-        basePeakIntensity="3029.56"
-        totIonCurrent="57661.4"
+        basePeakIntensity="2976.281"
+        totIonCurrent="246943.037"
         msInstrumentID="1">
     <peaks precision="32"
            byteOrder="network"
@@ -62,11 +62,11 @@
         scanType="Full"
         retentionTime="PT61.3281S"
         collisionEnergy="32"
-        lowMz="100"
-        highMz="1245"
+        lowMz="139.1"
+        highMz="798.24"
         basePeakMz="394.915"
         basePeakIntensity="548.737"
-        totIonCurrent="3634.48"
+        totIonCurrent="3634.476"
         msInstrumentID="0">
     <precursorMz precursorIntensity="309.587" precursorCharge="3">410.8813782</precursorMz>
     <peaks precision="32"
