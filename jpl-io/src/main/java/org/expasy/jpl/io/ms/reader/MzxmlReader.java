@@ -54,20 +54,26 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     // global for consistency checks
     private StartElement startScan;
 
-    public MzxmlReader(File file, PeakList.Precision precision) throws IOException {
+    public MzxmlReader(Reader reader, URI source, PeakList.Precision precision) throws IOException {
 
-        this(file, precision, 200);
+        this(reader, source, precision, 200);
     }
 
-    public MzxmlReader(File file, PeakList.Precision precision, int initialCapacity) throws IOException {
+    public MzxmlReader(File file, PeakList.Precision precision) throws IOException {
 
-        super(file, precision);
+        this(new FileReader(file), file.toURI(), precision, 200);
+    }
+
+    private MzxmlReader(Reader reader, URI source, PeakList.Precision precision, int initialCapacity) throws IOException {
+
+        super(reader, source, precision);
 
         mzInts = new double[initialCapacity*2];
         base64 = new Base64();
 
         lastPrecursorSpectrum = previousSpectrum = Optional.absent();
-        addConsistensyChecks(EnumSet.of(ConsistencyCheck.PEAKS_COUNT, ConsistencyCheck.TOTAL_ION_CURRENT));
+
+        addConsistensyChecks(EnumSet.allOf(ConsistencyCheck.class));
     }
 
     /**
@@ -82,11 +88,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
      */
     public static <M extends SpectrumMetaData> MzxmlReader<M> Strict(File file, PeakList.Precision precision) throws IOException {
 
-        MzxmlReader<M> reader = new MzxmlReader<M>(file, precision);
-
-        reader.addConsistensyChecks(EnumSet.allOf(ConsistencyCheck.class));
-
-        return reader;
+        return new MzxmlReader<M>(file, precision);
     }
 
     /**
@@ -98,7 +100,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
      * @return MzxmlReader object
      * @throws IOException
      */
-    public static <M extends SpectrumMetaData> MzxmlReader<M> Permissive(File file, PeakList.Precision precision) throws IOException {
+    public static <M extends SpectrumMetaData> MzxmlReader<M> Tolerant(File file, PeakList.Precision precision) throws IOException {
 
         MzxmlReader<M> reader = new MzxmlReader<M>(file, precision);
 

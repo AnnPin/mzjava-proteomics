@@ -65,7 +65,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
     @Test
     public void testTolerantReaderReadInconsistencies() throws Exception {
 
-        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.Permissive(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
+        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.Tolerant(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
 
         reader.next();
         reader.next();
