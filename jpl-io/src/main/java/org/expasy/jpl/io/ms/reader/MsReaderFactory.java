@@ -35,7 +35,7 @@ public class MsReaderFactory {
 			return Optional.<IterativeReader<MsnSpectrum<SpectrumMetaData>>>of(new MgfReader(file, precision));
 		} else if (extension.equals("mzxml")) {
 
-			return Optional.<IterativeReader<MsnSpectrum<SpectrumMetaData>>>of(new MzxmlJrapReader(file, precision));
+			return Optional.<IterativeReader<MsnSpectrum<SpectrumMetaData>>>of(new MzxmlReader(file, precision));
 		}  else {
 
             return Optional.absent();

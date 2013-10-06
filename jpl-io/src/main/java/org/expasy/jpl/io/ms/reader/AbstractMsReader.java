@@ -1,6 +1,7 @@
 package org.expasy.jpl.io.ms.reader;
 
 
+import com.google.common.collect.Sets;
 import org.expasy.jpl.core.ms.spectrum.MetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.Spectrum;
@@ -13,14 +14,25 @@ import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
 import java.util.List;
+import java.util.Set;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
 public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A, M>> extends AbstractIterativeReader<S> {
 
+    public enum ConsistencyCheck {
+
+        PEAKS_COUNT,
+        LOWEST_MZ,
+        HIGHEST_MZ,
+        MOST_INTENSE_PEAK,
+        TOTAL_ION_CURRENT
+    }
+
 	protected PeakList.Precision precision;
     protected boolean acceptUnsortedSpectra;
 	private String header;
+    private Set<ConsistencyCheck> consistentyChecks;
 
 	protected AbstractMsReader(File file, PeakList.Precision precision) throws IOException {
 
@@ -40,7 +52,43 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 
 		this.precision = precision;
 		header = parseHeader(context);
-	}
+        consistentyChecks = Sets.newHashSet();
+    }
+
+    public void removeConsistensyChecks(Set<ConsistencyCheck> ccs) {
+
+        checkNotNull(ccs);
+
+        for (ConsistencyCheck cc : ccs) {
+
+            consistentyChecks.remove(cc);
+        }
+    }
+
+    public void addConsistensyChecks(Set<ConsistencyCheck> ccs) {
+
+        checkNotNull(ccs);
+
+        for (ConsistencyCheck cc : ccs) {
+
+            consistentyChecks.add(cc);
+        }
+    }
+
+    @Override
+    public S next() throws IOException {
+
+        S spectrum = super.next();
+
+        if (consistentyChecks.size() > 0) consistensyChecks(spectrum, consistentyChecks);
+
+        return spectrum;
+    }
+
+    protected void consistensyChecks(S spectrum, Set<ConsistencyCheck> consistentyChecks) {
+
+        // do nothing
+    }
 
 	public void acceptUnsortedSpectra() {
 
@@ -153,4 +201,5 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 		}
 
 	}
+
 }

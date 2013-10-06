@@ -1,15 +1,16 @@
 package org.expasy.jpl.io.ms.reader;
 
-import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
+import org.expasy.jpl.core.ms.spectrum.Peak;
+import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.io.ms.jrap.Base64;
 import org.expasy.jpl.io.ms.jrap.Bytes;
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
 
 import java.io.File;
-import java.io.IOException;
 
 /**
  * @author fnikitin
@@ -17,18 +18,12 @@ import java.io.IOException;
  */
 public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>>{
 
-    private MzxmlReader<SpectrumMetaData> reader;
-
-    @Before
-    public void setup() throws IOException {
-
-        File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
-
-        reader = new MzxmlReader<SpectrumMetaData>(file, PeakList.Precision.DOUBLE);
-    }
+    File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 
     @Test
     public void testHeader() throws Exception {
+
+        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(file, PeakList.Precision.DOUBLE);
 
         String expectedHeader = "<['http://sashimi.sourceforge.net/schema_revision/mzXML_2.1']::msRun startTime='PT120.040000S' endTime='PT5880.080000S' scanCount='3'>\n" +
                 "  <['http://sashimi.sourceforge.net/schema_revision/mzXML_2.1']::parentFile fileSha1='da39a3ee5e6b4b0d3255bfef95601890afd80709' fileType='RAWData' fileName='threeSpectra.mzXML'></parentFile>\n" +
@@ -48,7 +43,39 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
     }
 
     @Test
+    public void testStrictReader() throws Exception {
+
+        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.Strict(file, PeakList.Precision.DOUBLE);
+
+        reader.next();
+        reader.next();
+        reader.next();
+    }
+
+    @Test (expected = IllegalStateException.class)
+    public void testStrictReaderReadInconsistencies() throws Exception {
+
+        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.Strict(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
+
+        reader.next();
+        reader.next();
+        reader.next();
+    }
+
+    @Test
+    public void testTolerantReaderReadInconsistencies() throws Exception {
+
+        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.Tolerant(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
+
+        reader.next();
+        reader.next();
+        reader.next();
+    }
+
+    @Test
     public void test() throws Exception {
+
+        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(file, PeakList.Precision.DOUBLE);
 
         Peak precursor;
         MsnSpectrum<SpectrumMetaData> spectrum;
@@ -509,7 +536,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         Assert.assertEquals(1, metaData.getSpectrumIndex());
         checkRetentionTime(metaData.getRetentionTimes(), 59.4346);
         Assert.assertEquals(1733, spectrum.size());
-        //Assert.assertEquals(57661.4, spectrum.getTotalIonCurrent(), 0.0001);     // totally different value! 246943.03729248047
+        Assert.assertEquals(246943.03729248, spectrum.getTotalIonCurrent(), 0.0001);
         checkPeak(400.0003662109375, 0.0, 0, spectrum, delta);
         checkPeak(400.0013122558594, 0.0, 1, spectrum, delta);
         checkPeak(400.0022888183594, 0.0, 2, spectrum, delta);
@@ -2259,7 +2286,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         Assert.assertEquals(2, metaData.getSpectrumIndex());
         checkRetentionTime(metaData.getRetentionTimes(), 61.3281);
         Assert.assertEquals(193, spectrum.size());
-        Assert.assertEquals(3634.48, spectrum.getTotalIonCurrent(), 0.01);  // almost equals: 3634.476331293583
+        Assert.assertEquals(3634.476, spectrum.getTotalIonCurrent(), 0.001);
         checkPeak(139.10064697265625, 2.3126256465911865, 0, spectrum, delta);
         checkPeak(151.2364959716797, 1.4363934993743896, 1, spectrum, delta);
         checkPeak(154.1926727294922, 4.042624473571777, 2, spectrum, delta);
@@ -2485,7 +2512,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
 
         File file = new File(getClass().getResource("mzxml-unsorted_test.mzXML").getFile());
 
-        reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
+        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
         reader.acceptUnsortedSpectra();
 
         MsnSpectrum<SpectrumMetaData> spectrum = reader.next();
