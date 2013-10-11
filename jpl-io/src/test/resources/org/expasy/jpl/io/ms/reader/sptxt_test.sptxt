@@ -75,11 +75,11 @@ NumPeaks: 72
 536.2040	82.7	?	2/2 0.0661|0.31
 647.9426	3016.5	b4/-0.30,y5-98/-0.40	2/2 0.0000|0.20
 648.9694	990.9	b4i/0.03	2/2 0.0397|0.10
-703.3777	2213.1	z6/0.00,y13^2/0.51	5/3 0.0610|0.36
+703.3777	2213.1	z6/0.00,y7^2/0.51	5/3 0.0610|0.36
 704.3649	590.2	z6i/-0.01	4/3 0.0374|0.42
 705.4604	55.3	z6i/0.08	3/3 0.0330|0.16
-709.4297	688.9	c14^2/0.07	5/3 0.1217|0.62
-710.1908	126.9	c14^2i/0.26	3/3 0.0571|0.41
+709.4297	688.9	c7^2/0.07	5/3 0.1217|0.62
+710.1908	126.9	c7^2i/0.26	3/3 0.0571|0.41
 743.7762	25.7	b5-17/-0.52	2/2 0.0598|0.06
 761.0124	546.3	b5/-0.31	2/2 0.0167|0.21
 761.9772	62.8	b5i/-0.04	2/2 0.0309|0.35
@@ -768,23 +768,6 @@ MW: 1585.75
 PrecursorMZ: 792.87
 Status: Normal
 FullName: K.n[43]YIVNVYQISEEGK.Q/2
-Comment: BinaryFileOffset=869790546 DUScorr=10/0.17/1.4 Dot_cons=0.896/0.040 Dotbest=0.90 Dotfull=0.800/0.029 Dottheory=0.92 Flags=0,0,0 Fullname=K.YIVNVYQISEEGK.Q/2 Inst=it Max2med_orig=126.4/38.5 Missing=0.1287/0.0395 Mods=1/0,Y,Acetyl Mz_av=792.887 Mz_diff=0.750 Mz_exact=792.4069 Naa=13 Nreps=7/13 Organism=mouse Parent=792.407 Parent_med=792.9050/0.25 Pep=Tryptic Pfin=1.8e+007 Pfract=0.047 Prob=0.9999 Probcorr=1 Protein="tr|Q3UGY5|Q3UGY5_MOUSE 14 days pregnant adult female placenta cDNA, RIKEN full-length enriched library, clone:M5C1107M04 product:fibronectin 1, full insert sequence [Mus musculus]" Pseq=121 Sample=4/bi_m2_control_cam,1,5/bi_m2_kras_cam,3,5/bi_m2_kras_p53_cam,2,2/hms_colon_apcmin_122804_nanospray_3cutscx_cam,1,1 Se=1^O7:ex=0.000869/0.001841,td=6.82/112.2,pr=2.62e-009/5.37e-008,bs=5.86e-005,b2=0.000258,bd=6.82 Spec=Consensus Tfratio=1.4e+004 Unassign_all=0.282 Unassigned=0.297
-NumPeaks: 8
-291.7000	215.0	a2/0.54	3/5 1.1
-315.2000	641.0	y3-18/0.02	6/7 1.3
-320.0000	1968.0	?	7/7 5.4
-321.2000	336.0	?i	4/7 0.4
-333.2000	1287.0	y3/0.02	7/7 1.7
-419.0000	3675.0	?	7/7 13.1
-420.2000	712.0	?i	6/7 2.5
-426.3000	188.0	?	3/4 0.3
-
-Name: YIBVNVYQISEEGK/2
-LibID: 153513
-MW: 1585.75
-PrecursorMZ: 792.87
-Status: Normal
-FullName: YIBVNVYQISEEGK.Q/2
 Comment: BinaryFileOffset=869790546 DUScorr=10/0.17/1.4 Dot_cons=0.896/0.040 Dotbest=0.90 Dotfull=0.800/0.029 Dottheory=0.92 Flags=0,0,0 Fullname=K.YIVNVYQISEEGK.Q/2 Inst=it Max2med_orig=126.4/38.5 Missing=0.1287/0.0395 Mods=1/0,Y,Acetyl Mz_av=792.887 Mz_diff=0.750 Mz_exact=792.4069 Naa=13 Nreps=7/13 Organism=mouse Parent=792.407 Parent_med=792.9050/0.25 Pep=Tryptic Pfin=1.8e+007 Pfract=0.047 Prob=0.9999 Probcorr=1 Protein="tr|Q3UGY5|Q3UGY5_MOUSE 14 days pregnant adult female placenta cDNA, RIKEN full-length enriched library, clone:M5C1107M04 product:fibronectin 1, full insert sequence [Mus musculus]" Pseq=121 Sample=4/bi_m2_control_cam,1,5/bi_m2_kras_cam,3,5/bi_m2_kras_p53_cam,2,2/hms_colon_apcmin_122804_nanospray_3cutscx_cam,1,1 Se=1^O7:ex=0.000869/0.001841,td=6.82/112.2,pr=2.62e-009/5.37e-008,bs=5.86e-005,b2=0.000258,bd=6.82 Spec=Consensus Tfratio=1.4e+004 Unassign_all=0.282 Unassigned=0.297
 NumPeaks: 8
 291.7000	215.0	a2/0.54	3/5 1.1

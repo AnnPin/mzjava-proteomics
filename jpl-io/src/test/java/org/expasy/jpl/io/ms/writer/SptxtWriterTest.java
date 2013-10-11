@@ -1,5 +1,6 @@
 package org.expasy.jpl.io.ms.writer;
 
+import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
@@ -39,10 +40,10 @@ public class SptxtWriterTest {
         PeptideSpectrum spectrum = new PeptideSpectrum(metaData, peptide, prec);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
         spectrum.addSorted(new double[]{396.26 + 0.02, 414.26 - 0.17, 543.3 + -0.02}, new double[]{277.0, 216.0, 248.0});
-        spectrum.addAnnotation(0, makeAnnotation(/*-0.02,*/ IonType.y, 1, 4, 0, new NumericMass(-35), peptide));
-        spectrum.addAnnotation(1, makeAnnotation(/*0.17,*/ IonType.y, 1, 4, 0, new NumericMass(-17), peptide));
-        spectrum.addAnnotation(2, makeAnnotation(/*0.02,*/ IonType.y, 1, 5, 0, new NumericMass(-17), peptide));
-        spectrum.addAnnotation(2, makeAnnotation(/*-0.98,*/ IonType.b, 1, 6, 0, new NumericMass(-17), peptide));
+        spectrum.addAnnotation(0, makeFragAnnotation(IonType.y, 1, 4, 0, new NumericMass(-35), peptide));
+        spectrum.addAnnotation(1, makeFragAnnotation(IonType.y, 1, 4, 0, new NumericMass(-17), peptide));
+        spectrum.addAnnotation(2, makeFragAnnotation(IonType.y, 1, 5, 0, new NumericMass(-17), peptide));
+        spectrum.addAnnotation(2, makeFragAnnotation(IonType.b, 1, 6, 0, new NumericMass(-17), peptide));
         spectrum.setMsLevel(2);
 
         spectra.add(spectrum);
@@ -56,7 +57,7 @@ public class SptxtWriterTest {
         spectrum = new PeptideSpectrum(metaData, peptide, prec);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
         spectrum.addSorted(new double[]{256.64 - 0.05}, new double[]{317.0});
-        spectrum.addAnnotation(0, makeAnnotation(/*0.05,*/ IonType.b, 2, 5, 0, new NumericMass(-17), peptide));
+        spectrum.addAnnotation(0, makeFragAnnotation(IonType.b, 2, 5, 0, new NumericMass(-17), peptide));
         spectrum.setMsLevel(2);
 
         spectra.add(spectrum);
@@ -64,12 +65,9 @@ public class SptxtWriterTest {
         return spectra;
     }
 
-    private static LibraryPeakAnnotation makeAnnotation(IonType ionType, int charge, int residuaNumber, int isotopeCount, NumericMass neutralLoss, Peptide peptide) {
+    private static FragmentAnnotation makeFragAnnotation(IonType ionType, int charge, int residueNumber, int isotopeCount, NumericMass neutralLoss, Peptide peptide) {
 
-        LibraryPeakAnnotation annotation = new LibraryPeakAnnotation(ionType, charge, residuaNumber, isotopeCount, neutralLoss);
-        annotation.setTheoreticalMz(peptide);
-
-        return annotation;
+        return new FragmentAnnotation(ionType, charge, peptide.subSequence(ionType, residueNumber), isotopeCount, neutralLoss);
     }
 
     @Test
@@ -183,10 +181,10 @@ public class SptxtWriterTest {
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
 
         spectrum.addSorted(new double[]{396.26 + 0.02, 414.26 - 0.17, 543.3 - 0.02}, new double[]{277.0, 216.0, 248.0});
-        spectrum.addAnnotation(0, makeAnnotation(/*-0.02,*/ IonType.y, 1, 4, 0, new NumericMass(-35), peptide));
-        spectrum.addAnnotation(1, makeAnnotation(/*0.17,*/ IonType.y, 1, 4, 0, new NumericMass(-17), peptide));
-        spectrum.addAnnotation(2, makeAnnotation(/*0.02,*/ IonType.y, 1, 5, 0, new NumericMass(-17), peptide));
-        spectrum.addAnnotation(2, makeAnnotation(/*-0.98,*/ IonType.b, 1, 6, 0, new NumericMass(-17), peptide));
+        spectrum.addAnnotation(0, makeFragAnnotation(IonType.y, 1, 4, 0, new NumericMass(-35), peptide));
+        spectrum.addAnnotation(1, makeFragAnnotation(IonType.y, 1, 4, 0, new NumericMass(-17), peptide));
+        spectrum.addAnnotation(2, makeFragAnnotation(IonType.y, 1, 5, 0, new NumericMass(-17), peptide));
+        spectrum.addAnnotation(2, makeFragAnnotation(IonType.b, 1, 6, 0, new NumericMass(-17), peptide));
         spectrum.setMsLevel(2);
 
         writer.write(spectrum, spectrum.getMetaData(), peptide, Collections.<String>emptyList());
@@ -200,7 +198,7 @@ public class SptxtWriterTest {
         spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, precision);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
         spectrum.addSorted(new double[]{256.64 - 0.05}, new double[]{317.0});
-        spectrum.addAnnotation(0, makeAnnotation(/*0.05,*/ IonType.b, 2, 5, 0, new NumericMass(-17), peptide));
+        spectrum.addAnnotation(0, makeFragAnnotation(IonType.b, 2, 5, 0, new NumericMass(-17), peptide));
         spectrum.setMsLevel(2);
 
         writer.write(spectrum, spectrum.getMetaData(), peptide, Collections.<String>emptyList());
@@ -246,10 +244,10 @@ public class SptxtWriterTest {
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
 
         spectrum.addSorted(new double[]{396.26 + 0.02, 414.26 - 0.17, 543.3 - 0.02}, new double[]{277.0, 216.0, 248.0});
-        spectrum.addAnnotation(0, makeAnnotation(/*-0.02,*/ IonType.y, 1, 4, 0, new NumericMass(-35), peptide));
-        spectrum.addAnnotation(1, makeAnnotation(/*0.17,*/ IonType.y, 1, 4, 0, new NumericMass(-17), peptide));
-        spectrum.addAnnotation(2, makeAnnotation(/*0.02,*/ IonType.y, 1, 5, 0, new NumericMass(-17), peptide));
-        spectrum.addAnnotation(2, makeAnnotation(/*-0.98,*/ IonType.b, 1, 6, 0, new NumericMass(-17), peptide));
+        spectrum.addAnnotation(0, new LibraryPeakAnnotation(0, 0, 0, Optional.of(makeFragAnnotation(IonType.y, 1, 4, 0, new NumericMass(-35), peptide))));
+        spectrum.addAnnotation(1, new LibraryPeakAnnotation(0, 0, 0, Optional.of(makeFragAnnotation(IonType.y, 1, 4, 0, new NumericMass(-17), peptide))));
+        spectrum.addAnnotation(2, new LibraryPeakAnnotation(0, 0, 0, Optional.of(makeFragAnnotation(IonType.y, 1, 5, 0, new NumericMass(-17), peptide))));
+        spectrum.addAnnotation(2, new LibraryPeakAnnotation(0, 0, 0, Optional.of(makeFragAnnotation(IonType.b, 1, 6, 0, new NumericMass(-17), peptide))));
         spectrum.setMsLevel(2);
 
         writer.write(spectrum);
@@ -263,7 +261,8 @@ public class SptxtWriterTest {
         spectrum = new LibrarySpectrum(metaData, peptide, precision);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
         spectrum.addSorted(new double[]{256.64 - 0.05}, new double[]{317.0});
-        spectrum.addAnnotation(0, makeAnnotation(/*0.05,*/ IonType.b, 2, 5, 0, new NumericMass(-17), peptide));
+
+        spectrum.addAnnotation(0, new LibraryPeakAnnotation(0, 0, 0, Optional.of(makeFragAnnotation(IonType.b, 2, 5, 0, new NumericMass(-17), peptide))));
         spectrum.setMsLevel(2);
 
         writer.write(spectrum);

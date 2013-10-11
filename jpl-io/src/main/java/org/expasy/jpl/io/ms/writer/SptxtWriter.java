@@ -28,6 +28,7 @@
 package org.expasy.jpl.io.ms.writer;
 
 
+import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
@@ -35,6 +36,8 @@ import org.expasy.jpl.core.ms.spectrum.MetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.PeptideSpectrum;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -50,7 +53,7 @@ import java.text.NumberFormat;
  * @author nikitin
  *
  */
-public class SptxtWriter extends AbstractSptxtWriter<FragmentAnnotation, MetaData> {
+public class SptxtWriter extends AbstractSptxtWriter<MetaData> {
 
     private int libId = 1;
 
@@ -79,7 +82,7 @@ public class SptxtWriter extends AbstractSptxtWriter<FragmentAnnotation, MetaDat
     }
 
     @Override
-    protected String formatAnnotations(int peakIndex, PeakList<? extends FragmentAnnotation> peakList) throws IOException {
+    protected String formatAnnotations(int peakIndex, PeakList<? extends PeakAnnotation> peakList) throws IOException {
 
         StringBuilder sb = new StringBuilder();
         if (!peakList.hasAnnotationsAt(peakIndex)) { // NA
@@ -90,39 +93,56 @@ public class SptxtWriter extends AbstractSptxtWriter<FragmentAnnotation, MetaDat
             int count = 0;
 
 
-            for (FragmentAnnotation annot : peakList.getAnnotationsAt(peakIndex)) {
+            for (PeakAnnotation annotation : peakList.getAnnotationsAt(peakIndex)) {
 
                 if (count == maxAnnotations) {
                     break;
                 }
 
-                sb.append(annot.getIonType());
-                sb.append(annot.getResidueNumber());
-                if (!annot.getNeutralLoss().equals(Mass.ZERO)) {
+                FragmentAnnotation annot;
+                if(annotation instanceof FragmentAnnotation)
 
-                    double mw = annot.getNeutralLoss().getMolecularWeight();
-                    if (mw > 0) {
+                    annot = (FragmentAnnotation)annotation;
+                else if(annotation instanceof LibraryPeakAnnotation){
 
-                        sb.append('+');
+                    Optional<FragmentAnnotation> optFragmentAnnotation = ((LibraryPeakAnnotation) annotation).getOptFragmentAnnotation();
+                    if (optFragmentAnnotation.isPresent()) {
+                        annot = optFragmentAnnotation.get();
+                    } else {
+                        annot = null;
                     }
-                    sb.append(annotationFormat.format(mw));
+                } else {
+                    annot = null;
                 }
-                if (annot.getCharge() != 1) {
+                if (annot != null) {
+                    sb.append(annot.getIonType());
+                    sb.append(annot.getPeptideFragment().size());
+                    if (!annot.getNeutralLoss().equals(Mass.ZERO)) {
 
-                    sb.append('^');
-                    sb.append(annot.getCharge());
+                        double mw = annot.getNeutralLoss().getMolecularWeight();
+                        if (mw > 0) {
+
+                            sb.append('+');
+                        }
+                        sb.append(annotationFormat.format(mw));
+                    }
+                    if (annot.getCharge() != 1) {
+
+                        sb.append('^');
+                        sb.append(annot.getCharge());
+                    }
+
+                    double mzDiff = annot.getTheoreticalMz() - peakList.getMzAt(peakIndex);
+                    if (mzDiff != 0) {
+
+                        sb.append("/");
+                        sb.append(annotationFormat.format(mzDiff));
+                    }
+
+                    sb.append(",");
+
+                    count++;
                 }
-
-                double mzDiff = annot.getTheoreticalMz() - peakList.getMzAt(peakIndex);
-                if (mzDiff != 0) {
-
-                    sb.append("/");
-                    sb.append(annotationFormat.format(mzDiff));
-                }
-
-                sb.append(",");
-
-                count++;
             }
             sb.delete(sb.length() - 1, sb.length());
         }
