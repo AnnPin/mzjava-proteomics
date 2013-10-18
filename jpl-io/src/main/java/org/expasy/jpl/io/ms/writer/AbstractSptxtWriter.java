@@ -165,7 +165,7 @@ public abstract class AbstractSptxtWriter<M extends MetaData> {
 
         if (peptide.hasModifications()) {
 
-            int[] indices = peptide.getModificationIndexes();
+            int[] indices = peptide.getModificationIndexes(ModAttachment.all);
 
             writer.write(Integer.toString(peptide.getModificationCount()));
 

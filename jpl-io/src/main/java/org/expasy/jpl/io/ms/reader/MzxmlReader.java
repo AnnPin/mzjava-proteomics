@@ -367,29 +367,32 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             int mii = spectrum.getMostIntenseIndex();
 
-            double obsMz = spectrum.getMzAt(mii);
-            double obsIntensity = spectrum.getIntensityAt(mii);
+            if (mii >= 0) {
 
-            Optional<String> optMz = XMLEventUtils.getOptionalAttribute(startScan, "basePeakMz");
-            Optional<String> optIntensity = XMLEventUtils.getOptionalAttribute(startScan, "basePeakIntensity");
+                double obsMz = spectrum.getMzAt(mii);
+                double obsIntensity = spectrum.getIntensityAt(mii);
 
-            if (optMz.isPresent()) {
+                Optional<String> optMz = XMLEventUtils.getOptionalAttribute(startScan, "basePeakMz");
+                Optional<String> optIntensity = XMLEventUtils.getOptionalAttribute(startScan, "basePeakIntensity");
 
-                double expMz = Double.parseDouble(optMz.get());
+                if (optMz.isPresent()) {
 
-                if (abs(obsMz - expMz) > DELTA)
-                    throw new IllegalStateException("The most intense peak m/z of scan "+
-                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " ("+obsMz+") is not equals to attribute 'basePeakMz' ("+expMz+")!");
-            }
+                    double expMz = Double.parseDouble(optMz.get());
 
-            if (optIntensity.isPresent()) {
+                    if (abs(obsMz - expMz) > DELTA)
+                        throw new IllegalStateException("The most intense peak m/z of scan "+
+                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " ("+obsMz+") is not equals to attribute 'basePeakMz' ("+expMz+")!");
+                }
 
-                double expIntensity = Double.parseDouble(optIntensity.get());
+                if (optIntensity.isPresent()) {
 
-                if (abs(obsIntensity - expIntensity) > DELTA)
-                    throw new IllegalStateException("The most intense peak intensity of scan "+
-                            XMLEventUtils.getMandatoryAttribute(startScan, "num") + " ("+obsIntensity+") is not equals to attribute 'basePeakIntensity' ("+expIntensity+")!");
+                    double expIntensity = Double.parseDouble(optIntensity.get());
 
+                    if (abs(obsIntensity - expIntensity) > DELTA)
+                        throw new IllegalStateException("The most intense peak intensity of scan "+
+                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " ("+obsIntensity+") is not equals to attribute 'basePeakIntensity' ("+expIntensity+")!");
+
+                }
             }
         }
     }
