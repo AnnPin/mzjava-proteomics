@@ -320,9 +320,9 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             double exp = Double.parseDouble(opt.get());
 
-            if (obs != exp)
+            if (abs(obs - exp) > delta)
                 throw new IllegalStateException("The peaks count of scan "+
-                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (count="+obs+") != 'peaksCount' (count="+exp+")!");
+                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (count="+obs+") != 'peaksCount' (count="+exp+" +/-"+delta+")!");
         }
     }
 
