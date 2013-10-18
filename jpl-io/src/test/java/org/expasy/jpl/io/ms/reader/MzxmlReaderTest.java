@@ -191,7 +191,7 @@ public class MzxmlReaderTest {
 
         int[] expectedPeakCount = new int[] {2, 1, 0};
 
-        ThresholdPeakFilter filter = new ThresholdPeakFilter(0, true);
+        ThresholdPeakFilter filter = ThresholdPeakFilter.newStrictlyGreaterThresholdPeakFilter(0);
 
         while (reader.hasNext()) {
 
