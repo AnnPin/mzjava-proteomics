@@ -46,6 +46,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
     private XMLEventReader xmlEventReader;
     private int expectedScanNumber;
+    private float delta;
     private double[] mzInts;
     private final Base64 base64;
     private Optional<MsnSpectrum<M>> lastPrecursorSpectrum;
@@ -72,6 +73,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         base64 = new Base64();
 
         lastPrecursorSpectrum = previousSpectrum = Optional.absent();
+        delta = DELTA;
 
         addConsistensyChecks(EnumSet.allOf(ConsistencyCheck.class));
     }
@@ -126,6 +128,11 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             throw new IOException(e);
         }
+    }
+
+    public void setDelta(float delta) {
+
+        this.delta = delta;
     }
 
     @Override
@@ -273,6 +280,9 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
                         checkExpectedMostIntensePeak(spectrum);
                 }
 
+            } catch (IllegalStateException e) {
+
+                throw new IllegalStateException(e.getMessage()+" [call setDelta(float) to change delta value]");
             } catch (XMLStreamException e) {
 
                 throw new IllegalStateException(e);
@@ -292,9 +302,9 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             double exp = Double.parseDouble(opt.get());
 
-            if (abs(obs - exp) > DELTA)
+            if (abs(obs - exp) > delta)
                 throw new IllegalStateException("The total ion current of scan "+
-                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " ("+obs+") is not equals to attribute 'totIonCurrent' ("+exp+")!");
+                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (tic="+obs+") != 'totIonCurrent' (tic="+exp+" +/-"+delta+")!");
         }
     }
 
@@ -310,9 +320,9 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             double exp = Double.parseDouble(opt.get());
 
-            if (abs(obs - exp) > DELTA)
+            if (obs != exp)
                 throw new IllegalStateException("The peaks count of scan "+
-                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " ("+obs+") is not equals to attribute 'peaksCount' ("+exp+")!");
+                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (count="+obs+") != 'peaksCount' (count="+exp+")!");
         }
     }
 
@@ -330,10 +340,10 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
                 double exp = Double.parseDouble(opt.get());
 
-                if (abs(obs - exp) > DELTA)
+                if (abs(obs - exp) > delta)
 
                     throw new IllegalStateException("The first m/z peak of scan "+
-                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " ("+obs+") is not equals to attribute 'lowMz' ("+exp+")!");
+                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (m/z="+obs+") != 'lowMz' (m/z="+exp+" +/-"+delta+")!");
             }
         }
     }
@@ -352,9 +362,9 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
                 double exp = Double.parseDouble(opt.get());
 
-                if (abs(obs - exp) > DELTA)
+                if (abs(obs - exp) > delta)
                     throw new IllegalStateException("The last m/z peak of scan "+
-                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " ("+obs+") is not equals to attribute 'highMz' ("+exp+")!");
+                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (m/z="+obs+") != 'highMz' (m/z="+exp+" +/-"+delta+")!");
             }
         }
     }
@@ -379,18 +389,18 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
                     double expMz = Double.parseDouble(optMz.get());
 
-                    if (abs(obsMz - expMz) > DELTA)
-                        throw new IllegalStateException("The most intense peak m/z of scan "+
-                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " ("+obsMz+") is not equals to attribute 'basePeakMz' ("+expMz+")!");
+                    if (abs(obsMz - expMz) > delta)
+                        throw new IllegalStateException("The most intense peak of scan "+
+                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (m/z="+obsMz+") != 'basePeakMz' (m/z="+expMz+" +/-"+delta+")!");
                 }
 
                 if (optIntensity.isPresent()) {
 
                     double expIntensity = Double.parseDouble(optIntensity.get());
 
-                    if (abs(obsIntensity - expIntensity) > DELTA)
-                        throw new IllegalStateException("The most intense peak intensity of scan "+
-                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " ("+obsIntensity+") is not equals to attribute 'basePeakIntensity' ("+expIntensity+")!");
+                    if (abs(obsIntensity - expIntensity) > delta)
+                        throw new IllegalStateException("The most intense peak of scan "+
+                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (intensity="+obsIntensity+") != 'basePeakIntensity' (intensity="+expIntensity+" +/-"+delta+")!");
 
                 }
             }
