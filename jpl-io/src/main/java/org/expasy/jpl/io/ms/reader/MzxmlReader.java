@@ -88,7 +88,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
      * @return MzxmlReader object
      * @throws IOException
      */
-    public static <M extends SpectrumMetaData> MzxmlReader<M> Strict(File file, PeakList.Precision precision) throws IOException {
+    public static <M extends SpectrumMetaData> MzxmlReader<M> newStrictReader(File file, PeakList.Precision precision) throws IOException {
 
         return new MzxmlReader<M>(file, precision);
     }
@@ -102,7 +102,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
      * @return MzxmlReader object
      * @throws IOException
      */
-    public static <M extends SpectrumMetaData> MzxmlReader<M> Tolerant(File file, PeakList.Precision precision) throws IOException {
+    public static <M extends SpectrumMetaData> MzxmlReader<M> newTolerantReader(File file, PeakList.Precision precision) throws IOException {
 
         MzxmlReader<M> reader = new MzxmlReader<M>(file, precision);
 
