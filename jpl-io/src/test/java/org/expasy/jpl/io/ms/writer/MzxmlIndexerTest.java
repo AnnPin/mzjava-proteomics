@@ -28,7 +28,7 @@ public class MzxmlIndexerTest {
 
 		File file = new File(out);
 
-		MzxmlReader reader = MzxmlReader.Tolerant(file, PeakList.Precision.DOUBLE);
+		MzxmlReader reader = MzxmlReader.newTolerantReader(file, PeakList.Precision.DOUBLE);
 		reader.acceptUnsortedSpectra();
 
         Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum = reader.next();

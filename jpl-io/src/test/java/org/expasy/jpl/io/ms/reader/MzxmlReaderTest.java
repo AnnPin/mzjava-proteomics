@@ -30,6 +30,7 @@ package org.expasy.jpl.io.ms.reader;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
 import org.apache.commons.codec.binary.Base64;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.filter.ThresholdPeakFilter;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
@@ -179,6 +180,33 @@ public class MzxmlReaderTest {
     public void testGetNumOfMaximumIteration() throws IOException {
 
         Assert.assertEquals(3, reader.getNumOfMaximumIteration());
+    }
+
+    @Test
+    public void testFixingIssue30() throws Exception {
+
+        File input = new File(getClass().getResource("issue30.mzXML").getFile());
+        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(input, PeakList.Precision.DOUBLE_FLOAT);
+        int count = 0;
+
+        int[] expectedPeakCount = new int[] {2, 1, 0};
+
+        ThresholdPeakFilter filter = ThresholdPeakFilter.newStrictlyGreaterThresholdPeakFilter(0);
+
+        while (reader.hasNext()) {
+
+            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+
+            scan.apply(filter);
+
+            Assert.assertEquals(expectedPeakCount[count], scan.size());
+
+            count++;
+        }
+
+        reader.close();
+
+        Assert.assertEquals(3, count);
     }
 
     /*@Test

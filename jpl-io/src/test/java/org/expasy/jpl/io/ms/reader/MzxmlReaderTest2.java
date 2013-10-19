@@ -11,6 +11,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import java.io.File;
+import java.util.EnumSet;
 
 /**
  * @author fnikitin
@@ -45,7 +46,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
     @Test
     public void testStrictReader() throws Exception {
 
-        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.Strict(file, PeakList.Precision.DOUBLE);
+        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.newStrictReader(file, PeakList.Precision.DOUBLE);
 
         reader.next();
         reader.next();
@@ -55,7 +56,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
     @Test (expected = IllegalStateException.class)
     public void testStrictReaderReadInconsistencies() throws Exception {
 
-        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.Strict(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
+        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.newStrictReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
 
         reader.next();
         reader.next();
@@ -65,9 +66,21 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
     @Test
     public void testTolerantReaderReadInconsistencies() throws Exception {
 
-        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.Tolerant(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
+        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.newTolerantReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
 
         reader.next();
+        reader.next();
+        reader.next();
+    }
+
+    @Test
+    public void testStrictReaderReadInconsistenciesSetDelta() throws Exception {
+
+        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.newStrictReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
+        reader.removeConsistensyChecks(EnumSet.allOf(AbstractMsReader.ConsistencyCheck.class));
+        reader.addConsistensyChecks(EnumSet.of(AbstractMsReader.ConsistencyCheck.HIGHEST_MZ));
+        reader.setDelta(0.1f);
+
         reader.next();
         reader.next();
     }
