@@ -33,6 +33,7 @@ import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.NumericMass;
+import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
@@ -67,7 +68,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
     private static final Pattern PAT_LIB_ID =
             Pattern.compile("LibI[Dd]:\\s+(" + RegexConstants.INTEGER + ")");
                                                                        //index, aa, mod name
-    private static final Pattern extractModsPattern = Pattern.compile("/(\\d+),[A-Z],([^/]+)");
+    private static final Pattern extractModsPattern = Pattern.compile("/(\\-?\\d+),[A-Z],([^/]+)");
     private static final Pattern extractSequence = Pattern.compile("[nc]?[\\[\\(\\{][^\\[^\\(^\\{]+[\\]\\)\\}]");
 
     private static final Pattern MODS_ALL_PATTERN =
@@ -668,7 +669,13 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
             Optional<Modification> modificationOpt = modResolver.resolve(modName);
             if (modificationOpt.isPresent()) {
 
-                peptide.addModification(index, modificationOpt.get());
+                if (index==-1) {
+                    peptide.addModification(ModAttachment.N_TERM, modificationOpt.get());
+                } else if (index>=peptide.size()) {
+                    peptide.addModification(ModAttachment.C_TERM, modificationOpt.get());
+                } else {
+                    peptide.addModification(index, modificationOpt.get());
+                }
             } else {
 
                 throw new IllegalStateException("Do not have a modification for \"" + modName + "\" from mods string " + mods + " on " + sequence);
