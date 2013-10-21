@@ -55,7 +55,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
         consistentyChecks = Sets.newHashSet();
     }
 
-    public void removeConsistensyChecks(Set<ConsistencyCheck> ccs) {
+    public void removeConsistencyChecks(Set<ConsistencyCheck> ccs) {
 
         checkNotNull(ccs);
 
@@ -65,7 +65,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
         }
     }
 
-    public void addConsistensyChecks(Set<ConsistencyCheck> ccs) {
+    public void addConsistencyChecks(Set<ConsistencyCheck> ccs) {
 
         checkNotNull(ccs);
 
@@ -80,12 +80,12 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 
         S spectrum = super.next();
 
-        if (consistentyChecks.size() > 0) consistensyChecks(spectrum, consistentyChecks);
+        if (consistentyChecks.size() > 0) consistencyChecks(spectrum, consistentyChecks);
 
         return spectrum;
     }
 
-    protected void consistensyChecks(S spectrum, Set<ConsistencyCheck> consistentyChecks) {
+    protected void consistencyChecks(S spectrum, Set<ConsistencyCheck> consistentyChecks) {
 
         // do nothing
     }

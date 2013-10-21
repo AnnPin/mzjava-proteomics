@@ -5,8 +5,6 @@ import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
-import org.expasy.jpl.io.ms.jrap.Base64;
-import org.expasy.jpl.io.ms.jrap.Bytes;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -77,8 +75,8 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
     public void testStrictReaderReadInconsistenciesSetDelta() throws Exception {
 
         MzxmlReader<SpectrumMetaData> reader = MzxmlReader.newStrictReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
-        reader.removeConsistensyChecks(EnumSet.allOf(AbstractMsReader.ConsistencyCheck.class));
-        reader.addConsistensyChecks(EnumSet.of(AbstractMsReader.ConsistencyCheck.HIGHEST_MZ));
+        reader.removeConsistencyChecks(EnumSet.allOf(AbstractMsReader.ConsistencyCheck.class));
+        reader.addConsistencyChecks(EnumSet.of(AbstractMsReader.ConsistencyCheck.HIGHEST_MZ));
         reader.setDelta(0.1f);
 
         reader.next();
@@ -2495,29 +2493,6 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         checkPeak(798.2409057617188, 10.807669639587402, 192, spectrum, delta);
 
         Assert.assertFalse(reader.hasNext());
-    }
-
-    // Hack: Used to unsort the 1st spectrum of mzxml_test.mzXML and paste it into mzxml-unsorted_test.mzXML
-    // the first spectrum base64 peaks from mzxml_test.mzXML was decoded in float[][],
-    // the 1st and 2nd peak m/zs were swapped and the base64 code was encoded and returned
-    private String testDecode(String base64code) throws Exception {
-
-        //String base64code = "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";
-
-        // base 64 -> bytes (4 bytes -> 3 bytes) [Base64 holds on 6-bits]
-        byte[] bytes = Base64.decode(base64code);
-
-        float[][] massIntensityList =
-                Bytes.byteQuadsToMzIntFloats(bytes, 421, 4);
-
-        // swap the third peak mz with the second one
-        float firstMz = massIntensityList[0][0];
-        massIntensityList[0][0] = massIntensityList[0][1];
-        massIntensityList[0][1] = firstMz;
-
-        bytes = Bytes.mzIntFloatsToBytes(massIntensityList);
-
-        return Base64.encodeBytes(bytes, false);
     }
 
     @Test
