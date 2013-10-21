@@ -55,15 +55,24 @@ public class ConcatIterativeReader<T> implements IterativeReader<T> {
         this.inputs = Arrays.asList(readers).iterator();
     }
 
+    public ConcatIterativeReader(Iterator<IterativeReader<? extends T>> inputs) {
+
+        this.inputs = inputs;
+    }
+
     @Override
-    public boolean hasNext() throws IOException {
+    public boolean hasNext() {
 
         checkState(!closed);
 
         boolean currentHasNext;
         while (!(currentHasNext = checkNotNull(current).hasNext()) && inputs.hasNext()) {
 
-            current.close();
+            try {
+                current.close();
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
             current = inputs.next();
         }
         return currentHasNext;

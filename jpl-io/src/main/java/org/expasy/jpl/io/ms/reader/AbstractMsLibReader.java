@@ -33,6 +33,7 @@ import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.NumericMass;
+import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
@@ -44,10 +45,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
-import java.util.UUID;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -70,8 +68,8 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
     private static final Pattern PAT_LIB_ID =
             Pattern.compile("LibI[Dd]:\\s+(" + RegexConstants.INTEGER + ")");
                                                                        //index, aa, mod name
-    private static final Pattern extractModsPattern = Pattern.compile("/(\\d+),[A-Z],([^/]+)");
-    private static final Pattern extractSequence = Pattern.compile("[\\[\\(\\{][^\\[^\\(^\\{]+[\\]\\)\\}]");
+    private static final Pattern extractModsPattern = Pattern.compile("/(\\-?\\d+),[A-Z],([^/]+)");
+    private static final Pattern extractSequence = Pattern.compile("[nc]?[\\[\\(\\{][^\\[^\\(^\\{]+[\\]\\)\\}]");
 
     private static final Pattern MODS_ALL_PATTERN =
             Pattern.compile("(Mods=\\S+)");
@@ -103,7 +101,6 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
     private int c13NumberInLastPeak;
     private double currentMz;
     private double lastMz;
-    private List<LibraryPeakAnnotation> lastAnnots;
 
     private final ModificationResolver modResolver;
     private SpectrumSkipListener listener;
@@ -180,8 +177,6 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
         LibrarySpectrumMetaData metaData = new LibrarySpectrumMetaData();
         metaData.setSpectrumSource(context.getSource());
         LibrarySpectrum spectrum = new LibrarySpectrum(metaData, null, precision);
-//        double[] peaksMzs = null;
-//        double[] peaksIntensities = null;
 
         int offset = 0;
         int peakIndex = -1;
@@ -220,7 +215,18 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
 
                     try {
 
-	                    annots = parseAnnotations(matcher.group(3), currentMz, lastMz);
+                        List<FragmentAnnotation> fragmentAnnotations = parseAnnotations(matcher.group(3), currentMz, lastMz);
+                        if (fragmentAnnotations.isEmpty()) {
+
+                            annots = Collections.emptyList();
+                        } else {
+
+                            annots = new ArrayList<LibraryPeakAnnotation>();
+                            for(FragmentAnnotation annotation : fragmentAnnotations) {
+
+                                annots.add(new LibraryPeakAnnotation(0, 0, 0, Optional.of(annotation)));
+                            }
+                        }
                     } catch (ParseException e) {
                         throw new IOException("offset=" + offset, e);
                     }
@@ -275,23 +281,18 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
 
                     // get mods from Comment
                     matcher = MODS_ALL_PATTERN.matcher(comment);
+                        // create peaks based on the precursor sequence
+                        if (matcher.find()) {
 
-                    // create peaks based on the precursor sequence
-                    if (matcher.find()) {
+                            // .. with modifs (convert sequence to good format)
+                            currentPrecursorSequence = parsePeptide(currentPrecursorSequence, matcher.group()).toString(); //todo fix hack
+                        }
 
-                        // .. with modifs (convert sequence to good format)
-                        currentPrecursorSequence = parsePeptide(currentPrecursorSequence, matcher.group()).toString(); //todo fix hack
-                    }
-
-                    try {
                         currentPrecursorPeptide = Peptide.parsePeptide(currentPrecursorSequence);
-                    } catch (IllegalStateException e) {
-                        throw new IOException(e);
-                    }
 
                     precursor = new Peak();
-                    double chargeMass = charge > 0 ? MassTable.PROTON_MASS : MassTable.ELECTRON_MASS;
-                    precursor.setMzAndCharge(currentPrecursorPeptide.calculateMz(IonType.p, charge, chargeMass), charge);   //Todo this should be red from file, calculating the precursor m/z hides the error in the m/z measurement
+                    MassTable.ChargeCarrier chargeCarrier = charge > 0 ? MassTable.ChargeCarrier.PROTON : MassTable.ChargeCarrier.ELECTRON;
+                    precursor.setMzAndCharge(currentPrecursorPeptide.calculateMz(IonType.p, charge, chargeCarrier), charge);   //Todo this should be red from file, calculating the precursor m/z hides the error in the m/z measurement
 
                 } else if("Status".equals(fields[0])) {
 
@@ -348,30 +349,25 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
      * @return a list of annotations.
      * @throws ParseException if bad format.
      */
-    private List<LibraryPeakAnnotation> parseAnnotations(final String annots, final double mz, final double previousMz) throws ParseException {
+    private List<FragmentAnnotation> parseAnnotations(final String annots, final double mz, final double previousMz) throws ParseException {
 
-        final List<LibraryPeakAnnotation> annotList =
-                new ArrayList<LibraryPeakAnnotation>();
+        final List<FragmentAnnotation> annotList =
+                new ArrayList<FragmentAnnotation>();
         final String[] annotations = annots.split("\\s+")[0].split(",");
 
         for (final String annotation : annotations) {
-            LibraryPeakAnnotation annot;
+            FragmentAnnotation annot;
 
             // do not parse unknown annots and internals
             if (annotation.charAt(0) != '?'
                     && !annotation.substring(0, 3).equals("Int")) {
 
-                annot = parseAnnotation(annotation, mz, previousMz);
+                annot = parseAnnotation(annotation, previousMz);
 
                 if (annot != null) {
                     annotList.add(0, annot);
                 }
             }
-        }
-
-        // point the last defined annotations
-        if (annotList.size() > 0) {
-            lastAnnots = annotList;
         }
 
         return annotList;
@@ -380,11 +376,12 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
     /**
      * Parse annotation from the given string.
      *
+     *
      * @param annot the annotation to parse.
      * @return an annotation.
      * @throws ParseException if bad format.
-     */
-    public LibraryPeakAnnotation parseAnnotation(final String annot, final double mz, final double previousMz) throws ParseException {
+     */ //todo this should read the stats and return a LibraryPeakAnnotations
+    public FragmentAnnotation parseAnnotation(final String annot, final double previousMz) throws ParseException {
 
         AminoAcid aa = null;
         IonType ionType = null;
@@ -501,8 +498,25 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
             return null;
         }
 
-        LibraryPeakAnnotation annotation =
-                new LibraryPeakAnnotation(ionType, charge, residueNumber, 0, Mass.ZERO);
+        Peptide peptideFragment;
+        if (ionType.getFragmentType() == FragmentType.FORWARD) {
+
+            peptideFragment = currentPrecursorPeptide.subSequence(ionType, residueNumber);
+        } else if (ionType.getFragmentType() == FragmentType.REVERSE) {
+
+            peptideFragment = currentPrecursorPeptide.subSequence(ionType, residueNumber);
+        } else if (ionType.getFragmentType() == FragmentType.INTACT) {
+
+            peptideFragment = currentPrecursorPeptide.copy();
+        } else if (ionType.getFragmentType() == FragmentType.MONOMER) {
+
+            peptideFragment = currentPrecursorPeptide.subSequence(ionType, residueNumber);
+        } else {
+
+            throw new IllegalArgumentException("Cannot create annotation for ions of type " + ionType);
+        }
+        FragmentAnnotation annotation =
+                new FragmentAnnotation(ionType, charge, peptideFragment, 0, Mass.ZERO);
 
         if (neutralLossMass < 0) {
 
@@ -524,17 +538,6 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
             else {
                 FragmentAnnotation prevAnnot = null;
 
-                // get the good annotation from the previous annots
-                for (FragmentAnnotation lastAnnot : lastAnnots) {
-                    if (lastAnnot.getIonType() == ionType
-                            && lastAnnot.getCharge() == charge
-                            && lastAnnot.getResidueNumber() == residueNumber) {
-
-                        prevAnnot = lastAnnot;
-                        break;
-                    }
-                }
-
                 if (prevAnnot == null) {
 
                     annotation.setIsotopeCount(0);
@@ -554,8 +557,6 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
         } else {
             c13NumberInLastPeak = 0;
         }
-
-        annotation.setTheoreticalMz(mz + mzDiff);
 
         return annotation;
     }
@@ -668,7 +669,16 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
             Optional<Modification> modificationOpt = modResolver.resolve(modName);
             if (modificationOpt.isPresent()) {
 
-                peptide.addModification(index, modificationOpt.get());
+                if (index==-1) {
+
+                    peptide.addModification(ModAttachment.N_TERM, modificationOpt.get());
+                } else if (index>=peptide.size() || index == -2) {
+
+                    peptide.addModification(ModAttachment.C_TERM, modificationOpt.get());
+                } else {
+
+                    peptide.addModification(index, modificationOpt.get());
+                }
             } else {
 
                 throw new IllegalStateException("Do not have a modification for \"" + modName + "\" from mods string " + mods + " on " + sequence);

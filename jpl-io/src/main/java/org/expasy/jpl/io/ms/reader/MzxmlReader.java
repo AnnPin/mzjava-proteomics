@@ -25,11 +25,14 @@ import javax.xml.stream.events.XMLEvent;
 import java.io.*;
 import java.net.URI;
 import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.DataFormatException;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static java.lang.StrictMath.abs;
 
 /**
  * @author fnikitin
@@ -39,29 +42,73 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
     private static final Pattern DURATION_PATTERN = Pattern.compile("PT(" + RegexConstants.REAL + ")([SM])");
 
+    private static final float DEFAULT_DELTA = 0.001f;
+
     private XMLEventReader xmlEventReader;
     private int expectedScanNumber;
+    private float delta;
     private double[] mzInts;
     private final Base64 base64;
+    private Optional<MsnSpectrum<M>> lastPrecursorSpectrum;
+    private Optional<MsnSpectrum<M>> previousSpectrum;
+
+    // global for consistency checks
+    private StartElement startScan;
+
+    public MzxmlReader(Reader reader, URI source, PeakList.Precision precision) throws IOException {
+
+        this(reader, source, precision, 200);
+    }
 
     public MzxmlReader(File file, PeakList.Precision precision) throws IOException {
 
-        this(file, precision, 200);
+        this(new FileReader(file), file.toURI(), precision, 200);
+    }
+
+    private MzxmlReader(Reader reader, URI source, PeakList.Precision precision, int initialCapacity) throws IOException {
+
+        super(reader, source, precision);
+
+        mzInts = new double[initialCapacity * 2];
+        base64 = new Base64();
+
+        lastPrecursorSpectrum = previousSpectrum = Optional.absent();
+        delta = DEFAULT_DELTA;
+
+        addConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
     }
 
     /**
+     * Create an instance of MzxmlReader that strictly checks that the decoded spectrum is consistent with xml <scan> attributes
+     * (see also addConsistencyChecks()/removeConsistencyChecks() method)
      *
-     * @param file the mzxml file to read
+     * @param file      the mzxml file to read
      * @param precision the peak precision
-     * @param initialCapacity set initial peaks capacity
+     * @param <M>       spectrum Metadata
+     * @return MzxmlReader object
      * @throws IOException
      */
-    public MzxmlReader(File file, PeakList.Precision precision, int initialCapacity) throws IOException {
+    public static <M extends SpectrumMetaData> MzxmlReader<M> newStrictReader(File file, PeakList.Precision precision) throws IOException {
 
-        super(file, precision);
+        return new MzxmlReader<M>(file, precision);
+    }
 
-        mzInts = new double[initialCapacity*2];
-        base64 = new Base64();
+    /**
+     * Create an instance of MzxmlReader that does not check for inconsistencies
+     *
+     * @param file      the mzxml file to read
+     * @param precision the peak precision
+     * @param <M>       spectrum Metadata
+     * @return MzxmlReader object
+     * @throws IOException
+     */
+    public static <M extends SpectrumMetaData> MzxmlReader<M> newTolerantReader(File file, PeakList.Precision precision) throws IOException {
+
+        MzxmlReader<M> reader = new MzxmlReader<M>(file, precision);
+
+        reader.removeConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
+
+        return reader;
     }
 
     @Override
@@ -81,6 +128,11 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             throw new IOException(e);
         }
+    }
+
+    public void setDelta(float delta) {
+
+        this.delta = delta;
     }
 
     @Override
@@ -155,12 +207,12 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
                 return null;
             }
 
-            StartElement startScan = optionalStartScan.get();
+            startScan = optionalStartScan.get();
 
             // create new spectrum + set infos from scan attributes
             MsnSpectrum<M> spectrum = newSpectrum(metadata, startScan);
 
-             // parse <precursorMz>
+            // parse <precursorMz>
             Optional<StartElement> optPrecMzStartElement = XMLEventUtils.nextStartElementIf(xmlEventReader, "precursorMz");
 
             if (optPrecMzStartElement.isPresent()) {
@@ -179,12 +231,190 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
                 handlePeaks(spectrum, peaksCount, startPeaks);
             }
 
+            // if previous spectrum is the precursor of the current one
+            if (previousSpectrum.isPresent() && spectrum.getMsLevel() > previousSpectrum.get().getMsLevel()) {
+
+                lastPrecursorSpectrum = Optional.of(previousSpectrum.get());
+            }
+
+            if (lastPrecursorSpectrum.isPresent()) {
+
+                metadata.setParentScanNumber(lastPrecursorSpectrum.get().getMetaData().getScanNumbers().getFirst());
+            }
+
+            previousSpectrum = Optional.of(spectrum);
+
             return spectrum;
 
         } catch (XMLStreamException e) {
 
             throw new IOException(e);
         }
+    }
+
+    protected void consistencyChecks(MsnSpectrum<M> spectrum, Set<ConsistencyCheck> consistentyChecks) {
+
+        for (ConsistencyCheck cc : consistentyChecks) {
+
+            try {
+                switch (cc) {
+
+                    case TOTAL_ION_CURRENT:
+
+                        checkExpectedTIC(spectrum);
+                        break;
+                    case PEAKS_COUNT:
+
+                        checkExpectedPeakCounts(spectrum);
+                        break;
+                    case LOWEST_MZ:
+
+                        checkExpectedLowestMz(spectrum);
+                        break;
+                    case HIGHEST_MZ:
+
+                        checkExpectedHighestMz(spectrum);
+                        break;
+                    case MOST_INTENSE_PEAK:
+
+                        checkExpectedMostIntensePeak(spectrum);
+                }
+
+            } catch (XMLStreamException e) {
+
+                throw new IllegalStateException(e);
+            }
+        }
+    }
+
+    private void checkExpectedTIC(MsnSpectrum<M> spectrum) throws XMLStreamException {
+
+        checkNotNull(startScan);
+
+        double obs = spectrum.getTotalIonCurrent();
+
+        Optional<String> opt = XMLEventUtils.getOptionalAttribute(startScan, "totIonCurrent");
+
+        if (opt.isPresent()) {
+
+            double exp = Double.parseDouble(opt.get());
+
+            if (abs(obs - exp) > delta)
+                throw new IllegalStateException("The total ion current of scan " +
+                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'totIonCurrent' (" + exp + ")!\n" +
+                        "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.TOTAL_ION_CURRENT))");
+        }
+    }
+
+    private void checkExpectedPeakCounts(MsnSpectrum<M> spectrum) throws XMLStreamException {
+
+        checkNotNull(startScan);
+
+        int obs = spectrum.size();
+
+        Optional<String> opt = XMLEventUtils.getOptionalAttribute(startScan, "peaksCount");
+
+        if (opt.isPresent()) {
+
+            double exp = Double.parseDouble(opt.get());
+
+            if (obs != exp)
+                throw new IllegalStateException("The peaks count of scan " +
+                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'peaksCount' (" + exp + ")!\n" +
+                        "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.PEAKS_COUNT))");
+        }
+    }
+
+    private void checkExpectedLowestMz(MsnSpectrum<M> spectrum) throws XMLStreamException {
+
+        checkNotNull(startScan);
+
+        if (spectrum.size() > 0) {
+
+            double obs = spectrum.getMzAt(0);
+
+            Optional<String> opt = XMLEventUtils.getOptionalAttribute(startScan, "lowMz");
+
+            if (opt.isPresent()) {
+
+                double exp = Double.parseDouble(opt.get());
+
+                if (abs(obs - exp) > delta)
+
+                    throw new IllegalStateException("The first m/z peak of scan " +
+                            XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'lowMz' (" + exp + ")!\n" +
+                            "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.LOWEST_MZ))");
+            }
+        }
+    }
+
+    private void checkExpectedHighestMz(MsnSpectrum<M> spectrum) throws XMLStreamException {
+
+        checkNotNull(startScan);
+
+        if (spectrum.size() > 0) {
+
+            double obs = spectrum.getMzAt(spectrum.size() - 1);
+
+            Optional<String> opt = XMLEventUtils.getOptionalAttribute(startScan, "highMz");
+
+            if (opt.isPresent()) {
+
+                double exp = Double.parseDouble(opt.get());
+
+                if (abs(obs - exp) > delta)
+                    throw new IllegalStateException("The last m/z peak of scan " +
+                            XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'highMz' (" + exp + ")!/n" +
+                            "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.HIGHEST_MZ))");
+            }
+        }
+    }
+
+    private void checkExpectedMostIntensePeak(MsnSpectrum<M> spectrum) throws XMLStreamException {
+
+        checkNotNull(startScan);
+
+        if (spectrum.size() > 0) {
+
+            int mii = spectrum.getMostIntenseIndex();
+
+            if (mii >= 0) {
+
+                double obsMz = spectrum.getMzAt(mii);
+                double obsIntensity = spectrum.getIntensityAt(mii);
+
+                Optional<String> optMz = XMLEventUtils.getOptionalAttribute(startScan, "basePeakMz");
+                Optional<String> optIntensity = XMLEventUtils.getOptionalAttribute(startScan, "basePeakIntensity");
+
+                if (optMz.isPresent()) {
+
+                    double expMz = Double.parseDouble(optMz.get());
+                    if (abs(obsMz - expMz) > DEFAULT_DELTA)
+                        throw new IllegalStateException("The most intense peak m/z of scan " +
+                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obsMz + ") is not equals to attribute 'basePeakMz' (" + expMz + ")!\n" +
+                                "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.MOST_INTENSE_PEAK))");
+
+                    if (abs(obsMz - expMz) > delta)
+                        throw new IllegalStateException("The most intense peak of scan " +
+                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (m/z=" + obsMz + ") != 'basePeakMz' (m/z=" + expMz + " +/-" + delta + ")!");
+                }
+
+                if (optIntensity.isPresent()) {
+                    double expIntensity = Double.parseDouble(optIntensity.get());
+
+                    if (abs(obsIntensity - expIntensity) > DEFAULT_DELTA)
+                        throw new IllegalStateException("The most intense peak intensity of scan " +
+                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obsIntensity + ") is not equals to attribute 'basePeakIntensity' (" + expIntensity + ")!\n" +
+                                "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.CONS))");
+
+                    if (abs(obsIntensity - expIntensity) > delta)
+                        throw new IllegalStateException("The most intense peak of scan " +
+                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (intensity=" + obsIntensity + ") != 'basePeakIntensity' (intensity=" + expIntensity + " +/-" + delta + ")!");
+
+                }
+            }
+        }
+
     }
 
     /**
@@ -199,7 +429,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     /**
      * Create a spectrum
      *
-     * @param metadata the spectrum metadata
+     * @param metadata    the spectrum metadata
      * @param scanElement the container providing data to spectrum
      * @return a new instance of MsnSpectrum<M>
      */
@@ -217,11 +447,6 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             RetentionTime rt = mzXMLDuration2retentionTime(optRetentionTime.get());
             metadata.addRetentionTime(rt);
-        }
-
-        if(metadata.getScanNumbers().getFirst().getValue() == 820) {
-
-            System.out.println("here");                      //sout
         }
 
         return spectrum;
@@ -251,7 +476,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         }
 
         // get optional activation method
-        Optional<String> optActivationMethod = XMLEventUtils.getOptionalAttribute(precMzStartElement,"activationMethod");
+        Optional<String> optActivationMethod = XMLEventUtils.getOptionalAttribute(precMzStartElement, "activationMethod");
 
         if (optActivationMethod.isPresent()) {
 
@@ -266,7 +491,8 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         // parse precision for mzs and intensities primitives
         int bitPrecision = Integer.parseInt(XMLEventUtils.getMandatoryAttribute(startPeaks, "precision"));
 
-        if (bitPrecision != 32 && bitPrecision != 64) throw newXMLStreamException(startPeaks, bitPrecision+": illegal peaks precision!");
+        if (bitPrecision != 32 && bitPrecision != 64)
+            throw newXMLStreamException(startPeaks, bitPrecision + ": illegal peaks precision!");
 
         // parse metadata about peak pair order
         String pairOrder = XMLEventUtils.getMandatoryAttribute(startPeaks, "pairOrder", "contentType");
@@ -284,7 +510,8 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
             byte[] peaksBytes = decodePeaksCharacters(startPeaks, peaksCharacters, bytePrecision, expectedPeakCount);
 
             // 1st grow if needed (instanciate a bigger array)
-            if (mzInts.length < expectedPeakCount*2) mzInts = PrimitiveArrayUtils.grow(mzInts, expectedPeakCount*2-mzInts.length);
+            if (mzInts.length < expectedPeakCount * 2)
+                mzInts = PrimitiveArrayUtils.grow(mzInts, expectedPeakCount * 2 - mzInts.length);
 
             // 2nd fill with 0
             Arrays.fill(mzInts, 0);
@@ -297,22 +524,21 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
             // add peaks to spectrum
             addPeaksToSpectrum(spectrum, mzInts, expectedPeakCount);
-        }
-        else throw newXMLStreamException(startPeaks, pairOrder+": cannot decode peaks pair order (only m/z-int)!");
+        } else throw newXMLStreamException(startPeaks, pairOrder + ": cannot decode peaks pair order (only m/z-int)!");
     }
 
     private void addPeaksToSpectrum(MsnSpectrum<M> spectrum, double[] mzIntensities, int peakCount) {
 
         checkNotNull(spectrum);
 
-        for (int i = 0; i < peakCount*2; i+=2) {
+        for (int i = 0; i < peakCount * 2; i += 2) {
 
-            spectrum.add(mzIntensities[i], mzIntensities[i+1]);
+            spectrum.add(mzIntensities[i], mzIntensities[i + 1]);
         }
     }
 
     private byte[] decodePeaksCharacters(StartElement startPeaks, Characters peaksCharacters,
-                                       int bytePrecision, int expectedPeakCount) throws XMLStreamException {
+                                         int bytePrecision, int expectedPeakCount) throws XMLStreamException {
 
         Optional<String> optCompressedLen = XMLEventUtils.getOptionalAttribute(startPeaks, "compressedLen");
 
@@ -342,8 +568,8 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
 
         if (peaksBytes.length != expectedByteCount) {
 
-            throw newXMLStreamException(peaksCharacters, "peak bytes expected="+expectedByteCount+", actual="+peaksBytes.length
-                    +", actual base64 peaks="+peaksBase64Data+": error while parsing <peaks> characters!");
+            throw newXMLStreamException(peaksCharacters, "peak bytes expected=" + expectedByteCount + ", actual=" + peaksBytes.length
+                    + ", actual base64 peaks=" + peaksBase64Data + ": error while parsing <peaks> characters!");
         }
 
         return peaksBytes;

@@ -50,6 +50,9 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
     // a parsed object waiting for a call to T next())
     private T waitingForDelivery;
 
+    // potential next parsing thrown exception goes there
+    private IOException exception;
+
     protected ParseContext context;
 
     protected AbstractIterativeReader(File file) throws IOException {
@@ -86,7 +89,7 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
     }
 
     @Override
-    public boolean hasNext() throws IOException {
+    public boolean hasNext() {
 
         if (context.isEndOfParsing()) {
 
@@ -96,11 +99,11 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
         // if no object awaiting -> parse next entry
         if (waitingForDelivery == null) {
 
-            parseNextEntryAndWaitForDelivery();
+            exception = parseNextEntryAndWaitForDelivery();
         }
 
         // if no object yet awaiting -> nothing more to parse
-        if (waitingForDelivery == null) {
+        if (waitingForDelivery == null && exception == null) {
 
             context.setEndOfParsing(true);
 
@@ -114,9 +117,17 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
     public T next() throws IOException {
 
         // parse the next entry if not yet done
-        if (waitingForDelivery == null) {
+        if (exception == null && waitingForDelivery == null) {
 
-            parseNextEntryAndWaitForDelivery();
+            exception = parseNextEntryAndWaitForDelivery();
+        }
+
+        if (exception != null) {
+
+            // cannot make a new T
+            waitingForDelivery = null;
+
+            throw exception;
         }
 
         // store the next entry
@@ -136,10 +147,8 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
 
     /**
      * Get the next entry and store it before next() is called.
-     *
-     * @throws IOException if entry parse error.
      */
-    private void parseNextEntryAndWaitForDelivery() throws IOException {
+    private IOException parseNextEntryAndWaitForDelivery() {
 
         try {
 
@@ -149,14 +158,16 @@ public abstract class AbstractIterativeReader<T> implements IterativeReader<T> {
 
                 context.incrementParsedEntryNumber();
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
 
             // no need to continue the parsing
             waitingForDelivery = null;
 
-            throw new IOException(
-                    "cannot parse entry, context=[" + context + "]", e);
+            return new IOException(e.getMessage() +
+                    ": cannot parse entry, context=[" + context + "]", e);
         }
+
+        return null;
     }
 
     public static final class ParseContext {

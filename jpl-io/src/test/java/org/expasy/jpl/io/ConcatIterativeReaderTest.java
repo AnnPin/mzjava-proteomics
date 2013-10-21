@@ -91,7 +91,7 @@ public class ConcatIterativeReaderTest {
         }
 
         @Override
-        public boolean hasNext() throws IOException {
+        public boolean hasNext() {
 
             return iterator.hasNext();
         }

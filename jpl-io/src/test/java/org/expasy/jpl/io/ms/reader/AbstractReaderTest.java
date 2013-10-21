@@ -27,11 +27,11 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
-import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.spectrum.MetaData;
 import org.expasy.jpl.core.ms.spectrum.ScanNumber;
 import org.expasy.jpl.core.ms.spectrum.Spectrum;
+import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.junit.Assert;
 
@@ -66,7 +66,7 @@ public class AbstractReaderTest<A extends PeakAnnotation, M extends MetaData, S 
         }
     }
 
-    protected void checkPeak(double expectedMz, double expectedIntensity, int index, S spectrum, double delta, A... expectedAnnotations) {
+    protected void checkPeak(double expectedMz, double expectedIntensity, int index, S spectrum, double delta, LibraryPeakAnnotation... expectedAnnotations) {
 
         Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMzAt(index), delta);
         Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensityAt(index), delta);
@@ -76,16 +76,8 @@ public class AbstractReaderTest<A extends PeakAnnotation, M extends MetaData, S 
         Assert.assertEquals("Checking annotations at " + index, expectedAnnotations.length, actualAnnotations.size());
         for (int i = 0; i < expectedAnnotations.length; i++) {
 
-            A expectedAnnotation = expectedAnnotations[i];
-            A actualAnnotation = actualAnnotations.get(i);
-
-            Assert.assertEquals(expectedAnnotation.getCharge(), actualAnnotation.getCharge());
-            Assert.assertEquals(expectedAnnotation.getIsotopeCount(), actualAnnotation.getIsotopeCount());
-
-            Mass expectedShift = expectedAnnotation.getNeutralLoss();
-            Mass actualShift = actualAnnotation.getNeutralLoss();
-            Assert.assertEquals(expectedShift.getMolecularWeight(), actualShift.getMolecularWeight(), 0.00000001);
-            Assert.assertEquals(expectedShift, actualShift);
+            LibraryPeakAnnotation expectedAnnotation = expectedAnnotations[i];
+            LibraryPeakAnnotation actualAnnotation = ((LibraryPeakAnnotation)actualAnnotations.get(i));
 
             Assert.assertEquals(expectedAnnotation, actualAnnotation);
         }

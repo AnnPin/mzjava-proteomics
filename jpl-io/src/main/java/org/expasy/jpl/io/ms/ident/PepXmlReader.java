@@ -27,6 +27,7 @@
  */
 package org.expasy.jpl.io.ms.ident;
 
+import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.AAMassTable;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.MassTable;
@@ -52,6 +53,8 @@ import javax.xml.bind.Unmarshaller;
 import javax.xml.transform.sax.SAXSource;
 import java.io.*;
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRunSummary;
 import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery;
@@ -111,7 +114,20 @@ public class PepXmlReader implements PsmReader {
             Unmarshaller u = jc.createUnmarshaller();
             MsmsPipelineAnalysis doc = (MsmsPipelineAnalysis) u.unmarshal(ss);
 
+            List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs = new ArrayList<MsmsRunSummary.SearchSummary.AminoacidModification>();
+            List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs = new ArrayList<MsmsRunSummary.SearchSummary.TerminalModification>();
+
             for (MsmsRunSummary msmsRunSummary : doc.getMsmsRunSummary()) {
+
+                List<MsmsRunSummary.SearchSummary> searchSummaryList = msmsRunSummary.getSearchSummary();
+                if (searchSummaryList!=null) {
+                    for (MsmsRunSummary.SearchSummary searchSummary : searchSummaryList) {
+                        internalModifs.addAll(searchSummary.getAminoacidModification());
+                        terminalModifs.addAll(searchSummary.getTerminalModification());
+                    }
+                }
+
+
                 for (SpectrumQuery query : msmsRunSummary.getSpectrumQuery()) {
 
                     SpectrumIdentifier identifier = new SpectrumIdentifier();
@@ -135,7 +151,7 @@ public class PepXmlReader implements PsmReader {
                                     || peptideSequence.contains("X") || peptideSequence.contains("Z");
 
                             if (!discardSeq) {
-                                processSearchHit(callback, identifier, searchHit);
+                                processSearchHit(callback, identifier, searchHit,internalModifs,terminalModifs);
                             }
                         }
                     }
@@ -150,7 +166,12 @@ public class PepXmlReader implements PsmReader {
         }
     }
 
-    private void processSearchHit(IdentParserCallback callback, SpectrumIdentifier identifier, SpectrumQuery.SearchResult.SearchHit searchHit) {
+    private void processSearchHit(
+            IdentParserCallback callback,
+            SpectrumIdentifier identifier,
+            SpectrumQuery.SearchResult.SearchHit searchHit,
+            List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs,
+            List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs) {
 
         String  peptideSequence = searchHit.getPeptide();
 
@@ -161,9 +182,16 @@ public class PepXmlReader implements PsmReader {
         peptideMatch.setMassDiff(parseDouble(searchHit.getMassdiff()));
         peptideMatch.setNumMissedCleavages(intValue(searchHit.getNumMissedCleavages()));
         peptideMatch.setRejected(parseBoolean(searchHit.getIsRejected()));
+        peptideMatch.addProteinAC(searchHit.getProtein());
+        for (SpectrumQuery.SearchResult.SearchHit.AlternativeProtein protein : searchHit.getAlternativeProtein()) {
+            peptideMatch.addProteinAC(protein.getProtein());
+        }
+
+        peptideMatch.setProteinNterm(searchHit.getPeptidePrevAa().equals("-"));
+        peptideMatch.setProteinCterm(searchHit.getPeptideNextAa().equals("-"));
 
         SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo = searchHit.getModificationInfo();
-        if(modInfo != null) copyModInfo(peptideMatch, modInfo);
+        if(modInfo != null) copyModInfo(peptideMatch, modInfo,internalModifs,terminalModifs);
 
         for(NameValueType searchScore : searchHit.getSearchScore()) {
 
@@ -182,25 +210,41 @@ public class PepXmlReader implements PsmReader {
         callback.resultRead(identifier, peptideMatch);
     }
 
-    private void copyModInfo(PeptideMatch peptideMatch, SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo) {
+    private void copyModInfo (
+            PeptideMatch peptideMatch,
+            SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo,
+            List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs,
+            List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs)  throws IllegalStateException
+    {
 
         for (SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass : modInfo.getModAminoacidMass()) {
 
+            Optional<MsmsRunSummary.SearchSummary.AminoacidModification> modif = fetchInternalModif(peptideMatch,modAaMass,internalModifs);
             int modPosition = modAaMass.getPosition().intValue() - 1;
-            double totalMass = modAaMass.getMass();
-            double mass = totalMass - aaMassTable.lookupResidueMass(peptideMatch.getSymbolAt(modPosition));
 
-            peptideMatch.addModificationMatch(modPosition, new ModificationMatch(mass));
+            if (modif.isPresent()) {
+                peptideMatch.addModificationMatch(modPosition, new ModificationMatch(Double.parseDouble(modif.get().getMassdiff())));
+            } else {
+                throw new IllegalStateException("Unknown modification "+modInfo.toString()+" while parsing pepXML file. Please add aminoacid_modification entry.");
+            }
         }
         if(modInfo.getModNtermMass() != null) {
 
-            double mass = modInfo.getModNtermMass();
-            peptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(mass));
+            Optional<MsmsRunSummary.SearchSummary.TerminalModification>  modif = fetchTerminalModif(modInfo,terminalModifs);
+            if (modif.isPresent()) {
+                peptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(Double.parseDouble(modif.get().getMassdiff())));
+            } else {
+                throw new IllegalStateException("Unknown modification "+modInfo.toString()+" while parsing pepXML file. Please add terminal_modification entry.");
+            }
         }
         if(modInfo.getModCtermMass() != null) {
 
-            double mass = modInfo.getModCtermMass();
-            peptideMatch.addModificationMatch(ModAttachment.C_TERM, new ModificationMatch(mass));
+            Optional<MsmsRunSummary.SearchSummary.TerminalModification>  modif = fetchTerminalModif(modInfo,terminalModifs);
+            if (modif.isPresent()) {
+                peptideMatch.addModificationMatch(ModAttachment.C_TERM, new ModificationMatch(Double.parseDouble(modif.get().getMassdiff())));
+            } else {
+                throw new IllegalStateException("Unknown modification "+modInfo.toString()+" while parsing pepXML file. Please add terminal_modification entry.");
+            }
         }
     }
 
@@ -233,4 +277,58 @@ public class PepXmlReader implements PsmReader {
 
         return value != null && value.intValue() == 1;
     }
+
+    private Optional<MsmsRunSummary.SearchSummary.AminoacidModification> fetchInternalModif(
+            PeptideMatch peptideMatch,
+            SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass,
+            List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs)
+    {
+        Optional<MsmsRunSummary.SearchSummary.AminoacidModification> modifMatch = Optional.absent();
+
+        String peptide = peptideMatch.toSymbolString();
+        int modPos = modAaMass.getPosition().intValue();
+        String aa =String.valueOf(peptide.charAt(modPos-1));
+        double totalMass = modAaMass.getMass();
+
+        for (MsmsRunSummary.SearchSummary.AminoacidModification listedModif : internalModifs) {
+            if (aa.equals(listedModif.getAminoacid()) && Math.abs(totalMass-listedModif.getMass())<0.001) {
+                modifMatch = Optional.of(listedModif);
+                break;
+            }
+        }
+
+        return modifMatch;
+    }
+
+
+    private Optional<MsmsRunSummary.SearchSummary.TerminalModification> fetchTerminalModif(
+        SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo,
+        List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs)
+    {
+        Optional<MsmsRunSummary.SearchSummary.TerminalModification> modifMatch = Optional.absent();
+
+        for (MsmsRunSummary.SearchSummary.TerminalModification listedModif : terminalModifs) {
+
+            if (listedModif.getTerminus().equals("n")  && modInfo.getModNtermMass() != null) {
+                double totalMass = modInfo.getModNtermMass();
+                if (Math.abs(totalMass-listedModif.getMass())<0.001) {
+                    modifMatch = Optional.of(listedModif);
+                    break;
+                }
+            }
+
+            if (listedModif.getTerminus().equals("c")  && modInfo.getModNtermMass() != null) {
+                double totalMass = modInfo.getModCtermMass();
+                if (Math.abs(totalMass-listedModif.getMass())<0.001) {
+                    modifMatch = Optional.of(listedModif);
+                    break;
+                }
+
+            }
+
+        }
+
+        return modifMatch;
+    }
+
 }
