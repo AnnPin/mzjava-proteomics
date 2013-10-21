@@ -31,9 +31,11 @@ import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
 import org.apache.commons.codec.binary.Base64;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.filter.ThresholdPeakFilter;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.transformer.IntensitySqrtTransformer;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -41,6 +43,7 @@ import org.junit.Test;
 import java.io.File;
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.EnumSet;
 
 import static org.junit.Assert.assertEquals;
 
@@ -191,13 +194,93 @@ public class MzxmlReaderTest {
 
         int[] expectedPeakCount = new int[] {2, 1, 0};
 
-        ThresholdPeakFilter filter = ThresholdPeakFilter.newStrictlyGreaterThresholdPeakFilter(0);
+        ThresholdPeakFilter<FragmentAnnotation> filter = ThresholdPeakFilter.newStrictlyGreaterThresholdPeakFilter(0);
 
         while (reader.hasNext()) {
 
             MsnSpectrum<SpectrumMetaData> scan = reader.next();
 
             scan.apply(filter);
+
+            Assert.assertEquals(expectedPeakCount[count], scan.size());
+
+            count++;
+        }
+
+        reader.close();
+
+        Assert.assertEquals(3, count);
+    }
+
+    @Test
+    public void testAddingFilter() throws Exception {
+
+        File input = new File(getClass().getResource("issue30.mzXML").getFile());
+
+        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(input, PeakList.Precision.DOUBLE_FLOAT);
+        reader.addPeakProcessor(ThresholdPeakFilter.<FragmentAnnotation>newStrictlyGreaterThresholdPeakFilter(0));
+
+        reader.removeConsistencyChecks(EnumSet.of(AbstractMsReader.ConsistencyCheck.PEAKS_COUNT));
+
+        int count = 0;
+
+        int[] expectedPeakCount = new int[] {2, 1, 0};
+
+        while (reader.hasNext()) {
+
+            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+
+            Assert.assertEquals(expectedPeakCount[count], scan.size());
+
+            count++;
+        }
+
+        reader.close();
+
+        Assert.assertEquals(3, count);
+    }
+
+    @Test (expected = IllegalStateException.class)
+    public void testAddingFilterBadPeakCountCheck() throws Exception {
+
+        File input = new File(getClass().getResource("issue30.mzXML").getFile());
+
+        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(input, PeakList.Precision.DOUBLE_FLOAT);
+        reader.addPeakProcessor(ThresholdPeakFilter.<FragmentAnnotation>newStrictlyGreaterThresholdPeakFilter(0));
+
+        int count = 0;
+
+        int[] expectedPeakCount = new int[] {2, 1, 0};
+
+        while (reader.hasNext()) {
+
+            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+
+            Assert.assertEquals(expectedPeakCount[count], scan.size());
+
+            count++;
+        }
+
+        reader.close();
+
+        Assert.assertEquals(3, count);
+    }
+
+    @Test
+    public void testAddingProcessor() throws Exception {
+
+        File input = new File(getClass().getResource("issue30.mzXML").getFile());
+
+        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(input, PeakList.Precision.DOUBLE_FLOAT);
+        reader.addPeakProcessor(new IntensitySqrtTransformer<FragmentAnnotation>());
+
+        int count = 0;
+
+        int[] expectedPeakCount = new int[] {29591, 29595, 29599};
+
+        while (reader.hasNext()) {
+
+            MsnSpectrum<SpectrumMetaData> scan = reader.next();
 
             Assert.assertEquals(expectedPeakCount[count], scan.size());
 
