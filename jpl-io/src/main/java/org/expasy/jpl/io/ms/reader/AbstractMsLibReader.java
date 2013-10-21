@@ -670,10 +670,13 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
             if (modificationOpt.isPresent()) {
 
                 if (index==-1) {
+
                     peptide.addModification(ModAttachment.N_TERM, modificationOpt.get());
-                } else if (index>=peptide.size()) {
+                } else if (index>=peptide.size() || index == -2) {
+
                     peptide.addModification(ModAttachment.C_TERM, modificationOpt.get());
                 } else {
+
                     peptide.addModification(index, modificationOpt.get());
                 }
             } else {

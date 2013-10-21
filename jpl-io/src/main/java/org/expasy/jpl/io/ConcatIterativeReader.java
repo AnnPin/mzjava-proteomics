@@ -55,6 +55,11 @@ public class ConcatIterativeReader<T> implements IterativeReader<T> {
         this.inputs = Arrays.asList(readers).iterator();
     }
 
+    public ConcatIterativeReader(Iterator<IterativeReader<? extends T>> inputs) {
+
+        this.inputs = inputs;
+    }
+
     @Override
     public boolean hasNext() {
 
