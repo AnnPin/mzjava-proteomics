@@ -34,6 +34,7 @@ import org.expasy.jpl.core.ms.spectrasim.peakprocessor.filter.ThresholdPeakFilte
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -191,7 +192,7 @@ public class MzxmlReaderTest {
 
         int[] expectedPeakCount = new int[] {2, 1, 0};
 
-        ThresholdPeakFilter filter = ThresholdPeakFilter.newStrictlyGreaterThresholdPeakFilter(0);
+        ThresholdPeakFilter<FragmentAnnotation> filter = new ThresholdPeakFilter<FragmentAnnotation>(0, ThresholdPeakFilter.Inequality.GREATER);
 
         while (reader.hasNext()) {
 
