@@ -52,6 +52,24 @@ public class RegexScanNumTitleParserTest {
         Assert.assertEquals(11, spectrum.getMetaData().getScanNumbers().get(0).getValue());
     }
 
+    @Test (expected = IllegalArgumentException.class)
+    public void testMissingCapture() throws Exception {
+
+        new RegexScanNumTitleParser(Pattern.compile("Cmpd\\s+\\d+.*"));
+    }
+
+    @Test (expected = IllegalArgumentException.class)
+    public void testTooManyCapture() throws Exception {
+
+        new RegexScanNumTitleParser(Pattern.compile("Cmpd\\s+(\\d+)(.*)"));
+    }
+
+    @Test
+    public void test2() throws Exception {
+
+        new RegexScanNumTitleParser(Pattern.compile("Cmpd\\s+(\\d+)\\(.*\\)"));
+    }
+
     @Test
     public void testNoMatch() throws Exception {
 
