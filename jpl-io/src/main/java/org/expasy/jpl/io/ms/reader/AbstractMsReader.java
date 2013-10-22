@@ -2,6 +2,8 @@ package org.expasy.jpl.io.ms.reader;
 
 
 import com.google.common.collect.Sets;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessor;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.MetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.Spectrum;
@@ -33,6 +35,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
     protected boolean acceptUnsortedSpectra;
 	private String header;
     private Set<ConsistencyCheck> consistentyChecks;
+    private PeakProcessorChain<A> processorChain;
 
 	protected AbstractMsReader(File file, PeakList.Precision precision) throws IOException {
 
@@ -52,7 +55,9 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 
 		this.precision = precision;
 		header = parseHeader(context);
+
         consistentyChecks = Sets.newHashSet();
+        processorChain = new PeakProcessorChain<A>();
     }
 
     public void removeConsistencyChecks(Set<ConsistencyCheck> ccs) {
@@ -75,10 +80,19 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
         }
     }
 
+    public void addPeakProcessor(PeakProcessor<A, A> peakProcessor) {
+
+        checkNotNull(peakProcessor);
+
+        processorChain.add(peakProcessor);
+    }
+
     @Override
     public S next() throws IOException {
 
         S spectrum = super.next();
+
+        if (!processorChain.isEmpty()) spectrum.apply(processorChain);
 
         if (consistentyChecks.size() > 0) consistencyChecks(spectrum, consistentyChecks);
 

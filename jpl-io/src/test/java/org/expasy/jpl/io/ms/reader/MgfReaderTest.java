@@ -27,6 +27,8 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
+import com.google.common.base.Splitter;
+import com.google.common.collect.Maps;
 import gnu.trove.list.array.TIntArrayList;
 import org.expasy.jpl.commons.app.URIBuilder;
 import org.expasy.jpl.core.ms.lc.*;
@@ -36,9 +38,13 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.io.Reader;
 import java.io.StringReader;
+import java.net.URI;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 
@@ -676,4 +682,88 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
 
 		reader.next();
 	}
+
+    @Test
+    public void testOverridingParseUnknownTag() throws IOException {
+
+        String mgf =
+                "BEGIN IONS\n" +
+                        "TITLE=HUP_18_rt1800.0-2100.0_mz822.0-823.0_withRT0.7305,7326.2\n" +
+                        "PEPMASS=822.000\t946967.268\n" +
+                        "CHARGE=2+\n" +
+                        "SCANS=7305,7326\n" +
+                        "QUANTIPEAKS=[7305=>202337.29, 7326=>744629.98]\n" +
+                        "198.053 38 0\n" +
+                        "199.141 34 0\n" +
+                        "711.524 29 0\n" +
+                        "715.513 48 0\n" +
+                        "738.915 1.86E2 0\n" +
+                        "739.374 81 1\n" +
+                        "743.954 37 0\n" +
+                        "744.386 88 0\n" +
+                        "7.51116E2 90 0\n" +
+                        "768.535 462 0\n" +
+                        "771.675 169 1\n" +
+                        "772.725 70 0\n" +
+                        "END IONS";
+
+        ParseUnknownTagOverridingReader reader =
+                new ParseUnknownTagOverridingReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        reader.next();
+
+        Map<Integer, Double> map = reader.getQuantiByScan();
+
+        Assert.assertEquals(2, map.size());
+        Assert.assertTrue(map.containsKey(7305));
+        Assert.assertEquals(202337.29, map.get(7305).doubleValue(), 0.01);
+        Assert.assertTrue(map.containsKey(7326));
+        Assert.assertEquals(744629.98, map.get(7326).doubleValue(), 0.01);
+    }
+
+    private static class ParseUnknownTagOverridingReader extends MgfReader {
+
+        private Map<Integer, Double> quanti;
+
+        public ParseUnknownTagOverridingReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
+
+            super(reader, spectraSource, precision);
+
+            quanti = Maps.newHashMap();
+        }
+
+        @Override
+        protected boolean parseUnknownTag(String tag, String value, MsnSpectrum<SpectrumMetaData> spectrum) {
+
+            if (tag.startsWith("QUANTIPEAKS"))
+
+                return parseQuantiPeaks(value, spectrum);
+            else
+
+                return super.parseUnknownTag(tag, value, spectrum);
+        }
+
+        public Map<Integer, Double> getQuantiByScan() {
+
+            return Collections.unmodifiableMap(quanti);
+        }
+
+        protected boolean parseQuantiPeaks(String value, MsnSpectrum<SpectrumMetaData> spectrum) {
+
+            if (value.charAt(0) == '[' && value.charAt(value.length()-1) == ']') {
+
+                Map<String, String> stringMap = Splitter.on(",").trimResults().omitEmptyStrings().withKeyValueSeparator("=>").split(value.subSequence(1, value.length()-1));
+
+                for (String scan : stringMap.keySet()) {
+
+                    quanti.put(Integer.parseInt(scan), Double.parseDouble(stringMap.get(scan)));
+                }
+
+                return true;
+            }
+
+            return false;
+        }
+    }
+
 }
