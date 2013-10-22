@@ -34,6 +34,9 @@ import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 /**
  * Implementation of a title parser that uses a regex pattern to extract the scan number from the title
  *
@@ -42,10 +45,35 @@ import java.util.regex.Pattern;
  */
 public class RegexScanNumTitleParser implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
 
+    private static final Pattern CAPT_GROUP_PATTERN = Pattern.compile("(?<!\\\\)\\([^)]+\\)");
+
     private Pattern pat;
 
     public RegexScanNumTitleParser(Pattern pat) {
+
+        checkNotNull(pat);
+
+        int count = countCapturingGroup(pat);
+
+        checkArgument(count != 0, "regexp "+ pat.pattern()+" misses to capture scan number!");
+        checkArgument(count == 1, "regexp "+ pat.pattern()+" contains too many capture groups (need only one to get scan number)!");
+
         this.pat = pat;
+    }
+
+    private static int countCapturingGroup(Pattern pat) {
+
+        String regex = pat.pattern();
+
+        Matcher matcher = CAPT_GROUP_PATTERN.matcher(pat.pattern());
+
+        int count=0;
+        while (matcher.find()) {
+
+            count++;
+        }
+
+        return count;
     }
 
     public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
