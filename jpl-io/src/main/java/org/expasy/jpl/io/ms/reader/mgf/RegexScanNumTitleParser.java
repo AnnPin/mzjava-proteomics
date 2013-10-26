@@ -63,8 +63,6 @@ public class RegexScanNumTitleParser implements TitleParser<FragmentAnnotation, 
 
     private static int countCapturingGroup(Pattern pat) {
 
-        String regex = pat.pattern();
-
         Matcher matcher = CAPT_GROUP_PATTERN.matcher(pat.pattern());
 
         int count=0;
