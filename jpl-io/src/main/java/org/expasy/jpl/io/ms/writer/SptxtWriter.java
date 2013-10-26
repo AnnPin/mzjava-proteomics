@@ -133,19 +133,20 @@ public class SptxtWriter extends AbstractSptxtWriter<MetaData> {
                     }
 
                     double mzDiff = annot.getTheoreticalMz() - peakList.getMzAt(peakIndex);
-                    if (mzDiff != 0) {
-
-                        sb.append("/");
-                        sb.append(annotationFormat.format(mzDiff));
-                    }
+                    sb.append("/");
+                    sb.append(annotationFormat.format(mzDiff));
 
                     sb.append(",");
 
                     count++;
                 }
             }
-            sb.delete(sb.length() - 1, sb.length());
+
+            // delete last comma
+            if (sb.length()>0) sb.delete(sb.length() - 1, sb.length());
         }
+
+        if (sb.length()==0) sb.append("?");
 
         return sb.toString();
     }
