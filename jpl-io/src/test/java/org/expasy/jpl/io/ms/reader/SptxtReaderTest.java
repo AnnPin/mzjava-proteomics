@@ -350,7 +350,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
                 "PrecursorMZ: 771.0494626293671\n" +
                 "Status: Impure\n" +
                 "FullName: G.C[160]AM[147]Y[243]E[143]LVKVGHNLVGE[143]VIRc[31].I/3\n" +
-                "Comment: BinaryFileOffset=69834322 DeltaCn=0.7310 FracUnassigned=0.71,3/5;0.66,12/20;0.32,24/79 Mods=6/0,C,Carbamidomethyl/2,M,Oxidation/3,Y,Phospho/4,E,Methyl/16,E,Methyl/-2,R,Methyl NMC=1 NTT=1 Nreps=1/1 OrigMaxIntensity=11 Parent=814.426 Pep=Semi-tryp Prob=0.9873 Protein=2/UPTR:Q86Z53_YEAST/UPTR:Q874H1_YEAST RawSpectrum=B06-7355_c.7367.7367.3 RetentionTime=0,0,0 Sample=1/PAC,1,1 Se=1^S1:pb=0.9873/0,fv=5.4163/0,xc=0.7080/0,dc=0.7310/0 Spec=Single XCorr=0.7080\n" +
+                "Comment: BinaryFileOffset=69834322 DeltaCn=0.7310 FracUnassigned=0.71,3/5;0.66,12/20;0.32,24/79 Mods=6/0,C,Carbamidomethyl/2,M,Oxidation/3,Y,Phospho/4,E,Methyl/15,E,Methyl/-2,R,Methyl NMC=1 NTT=1 Nreps=1/1 OrigMaxIntensity=11 Parent=814.426 Pep=Semi-tryp Prob=0.9873 Protein=2/UPTR:Q86Z53_YEAST/UPTR:Q874H1_YEAST RawSpectrum=B06-7355_c.7367.7367.3 RetentionTime=0,0,0 Sample=1/PAC,1,1 Se=1^S1:pb=0.9873/0,fv=5.4163/0,xc=0.7080/0,dc=0.7310/0 Spec=Single XCorr=0.7080\n" +
                 "NumPeaks: 12\n" +
                 "266.9167\t1010.8\ty7-17^3/0.75,b4-91^2/0.85,b6-82^3/0.82,b6-80^3/0.14\n" +
                 "301.8333\t1187.0\ty2/-0.39,y5^2/0.65\n" +
@@ -371,11 +371,11 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 
         LibrarySpectrum spectrum = reader.next();
 
-        Assert.assertTrue(spectrum.getPeptide().toSymbolString().equals("CAMYELVKVGHNLVGEVIR"));
-        Assert.assertEquals(spectrum.getPrecursor().getMz(),771.0494,0.001);
-        Assert.assertEquals(spectrum.getPrecursor().getCharge(),3);
-        Assert.assertEquals(spectrum.size(),12);
-
+        Assert.assertEquals("CAMYELVKVGHNLVGEVIR", spectrum.getPeptide().toSymbolString());
+        Assert.assertEquals("C(Carbamidomethyl)AM(Oxidation)Y(Phospho)E(Methyl)LVKVGHNLVGE(Methyl)VIR_(Methyl)", spectrum.getPeptide().toString());
+        Assert.assertEquals(775.7213, spectrum.getPrecursor().getMz(),0.001);
+        Assert.assertEquals(3, spectrum.getPrecursor().getCharge());
+        Assert.assertEquals(12, spectrum.size());
     }
 
     @Test
