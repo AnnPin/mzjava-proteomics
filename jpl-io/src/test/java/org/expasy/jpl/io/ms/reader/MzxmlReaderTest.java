@@ -218,7 +218,7 @@ public class MzxmlReaderTest {
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
         MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(input, PeakList.Precision.DOUBLE_FLOAT);
-        reader.addPeakProcessor(ThresholdPeakFilter.<FragmentAnnotation>newStrictlyGreaterThresholdPeakFilter(0));
+        reader.addPeakProcessor(new ThresholdPeakFilter<FragmentAnnotation>(0, ThresholdPeakFilter.Inequality.GREATER));
 
         reader.removeConsistencyChecks(EnumSet.of(AbstractMsReader.ConsistencyCheck.PEAKS_COUNT));
 
@@ -246,7 +246,7 @@ public class MzxmlReaderTest {
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
         MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(input, PeakList.Precision.DOUBLE_FLOAT);
-        reader.addPeakProcessor(ThresholdPeakFilter.<FragmentAnnotation>newStrictlyGreaterThresholdPeakFilter(0));
+        reader.addPeakProcessor(new ThresholdPeakFilter<FragmentAnnotation>(0, ThresholdPeakFilter.Inequality.GREATER));
 
         int count = 0;
 
