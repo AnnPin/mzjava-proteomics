@@ -67,7 +67,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
 
     private static final Pattern PAT_LIB_ID =
             Pattern.compile("LibI[Dd]:\\s+(" + RegexConstants.INTEGER + ")");
-                                                                       //index, aa, mod name
+    //index, aa, mod name
     private static final Pattern extractModsPattern = Pattern.compile("/(\\-?\\d+),[A-Z],([^/]+)");
     private static final Pattern extractSequence = Pattern.compile("[nc]?[\\[\\(\\{][^\\[^\\(^\\{]+[\\]\\)\\}]");
 
@@ -83,8 +83,8 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
     protected static final Pattern PEAK_REAL_INT_PATTERN;
     protected static final Pattern PEAK_REAL_REAL_PATTERN;
 
-	// TODO: fix that as problems will arise while reading mac files!!
-	private static final String LINE_DELIMITOR = "(?:\r\n|\n)";
+    // TODO: fix that as problems will arise while reading mac files!!
+    private static final String LINE_DELIMITOR = "(?:\r\n|\n)";
     /**
      * the block delimiter
      */
@@ -155,11 +155,11 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
         this.listener = listener;
     }
 
-	@Override
-	protected String parseHeader(ParseContext context) throws IOException {
+    @Override
+    protected String parseHeader(ParseContext context) throws IOException {
 
-		return "";
-	}
+        return "";
+    }
 
     @Override
     protected LibrarySpectrum parseNextEntry(ParseContext context) throws IOException {
@@ -190,8 +190,8 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
         String currentPrecursorSequence = null;
         Integer libraryId = null;
 
-	    int lastIndex = -1;
-	    int numOfPeakParsed = 0;
+        int lastIndex = -1;
+        int numOfPeakParsed = 0;
 
         // extract annotated spectrum field and send them to builder.
         for (String line : lines) {
@@ -222,7 +222,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
                         } else {
 
                             annots = new ArrayList<LibraryPeakAnnotation>();
-                            for(FragmentAnnotation annotation : fragmentAnnotations) {
+                            for (FragmentAnnotation annotation : fragmentAnnotations) {
 
                                 annots.add(new LibraryPeakAnnotation(0, 0, 0, Optional.of(annotation)));
                             }
@@ -231,22 +231,22 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
                         throw new IOException("offset=" + offset, e);
                     }
 
-	                int index = addPeakToSpectrum(spectrum, mz, intensity, annots);
+                    int index = addPeakToSpectrum(spectrum, mz, intensity, annots);
                     hasPeak = true;
 
-	                //System.out.println(peakIndex+", index="+index+", last index="+lastIndex);
+                    //System.out.println(peakIndex+", index="+index+", last index="+lastIndex);
 
-	                if (index > lastIndex) {
-		                peakIndex++;
-	                }
+                    if (index > lastIndex) {
+                        peakIndex++;
+                    }
 
-	                lastIndex = index;
-	                numOfPeakParsed++;
+                    lastIndex = index;
+                    numOfPeakParsed++;
 
                 } catch (final ArrayIndexOutOfBoundsException e) {
                     throw new IOException("index " + peakIndex
                             + " out of bounds: bad peak number, max index: "
-                            + (peakNumber - 1)+", offset="+offset);
+                            + (peakNumber - 1) + ", offset=" + offset);
                 }
             } else {
                 /** comments about lib spectrum */
@@ -281,20 +281,20 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
 
                     // get mods from Comment
                     matcher = MODS_ALL_PATTERN.matcher(comment);
-                        // create peaks based on the precursor sequence
-                        if (matcher.find()) {
+                    // create peaks based on the precursor sequence
+                    if (matcher.find()) {
 
-                            // .. with modifs (convert sequence to good format)
-                            currentPrecursorSequence = parsePeptide(currentPrecursorSequence, matcher.group()).toString(); //todo fix hack
-                        }
+                        // .. with modifs (convert sequence to good format)
+                        currentPrecursorSequence = parsePeptide(currentPrecursorSequence, matcher.group()).toString(); //todo fix hack
+                    }
 
-                        currentPrecursorPeptide = Peptide.parsePeptide(currentPrecursorSequence);
+                    currentPrecursorPeptide = Peptide.parsePeptide(currentPrecursorSequence);
 
                     precursor = new Peak();
                     MassTable.ChargeCarrier chargeCarrier = charge > 0 ? MassTable.ChargeCarrier.PROTON : MassTable.ChargeCarrier.ELECTRON;
                     precursor.setMzAndCharge(currentPrecursorPeptide.calculateMz(IonType.p, charge, chargeCarrier), charge);   //Todo this should be red from file, calculating the precursor m/z hides the error in the m/z measurement
 
-                } else if("Status".equals(fields[0])) {
+                } else if ("Status".equals(fields[0])) {
 
                     LibrarySpectrumMetaData.Status status;
                     try {
@@ -375,7 +375,6 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
 
     /**
      * Parse annotation from the given string.
-     *
      *
      * @param annot the annotation to parse.
      * @return an annotation.
@@ -571,7 +570,6 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
      */
     public abstract String getPeakNumberToken();
 
-    @SuppressWarnings("unused")
     private void buildAnnotations(final String annotations) {
         // "b1/0.05 8/15 0.3"
         // "y1-18/-0.02,a2/0.02 18/20 0.4"
@@ -626,7 +624,6 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
         annotPattern.matcher(annotations);
     }
 
-    @SuppressWarnings("unused")
     private void buildSEResults(final String resultString) {
         // Se=3^X19:
         // ex=1.5e-006/1.796e-006,
@@ -669,10 +666,10 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
             Optional<Modification> modificationOpt = modResolver.resolve(modName);
             if (modificationOpt.isPresent()) {
 
-                if (index==-1) {
+                if (index == -1) {
 
                     peptide.addModification(ModAttachment.N_TERM, modificationOpt.get());
-                } else if (index>=peptide.size() || index == -2) {
+                } else if (index >= peptide.size() || index == -2) {
 
                     peptide.addModification(ModAttachment.C_TERM, modificationOpt.get());
                 } else {

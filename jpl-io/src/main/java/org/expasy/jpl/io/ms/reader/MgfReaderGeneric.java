@@ -55,7 +55,7 @@ import java.util.regex.Pattern;
  *
  * @version 1.0
  */
-public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMetaData, S extends Spectrum<A, M>> extends AbstractMsReader<A, M, S> {
+public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMetaData, S extends Spectrum<A, M>> extends AbstractMsReader<A, M, S> {
 
     private static final Pattern PAT_CHARGE = Pattern.compile("([-+]?)(\\d+)([-+]?)");
     private static final Pattern PAT_COMMENT = Pattern.compile("^[#/!;].*");
@@ -194,15 +194,7 @@ public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMe
         return spectrum;
     }
 
-    protected S newSpectrum(ParseContext context, PeakList.Precision precision) {
-
-        SpectrumMetaData metaData = new SpectrumMetaData();
-        metaData.setSpectrumIndex(context.getNumberOfParsedEntry());
-        metaData.setSpectrumSource(context.getSource());
-
-        //noinspection unchecked
-        return (S) new MsnSpectrum<M>((M)metaData, precision);
-    }
+    protected abstract S newSpectrum(ParseContext context, PeakList.Precision precision);
 
     /**
      * Convenience method to check if a string matches a pattern

@@ -23,4 +23,13 @@ public class MgfReader extends MgfReaderGeneric<FragmentAnnotation, SpectrumMeta
     public MgfReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
         super(reader, spectraSource, precision);
     }
+
+    protected MsnSpectrum<SpectrumMetaData> newSpectrum(ParseContext context, PeakList.Precision precision) {
+
+        SpectrumMetaData metaData = new SpectrumMetaData();
+        metaData.setSpectrumIndex(context.getNumberOfParsedEntry());
+        metaData.setSpectrumSource(context.getSource());
+
+        return new MsnSpectrum<SpectrumMetaData>(metaData, precision);
+    }
 }

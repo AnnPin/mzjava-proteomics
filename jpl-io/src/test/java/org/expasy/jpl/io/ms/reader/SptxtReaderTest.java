@@ -54,7 +54,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
     @Test
     public void test() throws Exception {
 
-        SptxtReader reader = new SptxtReader(new File(getClass().getResource("sptxt_test.sptxt").getFile()), PeakList.Precision.DOUBLE);
+        SptxtReader2 reader = new SptxtReader2(new File(getClass().getResource("sptxt_test.sptxt").getFile()), PeakList.Precision.DOUBLE);
 
         Peak precursor;
         LibrarySpectrumMetaData metaData;
@@ -109,7 +109,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
     @Test
     public void testExceptionOnNextNotHasNext() throws Exception {
 
-        SptxtReader reader = new SptxtReader(new File(getClass().getResource("sptxt_invalid_pep.sptxt").getFile()), PeakList.Precision.DOUBLE);
+        SptxtReader2 reader = new SptxtReader2(new File(getClass().getResource("sptxt_invalid_pep.sptxt").getFile()), PeakList.Precision.DOUBLE);
 
         Assert.assertEquals(true, reader.hasNext());
         Assert.assertNotNull(reader.next());
@@ -163,7 +163,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
                 "LibID: 0\n" +
                 "MW: 1660.88\n" +
                 "PrecursorMZ: 830.44\n" +
-                "FullName: H_QTVLPGA(Acetyl)V(Acetyl)SLTFGGTK_HO/2\n" +
+                "FullName: QTVLPGA(Acetyl)V(Acetyl)SLTFGGTK/2\n" +
                 "Comment: Mz_exact=830.4406798827 Mz_diff=0.0000000000 Parent=830.4406798827 PrecursorIntensity=1.0000000000 TotalIonCurrent=11214.7190228701 Mods=2/6,A,Acetyl/7,V,Acetyl\n" +
                 "NumPeaks: 7\n" +
                 "200.24\t184.8787170549\t?\n" +
@@ -174,7 +174,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
                 "247.32\t76.9717943561\t?\n" +
                 "248.11\t1062.9090318199\ty2/-0.05");
 
-        SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader2 reader = new SptxtReader2(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
         Assert.assertEquals(true, reader.hasNext());
 
@@ -203,7 +203,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
                 "247.32\t76.9717943561\t?\n" +
                 "248.11\t1062.9090318199\ty2/-0.05");
 
-        SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader2 reader = new SptxtReader2(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
         Assert.assertEquals(true, reader.hasNext());
 
@@ -219,13 +219,13 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 
 		FileReader fr = new FileReader(new File(getClass().getResource("sptxt-unsorted_test.sptxt").getFile()));
 
-		SptxtReader reader = new SptxtReader(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+		SptxtReader2 reader = new SptxtReader2(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 		reader.acceptUnsortedSpectra();
 
 		//Spectrum 0
 		LibrarySpectrum spectrum = reader.next();
 
-        final FragmentAnnotationComparator<FragmentAnnotation> annotationComparator = FragmentAnnotationComparator.<FragmentAnnotation>newInstance();
+        final FragmentAnnotationComparator<FragmentAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
         spectrum.sortAnnotations(new Comparator<LibraryPeakAnnotation>() {
             @Override
             public int compare(LibraryPeakAnnotation a1, LibraryPeakAnnotation a2) {
@@ -257,7 +257,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 
 		FileReader fr = new FileReader(new File(getClass().getResource("sptxt-unsorted_test.sptxt").getFile()));
 
-		SptxtReader reader = new SptxtReader(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+		SptxtReader2 reader = new SptxtReader2(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
 		//Spectrum 0
 		reader.next();
@@ -365,7 +365,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
                 "547.0833\t929.6\t?\n" +
                 "580.2500\t1435.2\tb9-46^2/0.49\n");
 
-        SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader2 reader = new SptxtReader2(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
         Assert.assertEquals(true, reader.hasNext());
 
@@ -373,7 +373,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 
         Assert.assertEquals("CAMYELVKVGHNLVGEVIR", spectrum.getPeptide().toSymbolString());
         Assert.assertEquals("C(Carbamidomethyl)AM(Oxidation)Y(Phospho)E(Methyl)LVKVGHNLVGE(Methyl)VIR_(Methyl)", spectrum.getPeptide().toString());
-        Assert.assertEquals(775.7213, spectrum.getPrecursor().getMz(),0.001);
+        Assert.assertEquals(771.0494626293671, spectrum.getPrecursor().getMz(),0.001);
         Assert.assertEquals(3, spectrum.getPrecursor().getCharge());
         Assert.assertEquals(12, spectrum.size());
     }
@@ -405,13 +405,13 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
                         "547.0833\t929.6\t?\n" +
                         "580.2500\t1435.2\tb9-46^2/0.49\n");
 
-        SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader2 reader = new SptxtReader2(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
         Assert.assertEquals(true, reader.hasNext());
 
         String errorStr = "";
         try {
-            LibrarySpectrum spectrum = reader.next();
+            reader.next();
         } catch(IOException e) {
             errorStr = e.toString();
         }
