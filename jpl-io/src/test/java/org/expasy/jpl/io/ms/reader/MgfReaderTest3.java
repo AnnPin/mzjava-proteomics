@@ -50,7 +50,7 @@ import static org.junit.Assert.assertEquals;
 public class MgfReaderTest3 {
 
 
-    private List<MsnSpectrum<SpectrumMetaData>> spectra = new ArrayList<MsnSpectrum<SpectrumMetaData>>();
+    private List<MsnSpectrum> spectra = new ArrayList<MsnSpectrum>();
 
     @Before
     public void setUp() throws IOException {
@@ -71,7 +71,7 @@ public class MgfReaderTest3 {
     @Test
     public void test0() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(0);
+        MsnSpectrum spectrum = spectra.get(0);
         final SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("2008_12_11_ALS_31_LY01_J20.1001.1001.3.dta", metaData.getComment());
@@ -90,7 +90,7 @@ public class MgfReaderTest3 {
     @Test
     public void test1() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(1);
+        MsnSpectrum spectrum = spectra.get(1);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("scan number 799", spectrum.getMetaData().getComment());
@@ -109,7 +109,7 @@ public class MgfReaderTest3 {
     @Test
     public void test2() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(2);
+        MsnSpectrum spectrum = spectra.get(2);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("ADLMLYVSK/2", spectrum.getMetaData().getComment());
@@ -130,7 +130,7 @@ public class MgfReaderTest3 {
     @Test
     public void test3() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(3);
+        MsnSpectrum spectrum = spectra.get(3);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("B06-1151_p.00478.00478.2", spectrum.getMetaData().getComment());
@@ -149,7 +149,7 @@ public class MgfReaderTest3 {
     @Test
     public void test4() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(4);
+        MsnSpectrum spectrum = spectra.get(4);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("1: Scan 5", spectrum.getMetaData().getComment());
@@ -169,7 +169,7 @@ public class MgfReaderTest3 {
     @Test
     public void test5() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(5);
+        MsnSpectrum spectrum = spectra.get(5);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("57: Sum of 2 scans in range 245", spectrum.getMetaData().getComment());
@@ -189,7 +189,7 @@ public class MgfReaderTest3 {
     @Test
     public void test6() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(6);
+        MsnSpectrum spectrum = spectra.get(6);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("57: Sum of 2 scans in range 245", spectrum.getMetaData().getComment());
@@ -209,7 +209,7 @@ public class MgfReaderTest3 {
     @Test
     public void test7() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(7);
+        MsnSpectrum spectrum = spectra.get(7);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("22927: Scan rt=4669.74 from file [2]", spectrum.getMetaData().getComment());
@@ -229,7 +229,7 @@ public class MgfReaderTest3 {
     @Test
     public void test8() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(8);
+        MsnSpectrum spectrum = spectra.get(8);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("953: Scan 2453", spectrum.getMetaData().getComment());
@@ -249,7 +249,7 @@ public class MgfReaderTest3 {
     @Test
     public void test9() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(9);
+        MsnSpectrum spectrum = spectra.get(9);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("File:A12-07003.mzXML Scans:2 RT:0.0160min Charge:3+ Fragmentation:cid", spectrum.getMetaData().getComment());
@@ -268,7 +268,7 @@ public class MgfReaderTest3 {
     @Test
     public void test10() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(10);
+        MsnSpectrum spectrum = spectra.get(10);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("20120209_02_NGlycoFASP.00173.00173.2", spectrum.getMetaData().getComment());
@@ -288,7 +288,7 @@ public class MgfReaderTest3 {
     @Test
     public void test11() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(11);
+        MsnSpectrum spectrum = spectra.get(11);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("msmsid:F000005,quan:0.000,start:0.021,end:0.021,survey:S000004,parent:489.540000,parent_area:18.1315,Qstart:0.021,Qend:0.021,AnalTime:111,Activation:cid", spectrum.getMetaData().getComment());
@@ -308,7 +308,7 @@ public class MgfReaderTest3 {
     @Test
     public void test12() throws Exception {
 
-        MsnSpectrum<SpectrumMetaData> spectrum = spectra.get(12);
+        MsnSpectrum spectrum = spectra.get(12);
         SpectrumMetaData metaData = spectrum.getMetaData();
 
         assertEquals("File1023 Spectrum1 scans: 1178", spectrum.getMetaData().getComment());

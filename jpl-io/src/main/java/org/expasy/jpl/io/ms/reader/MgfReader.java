@@ -14,7 +14,7 @@ import java.net.URI;
  * @author fnikitin
  * Date: 6/11/13
  */
-public class MgfReader extends MgfReaderGeneric<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> {
+public class MgfReader extends MgfReaderGeneric<FragmentAnnotation, SpectrumMetaData, MsnSpectrum> {
 
     public MgfReader(File file, PeakList.Precision precision) throws IOException {
         super(file, precision);
@@ -24,12 +24,12 @@ public class MgfReader extends MgfReaderGeneric<FragmentAnnotation, SpectrumMeta
         super(reader, spectraSource, precision);
     }
 
-    protected MsnSpectrum<SpectrumMetaData> newSpectrum(ParseContext context, PeakList.Precision precision) {
+    protected MsnSpectrum newSpectrum(ParseContext context, PeakList.Precision precision) {
 
         SpectrumMetaData metaData = new SpectrumMetaData();
         metaData.setSpectrumIndex(context.getNumberOfParsedEntry());
         metaData.setSpectrumSource(context.getSource());
 
-        return new MsnSpectrum<SpectrumMetaData>(metaData, precision);
+        return new MsnSpectrum(metaData, precision);
     }
 }

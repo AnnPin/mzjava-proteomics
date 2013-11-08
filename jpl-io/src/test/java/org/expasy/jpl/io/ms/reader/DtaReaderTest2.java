@@ -42,7 +42,7 @@ import java.io.FileReader;
  * @author ohorlach
  * @version 1.0
  */
-public class DtaReaderTest2 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> {
+public class DtaReaderTest2 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum> {
 
     @Test
     public void test() throws Exception {
@@ -52,7 +52,7 @@ public class DtaReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         DtaReader reader = new DtaReader(fr, PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        MsnSpectrum<SpectrumMetaData> spectrum;
+        MsnSpectrum spectrum;
         SpectrumMetaData metaData;
         double delta = 0.000001;
 

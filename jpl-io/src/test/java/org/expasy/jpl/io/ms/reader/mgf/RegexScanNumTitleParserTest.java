@@ -45,7 +45,7 @@ public class RegexScanNumTitleParserTest {
 
         RegexScanNumTitleParser parser = new RegexScanNumTitleParser(Pattern.compile("Cmpd\\s+(\\d+).*"));
 
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData());
+        MsnSpectrum spectrum = new MsnSpectrum(new SpectrumMetaData());
         boolean parsed = parser.parseTitle("Cmpd 11, +MSn(786.25) 16.0 min", spectrum);
 
         Assert.assertEquals(true, parsed);
@@ -75,7 +75,7 @@ public class RegexScanNumTitleParserTest {
 
         RegexScanNumTitleParser parser = new RegexScanNumTitleParser(Pattern.compile("Cmpd\\s+(\\d+).*"));
 
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData());
+        MsnSpectrum spectrum = new MsnSpectrum(new SpectrumMetaData());
         boolean parsed = parser.parseTitle("scan 11, +MSn(786.25) 16.0 min", spectrum);
 
         Assert.assertEquals(false, parsed);

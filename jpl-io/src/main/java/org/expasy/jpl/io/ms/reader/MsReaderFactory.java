@@ -6,7 +6,6 @@ import com.google.common.io.Files;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.io.IterativeReader;
 
 import java.io.File;
@@ -23,19 +22,19 @@ import java.io.IOException;
  */
 public class MsReaderFactory {
 
-	public static Optional<IterativeReader<MsnSpectrum<SpectrumMetaData>>> newMsnSpectraReader(File file, PeakList.Precision precision) throws IOException {
+	public static Optional<IterativeReader<MsnSpectrum>> newMsnSpectraReader(File file, PeakList.Precision precision) throws IOException {
 
 		String extension = Files.getFileExtension(file.getName()).toLowerCase();
 
 		if (extension.equals("dta")) {
 
-			return Optional.<IterativeReader<MsnSpectrum<SpectrumMetaData>>>of(new DtaReader(file, precision));
+			return Optional.<IterativeReader<MsnSpectrum>>of(new DtaReader(file, precision));
 		} else if (extension.equals("mgf")) {
 
-			return Optional.<IterativeReader<MsnSpectrum<SpectrumMetaData>>>of(new MgfReader(file, precision));
+			return Optional.<IterativeReader<MsnSpectrum>>of(new MgfReader(file, precision));
 		} else if (extension.equals("mzxml")) {
 
-			return Optional.<IterativeReader<MsnSpectrum<SpectrumMetaData>>>of(new MzxmlReader(file, precision));
+			return Optional.<IterativeReader<MsnSpectrum>>of(new MzxmlReader(file, precision));
 		}  else {
 
             return Optional.absent();

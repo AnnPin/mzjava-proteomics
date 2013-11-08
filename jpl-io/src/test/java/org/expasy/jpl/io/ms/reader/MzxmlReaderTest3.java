@@ -16,16 +16,16 @@ import java.io.IOException;
  * @author ohorlach
  * @version sqrt -1
  */
-public class MzxmlReaderTest3 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>>{
+public class MzxmlReaderTest3 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum>{
 
-    private MzxmlReader<SpectrumMetaData> reader;
+    private MzxmlReader reader;
 
     @Before
     public void setup() throws IOException {
 
         File file = new File(getClass().getResource("mzxml_test_2.mzXML").getFile());
 
-        reader = new MzxmlReader<SpectrumMetaData>(file, PeakList.Precision.DOUBLE);
+        reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
     }
 
     @Test
@@ -50,7 +50,7 @@ public class MzxmlReaderTest3 extends AbstractReaderTest<FragmentAnnotation, Spe
     public void test() throws Exception {
 
         Peak precursor;
-        MsnSpectrum<SpectrumMetaData> spectrum;
+        MsnSpectrum spectrum;
         SpectrumMetaData metaData;
         double delta = 0.000001;
 

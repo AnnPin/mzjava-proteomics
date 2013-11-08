@@ -40,7 +40,7 @@ import java.util.regex.Pattern;
  * @author ohorlach
  * @version 1.0
  */
-public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> {
+public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum> {
 
     @Test
     public void test() throws Exception {
@@ -48,7 +48,7 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         MgfReader reader = new MgfReader(new File(getClass().getResource("mgf_test.mgf").getFile()), PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        MsnSpectrum<SpectrumMetaData> spectrum;
+        MsnSpectrum spectrum;
         SpectrumMetaData metaData;
         double delta = 0.000001;
 
@@ -3102,7 +3102,7 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
 
         reader.addTitleParser(new RegexScanNumTitleParser(Pattern.compile("Cmpd\\s+(\\d+).*")));
 
-        MsnSpectrum<SpectrumMetaData> spectrum;
+        MsnSpectrum spectrum;
         SpectrumMetaData metaData;
 
         //Spectrum 0

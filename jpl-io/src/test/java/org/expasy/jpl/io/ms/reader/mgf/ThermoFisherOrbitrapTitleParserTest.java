@@ -53,7 +53,7 @@ public class ThermoFisherOrbitrapTitleParserTest {
         String title = "msmsid:F000005,quan:0.000,start:0.026,end:0.026,survey:S000004,parent:458.700000,parent_area:103.5685,Qstart:0.026,Qend:0.026,AnalTime:111,Activation:cid";
 
         @SuppressWarnings("unchecked")
-        MsnSpectrum<SpectrumMetaData> spectrum = Mockito.mock(MsnSpectrum.class);
+        MsnSpectrum spectrum = Mockito.mock(MsnSpectrum.class);
         SpectrumMetaData metaData = new SpectrumMetaData();
         Mockito.when(spectrum.getMetaData()).thenReturn(metaData);
 
@@ -76,7 +76,7 @@ public class ThermoFisherOrbitrapTitleParserTest {
         String title = "msmsid:F000005,quan:0.000,start:0.026,end:0.036,survey:S000004,parent:458.700000,parent_area:103.5685,Qstart:0.026,Qend:0.026,AnalTime:111,Activation:cid";
 
         @SuppressWarnings("unchecked")
-        MsnSpectrum<SpectrumMetaData> spectrum = Mockito.mock(MsnSpectrum.class);
+        MsnSpectrum spectrum = Mockito.mock(MsnSpectrum.class);
         SpectrumMetaData metaData = new SpectrumMetaData();
         Mockito.when(spectrum.getMetaData()).thenReturn(metaData);
 

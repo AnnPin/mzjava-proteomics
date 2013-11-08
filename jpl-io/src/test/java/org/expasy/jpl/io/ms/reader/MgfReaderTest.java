@@ -52,7 +52,7 @@ import static org.junit.Assert.assertEquals;
  * @author ohorlach
  * @version 1.0
  */
-public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> {
+public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum> {
 
     @Test
     public void testParseCharge() throws Exception {
@@ -82,7 +82,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
     public void testParsePepMass() throws Exception {
 
         MgfReader reader = new MgfReader(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData(), PeakList.Precision.DOUBLE);
+        MsnSpectrum spectrum = new MsnSpectrum(new SpectrumMetaData(), PeakList.Precision.DOUBLE);
 
         reader.parsePepMassTag("786.240 6955 1", spectrum);
 
@@ -91,7 +91,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
         assertEquals(6955.0, precursor.getIntensity(), 0.001);
         assertEquals(1, precursor.getCharge());
 
-        spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData(), PeakList.Precision.DOUBLE);
+        spectrum = new MsnSpectrum(new SpectrumMetaData(), PeakList.Precision.DOUBLE);
 
         reader.parsePepMassTag("565.828 14150 2,3", spectrum);
 
@@ -105,7 +105,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
     public void testRetentionTime() throws Exception {
 
         MgfReader reader = new MgfReader(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData(), PeakList.Precision.DOUBLE);
+        MsnSpectrum spectrum = new MsnSpectrum(new SpectrumMetaData(), PeakList.Precision.DOUBLE);
 
         reader.parseRetentionTimeTag("12.76-456.98", spectrum);
 
@@ -501,7 +501,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
 
         MgfReader mgfReader = new MgfReader(reader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.FLOAT);
 
-        List<MsnSpectrum<SpectrumMetaData>> spectra = new ArrayList<MsnSpectrum<SpectrumMetaData>>();
+        List<MsnSpectrum> spectra = new ArrayList<MsnSpectrum>();
 
         while (mgfReader.hasNext()) {
 
@@ -552,7 +552,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
         );
         MgfReader reader = new MgfReader(mgf, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-        MsnSpectrum<SpectrumMetaData> spectrum = reader.next();
+        MsnSpectrum spectrum = reader.next();
         assertEquals(2, spectrum.getPrecursor().getCharge());
 
         spectrum = reader.next();
@@ -564,14 +564,14 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
 
         MgfReader reader = new MgfReader(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData());
+        MsnSpectrum spectrum = new MsnSpectrum(new SpectrumMetaData());
         reader.parseScanTag("1278,1280-1284,1290-1294,1298", spectrum);
 
         List<ScanNumber> scanNumbers = spectrum.getMetaData().getScanNumbers();
         assertEquals(4, scanNumbers.size());
     }
 
-    private void checkSpectra(MsnSpectrum<SpectrumMetaData> spectrum, ScanNumber[] scanNumbers, int msLevel, int peakCount, RetentionTime[] retentionTime, double totalIonCurrent, double precursorMz, int charge) {
+    private void checkSpectra(MsnSpectrum spectrum, ScanNumber[] scanNumbers, int msLevel, int peakCount, RetentionTime[] retentionTime, double totalIonCurrent, double precursorMz, int charge) {
 
         SpectrumMetaData metaData = spectrum.getMetaData();
 
@@ -733,7 +733,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
         }
 
         @Override
-        protected boolean parseUnknownTag(String tag, String value, MsnSpectrum<SpectrumMetaData> spectrum) {
+        protected boolean parseUnknownTag(String tag, String value, MsnSpectrum spectrum) {
 
             if (tag.startsWith("QUANTIPEAKS"))
 
@@ -748,7 +748,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
             return Collections.unmodifiableMap(quanti);
         }
 
-        protected boolean parseQuantiPeaks(String value, MsnSpectrum<SpectrumMetaData> spectrum) {
+        protected boolean parseQuantiPeaks(String value, MsnSpectrum spectrum) {
 
             if (value.charAt(0) == '[' && value.charAt(value.length()-1) == ']') {
 

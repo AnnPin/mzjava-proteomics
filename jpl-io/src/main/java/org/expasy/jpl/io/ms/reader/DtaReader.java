@@ -55,7 +55,7 @@ import java.util.regex.Pattern;
  * @version 1.0
  *
  */
-public final class DtaReader extends AbstractMsReader<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> {
+public final class DtaReader extends AbstractMsReader<FragmentAnnotation, SpectrumMetaData, MsnSpectrum> {
 
     private static final Pattern PAT_PREC =
             Pattern.compile("(" + RegexConstants.REAL + ")\\s+("
@@ -89,7 +89,7 @@ public final class DtaReader extends AbstractMsReader<FragmentAnnotation, Spectr
 	}
 
     @Override
-    protected MsnSpectrum<SpectrumMetaData> parseNextEntry(ParseContext context) throws IOException {
+    protected MsnSpectrum parseNextEntry(ParseContext context) throws IOException {
 
         List<String> buffer;
 
@@ -114,7 +114,7 @@ public final class DtaReader extends AbstractMsReader<FragmentAnnotation, Spectr
         metaData.addScanNumber(metaData.getSpectrumIndex() + 1);
         metaData.setSpectrumSource(context.getSource());
 
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, precision);
+        MsnSpectrum spectrum = new MsnSpectrum(metaData, precision);
         spectrum.setMsLevel(2);
 
         // 1. get precursor mass + charge

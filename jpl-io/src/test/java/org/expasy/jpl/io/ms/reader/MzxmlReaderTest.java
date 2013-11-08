@@ -34,7 +34,6 @@ import org.expasy.jpl.core.ms.spectrasim.peakprocessor.filter.ThresholdPeakFilte
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.transformer.IntensitySqrtTransformer;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.junit.Assert;
 import org.junit.Before;
@@ -53,16 +52,16 @@ import static org.junit.Assert.assertEquals;
  */
 public class MzxmlReaderTest {
 
-    private MzxmlReader<SpectrumMetaData> reader;
+    private MzxmlReader reader;
 
     @Before
     public void setup() throws IOException {
         File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 
-        reader = new MzxmlReader<SpectrumMetaData>(file, PeakList.Precision.DOUBLE);
+        reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
     }
 
-    private static class msLevelFilterPredicate implements Predicate<MsnSpectrum<SpectrumMetaData>> {
+    private static class msLevelFilterPredicate implements Predicate<MsnSpectrum> {
 
         private int msLevel;
 
@@ -73,7 +72,7 @@ public class MzxmlReaderTest {
         }
 
         @Override
-        public boolean apply(MsnSpectrum<SpectrumMetaData> spectrum) {
+        public boolean apply(MsnSpectrum spectrum) {
 
             return spectrum.getMsLevel() == msLevel;
         }
@@ -101,7 +100,7 @@ public class MzxmlReaderTest {
     @Test
     public void testShortNext() throws ParseException, IOException {
         
-        MsnSpectrum<SpectrumMetaData> sp = reader.next();
+        MsnSpectrum sp = reader.next();
 
         assertEquals(421, sp.size());
         assertEquals(1, sp.getMetaData().getScanNumbers().get(0).getValue());
@@ -111,9 +110,9 @@ public class MzxmlReaderTest {
     @Test
     public void testEmptyScan() throws ParseException, IOException {
 
-        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(new File(getClass().getResource("emptyscan.mzXML").getFile()), PeakList.Precision.DOUBLE);
+        MzxmlReader reader = new MzxmlReader(new File(getClass().getResource("emptyscan.mzXML").getFile()), PeakList.Precision.DOUBLE);
 
-        MsnSpectrum<SpectrumMetaData> sp = reader.next();
+        MsnSpectrum sp = reader.next();
 
         assertEquals(1, sp.getMetaData().getScanNumbers().get(0).getValue());
 
@@ -124,7 +123,7 @@ public class MzxmlReaderTest {
     @Test
     public void testNext() throws ParseException, IOException {
 
-        MsnSpectrum<SpectrumMetaData> sp = reader.next();
+        MsnSpectrum sp = reader.next();
 
         assertEquals(1, sp.getMetaData().getScanNumbers().get(0).getValue());
 
@@ -150,7 +149,7 @@ public class MzxmlReaderTest {
         int count = 0;
         while (reader.hasNext()) {
 
-            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+            MsnSpectrum scan = reader.next();
 
             if (pred.apply(scan)) {
 
@@ -169,7 +168,7 @@ public class MzxmlReaderTest {
         int count = 0;
         while (reader.hasNext()) {
 
-            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+            MsnSpectrum scan = reader.next();
 
             if (pred.apply(scan)) {
 
@@ -189,7 +188,7 @@ public class MzxmlReaderTest {
     public void testFixingIssue30() throws Exception {
 
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
-        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(input, PeakList.Precision.DOUBLE_FLOAT);
+        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT);
         int count = 0;
 
         int[] expectedPeakCount = new int[] {2, 1, 0};
@@ -198,7 +197,7 @@ public class MzxmlReaderTest {
 
         while (reader.hasNext()) {
 
-            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+            MsnSpectrum scan = reader.next();
 
             scan.apply(filter);
 
@@ -217,7 +216,7 @@ public class MzxmlReaderTest {
 
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
-        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(input, PeakList.Precision.DOUBLE_FLOAT);
+        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT);
         reader.addPeakProcessor(new ThresholdPeakFilter<FragmentAnnotation>(0, ThresholdPeakFilter.Inequality.GREATER));
 
         reader.removeConsistencyChecks(EnumSet.of(AbstractMsReader.ConsistencyCheck.PEAKS_COUNT));
@@ -228,7 +227,7 @@ public class MzxmlReaderTest {
 
         while (reader.hasNext()) {
 
-            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+            MsnSpectrum scan = reader.next();
 
             Assert.assertEquals(expectedPeakCount[count], scan.size());
 
@@ -245,7 +244,7 @@ public class MzxmlReaderTest {
 
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
-        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(input, PeakList.Precision.DOUBLE_FLOAT);
+        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT);
         reader.addPeakProcessor(new ThresholdPeakFilter<FragmentAnnotation>(0, ThresholdPeakFilter.Inequality.GREATER));
 
         int count = 0;
@@ -254,7 +253,7 @@ public class MzxmlReaderTest {
 
         while (reader.hasNext()) {
 
-            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+            MsnSpectrum scan = reader.next();
 
             Assert.assertEquals(expectedPeakCount[count], scan.size());
 
@@ -271,7 +270,7 @@ public class MzxmlReaderTest {
 
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
-        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(input, PeakList.Precision.DOUBLE_FLOAT);
+        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT);
         reader.addPeakProcessor(new IntensitySqrtTransformer<FragmentAnnotation>());
 
         int count = 0;
@@ -280,7 +279,7 @@ public class MzxmlReaderTest {
 
         while (reader.hasNext()) {
 
-            MsnSpectrum<SpectrumMetaData> scan = reader.next();
+            MsnSpectrum scan = reader.next();
 
             Assert.assertEquals(expectedPeakCount[count], scan.size());
 

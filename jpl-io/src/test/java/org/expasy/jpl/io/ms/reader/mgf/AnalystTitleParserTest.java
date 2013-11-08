@@ -43,7 +43,7 @@ public class AnalystTitleParserTest {
 
         AnalystTitleParser titleParser = new AnalystTitleParser();
 
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData());
+        MsnSpectrum spectrum = new MsnSpectrum(new SpectrumMetaData());
 
         boolean parsed = titleParser.parseTitle("File: 4-way iTRAQ Jun07 100mM.wiff, Sample: 4-way iTRAQ Jun07 100mM (sample number 1), Elution: 7.98 min, Period: 1, Cycle(s): 439 (Experiment 2) (Charge not auto determined)", spectrum);
 
@@ -56,7 +56,7 @@ public class AnalystTitleParserTest {
 
         AnalystTitleParser titleParser = new AnalystTitleParser();
 
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData());
+        MsnSpectrum spectrum = new MsnSpectrum(new SpectrumMetaData());
 
         boolean parsed = titleParser.parseTitle("Cmpd 11, +MSn(786.25) 16.0 min", spectrum);
         Assert.assertEquals(false, parsed);

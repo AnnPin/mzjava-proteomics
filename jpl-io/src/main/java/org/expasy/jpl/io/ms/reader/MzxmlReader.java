@@ -38,7 +38,7 @@ import static java.lang.StrictMath.abs;
  * @author fnikitin
  * Date: 6/24/13
  */
-public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<FragmentAnnotation, M, MsnSpectrum<M>> implements MaxIterationCountAware {
+public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, SpectrumMetaData, MsnSpectrum> implements MaxIterationCountAware {
 
     private static final Pattern DURATION_PATTERN = Pattern.compile("PT(" + RegexConstants.REAL + ")([SM])");
 
@@ -49,8 +49,8 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     private float delta;
     private double[] mzInts;
     private final Base64 base64;
-    private Optional<MsnSpectrum<M>> lastPrecursorSpectrum;
-    private Optional<MsnSpectrum<M>> previousSpectrum;
+    private Optional<MsnSpectrum> lastPrecursorSpectrum;
+    private Optional<MsnSpectrum> previousSpectrum;
 
     // global for consistency checks
     private StartElement startScan;
@@ -88,9 +88,9 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
      * @return MzxmlReader object
      * @throws IOException
      */
-    public static <M extends SpectrumMetaData> MzxmlReader<M> newStrictReader(File file, PeakList.Precision precision) throws IOException {
+    public static <M extends SpectrumMetaData> MzxmlReader newStrictReader(File file, PeakList.Precision precision) throws IOException {
 
-        return new MzxmlReader<M>(file, precision);
+        return new MzxmlReader(file, precision);
     }
 
     /**
@@ -102,9 +102,9 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
      * @return MzxmlReader object
      * @throws IOException
      */
-    public static <M extends SpectrumMetaData> MzxmlReader<M> newTolerantReader(File file, PeakList.Precision precision) throws IOException {
+    public static <M extends SpectrumMetaData> MzxmlReader newTolerantReader(File file, PeakList.Precision precision) throws IOException {
 
-        MzxmlReader<M> reader = new MzxmlReader<M>(file, precision);
+        MzxmlReader reader = new MzxmlReader(file, precision);
 
         reader.removeConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
 
@@ -187,9 +187,9 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     }
 
     @Override
-    protected MsnSpectrum<M> parseNextEntry(ParseContext context) throws IOException {
+    protected MsnSpectrum parseNextEntry(ParseContext context) throws IOException {
 
-        M metadata = newSpectrumMetaData();
+        SpectrumMetaData metadata = newSpectrumMetaData();
 
         metadata.setSpectrumIndex(context.getNumberOfParsedEntry());
         metadata.setSpectrumSource(context.getSource());
@@ -210,7 +210,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
             startScan = optionalStartScan.get();
 
             // create new spectrum + set infos from scan attributes
-            MsnSpectrum<M> spectrum = newSpectrum(metadata, startScan);
+            MsnSpectrum spectrum = newSpectrum(metadata, startScan);
 
             // parse <precursorMz>
             Optional<StartElement> optPrecMzStartElement = XMLEventUtils.nextStartElementIf(xmlEventReader, "precursorMz");
@@ -252,7 +252,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         }
     }
 
-    protected void consistencyChecks(MsnSpectrum<M> spectrum, Set<ConsistencyCheck> consistentyChecks) {
+    protected void consistencyChecks(MsnSpectrum spectrum, Set<ConsistencyCheck> consistentyChecks) {
 
         for (ConsistencyCheck cc : consistentyChecks) {
 
@@ -287,7 +287,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         }
     }
 
-    private void checkExpectedTIC(MsnSpectrum<M> spectrum) throws XMLStreamException {
+    private void checkExpectedTIC(MsnSpectrum spectrum) throws XMLStreamException {
 
         checkNotNull(startScan);
 
@@ -306,7 +306,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         }
     }
 
-    private void checkExpectedPeakCounts(MsnSpectrum<M> spectrum) throws XMLStreamException {
+    private void checkExpectedPeakCounts(MsnSpectrum spectrum) throws XMLStreamException {
 
         checkNotNull(startScan);
 
@@ -325,7 +325,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         }
     }
 
-    private void checkExpectedLowestMz(MsnSpectrum<M> spectrum) throws XMLStreamException {
+    private void checkExpectedLowestMz(MsnSpectrum spectrum) throws XMLStreamException {
 
         checkNotNull(startScan);
 
@@ -348,7 +348,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         }
     }
 
-    private void checkExpectedHighestMz(MsnSpectrum<M> spectrum) throws XMLStreamException {
+    private void checkExpectedHighestMz(MsnSpectrum spectrum) throws XMLStreamException {
 
         checkNotNull(startScan);
 
@@ -370,7 +370,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         }
     }
 
-    private void checkExpectedMostIntensePeak(MsnSpectrum<M> spectrum) throws XMLStreamException {
+    private void checkExpectedMostIntensePeak(MsnSpectrum spectrum) throws XMLStreamException {
 
         checkNotNull(startScan);
 
@@ -420,10 +420,10 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
     /**
      * @return a new M that extends SpectrumMetaData
      */
-    protected M newSpectrumMetaData() {
+    protected SpectrumMetaData newSpectrumMetaData() {
 
         //noinspection unchecked
-        return (M) new SpectrumMetaData();
+        return (SpectrumMetaData) new SpectrumMetaData();
     }
 
     /**
@@ -433,9 +433,9 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
      * @param scanElement the container providing data to spectrum
      * @return a new instance of MsnSpectrum<M>
      */
-    protected MsnSpectrum<M> newSpectrum(M metadata, StartElement scanElement) throws XMLStreamException {
+    protected MsnSpectrum newSpectrum(SpectrumMetaData metadata, StartElement scanElement) throws XMLStreamException {
 
-        MsnSpectrum<M> spectrum = new MsnSpectrum<M>(metadata, precision);
+        MsnSpectrum spectrum = new MsnSpectrum(metadata, precision);
         context.setColumnNumber(scanElement.getLocation().getColumnNumber());
 
         metadata.addScanNumber(Integer.parseInt(XMLEventUtils.getMandatoryAttribute(scanElement, "num")));
@@ -452,7 +452,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         return spectrum;
     }
 
-    private void setNewSpectrumPrecursor(MsnSpectrum<M> spectrum, StartElement precMzStartElement) throws XMLStreamException {
+    private void setNewSpectrumPrecursor(MsnSpectrum spectrum, StartElement precMzStartElement) throws XMLStreamException {
 
         // get mandatory precursor intensity
         double precursorIntensity = Double.parseDouble(XMLEventUtils.getMandatoryAttribute(precMzStartElement, "precursorIntensity"));
@@ -486,7 +486,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         spectrum.setPrecursor(precursor);
     }
 
-    private void handlePeaks(MsnSpectrum<M> spectrum, int expectedPeakCount, StartElement startPeaks) throws XMLStreamException {
+    private void handlePeaks(MsnSpectrum spectrum, int expectedPeakCount, StartElement startPeaks) throws XMLStreamException {
 
         // parse precision for mzs and intensities primitives
         int bitPrecision = Integer.parseInt(XMLEventUtils.getMandatoryAttribute(startPeaks, "precision"));
@@ -527,7 +527,7 @@ public class MzxmlReader<M extends SpectrumMetaData> extends AbstractMsReader<Fr
         } else throw newXMLStreamException(startPeaks, pairOrder + ": cannot decode peaks pair order (only m/z-int)!");
     }
 
-    private void addPeaksToSpectrum(MsnSpectrum<M> spectrum, double[] mzIntensities, int peakCount) {
+    private void addPeaksToSpectrum(MsnSpectrum spectrum, double[] mzIntensities, int peakCount) {
 
         checkNotNull(spectrum);
 
