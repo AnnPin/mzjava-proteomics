@@ -162,8 +162,9 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
 
         boolean readMs1 = true;
         boolean readPeaks = false;
+        String line;
 
-        for (String line = reader.readLine(); line != null; line = reader.readLine()) {
+        for (line = reader.readLine(); line != null; line = reader.readLine()) {
 
             if (line.length() > 0 && Character.isDigit(line.charAt(0))) {
 
@@ -189,7 +190,8 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
             }
         }
 
-        if (!readPeaks) spectrum = null;
+        // EOF
+        if (line == null) return null;
 
         return spectrum;
     }

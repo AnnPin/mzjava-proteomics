@@ -28,6 +28,7 @@
 package org.expasy.jpl.io.ms.reader;
 
 import com.google.common.base.Splitter;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import gnu.trove.list.array.TIntArrayList;
 import org.expasy.jpl.commons.app.URIBuilder;
@@ -719,6 +720,80 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
         Assert.assertEquals(202337.29, map.get(7305).doubleValue(), 0.01);
         Assert.assertTrue(map.containsKey(7326));
         Assert.assertEquals(744629.98, map.get(7326).doubleValue(), 0.01);
+    }
+
+    @Test
+    public void testReadEmptyPeaks2() throws Exception {
+
+        String mgf =
+                "BEGIN IONS\n" +
+                        "TITLE=Normoxia-9old-preview_mode_1.1039.1039.4\n" +
+                        "SCANS=1039\n" +
+                        "RTINSECONDS=806.6521\n" +
+                        "PEPMASS=1585.275512695313 7151.875\n" +
+                        "CHARGE=4+\n" +
+                        "END IONS\n";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        int count=0;
+        while(reader.hasNext()) {
+
+            MsnSpectrum sp = reader.next();
+
+            Assert.assertEquals(0, sp.size());
+
+            count++;
+        }
+        reader.close();
+
+        Assert.assertEquals(1, count);
+    }
+
+    @Test
+    public void testReadEmptyPeaks() throws Exception {
+
+        String mgf =
+                        "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "END IONS\n" +
+                        "BEGIN IONS\n" +
+                        "TITLE=HUP_18_rt1800.0-2100.0_mz822.0-823.0_withRT0.7305,7326.2\n" +
+                        "PEPMASS=822.000\t946967.268\n" +
+                        "CHARGE=2+\n" +
+                        "SCANS=7305,7326\n" +
+                        "QUANTIPEAKS=[7305=>202337.29, 7326=>744629.98]\n" +
+                        "198.053 38 0\n" +
+                        "199.141 34 0\n" +
+                        "711.524 29 0\n" +
+                        "715.513 48 0\n" +
+                        "738.915 1.86E2 0\n" +
+                        "739.374 81 1\n" +
+                        "743.954 37 0\n" +
+                        "744.386 88 0\n" +
+                        "7.51116E2 90 0\n" +
+                        "768.535 462 0\n" +
+                        "771.675 169 1\n" +
+                        "772.725 70 0\n" +
+                        "END IONS";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        List<Integer> expectedSize = Lists.newArrayList(0, 12);
+
+        int count=0;
+        while(reader.hasNext()) {
+
+            MsnSpectrum sp = reader.next();
+
+            Assert.assertEquals(expectedSize.get(count).intValue(), sp.size());
+
+            count++;
+        }
+        reader.close();
+
+        Assert.assertEquals(2, count);
     }
 
     private static class ParseUnknownTagOverridingReader extends MgfReader {
