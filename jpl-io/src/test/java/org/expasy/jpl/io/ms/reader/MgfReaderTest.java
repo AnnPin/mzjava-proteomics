@@ -796,6 +796,108 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
         Assert.assertEquals(2, count);
     }
 
+    @Test (expected = IOException.class)
+    public void testReadBadlyFormattedEntry() throws Exception {
+
+        String mgf =
+                        "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "END IONS\n" +
+
+                        "BEGIN IONS\n" +
+                        "TITLE=HUP_18_rt1800.0-2100.0_mz822.0-823.0_withRT0.7305,7326.2\n" +
+                        "PEPMASS=822.000\t946967.268\n" +
+                        "CHARGE=2+\n" +
+                        "SCANS=7305,7326\n" +
+                        "QUANTIPEAKS=[7305=>202337.29, 7326=>744629.98]\n" +
+                        "198.053 38 0\n" +
+                        "199.141 34 0\n" +
+                        "711.524 29 0\n" +
+                        "715.513 48 0\n" +
+                        "738.915 1.86E2 0\n" +
+                        "739.374 81 1\n" +
+                        "743.954 37 0\n" +
+                        "744.386 88 0\n" +
+                        "7.51116E2 90 0\n" +
+                        "768.535 462 0\n" +
+                        "771.675 169 1\n" +
+                        "772.725 70 0\n" +
+
+                        "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "END IONS\n";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        while(reader.hasNext()) {
+
+            MsnSpectrum sp = reader.next();
+
+            Assert.assertEquals(0, sp.size());
+        }
+        reader.close();
+    }
+
+    @Test
+    public void testReadBadlyFormattedEntry2() throws Exception {
+
+        String mgf =
+                        "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "END IONS\n" +
+
+                        "BEGIN IONS\n" +
+                        "TITLE=HUP_18_rt1800.0-2100.0_mz822.0-823.0_withRT0.7305,7326.2\n" +
+                        "PEPMASS=822.000\t946967.268\n" +
+                        "CHARGE=2+\n" +
+                        "SCANS=7305,7326\n" +
+                        "QUANTIPEAKS=[7305=>202337.29, 7326=>744629.98]\n" +
+                        "198.053 38 0\n" +
+                        "199.141 34 0\n" +
+                        "711.524 29 0\n" +
+                        "715.513 48 0\n" +
+                        "738.915 1.86E2 0\n" +
+                        "739.374 81 1\n" +
+                        "743.954 37 0\n" +
+                        "744.386 88 0\n" +
+                        "7.51116E2 90 0\n" +
+                        "768.535 462 0\n" +
+                        "771.675 169 1\n" +
+                        "772.725 70 0\n" +
+
+                        "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "END IONS\n";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        int count=0;
+        while(reader.hasNext()) {
+
+            try {
+                MsnSpectrum sp = reader.next();
+                Assert.assertEquals(0, sp.size());
+
+                count++;
+            } catch (IOException e) {
+
+                Assert.assertEquals("mandatory 'END IONS' tag is missing!: cannot parse entry, context=[source=software://www.expasy.ch/test, line=24]",
+                        e.getMessage());
+            }
+        }
+        reader.close();
+
+        Assert.assertEquals(2, count);
+    }
+
     private static class ParseUnknownTagOverridingReader extends MgfReader {
 
         private Map<Integer, Double> quanti;

@@ -57,6 +57,8 @@ import java.util.regex.Pattern;
  */
 public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMetaData, S extends Spectrum<A, M>> extends AbstractMsReader<A, M, S> {
 
+    private static final int READ_AHEAD_LIMIT = 4096; //Half of the default buffer size
+
     private static final Pattern PAT_CHARGE = Pattern.compile("([-+]?)(\\d+)([-+]?)");
     private static final Pattern PAT_COMMENT = Pattern.compile("^[#/!;].*");
     private static final Pattern PAT_PEP_MASS = Pattern.compile("^(\\d+\\.?\\d*)\\s*(\\d+\\.?\\d*)?\\s*([\\d\\s*,?\\s*]*)?");
@@ -125,8 +127,8 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
         final String lineSeparator = System.getProperty("line.separator");
 
         boolean defaultChargeSet = false;
-        final int readAheadLimit = 4096; //Half of the default buffer size
-        reader.mark(readAheadLimit);
+
+        reader.mark(READ_AHEAD_LIMIT);
         String line = reader.readLine();
         while (line != null && (line.length() == 0 || !Character.isDigit(line.charAt(0))) && !line.startsWith("BEGIN IONS")) {
 
@@ -141,7 +143,7 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
                 defaultChargeSet = true;
             }
 
-            reader.mark(readAheadLimit);
+            reader.mark(READ_AHEAD_LIMIT);
             line = reader.readLine();
         }
 
@@ -151,31 +153,69 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
         return buff.toString();
     }
 
-    @Override
-    protected S parseNextEntry(ParseContext context) throws IOException {
+
+    protected void parseNextMs1Entry(S spectrum, ParseContext context) throws IOException {
 
         LineNumberReader reader = context.getCurrentReader();
 
-        S spectrum = newSpectrum(context, precision);
-        spectrum.getPrecursor().setMzAndCharge(0, defaultCharge);
-        spectrum.setMsLevel(1);
+        boolean endTag = false;
 
-        boolean readMs1 = true;
-        boolean readPeaks = false;
+        for (String line = reader.readLine(); line != null; line = reader.readLine()) {
+
+            reader.mark(READ_AHEAD_LIMIT);
+
+            if (line.length() > 0 && Character.isDigit(line.charAt(0))) {
+
+                handlePeakLine(spectrum, line);
+            } else if (line.startsWith("BEGIN IONS")) {
+
+                // reset to the previous mark (for next call of parseNextEntry() that need a valid entry)
+                reader.reset();
+
+                endTag = true;
+                break;
+            } else if (line.length() == 0) {
+
+                handleEndIonLine(spectrum, line);
+
+                endTag = true;
+                break;
+            } else if(matches(line, PAT_COMMENT)){
+
+                handleComment(spectrum, line);
+            } else {
+
+                handleUnknownLine(spectrum, line);
+            }
+        }
+
+        if (!endTag) throw new IOException("mandatory 'END IONS' tag is missing!");
+    }
+
+    protected void parseNextMs2Entry(S spectrum, ParseContext context) throws IOException {
+
+        LineNumberReader reader = context.getCurrentReader();
+
+        boolean endTag = false;
+
         String line;
 
         for (line = reader.readLine(); line != null; line = reader.readLine()) {
 
             if (line.length() > 0 && Character.isDigit(line.charAt(0))) {
 
-                readPeaks = handlePeakLine(spectrum, line);
+                handlePeakLine(spectrum, line);
             } else if (line.startsWith("BEGIN IONS")) {
 
-                readMs1 = false;
-                handleBeginIonLine(spectrum, line);
-            } else if ((readMs1 && readPeaks && line.length() == 0) || line.startsWith("END IONS")) {
+                // begin tag has already been met! -> missing END IONS
+                // reset to the previous mark (for next call of parseNextEntry() that need a valid entry)
+                reader.reset();
+                break;
+            } else if (line.startsWith("END IONS")) {
 
                 handleEndIonLine(spectrum, line);
+
+                endTag = true;
                 break;
             } else if(line.contains("=")){
 
@@ -188,10 +228,82 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
 
                 handleUnknownLine(spectrum, line);
             }
+
+            reader.mark(READ_AHEAD_LIMIT);
         }
 
-        // EOF
+        if (!endTag) throw new IOException("mandatory 'END IONS' tag is missing!");
+    }
+
+    protected void handleIntermediaryComment(String line) {}
+
+    protected void handleIntermediaryEmptyLine(String line) {}
+
+    protected void handleIntermediaryUnknownLine(String line) {}
+
+    /**
+     * Handle intermediary lines between BEGIN IONS and END IONS.
+     *
+     * @param line the intermediary line to handle
+     * @return true if this line must be skipped
+     */
+    protected boolean skipIntermediaryLine(String line) {
+
+        if (line.isEmpty()) {
+            handleIntermediaryEmptyLine(line);
+            return true;
+        }
+        else if (matches(line, PAT_COMMENT)) {
+            handleIntermediaryComment(line);
+            return true;
+        }
+        // next MS1 entry: stop skipping!
+        else if (Character.isDigit(line.charAt(0))) {
+            return false;
+        }
+        // next MSn entry: stop skipping!
+        else if (line.startsWith("BEGIN IONS")) {
+            return false;
+        }
+        else {
+            handleIntermediaryUnknownLine(line);
+            return true;
+        }
+    }
+
+    @Override
+    protected S parseNextEntry(ParseContext context) throws IOException {
+
+        LineNumberReader reader = context.getCurrentReader();
+
+        String line;
+
+        // skipping intermediary lines
+        for (line = reader.readLine(); line != null; line = reader.readLine()) {
+
+            if (!skipIntermediaryLine(line)) break;
+
+            reader.mark(READ_AHEAD_LIMIT);
+        }
+
+        // stop if EOF
         if (line == null) return null;
+
+        // prepare next spectrum
+        S spectrum = newSpectrum(context, precision);
+        spectrum.getPrecursor().setMzAndCharge(0, defaultCharge);
+        spectrum.setMsLevel(1);
+
+        if (line.startsWith("BEGIN IONS")) {
+
+            handleBeginIonLine(spectrum, line);
+            parseNextMs2Entry(spectrum, context);
+        }
+        else if (context.getNumberOfParsedEntry() == 0) {
+
+            reader.reset();
+            parseNextMs1Entry(spectrum, context);
+        }
 
         return spectrum;
     }
@@ -296,7 +408,6 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
             return false;
         }
     }
-
 
     /**
      * Handle end ion line, which is a line that starts with "BEGIN IONS"

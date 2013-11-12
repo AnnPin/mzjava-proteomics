@@ -8,7 +8,7 @@ PEPMASS=420.876707333333
 END IONS
 
 # fred: albu-co3.mgf   "[Ss]can\\s[Nn]umber\\s?(\\d+)"
-BEGIN ION
+BEGIN IONS
 TITLE=scan number 799
 PEPMASS=749.7925
 CHARGE=2+
