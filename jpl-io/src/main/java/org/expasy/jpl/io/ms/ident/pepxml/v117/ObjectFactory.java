@@ -17,7 +17,7 @@ import javax.xml.namespace.QName;
 /**
  * This object contains factory methods for each 
  * Java content interface and Java element interface 
- * generated in the org.expasy.jpl.io.ms.ident.pepxml.v117 package. 
+ * generated in the org.expasy.jpl.io.ms.delib.pepxml.v117 package.
  * <p>An ObjectFactory allows you to programatically 
  * construct new instances of the Java representation 
  * for XML content. The Java representation of XML 
@@ -34,7 +34,7 @@ public class ObjectFactory {
     private final static QName _PeptideprophetSummary_QNAME = new QName("http://regis-web.systemsbiology.net/pepXML", "peptideprophet_summary");
 
     /**
-     * Create a new ObjectFactory that can be used to create new instances of schema derived classes for package: org.expasy.jpl.io.ms.ident.pepxml.v117
+     * Create a new ObjectFactory that can be used to create new instances of schema derived classes for package: org.expasy.jpl.io.ms.delib.pepxml.v117
      * 
      */
     public ObjectFactory() {
