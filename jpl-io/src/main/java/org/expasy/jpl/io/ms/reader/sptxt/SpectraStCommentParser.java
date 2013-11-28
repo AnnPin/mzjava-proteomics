@@ -100,7 +100,8 @@ public class SpectraStCommentParser implements SptxtCommentParser {
     }
 
     boolean parseProteinComment(String value, SptxtSpectrumBuilder builder) {
-
+        value = value.replaceAll("\"","");
+        builder.addProteinAccessionNumber(value);
         return false;
     }
 

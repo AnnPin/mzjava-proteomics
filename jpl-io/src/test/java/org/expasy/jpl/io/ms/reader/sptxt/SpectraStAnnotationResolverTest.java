@@ -50,7 +50,7 @@ public class SpectraStAnnotationResolverTest {
 
         Peptide peptide = Peptide.parsePeptide("Q(Gln->pyro-Glu)KINELNDYLDGK");
         List<LibraryPeakAnnotation> annotations = annotationResolver.resolveAnnotations("b3i/0.00,b6^2/-0.90\t2/1 3.6", peptide);
-        Assert.assertEquals(new LibraryPeakAnnotation(0, 0, 0, Optional.of(new FragmentAnnotation(IonType.b, 1, Peptide.parsePeptide("Q(Gln->pyro-Glu)KI")))), annotations.get(0));
+        Assert.assertEquals(new LibraryPeakAnnotation(0, 0, 0, Optional.of(new FragmentAnnotation(IonType.b, 1, Peptide.parsePeptide("Q(Gln->pyro-Glu)KI"),1))), annotations.get(0));
         Assert.assertEquals(new LibraryPeakAnnotation(0, 0, 0, Optional.of(new FragmentAnnotation(IonType.b, 2, Peptide.parsePeptide("Q(Gln->pyro-Glu)KINEL")))), annotations.get(1));
     }
 

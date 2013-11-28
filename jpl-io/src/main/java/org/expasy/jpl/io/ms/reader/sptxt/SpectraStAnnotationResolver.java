@@ -168,22 +168,23 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
             /** 5. C13 inside */
             if (matcher.group(5) != null) {
                 hasC13 = true;
-            }
+                c13Number = 1;
+                /**
+                 * 6. number of C13 (with optional number of c13 (int) or '+' if
+                 * unknown)
+                 */
 
-            /**
-             * 6. number of C13 (with optional number of c13 (int) or '+' if
-             * unknown)
-             */
-            if (matcher.group(6) != null) {
-                if (matcher.group(6).length() != 0) {
-                    // max value C13 at most
-                    if (matcher.group(6).equals("+")) {
-                        c13Number = Integer.MAX_VALUE;
-                    } else {
-                        c13Number = Integer.parseInt(matcher.group(6));
+                if (matcher.group(6) != null) {
+                    if (matcher.group(6).length() != 0) {
+                        // if c13Number not known, use 1 for the moment
+                        // better to set it to the closest c13Number
+                        if (!matcher.group(6).equals("+")) {
+                            c13Number = Integer.parseInt(matcher.group(6));
+                        }
                     }
                 }
             }
+
 
             /** 7. exp-theo peak mz */
             if (matcher.group(7) != null) {
@@ -198,42 +199,28 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
         Peptide peptideFragment;
         switch (ionType.getFragmentType()) {
 
-            case MONOMER:
             case FORWARD:
             case REVERSE:
-            case INTERNAL:
-
-                peptideFragment = peptide.subSequence(ionType, Math.max(residueNumber, peptide.size())); //todo hack to make it work
+                peptideFragment = peptide.subSequence(ionType, residueNumber);
+                break;
+            case MONOMER:
+                peptideFragment = peptide.subSequence(residueNumber-1,residueNumber);
                 break;
             case INTACT:
 
                 peptideFragment = peptide.copy();
                 break;
+            case INTERNAL:
             default:
                 throw new IllegalArgumentException("Cannot create annotation for ions of type " + ionType);
         }
 
         FragmentAnnotation annotation =
-                new FragmentAnnotation(ionType, charge, peptideFragment, 0, Mass.ZERO);
+                new FragmentAnnotation(ionType, charge, peptideFragment, c13Number, Mass.ZERO);
 
         if (neutralLossMass < 0) {
 
             annotation.setNeutralLoss(new NumericMass(neutralLossMass));
-        }
-
-        if (hasC13) {
-            // if known C13 number
-            if (c13Number > 0) {
-                if (c13Number == Integer.MAX_VALUE) {
-
-                    annotation.setIsotopeCount(0);
-                } else {
-
-                    annotation.setIsotopeCount(c13Number);
-                }
-            }
-            // else deduce the number of carbon 13 in the current peak
-
         }
 
         return annotation;

@@ -132,15 +132,11 @@ public class SptxtReaderTest2 {
 
         SptxtReader2 reader = new SptxtReader2(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-        reader.parseCommentLine("BinaryFileOffset=636655938 DUScorr=2.3/0.44/0.94 Dot_cons=0.937/0.043 Dotbest=0.92 Dotfull=0.882/0.038 Dottheory=0.87 Flags=0,0,0 Fullname=K.QWVNTVAGEK.L/2 Inst=it Max2med_orig=243.4/90.9 Missing=0.0687/0.0655 Mods=1/0,Q,Acetyl Mz_av=587.653 Mz_diff=0.582 Mz_exact=587.2991 Naa=10 Nreps=21/27 Organism=mouse Parent=587.299 Parent_med=587.8010/0.08 Pep=Tryptic Pfin=1.1e+005 Pfract=0 Prob=0.9978 Probcorr=1 Protein=\"tr|Q3UBS3|Q3UBS3_MOUSE Bone marrow macrophage cDNA, RIKEN full-length enriched library, clone:I830015M19 product:haptoglobin, full insert sequence (Osteoclast-like cell cDNA, RIKEN full-length enriched library, clone:I420027O20 product:haptoglobin, full insert sequence) (Bone marrow macrophage cDNA, RIKEN full-length enriched library, clone:I830082M22 product:haptoglobin, full insert sequence) (Bone marrow macrophage cDNA, RIKEN full-length enriched library, clone:I830058N19 product:haptoglobin, full insert sequence) (Bone marrow macrophage cDNA, RIKEN full-length enriched library, clone:I830007G13 product:haptoglobin, full insert sequence) [Mus musculus]\" Pseq=90 Sample=4/bi_m2_control_cam,15,16/bi_m2_kras_p53_cam,4,5/hms_colon_apcd580_8585847_7_krastins_ltqft_prop,1,1/hms_colon_apcmin_122804_nanospray_3cutscx_cam,1,1 Se=1^O21:ex=0.0408/0.1907,td=260/1206,pr=2.91e-006/1.514e-005,bs=0.00899,b2=0.00993,bd=5560 Spec=Consensus Tfratio=4.6e+002 Unassign_all=0.148 Unassigned=0.128",
+        reader.parseCommentLine("BinaryFileOffset=636655938 DUScorr=2.3/0.44/0.94 Dot_cons=0.937/0.043 Dotbest=0.92 Dotfull=0.882/0.038 Dottheory=0.87 Flags=0,0,0 Fullname=K.QWVNTVAGEK.L/2 Inst=it Max2med_orig=243.4/90.9 Missing=0.0687/0.0655 Mods=1/0,Q,Acetyl Mz_av=587.653 Mz_diff=0.582 Mz_exact=587.2991 Naa=10 Nreps=21/27 Organism=mouse Parent=587.299 Parent_med=587.8010/0.08 Pep=Tryptic Pfin=1.1e+005 Pfract=0 Prob=0.9978 Probcorr=1 Protein=\"Q3UBS3\" Pseq=90 Sample=4/bi_m2_control_cam,15,16/bi_m2_kras_p53_cam,4,5/hms_colon_apcd580_8585847_7_krastins_ltqft_prop,1,1/hms_colon_apcmin_122804_nanospray_3cutscx_cam,1,1 Se=1^O21:ex=0.0408/0.1907,td=260/1206,pr=2.91e-006/1.514e-005,bs=0.00899,b2=0.00993,bd=5560 Spec=Consensus Tfratio=4.6e+002 Unassign_all=0.148 Unassigned=0.128",
                 builder);
 
-        verify(builder).setPeptideSequence("QWVNTVAGEK");
-        verify(builder).setPrecursorCharge(2);
-
         verify(builder).addMod(0, "Acetyl");
-//        verify(builder).addProteinAccessionNumber("Q3UBS3"); todo Markus
-        verifyNoMoreInteractions(builder);
+        verify(builder).addProteinAccessionNumber("Q3UBS3");
     }
 
     @Test
@@ -192,7 +188,7 @@ public class SptxtReaderTest2 {
                         "FullName: K.n[43]QWVNTVAGEK.L/2\n" +
                         "Comment: BinaryFileOffset=636655938 DUScorr=2.3/0.44/0.94 Dot_cons=0.937/0.043 Dotbest=0.92 Dotfull=0.882/0.038 Dottheory=0.87 Flags=0,0,0 Fullname=K.QWVNTVAGEK.L/2 Inst=it Max2med_orig=243.4/90.9 Missing=0.0687/0.0655 Mods=1/0,Q,Acetyl Mz_av=587.653 Mz_diff=0.582 Mz_exact=587.2991 Naa=10 Nreps=21/27 Organism=mouse Parent=587.299 Parent_med=587.8010/0.08 Pep=Tryptic Pfin=1.1e+005 Pfract=0 Prob=0.9978 Probcorr=1 Protein=\"tr|Q3UBS3|Q3UBS3_MOUSE Bone marrow macrophage cDNA, RIKEN full-length enriched library, clone:I830015M19 product:haptoglobin, full insert sequence (Osteoclast-like cell cDNA, RIKEN full-length enriched library, clone:I420027O20 product:haptoglobin, full insert sequence) (Bone marrow macrophage cDNA, RIKEN full-length enriched library, clone:I830082M22 product:haptoglobin, full insert sequence) (Bone marrow macrophage cDNA, RIKEN full-length enriched library, clone:I830058N19 product:haptoglobin, full insert sequence) (Bone marrow macrophage cDNA, RIKEN full-length enriched library, clone:I830007G13 product:haptoglobin, full insert sequence) [Mus musculus]\" Pseq=90 Sample=4/bi_m2_control_cam,15,16/bi_m2_kras_p53_cam,4,5/hms_colon_apcd580_8585847_7_krastins_ltqft_prop,1,1/hms_colon_apcmin_122804_nanospray_3cutscx_cam,1,1 Se=1^O21:ex=0.0408/0.1907,td=260/1206,pr=2.91e-006/1.514e-005,bs=0.00899,b2=0.00993,bd=5560 Spec=Consensus Tfratio=4.6e+002 Unassign_all=0.148 Unassigned=0.128\n" +
                         "NumPeaks: 1\n" +
-                        "172.1000\t824.0\tIWGx/1.00\t21/21 1.7\n" +
+                        "172.1000\t824.0\tIWG/1.00\t21/21 1.7\n" +
                         "\n" +
                         "Name: n[43]AATFGLILDDVSLTHLTFGK/2\n" +
                         "LibID: 1354\n" +
