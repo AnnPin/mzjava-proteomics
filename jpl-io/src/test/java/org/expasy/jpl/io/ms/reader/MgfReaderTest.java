@@ -898,6 +898,34 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
         Assert.assertEquals(2, count);
     }
 
+    @Test
+    public void testReadWholeNumberRT() throws Exception {
+
+        String mgf =
+                "BEGIN IONS\n" +
+                        "TITLE=Normoxia-9old-preview_mode_1.1039.1039.4\n" +
+                        "SCANS=1039\n" +
+                        "RTINSECONDS=1\n" +
+                        "PEPMASS=1585.275512695313 7151.875\n" +
+                        "CHARGE=4+\n" +
+                        "END IONS\n";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        int count=0;
+        while(reader.hasNext()) {
+
+            MsnSpectrum sp = reader.next();
+
+            Assert.assertFalse(sp.getMetaData().getRetentionTimes().isEmpty());
+
+            count++;
+        }
+        reader.close();
+
+        Assert.assertEquals(1, count);
+    }
+
     private static class ParseUnknownTagOverridingReader extends MgfReader {
 
         private Map<Integer, Double> quanti;

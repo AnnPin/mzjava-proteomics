@@ -64,7 +64,7 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
     private static final Pattern PAT_PEP_MASS = Pattern.compile("^(\\d+\\.?\\d*)\\s*(\\d+\\.?\\d*)?\\s*([\\d\\s*,?\\s*]*)?");
     private static final Pattern PAT_PEP_MASS_CHARGE = Pattern.compile("\\d+");
     private static final Pattern PAT_SCANS = Pattern.compile("\\s*(\\d+-?\\d*)[,\\s]*");
-    private static final Pattern PAT_RT_TAG = Pattern.compile("(\\d+\\.?\\d+-?\\d*\\.?\\d*)");
+    private static final Pattern PAT_RT_TAG = Pattern.compile("(\\d+\\.?\\d*-?\\d*\\.?\\d*)");
     private static final Pattern PAT_PEAK =
             Pattern.compile("(" + RegexConstants.REAL + "|"
                     + RegexConstants.INTEGER + ")\\s+(" + RegexConstants.REAL + "|"
