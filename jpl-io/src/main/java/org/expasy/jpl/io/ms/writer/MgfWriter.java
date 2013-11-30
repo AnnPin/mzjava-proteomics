@@ -44,7 +44,6 @@ import java.io.Writer;
  * @author ohorlach
  *
  * @version 1.0
- *
  */
 public class MgfWriter extends MgfWriterGeneric<SpectrumMetaData> {
 

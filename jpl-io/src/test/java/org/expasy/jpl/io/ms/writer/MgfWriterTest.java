@@ -66,10 +66,8 @@ public class MgfWriterTest {
 
         MgfWriter writer = new MgfWriter(sw, precision);
 
-        for (MsnSpectrum spectrum : spectra)  {
-
-            writer.write(spectrum);
-        }
+        writer.writeMs1(spectra.get(0));
+        writer.writeMs2(spectra.get(1));
         writer.close();
 
         String expectedString =
@@ -117,10 +115,9 @@ public class MgfWriterTest {
 
         MgfWriter writer = new MgfWriter(sw, precision);
 
-        for (MsnSpectrum spectrum : spectra) {
+        writer.writeMs1(spectra.get(0));
+        writer.writeMs2(spectra.get(1));
 
-            writer.write(spectrum);
-        }
         writer.close();
 
         String expectedString =
@@ -170,10 +167,8 @@ public class MgfWriterTest {
         MgfWriter writer = new MgfWriter(sw, precision);
         writer.setIntensityFormat(NumberFormatFactory.INT_PRECISION);
 
-        for (MsnSpectrum spectrum : spectra) {
-
-            writer.write(spectrum);
-        }
+        writer.writeMs1(spectra.get(0));
+        writer.writeMs2(spectra.get(1));
         writer.close();
 
         String expectedString =
@@ -227,7 +222,7 @@ public class MgfWriterTest {
 
         final MgfWriter writer = new MgfWriter(sw, precision);
 
-        writer.write(spectrum);
+        writer.writeMs2(spectrum);
         writer.close();
 
         String expected = "BEGIN IONS\n" +
@@ -256,7 +251,7 @@ public class MgfWriterTest {
 
         final MgfWriter writer = new MgfWriter(sw, precision);
 
-        writer.write(spectrum);
+        writer.writeMs2(spectrum);
         writer.close();
 
         String expected = "BEGIN IONS\n" +
@@ -286,7 +281,7 @@ public class MgfWriterTest {
         final MgfWriter writer = new MgfWriter(sw, precision);
 
         writer.writeComment("This is the comment");
-        writer.write(spectrum);
+        writer.writeMs2(spectrum);
         writer.close();
 
         String expected = "COM=This is the comment\n" +

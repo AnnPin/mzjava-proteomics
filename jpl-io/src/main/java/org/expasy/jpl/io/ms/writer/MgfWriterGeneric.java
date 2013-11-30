@@ -45,7 +45,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
  *
  * @author ohorlach
  * @author nikitin
- *
  * @version sqrt -1
  */
 public class MgfWriterGeneric<M extends SpectrumMetaData> {
@@ -87,38 +86,30 @@ public class MgfWriterGeneric<M extends SpectrumMetaData> {
         return intensityFormat.format(intensity);
     }
 
-    public void write(Spectrum<? extends PeakAnnotation, M> spectrum) throws IOException {
+    public void writeMs2(Spectrum<? extends PeakAnnotation, M> spectrum) throws IOException {
 
-        write(spectrum, spectrum.getMetaData());
+        writeMs2(spectrum, spectrum.getMetaData());
     }
 
-    public void write(PeakList peakList, M metaData) throws IOException {
+    public void writeMs1(Spectrum<? extends PeakAnnotation, M> spectrum) throws IOException {
 
-        if (peakList.getMsLevel() >= 2) {
+        writeMs1(spectrum, spectrum.getMetaData());
+    }
 
-            writer.write("BEGIN IONS\n");
-        }
+    public void writeMs1(PeakList peakList, M metaData) throws IOException {
 
-        writeHeader(peakList, metaData, writer);
+        writeMs1Header(peakList, metaData, writer);
         writePeaks(peakList, writer);
-
-        if (peakList.getMsLevel() >= 2) {
-
-            writer.write("END IONS\n");
-        }
-
         writer.write("\n");
     }
 
-    private void writeHeader(PeakList peakList, M metaData, Writer writer) throws IOException {
+    public void writeMs2(PeakList peakList, M metaData) throws IOException {
 
-        if (peakList.getMsLevel() == 1) {
-
-            writeMs1Header(peakList, metaData, writer);
-        } else {
-
-            writeMs2Header(peakList, metaData, writer);
-        }
+        writer.write("BEGIN IONS\n");
+        writeMs2Header(peakList, metaData, writer);
+        writePeaks(peakList, writer);
+        writer.write("END IONS\n");
+        writer.write("\n");
     }
 
     protected void writeMs1Header(PeakList peakList, M metaData, Writer writer) throws IOException {
