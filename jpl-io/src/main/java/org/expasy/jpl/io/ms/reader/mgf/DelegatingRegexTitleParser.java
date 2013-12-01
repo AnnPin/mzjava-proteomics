@@ -30,7 +30,7 @@ package org.expasy.jpl.io.ms.reader.mgf;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.RetentionTimeInterval;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
-import org.expasy.jpl.core.ms.spectrum.Spectrum;
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrumGeneric;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.openide.util.lookup.ServiceProvider;
@@ -64,7 +64,7 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
     }
 
     @Override
-    public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+    public boolean parseTitle(String title, MsnSpectrumGeneric<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
         if(defaultTitleParser.parseTitle(title, spectrum)) return true;
 
@@ -91,7 +91,7 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
         private Pattern pattern = Pattern.compile("^([^\\.]+)\\.(\\d+)\\.(\\d+)\\.(\\d+)");
 
         @Override
-        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, MsnSpectrumGeneric<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
             Matcher matcher = pattern.matcher(title);
 
@@ -124,7 +124,7 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
         private Pattern pattern = Pattern.compile("[Ss]can\\s[Nn]umber\\s?(\\d+)");
 
         @Override
-        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, MsnSpectrumGeneric<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
             Matcher matcher = pattern.matcher(title);
 
@@ -156,7 +156,7 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
         private Pattern pattern = Pattern.compile("[Ss]can\\s*(\\d+)");
 
         @Override
-        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, MsnSpectrumGeneric<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
             Matcher matcher = pattern.matcher(title);
 
@@ -190,7 +190,7 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
         private Pattern precursorIntensityPattern = Pattern.compile("parent_area:(\\d+\\.?\\d+)");
 
         @Override
-        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, MsnSpectrumGeneric<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
             Matcher scanNumberMatcher = scanNumberPattern.matcher(title);
             Matcher retentionTimeMatcher = retentionTimePattern.matcher(title);

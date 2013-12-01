@@ -304,7 +304,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
 
                         status = LibrarySpectrumMetaData.Status.UNKNOWN;
                     }
-                    spectrum.getMetaData().setStatus(status);
+                    spectrum.setStatus(status);
                 } else {
                     /** precursor sequence + charge */
                     matcher = PREC_SEQ_N_CHARGE_PATTERN.matcher(line);

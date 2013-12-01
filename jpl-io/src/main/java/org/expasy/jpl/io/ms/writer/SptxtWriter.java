@@ -73,12 +73,12 @@ public class SptxtWriter extends AbstractSptxtWriter<MetaData> {
 
     public void write(PeptideSpectrum spectrum) throws IOException {
 
-        write(spectrum, spectrum.getMetaData(), spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
+        write(spectrum, spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
     }
 
     public void write(LibrarySpectrum spectrum) throws IOException {
 
-        write(spectrum, spectrum.getMetaData(), spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
+        write(spectrum, spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
     }
 
     @Override
@@ -152,7 +152,7 @@ public class SptxtWriter extends AbstractSptxtWriter<MetaData> {
     }
 
     @Override
-    protected void writeLibId(PeakList peakList, MetaData metaData, Peptide peptide, Writer writer) throws IOException {
+    protected void writeLibId(PeakList peakList, Peptide peptide, Writer writer) throws IOException {
 
         writer.write("LibID: ");
         writer.write(Integer.toString(libId++));

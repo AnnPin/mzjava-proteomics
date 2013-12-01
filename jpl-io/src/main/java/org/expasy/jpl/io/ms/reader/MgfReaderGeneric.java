@@ -55,7 +55,7 @@ import java.util.regex.Pattern;
  *
  * @version 1.0
  */
-public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMetaData, S extends Spectrum<A, M>> extends AbstractMsReader<A, M, S> {
+public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMetaData, S extends MsnSpectrumGeneric<A, M>> extends AbstractMsReader<A, M, S> {
 
     private static final int READ_AHEAD_LIMIT = 4096; //Half of the default buffer size
 

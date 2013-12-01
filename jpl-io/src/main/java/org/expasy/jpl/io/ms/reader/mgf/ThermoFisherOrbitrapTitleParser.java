@@ -52,7 +52,7 @@ public class ThermoFisherOrbitrapTitleParser implements TitleParser<FragmentAnno
     private final Pattern pattern = Pattern.compile("msmsid:F(\\d+),quan:(\\d+\\.?\\d*),start:(\\d+\\.?\\d*),end:(\\d+\\.?\\d*),survey:S(\\d+),parent:(\\d+\\.?\\d*),parent_area:(\\d+\\.?\\d*),Qstart:(\\d+\\.?\\d*),Qend:(\\d+\\.?\\d*),AnalTime:(\\d+),Activation:(\\w*)");
 
     @Override
-    public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+    public boolean parseTitle(String title, MsnSpectrumGeneric<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
         SpectrumMetaData metaData = spectrum.getMetaData();
 

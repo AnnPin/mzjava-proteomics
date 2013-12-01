@@ -105,7 +105,7 @@ public class DtaReaderTest {
     @Test
     public void testReadTwice() throws ParseException, IOException {
 
-        Spectrum<FragmentAnnotation, SpectrumMetaData> sp = null;
+        MsnSpectrum sp = null;
         while (reader.hasNext()) {
 
             sp = reader.next();

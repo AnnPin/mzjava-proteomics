@@ -57,7 +57,6 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
         SptxtReader2 reader = new SptxtReader2(new File(getClass().getResource("sptxt_test.sptxt").getFile()), PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        LibrarySpectrumMetaData metaData;
         double delta = 0.000001;
 
         final Comparator<FragmentAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
@@ -91,8 +90,8 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(3, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("AvePrecursorMz=384.4051 BinaryFileOffset=378 ConsFracAssignedPeaks=0.708 DeltaCn=0.1070 DotConsensus=0.85,0.02;0/2 FracUnassigned=0.00,0/5;0.02,2/20;0.06,19/65 Inst=0 MaxRepSN=47.9 Mods=1/3,Y,Phospho NAA=8 NMC=0 NTT=2 Nreps=2/2 OrigMaxIntensity=4.1e+03 Parent=384.181 Pep=Tryptic Prob=0.9332 ProbRange=0.989579,0.9332,0.8886,0.844 Protein=8/IPI00182717/IPI00000352/IPI00014344/IPI00215873/IPI00219250/IPI00219251/IPI00219252/IPI00332215 RepFracAssignedPeaks=0.492 RepNumPeaks=216.5/56.5 RetentionTime=0.0,0.0,0.0 SN=200.0 Sample=1/TiO2,2,2 Se=1^S2:dc=0.1320/0.0250,fv=2.0476/0.1727,pb=0.8886/0.0446,xc=2.4030/0.0450 Spec=Consensus XCorr=2.4480", metaData.getComment());
+        Assert.assertEquals("AvePrecursorMz=384.4051 BinaryFileOffset=378 ConsFracAssignedPeaks=0.708 DeltaCn=0.1070 DotConsensus=0.85,0.02;0/2 FracUnassigned=0.00,0/5;0.02,2/20;0.06,19/65 Inst=0 MaxRepSN=47.9 Mods=1/3,Y,Phospho NAA=8 NMC=0 NTT=2 Nreps=2/2 OrigMaxIntensity=4.1e+03 Parent=384.181 Pep=Tryptic Prob=0.9332 ProbRange=0.989579,0.9332,0.8886,0.844 Protein=8/IPI00182717/IPI00000352/IPI00014344/IPI00215873/IPI00219250/IPI00219251/IPI00219252/IPI00332215 RepFracAssignedPeaks=0.492 RepNumPeaks=216.5/56.5 RetentionTime=0.0,0.0,0.0 SN=200.0 Sample=1/TiO2,2,2 Se=1^S2:dc=0.1320/0.0250,fv=2.0476/0.1727,pb=0.8886/0.0446,xc=2.4030/0.0450 Spec=Consensus XCorr=2.4480",
+                spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
         Assert.assertNotNull(spectrum.getId());
 	    checkPeaksSpectrum0(spectrum, delta);

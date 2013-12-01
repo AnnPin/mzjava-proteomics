@@ -59,7 +59,6 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
 
         Peak precursor;
         LibrarySpectrum spectrum;
-        LibrarySpectrumMetaData metaData;
         double delta = 0.000001;
 
         final Comparator<FragmentAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
@@ -95,8 +94,8 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(2, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Spec=Consensus Pep=Tryptic Fullname=-.AAAAAAGAGPEMVR.G/2 Mods=1/0,A,Acetyl Parent=642.822 Inst=qtof Mz_diff=-0.012 Mz_exact=642.8224 Mz_av=643.234 Protein=\"IPI00003479.1|SWISS-PROT:P28482|TREMBL:Q499G7|REFSEQ_NP:NP_620407;NP_002736|ENSEMBL:ENSP00000215832|H-INV:HIT000038155|VEGA:OTTHUMP00000028754 Tax_Id=9606 Mitogen-activated protein kinase 1\" Pseq=40 Organism=\"human\" Se=3^X19:ex=1.5e-006/1.796e-006,td=0/3.292e+006,sd=0/0,hs=48/1.942,bs=3.9e-008,b2=7e-008,bd=3.08e+007^O20:ex=6.74e-013/9.778e-011,td=415/3.73e+008,pr=5.125e-016/7.496e-014,bs=3.14e-014,b2=4.39e-014,bd=3740^P17:sc=32/1.147,dc=21.7/1.076,ps=3.59/0.1929,bs=0 Sample=6/ca_hela2_bentscheff_cam,2,2/ca_k562_2_bantscheff_cam,4,5/gu_platelets_cofradic_none,0,1/mpi_a459_cam,6,6/mpi_hct116_cam,3,3/mpi_jurkat_cam,5,5 Nreps=20/28 Missing=0.0702/0.0402 Parent_med=642.82/0.02 Max2med_orig=227.9/103.0 Dotfull=0.903/0.028 Dot_cons=0.945/0.032 Unassign_all=0.109 Unassigned=0.052 Dotbest=0.95 Flags=0,0,0 Naa=14 DUScorr=3.3/1.4/2.9 Dottheory=0.88 Pfin=1.1e+015 Probcorr=1 Tfratio=3e+009 Pfract=0", metaData.getComment());
+        Assert.assertEquals("Spec=Consensus Pep=Tryptic Fullname=-.AAAAAAGAGPEMVR.G/2 Mods=1/0,A,Acetyl Parent=642.822 Inst=qtof Mz_diff=-0.012 Mz_exact=642.8224 Mz_av=643.234 Protein=\"IPI00003479.1|SWISS-PROT:P28482|TREMBL:Q499G7|REFSEQ_NP:NP_620407;NP_002736|ENSEMBL:ENSP00000215832|H-INV:HIT000038155|VEGA:OTTHUMP00000028754 Tax_Id=9606 Mitogen-activated protein kinase 1\" Pseq=40 Organism=\"human\" Se=3^X19:ex=1.5e-006/1.796e-006,td=0/3.292e+006,sd=0/0,hs=48/1.942,bs=3.9e-008,b2=7e-008,bd=3.08e+007^O20:ex=6.74e-013/9.778e-011,td=415/3.73e+008,pr=5.125e-016/7.496e-014,bs=3.14e-014,b2=4.39e-014,bd=3740^P17:sc=32/1.147,dc=21.7/1.076,ps=3.59/0.1929,bs=0 Sample=6/ca_hela2_bentscheff_cam,2,2/ca_k562_2_bantscheff_cam,4,5/gu_platelets_cofradic_none,0,1/mpi_a459_cam,6,6/mpi_hct116_cam,3,3/mpi_jurkat_cam,5,5 Nreps=20/28 Missing=0.0702/0.0402 Parent_med=642.82/0.02 Max2med_orig=227.9/103.0 Dotfull=0.903/0.028 Dot_cons=0.945/0.032 Unassign_all=0.109 Unassigned=0.052 Dotbest=0.95 Flags=0,0,0 Naa=14 DUScorr=3.3/1.4/2.9 Dottheory=0.88 Pfin=1.1e+015 Probcorr=1 Tfratio=3e+009 Pfract=0",
+                spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
         Assert.assertNotNull(spectrum.getId());
 	    checkPeaksSpectrum0(spectrum, delta);
@@ -110,8 +109,8 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(2, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Spec=Consensus Pep=Tryptic Fullname=-.AAAAAAGAGPEM(O)VR.G/2 Mods=2/0,A,Acetyl/11,M,Oxidation Parent=650.820 Inst=qtof Mz_diff=0.000 Mz_exact=650.8199 Mz_av=651.234 Protein=\"IPI00003479.1|SWISS-PROT:P28482|TREMBL:Q499G7|REFSEQ_NP:NP_620407;NP_002736|ENSEMBL:ENSP00000215832|H-INV:HIT000038155|VEGA:OTTHUMP00000028754 Tax_Id=9606 Mitogen-activated protein kinase 1\" Pseq=40 Organism=\"human\" Se=3^X8:ex=2.95e-005/0.0001596,td=0/1.663e+006,sd=0/0,hs=47.3/4.537,bs=6.3e-007,b2=4.3e-006,bd=1.33e+007^O8:ex=5.355e-011/1.843e-007,td=83950/1.668e+005,pr=3.5575e-014/1.015e-010,bs=2.1e-012,b2=8.8e-012,bd=17900^P8:sc=32.45/2.813,dc=21.05/2.4,ps=3.52/0.385,bs=0 Sample=6/ca_hela2_bentscheff_cam,0,1/ca_k562_2_bantscheff_cam,1,3/gu_platelets_cofradic_none,0,1/mpi_a459_cam,4,5/mpi_hct116_cam,0,1/mpi_jurkat_cam,3,5 Nreps=8/23 Missing=0.0755/0.0816 Parent_med=650.82/0.01 Max2med_orig=215.6/77.0 Dotfull=0.824/0.038 Dot_cons=0.935/0.054 Unassign_all=0.078 Unassigned=0.021 Dotbest=0.96 Flags=0,0,0 Naa=14 DUScorr=2.3/1.9/2.9 Dottheory=0.87 Pfin=6e+014 Probcorr=1 Tfratio=2e+009 Pfract=0", metaData.getComment());
+        Assert.assertEquals("Spec=Consensus Pep=Tryptic Fullname=-.AAAAAAGAGPEM(O)VR.G/2 Mods=2/0,A,Acetyl/11,M,Oxidation Parent=650.820 Inst=qtof Mz_diff=0.000 Mz_exact=650.8199 Mz_av=651.234 Protein=\"IPI00003479.1|SWISS-PROT:P28482|TREMBL:Q499G7|REFSEQ_NP:NP_620407;NP_002736|ENSEMBL:ENSP00000215832|H-INV:HIT000038155|VEGA:OTTHUMP00000028754 Tax_Id=9606 Mitogen-activated protein kinase 1\" Pseq=40 Organism=\"human\" Se=3^X8:ex=2.95e-005/0.0001596,td=0/1.663e+006,sd=0/0,hs=47.3/4.537,bs=6.3e-007,b2=4.3e-006,bd=1.33e+007^O8:ex=5.355e-011/1.843e-007,td=83950/1.668e+005,pr=3.5575e-014/1.015e-010,bs=2.1e-012,b2=8.8e-012,bd=17900^P8:sc=32.45/2.813,dc=21.05/2.4,ps=3.52/0.385,bs=0 Sample=6/ca_hela2_bentscheff_cam,0,1/ca_k562_2_bantscheff_cam,1,3/gu_platelets_cofradic_none,0,1/mpi_a459_cam,4,5/mpi_hct116_cam,0,1/mpi_jurkat_cam,3,5 Nreps=8/23 Missing=0.0755/0.0816 Parent_med=650.82/0.01 Max2med_orig=215.6/77.0 Dotfull=0.824/0.038 Dot_cons=0.935/0.054 Unassign_all=0.078 Unassigned=0.021 Dotbest=0.96 Flags=0,0,0 Naa=14 DUScorr=2.3/1.9/2.9 Dottheory=0.87 Pfin=6e+014 Probcorr=1 Tfratio=2e+009 Pfract=0",
+                spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
         Assert.assertNotNull(spectrum.getId());
         Assert.assertEquals(161, spectrum.size());

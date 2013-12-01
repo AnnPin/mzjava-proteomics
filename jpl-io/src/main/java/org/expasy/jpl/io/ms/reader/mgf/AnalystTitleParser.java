@@ -29,7 +29,7 @@ package org.expasy.jpl.io.ms.reader.mgf;
 
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
-import org.expasy.jpl.core.ms.spectrum.Spectrum;
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrumGeneric;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.openide.util.lookup.ServiceProvider;
@@ -49,7 +49,7 @@ public class AnalystTitleParser implements TitleParser<FragmentAnnotation, Spect
     private Pattern retentionTimePattern = Pattern.compile("Elution:\\s?(\\d+\\.?\\d*)\\s?min");
 
     @Override
-    public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+    public boolean parseTitle(String title, MsnSpectrumGeneric<FragmentAnnotation, SpectrumMetaData> spectrum) {
 
         Matcher matcher = retentionTimePattern.matcher(title);
 
