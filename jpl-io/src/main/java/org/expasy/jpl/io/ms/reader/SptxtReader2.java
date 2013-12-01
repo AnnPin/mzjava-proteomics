@@ -27,19 +27,15 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
-import org.expasy.jpl.core.mol.modification.ModificationResolver;
-import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
-import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
-import org.expasy.jpl.core.ms.spectrum.LibrarySpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
-import org.expasy.jpl.io.ms.reader.sptxt.*;
+import org.expasy.jpl.io.ms.reader.sptxt.SpectraStAnnotationResolver;
+import org.expasy.jpl.io.ms.reader.sptxt.SpectraStCommentParser;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.Reader;
 import java.net.URI;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -47,16 +43,7 @@ import java.util.regex.Pattern;
  *
  *  @version sqrt -1
  */
-public class SptxtReader2 extends AbstractMsReader<LibraryPeakAnnotation, LibrarySpectrumMetaData, LibrarySpectrum> {
-
-    private final Map<String, LibrarySpectrumMetaData.Status> statusMap;
-    private final SptxtSpectrumBuilder spectrumBuilder = new SptxtSpectrumBuilder();
-
-    private final SptxtCommentParser commentParser = new SpectraStCommentParser();
-    private final ModificationResolver modResolver = new UnimodModificationResolver();
-    private final AnnotationResolver annotationResolver = new SpectraStAnnotationResolver();
-
-    private final Pattern peakPattern = Pattern.compile("(\\d+\\.?\\d*)\\t(\\d+\\.?\\d*)\\t(.*)");
+public class SptxtReader2 extends MsLibReader {
 
     public SptxtReader2(File file, PeakList.Precision precision) throws IOException {
 
@@ -65,179 +52,8 @@ public class SptxtReader2 extends AbstractMsReader<LibraryPeakAnnotation, Librar
 
     public SptxtReader2(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        super(reader, spectraSource, precision);
-
-        LibrarySpectrumMetaData.Status[] values = LibrarySpectrumMetaData.Status.values();
-        statusMap = new HashMap<String, LibrarySpectrumMetaData.Status>(values.length);
-        for(LibrarySpectrumMetaData.Status status : values) {
-
-            statusMap.put(status.toString().toLowerCase(), status);
-        }
+        super(reader, spectraSource, precision,
+                new SpectraStCommentParser(), new SpectraStAnnotationResolver(), Pattern.compile("(\\d+\\.?\\d*)\\t(\\d+\\.?\\d*)\\t(.*)"));
     }
-
-    @Override
-    protected String parseHeader(ParseContext context) throws IOException {
-
-        return "";
-    }
-
-    @Override
-    protected LibrarySpectrum parseNextEntry(ParseContext context) throws IOException {
-
-        LineNumberReader reader = context.getCurrentReader();
-
-        spectrumBuilder.clear();
-
-        boolean readPeaks = false;
-
-        for (String line = reader.readLine(); line != null; line = reader.readLine()) {
-
-            if (line.length() > 0 && Character.isDigit(line.charAt(0))) {
-
-                readPeaks = handlePeakLine(spectrumBuilder, line);
-            } else if (line.length() == 0) {
-
-                break;
-            } else if(line.contains(":")){
-
-                final int index = line.indexOf(':');
-                handleTagLine(line.substring(0, index), line.substring(index + 2, line.length()), spectrumBuilder);
-            } else {
-
-                handleUnknownLine(spectrumBuilder, line);
-            }
-        }
-
-        if (!readPeaks) return null; //review should we be returning null?
-
-        return spectrumBuilder.build(precision, modResolver, annotationResolver, acceptUnsortedSpectra);
-    }
-
-    /**
-     * Handle tag value line.  The tag and value is separated by =
-     *
-     * @param spectrumBuilder the spectrumBuilder currently being read
-     * @param tag the string from the start of the lien to the = character
-     * @param value the string from the character after the = to the end of the line
-     * @return true if the information in the line was processed, false otherwise
-     */
-    protected boolean handleTagLine(String tag, String value, SptxtSpectrumBuilder spectrumBuilder) {
-
-        if("PrecursorMZ".equals(tag)) {
-
-            return parsePrecursorMZLine(value, spectrumBuilder);
-        } else if("Status".equals(tag)) {
-
-            return parseStatusLine(value, spectrumBuilder);
-        } else if("NumPeaks".equals(tag)){
-
-            return parseNumPeaksLine(value, spectrumBuilder);
-        } else if("Comment".equals(tag)) {
-
-            return parseCommentLine(value, spectrumBuilder);
-        } else if("Name".equals(tag)) {
-
-            return parseNameLine(value, spectrumBuilder);
-        }
-        return parseUnknownTag(tag, value, spectrumBuilder);
-    }
-
-    boolean parseNameLine(String value, SptxtSpectrumBuilder spectrumBuilder) {
-
-        StringBuilder buff = new StringBuilder();
-
-        for(int i = 0; i < value.length(); i++) {
-
-            char c = value.charAt(i);
-            if(Character.isUpperCase(c))
-                buff.append(c);
-        }
-
-        spectrumBuilder.setPeptideSequence(buff.toString());
-        String chargeString = value.substring(value.lastIndexOf('/') + 1);
-        spectrumBuilder.setPrecursorCharge(Integer.parseInt(chargeString));
-
-        return true;
-    }
-
-    boolean parseCommentLine(String value, SptxtSpectrumBuilder spectrumBuilder) {
-
-        spectrumBuilder.setComment(value);
-        return commentParser.parseComment(value, spectrumBuilder);
-    }
-
-    boolean parseNumPeaksLine(String value, SptxtSpectrumBuilder spectrumBuilder) {
-
-        spectrumBuilder.ensureCapacity(Integer.parseInt(value));
-        return true;
-    }
-
-    boolean parseStatusLine(String value, SptxtSpectrumBuilder spectrumBuilder) {
-
-        LibrarySpectrumMetaData.Status status = statusMap.get(value.toLowerCase());
-        if(status == null) status = LibrarySpectrumMetaData.Status.UNKNOWN;
-        spectrumBuilder.setStatus(status);
-        return true;
-    }
-
-    boolean parsePrecursorMZLine(String value, SptxtSpectrumBuilder spectrum) {
-
-        spectrum.setPrecursorMz(Double.parseDouble(value));
-        return true;
-    }
-
-    /**
-     * Handle peak line, which is any line that starts with a digit
-     *
-     *
-     * @param builder the builder currently being read
-     * @param line the line
-     * @return true if the information in the line was processed, false otherwise
-     */
-    protected boolean handlePeakLine(SptxtSpectrumBuilder builder, String line) {
-
-        Matcher matcher = peakPattern.matcher(line);
-
-        if (matcher.matches()) {
-
-            builder.addPeak(Double.parseDouble(matcher.group(1)), Double.parseDouble(matcher.group(2)), matcher.group(3));
-        } else {
-
-            throw new IllegalArgumentException(line + " is not a valid peak line");
-        }
-        return true;
-    }
-
-    /**
-     * Handle line that is not a comment, begin ion, tag, peak or end ion
-     *
-     * @param spectrum the spectrum currently being read
-     * @param line the line
-     * @return true if the information in the line was processed, false otherwise
-     */
-    @SuppressWarnings("UnusedParameters") //This is meant to be over ridden by subclasses that want to parse tags that the SptxtReader2 does not know about
-    protected boolean handleUnknownLine(SptxtSpectrumBuilder spectrum, String line) {
-
-        return false;
-    }
-
-    /**
-     * Called if there are any tags that are not handled by SptxtReader2
-     *
-     * This is meant to be over ridden by subclasses that want to
-     * parse tags that the SptxtReader2 does not know about
-     *
-     *
-     * @param tag the characters in the line before the first =
-     * @param value the characters in the line after the first =
-     * @param spectrum the spectrum that is being read
-     * @return true of this handled the tag, false otherwise
-     */
-    @SuppressWarnings("UnusedParameters") //This is meant to be over ridden by subclasses that want to parse tags that the SptxtReader2 does not know about
-    protected boolean parseUnknownTag(String tag, String value, SptxtSpectrumBuilder spectrum) {
-
-        return false;
-    }
-
 
 }

@@ -20,7 +20,7 @@ import java.util.Set;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A, M>> extends AbstractIterativeReader<S> {
+public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A>> extends AbstractIterativeReader<S> {
 
     public enum ConsistencyCheck {
 
@@ -133,7 +133,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 	 * @param intensities              the peak's intensities.
 	 * @throws org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException if reader is not allowed to add unsorted peaklists.
 	 */
-	protected void addPeaksToSpectrum(Spectrum<A, M> spectrum, double[] mzs, double[] intensities) {
+	protected void addPeaksToSpectrum(Spectrum<A> spectrum, double[] mzs, double[] intensities) {
 
 		checkNotNull(spectrum);
 
@@ -166,7 +166,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 	 * @return the index at which the peak was added
 	 * @throws org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException if reader is not allowed to add unsorted peaklists.
 	 */
-	protected int addPeakToSpectrum(Spectrum<A, M> spectrum, double mz, double intensity) {
+	protected int addPeakToSpectrum(Spectrum<A> spectrum, double mz, double intensity) {
 
 		checkNotNull(spectrum);
 
@@ -196,7 +196,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 	 * @return the index at which the peak was added
 	 * @throws org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException if reader is not allowed to add unsorted peaklists.
 	 */
-	protected int addPeakToSpectrum(Spectrum<A, M> spectrum, double mz, double intensity, List<A> annots) {
+	protected int addPeakToSpectrum(Spectrum<A> spectrum, double mz, double intensity, List<A> annots) {
 
 		checkNotNull(spectrum);
 

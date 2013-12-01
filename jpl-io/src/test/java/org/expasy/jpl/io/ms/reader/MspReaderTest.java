@@ -55,7 +55,7 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
 
         FileReader fr = new FileReader(new File(getClass().getResource("msp_test.msp").getFile()));
 
-        MspReader reader = new MspReader(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        MspReader2 reader = new MspReader2(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
         Peak precursor;
         LibrarySpectrum spectrum;
@@ -90,7 +90,7 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
         spectrum.sortAnnotations(libAnnotationComparator);
         precursor = spectrum.getPrecursor();
         Assert.assertEquals("A(Acetyl)AAAAAGAGPEMVR", spectrum.getPeptide().toString());
-        Assert.assertEquals(642.8218860221999, precursor.getMz(), delta);
+        Assert.assertEquals(642.8224, precursor.getMz(), delta);
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(2, precursor.getCharge());
 
@@ -296,7 +296,7 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
 
 		FileReader fr = new FileReader(new File(getClass().getResource("msp-unsorted_test.msp").getFile()));
 
-		MspReader reader = new MspReader(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+		MspReader2 reader = new MspReader2(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 		reader.acceptUnsortedSpectra();
 
 		//Spectrum 0
@@ -334,7 +334,7 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
 
 		FileReader fr = new FileReader(new File(getClass().getResource("msp-unsorted_test.msp").getFile()));
 
-		MspReader reader = new MspReader(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+		MspReader2 reader = new MspReader2(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
 		//Spectrum 0
 		reader.next();

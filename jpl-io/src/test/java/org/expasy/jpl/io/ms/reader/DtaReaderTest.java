@@ -73,7 +73,7 @@ public class DtaReaderTest {
         System.out.print(Calendar.getInstance().getTime() + "\n");
     }
 
-    class PeakNumMaxPredicate implements Predicate<Spectrum<FragmentAnnotation, SpectrumMetaData>> {
+    class PeakNumMaxPredicate implements Predicate<Spectrum<FragmentAnnotation>> {
 
         private int max;
 
@@ -84,7 +84,7 @@ public class DtaReaderTest {
         }
 
         @Override
-        public boolean apply(Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+        public boolean apply(Spectrum<FragmentAnnotation> spectrum) {
 
             return spectrum.size() <= max;
         }
@@ -141,7 +141,7 @@ public class DtaReaderTest {
 		reader = new DtaReader(new File(filename), PeakList.Precision.DOUBLE);
 		reader.acceptUnsortedSpectra();
 
-        Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum = reader.next();
+        Spectrum<FragmentAnnotation> spectrum = reader.next();
 
 		assertEquals(346, spectrum.size());
 	}

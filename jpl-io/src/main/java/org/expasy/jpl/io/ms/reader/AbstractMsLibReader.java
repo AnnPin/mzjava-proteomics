@@ -330,7 +330,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
                 spectrum.setId(libraryId != null ? new UUID(libraryId, 0) : UUID.randomUUID());
                 metaData.setComment(comment);
 
-                spectrum.setPeptide(currentPrecursorPeptide);
+//                spectrum.setPeptide(currentPrecursorPeptide); todo
 
                 return spectrum;
             } else {

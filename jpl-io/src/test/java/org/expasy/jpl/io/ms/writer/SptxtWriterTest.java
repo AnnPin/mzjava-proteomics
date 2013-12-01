@@ -177,7 +177,7 @@ public class SptxtWriterTest {
 
         //Spectrum 0
         Peptide peptide = Peptide.parsePeptide("AAAAYIYEAVNK");
-        Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum = new MsnSpectrum(metaData, precision);
+        Spectrum<FragmentAnnotation> spectrum = new MsnSpectrum(metaData, precision);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
 
         spectrum.addSorted(new double[]{396.26 + 0.02, 414.26 - 0.17, 543.3 - 0.02}, new double[]{277.0, 216.0, 248.0});

@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
  * @author ohorlach
  * @version sqrt -1
  */
-public class SpectraStCommentParser implements SptxtCommentParser {
+public class SpectraStCommentParser implements SpectraLibCommentParser {
 
     @Override
     public boolean parseComment(String comment, SptxtSpectrumBuilder builder) {
@@ -51,7 +51,7 @@ public class SpectraStCommentParser implements SptxtCommentParser {
             String value = matcher.group(2);
             /*if (tag.equals("Fullname")) {
 
-                handled = parseFullnameComment(value, builder);
+                handled = parseFullNameComment(value, builder);
             } else*/ if(tag.equals("Mods")) {
 
                 handled = parseModsComment(value, builder);
@@ -60,14 +60,14 @@ public class SpectraStCommentParser implements SptxtCommentParser {
                 handled = parseProteinComment(value, builder);
             } else {
 
-                handled = parseUnknownCommentTag(tag, matcher);
+                handled = parseUnknownCommentTag(tag, value, builder);
             }
         }
 
         return handled;
     }
 
-    boolean parseFullnameComment(String value, SptxtSpectrumBuilder builder) {
+    boolean parseFullNameComment(String value, SptxtSpectrumBuilder builder) {
 
         int index1 = value.indexOf('.');
         int index2 = value.lastIndexOf('.');
@@ -78,7 +78,7 @@ public class SpectraStCommentParser implements SptxtCommentParser {
         return true;
     }
 
-    boolean parseModsComment(String value, SptxtSpectrumBuilder builder) {
+    protected boolean parseModsComment(String value, SptxtSpectrumBuilder builder) {
 
         String[] split = value.split("/");
 
@@ -99,13 +99,13 @@ public class SpectraStCommentParser implements SptxtCommentParser {
         return false;
     }
 
-    boolean parseProteinComment(String value, SptxtSpectrumBuilder builder) {
+    protected boolean parseProteinComment(String value, SptxtSpectrumBuilder builder) {
         value = value.replaceAll("\"","");
         builder.addProteinAccessionNumber(value);
         return false;
     }
 
-    boolean parseUnknownCommentTag(String tag, Matcher matcher) {
+    protected boolean parseUnknownCommentTag(String tag, String value, SptxtSpectrumBuilder builder) {
 
         return false;
     }

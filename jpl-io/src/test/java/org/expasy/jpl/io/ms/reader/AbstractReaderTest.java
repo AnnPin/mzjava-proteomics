@@ -41,7 +41,7 @@ import java.util.List;
  * @author ohorlach
  * @version 1.0
  */
-public class AbstractReaderTest<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A, M>> {
+public class AbstractReaderTest<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A>> {
 
     protected void checkRetentionTime(RetentionTimeList retentionTimeList, double... expectedTimes) {
 

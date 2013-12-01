@@ -45,7 +45,7 @@ public class SpectraStCommentParserTest {
 
         SpectraStCommentParser parser = new SpectraStCommentParser();
 
-        parser.parseFullnameComment("K.QWVNTVAGEK.L/2", builder);
+        parser.parseFullNameComment("K.QWVNTVAGEK.L/2", builder);
         verify(builder).setPeptideSequence("QWVNTVAGEK");
         verify(builder).setPrecursorCharge(2);
         verifyNoMoreInteractions(builder);

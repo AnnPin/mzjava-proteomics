@@ -25,13 +25,35 @@
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-package org.expasy.jpl.io.ms.reader.sptxt;
+package org.expasy.jpl.io.ms.reader;
+
+import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.io.ms.reader.msp.MspCommentParser;
+import org.expasy.jpl.io.ms.reader.sptxt.SpectraStAnnotationResolver;
+
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.Reader;
+import java.net.URI;
+import java.util.regex.Pattern;
 
 /**
- * @author ohorlach
- * @version sqrt -1
+ * @author ohorlache
+ *
+ *  @version sqrt -1
  */
-public interface SptxtCommentParser {
+public class MspReader2 extends MsLibReader {
 
-    boolean parseComment(String comment, SptxtSpectrumBuilder builder);
+    public MspReader2(File file, PeakList.Precision precision) throws IOException {
+
+        this(new FileReader(file), file.toURI(), precision);
+    }
+
+    public MspReader2(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
+
+        super(reader, spectraSource, precision, new MspCommentParser(), new SpectraStAnnotationResolver(),
+                Pattern.compile("^([+-]?\\d+\\.?\\d*(?:[eE][-+]?\\d+)?)\\s+([+-]?\\d+)\\s+\"([^\"]+)\"$"));
+    }
+
 }
