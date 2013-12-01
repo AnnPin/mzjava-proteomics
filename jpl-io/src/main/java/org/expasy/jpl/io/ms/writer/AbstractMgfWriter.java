@@ -30,6 +30,7 @@ package org.expasy.jpl.io.ms.writer;
 import org.expasy.jpl.core.ms.lc.RetentionTime;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -39,16 +40,35 @@ import java.util.List;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
- * Abstract implementation of an MGF writer. This class takes care of
+ * Abstract implementation of an MGF writer. This class takes care of writing the standard
+ * structure of an MGF file. For each spectrum the following tags are written
+ *
+ * BEGIN IONS
+ * TITLE=
+ * PEPMASS=
+ * CHARGE=
+ * RTINSECONDS=
+ * peak mz\tpeak intensity
+ * END IONS
+ *
+ * Subclasses have to implement methods to extract the charge list, retention time, scan number
+ * and title to fill in the values for the tags.
+ *
+ * By default this class does not write any ms1 header data, however subclasses can generate a ms1 header by
+ * using a Parameters implementation that contains data for the header and overriding writeMs1Header(P, Writer)
+ * method which is called by the constructor.
+ *
+ * To write a PeakList and associated meta data subclasses have to call writeMs2(PeakList peakList, M metaData).
  *
  * @author ohorlach
  * @author nikitin
  * @version sqrt -1
  *
- * @param <M> the object that holds the meta data
- * @param <P> the object that holds the header information
+ * @param <A> the annotations of the peaks in the peak list
+ * @param <M> the object that holds the meta data, can be the same object as the peak list
+ * @param <P> the object that holds the parameters for initialising this mgf writer
  */
-public abstract class AbstractMgfWriter<M, P extends AbstractMgfWriter.Parameters> {
+public abstract class AbstractMgfWriter<A extends PeakAnnotation, M, P extends AbstractMgfWriter.Parameters> {
 
     public static interface Parameters {
 
@@ -80,10 +100,10 @@ public abstract class AbstractMgfWriter<M, P extends AbstractMgfWriter.Parameter
 
         this.writer = writer;
 
-        writeHeader(parameters, writer);
+        writeMs1Header(parameters, writer);
     }
 
-    protected void writeHeader(P parameters, Writer writer) throws IOException {
+    protected void writeMs1Header(P parameters, Writer writer) throws IOException {
 
         //By default do nothing
     }
@@ -95,7 +115,7 @@ public abstract class AbstractMgfWriter<M, P extends AbstractMgfWriter.Parameter
         writer.write("\n");
     }
 
-    protected void writeMs2(PeakList peakList, M metaData) throws IOException {
+    protected void writeMs2(PeakList<? extends A> peakList, M metaData) throws IOException {
 
         writer.write("BEGIN IONS\n");
         writeMs2Header(peakList, metaData, writer);
@@ -127,7 +147,7 @@ public abstract class AbstractMgfWriter<M, P extends AbstractMgfWriter.Parameter
 
     protected void writePepmass(PeakList peakList, Writer writer) throws IOException {
 
-        Peak precursor = peakList.getPrecursor();       //todo
+        Peak precursor = peakList.getPrecursor();
 
         writer.write("PEPMASS=");
 
@@ -203,24 +223,32 @@ public abstract class AbstractMgfWriter<M, P extends AbstractMgfWriter.Parameter
 
     protected abstract List<RetentionTime> extractRetentionTime(M metaData);
 
-    protected void writePeaks(PeakList peakList, Writer writer) throws IOException {
+    protected void writePeaks(PeakList<? extends A> peakList, Writer writer) throws IOException {
 
         for (int i = 0; i < peakList.size(); i++) {
 
             double mz = peakList.getMzAt(i);
             double intensity = peakList.getIntensityAt(i);
 
-            writePeak(writer, mz, intensity);
+            writer.write(mzFormat.format(mz));
+            writer.write("\t");
+            writer.write(intensityFormat.format(intensity));
+            writePeakAnnotations(peakList.getAnnotationsAt(i), writer);
+            writer.write("\n");
         }
     }
 
-    private void writePeak(Writer writer, double mz, double intensity) throws IOException {
-
-        this.writer.write(mzFormat.format(mz));
-        writer.write("\t");
-        writer.write(intensityFormat.format(intensity));
-        this.writer.write("\n");
-    }
+    /**
+     * Subclasses that want to add annotation information to a peak can override this method.
+     *
+     * Before this method is called the peak mz and intensity were written. Writing \n is
+     * taken care of in the method that calls this.
+     *
+     * @param annotations the annotations for the peak being written
+     * @param writer the writer
+     */
+    @SuppressWarnings("UnusedParameters")
+    protected void writePeakAnnotations(List<? extends A> annotations, Writer writer) {}
 
     protected void writeCharge(PeakList peakList, M metaData, Writer writer) throws IOException {
 

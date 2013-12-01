@@ -33,6 +33,7 @@ import org.expasy.jpl.core.ms.lc.RetentionTime;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.ScanNumber;
+import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -49,7 +50,7 @@ import java.util.List;
  *
  * @version 1.0
  */
-public class MgfWriter extends AbstractMgfWriter<MsnSpectrum, MgfParameters> {
+public class MgfWriter extends AbstractMgfWriter<FragmentAnnotation, MsnSpectrum, MgfParameters> {
 
     public MgfWriter(Writer writer, PeakList.Precision precision) throws IOException {
 
@@ -77,7 +78,7 @@ public class MgfWriter extends AbstractMgfWriter<MsnSpectrum, MgfParameters> {
     }
 
     @Override
-    protected void writeHeader(MgfParameters parameters, Writer writer) throws IOException {
+    protected void writeMs1Header(MgfParameters parameters, Writer writer) throws IOException {
 
         Optional<MsnSpectrum> headerData = parameters.getHeaderData();
         if (headerData.isPresent()) {
