@@ -64,10 +64,10 @@ public class MgfWriterTest {
 
         Writer sw = new StringWriter();
 
-        MgfWriter writer = new MgfWriter(sw, precision);
+        MgfParameters parameters = new MgfParameters(precision, spectra.get(0));
+        MgfWriter writer = new MgfWriter(sw, parameters);
 
-        writer.writeMs1(spectra.get(0));
-        writer.writeMs2(spectra.get(1));
+        writer.write(spectra.get(1));
         writer.close();
 
         String expectedString =
@@ -113,10 +113,10 @@ public class MgfWriterTest {
 
         Writer sw = new StringWriter();
 
-        MgfWriter writer = new MgfWriter(sw, precision);
+        MgfParameters parameters = new MgfParameters(precision, spectra.get(0));
+        MgfWriter writer = new MgfWriter(sw, parameters);
 
-        writer.writeMs1(spectra.get(0));
-        writer.writeMs2(spectra.get(1));
+        writer.write(spectra.get(1));
 
         writer.close();
 
@@ -164,11 +164,11 @@ public class MgfWriterTest {
 
         Writer sw = new StringWriter();
 
-        MgfWriter writer = new MgfWriter(sw, precision);
-        writer.setIntensityFormat(NumberFormatFactory.INT_PRECISION);
+        MgfParameters parameters = new MgfParameters(precision, spectra.get(0));
+        parameters.setIntensityFormat(NumberFormatFactory.INT_PRECISION);
+        MgfWriter writer = new MgfWriter(sw, parameters);
 
-        writer.writeMs1(spectra.get(0));
-        writer.writeMs2(spectra.get(1));
+        writer.write(spectra.get(1));
         writer.close();
 
         String expectedString =
@@ -222,11 +222,10 @@ public class MgfWriterTest {
 
         final MgfWriter writer = new MgfWriter(sw, precision);
 
-        writer.writeMs2(spectrum);
+        writer.write(spectrum);
         writer.close();
 
         String expected = "BEGIN IONS\n" +
-                "TITLE=id:deedeb8b-b554-4695-b299-c03ec5dff963\n" +
                 "PEPMASS=2519.6500000000\t50.0000000000\n" +
                 "CHARGE=1-\n" +
                 "12.0000000000\t50.0000000000\n" +
@@ -251,11 +250,10 @@ public class MgfWriterTest {
 
         final MgfWriter writer = new MgfWriter(sw, precision);
 
-        writer.writeMs2(spectrum);
+        writer.write(spectrum);
         writer.close();
 
         String expected = "BEGIN IONS\n" +
-                "TITLE=id:a4e65a2a-16e0-4048-8b06-6b085e90aab2\n" +
                 "PEPMASS=2519.6500000000\t50.0000000000\n" +
                 "CHARGE=2-, 2+\n" +
                 "12.0000000000\t50.0000000000\n" +
@@ -281,12 +279,11 @@ public class MgfWriterTest {
         final MgfWriter writer = new MgfWriter(sw, precision);
 
         writer.writeComment("This is the comment");
-        writer.writeMs2(spectrum);
+        writer.write(spectrum);
         writer.close();
 
-        String expected = "COM=This is the comment\n" +
+        String expected = "# This is the comment\n" +
                 "BEGIN IONS\n" +
-                "TITLE=id:80de792e-5640-42f7-82e7-4d1d70096128\n" +
                 "PEPMASS=2519.6500000000\t50.0000000000\n" +
                 "CHARGE=2-, 2+\n" +
                 "12.0000000000\t50.0000000000\n" +

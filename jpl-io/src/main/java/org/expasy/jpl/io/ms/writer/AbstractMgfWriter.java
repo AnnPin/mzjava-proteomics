@@ -27,11 +27,9 @@
  */
 package org.expasy.jpl.io.ms.writer;
 
-import org.expasy.jpl.commons.utils.NumberFormatFactory;
 import org.expasy.jpl.core.ms.lc.RetentionTime;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -41,69 +39,63 @@ import java.util.List;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
- * Default generic MGF writer.
+ * Abstract implementation of an MGF writer. This class takes care of
  *
  * @author ohorlach
  * @author nikitin
  * @version sqrt -1
+ *
+ * @param <M> the object that holds the meta data
+ * @param <P> the object that holds the header information
  */
-public class MgfWriterGeneric<M extends SpectrumMetaData> {
+public abstract class AbstractMgfWriter<M, P extends AbstractMgfWriter.Parameters> {
 
-    private static NumberFormat RT_NUMBER_FORMAT = NumberFormatFactory.valueOf(2);
+    public static interface Parameters {
 
-    private NumberFormat mzFormat;
-    private NumberFormat intensityFormat;
+        NumberFormat getMzFormat();
+
+        NumberFormat getIntensityFormat();
+
+        NumberFormat getRetentionTimeFormat();
+    }
+
+    private final NumberFormat retentionTimeFormat;
+    private final NumberFormat mzFormat;
+    private final NumberFormat intensityFormat;
 
     private final Writer writer;
 
-    public MgfWriterGeneric(Writer writer, PeakList.Precision precision) {
-
-        setMzFormat(PeakListPrecisionFormat.getMzFormat(precision));
-        setIntensityFormat(PeakListPrecisionFormat.getIntensityFormat(precision));
+    public AbstractMgfWriter(Writer writer, P parameters) throws IOException {
 
         checkNotNull(writer);
+        checkNotNull(parameters);
+
+        mzFormat = parameters.getMzFormat();
+        intensityFormat = parameters.getIntensityFormat();
+        retentionTimeFormat = parameters.getRetentionTimeFormat();
+
+        checkNotNull(mzFormat);
+        checkNotNull(intensityFormat);
+        checkNotNull(retentionTimeFormat);
 
         this.writer = writer;
+
+        writeHeader(parameters, writer);
     }
 
-    public void setMzFormat(NumberFormat mzFormat) {
+    protected void writeHeader(P parameters, Writer writer) throws IOException {
 
-        this.mzFormat = mzFormat;
+        //By default do nothing
     }
 
-    public void setIntensityFormat(NumberFormat intensityFormat) {
+    public void writeComment(String comment) throws IOException {
 
-        this.intensityFormat = intensityFormat;
-    }
-
-    protected String formatMz(double mz) {
-
-        return mzFormat.format(mz);
-    }
-
-    protected String formatIntensity(double intensity) {
-
-        return intensityFormat.format(intensity);
-    }
-
-    public void writeMs2(Spectrum<? extends PeakAnnotation, M> spectrum) throws IOException {
-
-        writeMs2(spectrum, spectrum.getMetaData());
-    }
-
-    public void writeMs1(Spectrum<? extends PeakAnnotation, M> spectrum) throws IOException {
-
-        writeMs1(spectrum, spectrum.getMetaData());
-    }
-
-    public void writeMs1(PeakList peakList, M metaData) throws IOException {
-
-        writeMs1Header(peakList, metaData, writer);
-        writePeaks(peakList, writer);
+        writer.write("# ");
+        writer.write(comment);
         writer.write("\n");
     }
 
-    public void writeMs2(PeakList peakList, M metaData) throws IOException {
+    protected void writeMs2(PeakList peakList, M metaData) throws IOException {
 
         writer.write("BEGIN IONS\n");
         writeMs2Header(peakList, metaData, writer);
@@ -112,49 +104,45 @@ public class MgfWriterGeneric<M extends SpectrumMetaData> {
         writer.write("\n");
     }
 
-    protected void writeMs1Header(PeakList peakList, M metaData, Writer writer) throws IOException {
-
-        writeCharge(peakList, metaData, writer);
-    }
-
     protected void writeMs2Header(PeakList peakList, M metaData, Writer writer) throws IOException {
 
-        writeTitle(peakList, metaData, writer);
+        writeTitle(metaData, writer);
         writePepmass(peakList, writer);
         writeCharge(peakList, metaData, writer);
-        writeScans(peakList, metaData, writer);
-        writeRtInSeconds(peakList, metaData, writer);
+        writeScans(metaData, writer);
+        writeRtInSeconds(metaData, writer);
     }
 
-    protected void writeTitle(PeakList peakList, M metaData, Writer writer) throws IOException {
+    protected void writeTitle(M metaData, Writer writer) throws IOException {
 
-        if (metaData.getComment().length() > 0) {
+        String comment = extractTitle(metaData);
+        if (comment.length() > 0) {
             writer.write("TITLE=");
-            writer.write(metaData.getComment());
-            writer.write("\n");
-        } else {
-            writer.write("TITLE=id:");
-            writer.write(peakList.getId().toString());
+            writer.write(comment);
             writer.write("\n");
         }
     }
 
+    protected abstract String extractTitle(M metaData);
+
     protected void writePepmass(PeakList peakList, Writer writer) throws IOException {
 
-        Peak precursor = peakList.getPrecursor();
+        Peak precursor = peakList.getPrecursor();       //todo
 
         writer.write("PEPMASS=");
-        writer.write(formatMz(precursor.getMz()));
+
+        writer.write(mzFormat.format(precursor.getMz()));
         writer.write("\t");
-        writer.write(formatIntensity(precursor.getIntensity()));
+
+        writer.write(intensityFormat.format(precursor.getIntensity()));
         writer.write("\n");
     }
 
-    protected void writeScans(PeakList peakList, M metaData, Writer writer) throws IOException {
+    protected void writeScans(M metaData, Writer writer) throws IOException {
 
-        if (!metaData.getScanNumbers().isEmpty()) {
+        List<ScanNumber> scanNumList = extractScanNumbers(metaData);
+        if (!scanNumList.isEmpty()) {
 
-            List<ScanNumber> scanNumList = metaData.getScanNumbers();
             writer.write("SCANS=");
             boolean first = true;
             for (ScanNumber sn : scanNumList) {
@@ -180,9 +168,11 @@ public class MgfWriterGeneric<M extends SpectrumMetaData> {
         }
     }
 
-    protected void writeRtInSeconds(PeakList peakList, M metaData, Writer writer) throws IOException {
+    protected abstract List<ScanNumber> extractScanNumbers(M metaData);
 
-        List<RetentionTime> retentionTimeList = metaData.getRetentionTimes();
+    protected void writeRtInSeconds(M metaData, Writer writer) throws IOException {
+
+        List<RetentionTime> retentionTimeList = extractRetentionTime(metaData);
         if (!retentionTimeList.isEmpty()) {
 
             writer.write("RTINSECONDS=");
@@ -199,40 +189,42 @@ public class MgfWriterGeneric<M extends SpectrumMetaData> {
 
                 if (rt instanceof RetentionTimeDiscrete) {
 
-                    writer.write(RT_NUMBER_FORMAT.format(rt.getTime()));
+                    writer.write(retentionTimeFormat.format(rt.getTime()));
                 } else {
 
-                    writer.write(RT_NUMBER_FORMAT.format(rt.getMinRetentionTime()));
+                    writer.write(retentionTimeFormat.format(rt.getMinRetentionTime()));
                     writer.write('-');
-                    writer.write(RT_NUMBER_FORMAT.format(rt.getMaxRetentionTime()));
+                    writer.write(retentionTimeFormat.format(rt.getMaxRetentionTime()));
                 }
             }
             writer.write('\n');
         }
     }
 
+    protected abstract List<RetentionTime> extractRetentionTime(M metaData);
+
     protected void writePeaks(PeakList peakList, Writer writer) throws IOException {
 
         for (int i = 0; i < peakList.size(); i++) {
 
-            writePeak(peakList, i, writer);
+            double mz = peakList.getMzAt(i);
+            double intensity = peakList.getIntensityAt(i);
+
+            writePeak(writer, mz, intensity);
         }
     }
 
-    protected void writePeak(PeakList peakList, int peakIndex, Writer writer) throws IOException {
+    private void writePeak(Writer writer, double mz, double intensity) throws IOException {
 
-        this.writer.write(formatMz(peakList.getMzAt(peakIndex)));
-
-        if (peakList.getTotalIonCurrent() > 0) {
-            writer.write("\t");
-            writer.write(formatIntensity(peakList.getIntensityAt(peakIndex)));
-        }
+        this.writer.write(mzFormat.format(mz));
+        writer.write("\t");
+        writer.write(intensityFormat.format(intensity));
         this.writer.write("\n");
     }
 
     protected void writeCharge(PeakList peakList, M metaData, Writer writer) throws IOException {
 
-        int[] charges = peakList.getPrecursor().getChargeList();
+        int[] charges = extractChargeList(peakList, metaData);
 
         if (charges.length > 0) {
 
@@ -261,12 +253,7 @@ public class MgfWriterGeneric<M extends SpectrumMetaData> {
         }
     }
 
-    public void writeComment(String comment) throws IOException {
-
-        writer.write("COM=");
-        writer.write(comment);
-        writer.write("\n");
-    }
+    protected abstract int[] extractChargeList(PeakList peakList, M metaData);
 
     public void close() throws IOException {
 

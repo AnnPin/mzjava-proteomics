@@ -28,13 +28,17 @@
 package org.expasy.jpl.io.ms.writer;
 
 
+import com.google.common.base.Optional;
+import org.expasy.jpl.core.ms.lc.RetentionTime;
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.core.ms.spectrum.ScanNumber;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Writer;
+import java.util.List;
 
 
 /**
@@ -45,15 +49,67 @@ import java.io.Writer;
  *
  * @version 1.0
  */
-public class MgfWriter extends MgfWriterGeneric<SpectrumMetaData> {
+public class MgfWriter extends AbstractMgfWriter<MsnSpectrum, MgfParameters> {
 
-    public MgfWriter(Writer writer, PeakList.Precision precision) {
+    public MgfWriter(Writer writer, PeakList.Precision precision) throws IOException {
 
-        super(writer, precision);
+        super(writer, new MgfParameters(precision));
     }
 
-    public MgfWriter(File file, boolean append, PeakList.Precision precision) throws IOException {
+    public MgfWriter(File file, PeakList.Precision precision) throws IOException {
 
-        this(new FileWriter(file, append), precision);
+        this(new FileWriter(file, false), precision);
+    }
+
+    public MgfWriter(Writer writer, MgfParameters parameters) throws IOException {
+
+        super(writer, parameters);
+    }
+
+    public MgfWriter(File file, MgfParameters parameters) throws IOException {
+
+        this(new FileWriter(file, false), parameters);
+    }
+
+    public void write(MsnSpectrum peakList) throws IOException {
+
+        writeMs2(peakList, peakList);
+    }
+
+    @Override
+    protected void writeHeader(MgfParameters parameters, Writer writer) throws IOException {
+
+        Optional<MsnSpectrum> headerData = parameters.getHeaderData();
+        if (headerData.isPresent()) {
+
+            MsnSpectrum spectrum = headerData.get();
+            writeCharge(spectrum, spectrum, writer);
+            writePeaks(spectrum, writer);
+            writer.write("\n");
+        }
+    }
+
+    @Override
+    protected String extractTitle(MsnSpectrum spectrum) {
+
+        return spectrum.getMetaData().getComment();
+    }
+
+    @Override
+    protected List<ScanNumber> extractScanNumbers(MsnSpectrum spectrum) {
+
+        return spectrum.getMetaData().getScanNumbers();
+    }
+
+    @Override
+    protected List<RetentionTime> extractRetentionTime(MsnSpectrum spectrum) {
+
+        return spectrum.getMetaData().getRetentionTimes();
+    }
+
+    @Override
+    protected int[] extractChargeList(PeakList peakList, MsnSpectrum metaData) {
+
+        return peakList.getPrecursor().getChargeList();
     }
 }
