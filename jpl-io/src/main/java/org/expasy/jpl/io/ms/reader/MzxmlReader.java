@@ -38,7 +38,7 @@ import static java.lang.StrictMath.abs;
  * @author fnikitin
  * Date: 6/24/13
  */
-public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, SpectrumMetaData, MsnSpectrum> implements MaxIterationCountAware {
+public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectrum> implements MaxIterationCountAware {
 
     private static final Pattern DURATION_PATTERN = Pattern.compile("PT(" + RegexConstants.REAL + ")([SM])");
 

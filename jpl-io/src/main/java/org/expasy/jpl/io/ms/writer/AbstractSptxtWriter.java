@@ -33,7 +33,6 @@ import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.IonType;
-import org.expasy.jpl.core.ms.spectrum.MetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 
@@ -49,7 +48,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * @author ohorlach
  * @version sqrt -1
  */
-public abstract class AbstractSptxtWriter<M extends MetaData> {
+public abstract class AbstractSptxtWriter {
 
     private final Writer writer;
     private NumberFormat mzFormat;
@@ -75,14 +74,14 @@ public abstract class AbstractSptxtWriter<M extends MetaData> {
         this.intensityFormat = intensityFormat;
     }
 
-    public void write(PeakList peakList, Peptide peptide, List<String> proteinAccessionNumbers) throws IOException {
+    public void write(PeakList<? extends PeakAnnotation> peakList, Peptide peptide, List<String> proteinAccessionNumbers) throws IOException {
 
         writeHeader(peakList, peptide, writer, proteinAccessionNumbers);
         writePeaks(peakList, writer);
         writer.write("\n");
     }
 
-    protected void writePeaks(PeakList peakList, Writer writer) throws IOException {
+    protected void writePeaks(PeakList<? extends PeakAnnotation> peakList, Writer writer) throws IOException {
 
         if (peakList.size() == 0) return;
 

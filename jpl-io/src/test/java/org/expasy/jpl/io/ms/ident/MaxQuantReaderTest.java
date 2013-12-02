@@ -57,7 +57,7 @@ public class MaxQuantReaderTest {
 
         MaxQuantReader maxQuantReader = new MaxQuantReader();
 
-        IdentParserCallback callback = mock(IdentParserCallback.class);
+        PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
         maxQuantReader.parse(new File(getClass().getResource("max_quant_msms.txt").getFile()), callback);
 
@@ -84,7 +84,7 @@ public class MaxQuantReaderTest {
 
         MaxQuantReader maxQuantReader = new MaxQuantReader();
 
-        IdentParserCallback callback = mock(IdentParserCallback.class);
+        PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
         maxQuantReader.parse(new File(getClass().getResource("max_quant_2_msms.txt").getFile()), callback);
 

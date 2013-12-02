@@ -73,7 +73,7 @@ public class PepXmlReader implements PsmReader {
 
     public void parse(InputStream inputStream, final SearchResultMap searchResultMap) {
 
-        parse(inputStream, new IdentParserCallback() {
+        parse(inputStream, new PSMReaderCallback() {
             @Override
             public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
                 searchResultMap.put(identifier, searchResult);
@@ -85,7 +85,7 @@ public class PepXmlReader implements PsmReader {
     }
 
     @Override
-    public void parse(File file, IdentParserCallback callback) {
+    public void parse(File file, PSMReaderCallback callback) {
 
         try {
             parse(new BufferedInputStream(new FileInputStream(file)), callback);
@@ -95,7 +95,7 @@ public class PepXmlReader implements PsmReader {
         }
     }
 
-    public void parse(InputStream inputStream, IdentParserCallback callback) {
+    public void parse(InputStream inputStream, PSMReaderCallback callback) {
 
         try {
 
@@ -167,7 +167,7 @@ public class PepXmlReader implements PsmReader {
     }
 
     private void processSearchHit(
-            IdentParserCallback callback,
+            PSMReaderCallback callback,
             SpectrumIdentifier identifier,
             SpectrumQuery.SearchResult.SearchHit searchHit,
             List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs,

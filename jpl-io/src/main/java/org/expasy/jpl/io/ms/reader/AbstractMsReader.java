@@ -4,7 +4,6 @@ package org.expasy.jpl.io.ms.reader;
 import com.google.common.collect.Sets;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessor;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
-import org.expasy.jpl.core.ms.spectrum.MetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.Spectrum;
 import org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException;
@@ -20,7 +19,7 @@ import java.util.Set;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A>> extends AbstractIterativeReader<S> {
+public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spectrum<A>> extends AbstractIterativeReader<S> {
 
     public enum ConsistencyCheck {
 

@@ -35,12 +35,11 @@ import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakAdderSink;
+import org.expasy.jpl.core.mol.polymer.pept.PeptideBuilder;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -59,13 +58,12 @@ public class SptxtSpectrumBuilder {
     private List<String> nTermModList = new ArrayList<String>();
     private List<String> cTermModList = new ArrayList<String>();
     private Multimap<Integer, String> sideChainModMap = ArrayListMultimap.create();
+    private PeptideBuilder peptideBuilder = new PeptideBuilder();
     private LibrarySpectrumMetaData metaData = new LibrarySpectrumMetaData();
     private TDoubleArrayList mzList = new TDoubleArrayList();
     private TDoubleArrayList intensityList = new TDoubleArrayList();
     private Set<String> proteinAccessionNumbers = new HashSet<String>();
     private List<String> annotationList = new ArrayList<String>();
-
-    private final PeakAdderSink<LibraryPeakAnnotation> peakAdderSink = new PeakAdderSink<LibraryPeakAnnotation>();
 
     public void clear() {
 
@@ -130,11 +128,11 @@ public class SptxtSpectrumBuilder {
         this.precursorCharge = precursorCharge;
     }
 
-    private void addMods(Peptide peptide, ModAttachment modAttachment, List<String> modList, ModificationResolver modResolver) {
+    private void addMods(PeptideBuilder builder, ModAttachment modAttachment, List<String> modList, ModificationResolver modResolver) {
 
         for(String mod : modList) {
 
-            peptide.addModification(modAttachment, resolveOrFail(mod, modResolver));
+            builder.addModification(modAttachment, resolveOrFail(mod, modResolver));
         }
     }
 
@@ -172,18 +170,19 @@ public class SptxtSpectrumBuilder {
 
     public LibrarySpectrum build(PeakList.Precision precision, ModificationResolver modificationResolver, AnnotationResolver annotationResolver, boolean acceptUnsortedSpectra){
 
-        Peptide peptide1 = Peptide.parsePeptide(peptideSequence);
-        addMods(peptide1, ModAttachment.N_TERM, nTermModList, modificationResolver);
+        peptideBuilder.clear();
+        peptideBuilder.parse(peptideSequence);
+        addMods(peptideBuilder, ModAttachment.N_TERM, nTermModList, modificationResolver);
         for(Integer index : sideChainModMap.keySet()) {
 
             for(String mod : sideChainModMap.get(index)) {
 
-                peptide1.addModification(index, resolveOrFail(mod, modificationResolver));
+                peptideBuilder.addModification(index, resolveOrFail(mod, modificationResolver));
             }
         }
-        addMods(peptide1, ModAttachment.C_TERM, cTermModList, modificationResolver);
+        addMods(peptideBuilder, ModAttachment.C_TERM, cTermModList, modificationResolver);
 
-        LibrarySpectrum spectrum = new LibrarySpectrum(metaData, peptide1, precision);
+        LibrarySpectrum spectrum = new LibrarySpectrum(metaData, peptideBuilder.build(), precision);
         spectrum.getPrecursor().setMzAndCharge(precursorMz, precursorCharge);
         spectrum.setMsLevel(2);
 

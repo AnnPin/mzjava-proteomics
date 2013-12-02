@@ -39,7 +39,7 @@ import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
-import org.expasy.jpl.io.ms.ident.IdentParserCallback;
+import org.expasy.jpl.io.ms.ident.PSMReaderCallback;
 import org.expasy.jpl.io.ms.ident.NamespaceFilterXMLReader;
 import org.expasy.jpl.io.ms.ident.PsmReader;
 import org.expasy.jpl.io.ms.ident.mzidentml.v110.*;
@@ -108,7 +108,7 @@ public class MzIdentMlReader implements PsmReader {
     }
 
     @Override
-    public void parse(File file, IdentParserCallback callback) {
+    public void parse(File file, PSMReaderCallback callback) {
 
         try {
 
@@ -119,7 +119,7 @@ public class MzIdentMlReader implements PsmReader {
         }
     }
 
-    public void parse(InputStream inputStream, IdentParserCallback callback) {
+    public void parse(InputStream inputStream, PSMReaderCallback callback) {
 
         peptideRefMap = null;
 

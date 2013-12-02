@@ -32,7 +32,6 @@ import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
-import org.expasy.jpl.core.ms.spectrum.MetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.PeptideSpectrum;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
@@ -53,7 +52,7 @@ import java.text.NumberFormat;
  * @author nikitin
  *
  */
-public class SptxtWriter extends AbstractSptxtWriter<MetaData> {
+public class SptxtWriter extends AbstractSptxtWriter {
 
     private int libId = 1;
 

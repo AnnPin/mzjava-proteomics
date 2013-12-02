@@ -55,7 +55,7 @@ import java.util.regex.Pattern;
  * @version 1.0
  *
  */
-public final class DtaReader extends AbstractMsReader<FragmentAnnotation, SpectrumMetaData, MsnSpectrum> {
+public final class DtaReader extends AbstractMsReader<FragmentAnnotation, MsnSpectrum> {
 
     private static final Pattern PAT_PREC =
             Pattern.compile("(" + RegexConstants.REAL + ")\\s+("

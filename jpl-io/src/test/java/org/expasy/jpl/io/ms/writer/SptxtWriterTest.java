@@ -4,6 +4,7 @@ import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
+import org.expasy.jpl.core.mol.polymer.pept.PeptideBuilder;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
@@ -49,10 +50,11 @@ public class SptxtWriterTest {
         spectra.add(spectrum);
 
         //Spectrum 1
-        peptide = Peptide.parsePeptide("AFNPVCGTDGVTYDNECLLC");
-        peptide.addModification(5, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModification(16, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModification(19, mockMod("Carbamidomethyl", 57.02146));
+        peptide = new PeptideBuilder("AFNPVCGTDGVTYDNECLLC")
+                .addModification(5, mockMod("Carbamidomethyl", 57.02146))
+                .addModification(16, mockMod("Carbamidomethyl", 57.02146))
+                .addModification(19, mockMod("Carbamidomethyl", 57.02146))
+                .build();
 
         spectrum = new PeptideSpectrum(peptide, prec);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
@@ -149,7 +151,6 @@ public class SptxtWriterTest {
     @Test(expected = IllegalArgumentException.class)
     public void testChargeList() throws Exception {
 
-        SpectrumMetaData metaData = new SpectrumMetaData();
         PeakList.Precision precision = PeakList.Precision.DOUBLE;
         PeptideSpectrum spectrum = new PeptideSpectrum(Peptide.parsePeptide("PEPTIDE"), precision);
         spectrum.setMsLevel(2);
@@ -177,7 +178,7 @@ public class SptxtWriterTest {
 
         //Spectrum 0
         Peptide peptide = Peptide.parsePeptide("AAAAYIYEAVNK");
-        Spectrum<FragmentAnnotation> spectrum = new MsnSpectrum(metaData, precision);
+        MsnSpectrum spectrum = new MsnSpectrum(metaData, precision);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
 
         spectrum.addSorted(new double[]{396.26 + 0.02, 414.26 - 0.17, 543.3 - 0.02}, new double[]{277.0, 216.0, 248.0});
@@ -190,10 +191,11 @@ public class SptxtWriterTest {
         writer.write(spectrum, peptide, Collections.<String>emptyList());
 
         //Spectrum 1
-        peptide = Peptide.parsePeptide("AFNPVCGTDGVTYDNECLLC");
-        peptide.addModification(5, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModification(16, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModification(19, mockMod("Carbamidomethyl", 57.02146));
+        peptide = new PeptideBuilder("AFNPVCGTDGVTYDNECLLC")
+                .addModification(5, mockMod("Carbamidomethyl", 57.02146))
+                .addModification(16, mockMod("Carbamidomethyl", 57.02146))
+                .addModification(19, mockMod("Carbamidomethyl", 57.02146))
+                .build();
 
         spectrum = new MsnSpectrum(metaData, precision);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
@@ -253,10 +255,11 @@ public class SptxtWriterTest {
         writer.write(spectrum);
 
         //Spectrum 1
-        peptide = Peptide.parsePeptide("AFNPVCGTDGVTYDNECLLC");
-        peptide.addModification(5, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModification(16, mockMod("Carbamidomethyl", 57.02146));
-        peptide.addModification(19, mockMod("Carbamidomethyl", 57.02146));
+        peptide = new PeptideBuilder("AFNPVCGTDGVTYDNECLLC")
+                .addModification(5, mockMod("Carbamidomethyl", 57.02146))
+                .addModification(16, mockMod("Carbamidomethyl", 57.02146))
+                .addModification(19, mockMod("Carbamidomethyl", 57.02146))
+                .build();
 
         spectrum = new LibrarySpectrum(metaData, peptide, precision);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));

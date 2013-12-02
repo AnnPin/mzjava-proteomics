@@ -34,9 +34,9 @@ import java.io.InputStream;
  * @author ohorlach
  * @version sqrt -1
  */
-public interface PsmReader { //review rename to PSMParser
+public interface PsmReader {
 
-    void parse(File file, IdentParserCallback callback);
+    void parse(File file, PSMReaderCallback callback);
 
-    void parse(InputStream inputStream, IdentParserCallback callback);
+    void parse(InputStream inputStream, PSMReaderCallback callback);
 }

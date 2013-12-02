@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
  * @author ohorlach
  * @version sqrt -1
  */
-public class MsLibReader extends AbstractMsReader<LibraryPeakAnnotation, LibrarySpectrumMetaData, LibrarySpectrum> {
+public class MsLibReader extends AbstractMsReader<LibraryPeakAnnotation, LibrarySpectrum> {
 
     private final Map<String, LibrarySpectrumMetaData.Status> statusMap;
     private final SpectraLibCommentParser commentParser;

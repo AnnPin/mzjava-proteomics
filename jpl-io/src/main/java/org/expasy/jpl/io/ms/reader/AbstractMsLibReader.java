@@ -37,6 +37,7 @@ import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
+import org.expasy.jpl.core.mol.polymer.pept.PeptideBuilder;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
@@ -63,7 +64,7 @@ import java.util.regex.Pattern;
  * @author nikitin
  * @version 1.0
  */
-public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAnnotation, LibrarySpectrumMetaData, LibrarySpectrum> {
+public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAnnotation, LibrarySpectrum> {
 
     private static final Pattern PAT_LIB_ID =
             Pattern.compile("LibI[Dd]:\\s+(" + RegexConstants.INTEGER + ")");
@@ -654,7 +655,7 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
 
 
         Matcher seqMatcher = extractSequence.matcher(sequence);
-        Peptide peptide = Peptide.parsePeptide(seqMatcher.replaceAll(""));
+        PeptideBuilder peptideBuilder = new PeptideBuilder(seqMatcher.replaceAll(""));
 
         Matcher modMatcher = extractModsPattern.matcher(mods);
 
@@ -668,13 +669,13 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
 
                 if (index == -1) {
 
-                    peptide.addModification(ModAttachment.N_TERM, modificationOpt.get());
-                } else if (index >= peptide.size() || index == -2) {
+                    peptideBuilder.addModification(ModAttachment.N_TERM, modificationOpt.get());
+                } else if (index >= peptideBuilder.size() || index == -2) {
 
-                    peptide.addModification(ModAttachment.C_TERM, modificationOpt.get());
+                    peptideBuilder.addModification(ModAttachment.C_TERM, modificationOpt.get());
                 } else {
 
-                    peptide.addModification(index, modificationOpt.get());
+                    peptideBuilder.addModification(index, modificationOpt.get());
                 }
             } else {
 
@@ -682,6 +683,6 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
             }
         }
 
-        return peptide;
+        return peptideBuilder.build();
     }
 }
