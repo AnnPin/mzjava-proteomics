@@ -24,6 +24,7 @@ public class MgfReader extends MgfReaderGeneric<FragmentAnnotation, SpectrumMeta
         super(reader, spectraSource, precision);
     }
 
+    @Override
     protected MsnSpectrum newSpectrum(ParseContext context, PeakList.Precision precision) {
 
         SpectrumMetaData metaData = new SpectrumMetaData();
@@ -32,4 +33,6 @@ public class MgfReader extends MgfReaderGeneric<FragmentAnnotation, SpectrumMeta
 
         return new MsnSpectrum(metaData, precision);
     }
+
+
 }

@@ -464,10 +464,10 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
 
     /**
      * Parse the line that starts with a TITLE tag.  This uses the list of title parsers
-     * to find a parser that can parse the title
+     * to find a parser that can parse the title. Note that the title parsed value is assign to
+     * the spectrum metadata comment by default.
      *
-     *
-     * @param value the value
+     * @param value the title value
      * @param spectrum the spectrum being parsed
      * @return true if any of the registered title parses extracted information from the title
      */
