@@ -33,6 +33,7 @@ import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.RetentionTimeInterval;
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.io.ms.reader.mgf.TitleParser;
@@ -76,14 +77,9 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
     //Set to a non null value by parseHeader
     private int[] defaultCharge;
 
-    public MgfReaderGeneric(File file, PeakList.Precision precision) throws IOException {
+    public MgfReaderGeneric(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision);
-    }
-
-    public MgfReaderGeneric(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
-
-        super(reader, spectraSource, precision);
+        super(reader, spectraSource, precision, processorChain);
 
         titleParsers = new ArrayList<TitleParser<A, M>>();
 

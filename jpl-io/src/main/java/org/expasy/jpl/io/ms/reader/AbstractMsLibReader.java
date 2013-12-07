@@ -38,6 +38,7 @@ import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.mol.polymer.pept.PeptideBuilder;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
@@ -124,11 +125,10 @@ public abstract class AbstractMsLibReader extends AbstractMsReader<LibraryPeakAn
         COMMENT_PATTERN = Pattern.compile("^Comment:\\s*(.+)");
     }
 
-    public AbstractMsLibReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean readAnnotations, ModificationResolver modResolver) throws IOException {
+    public AbstractMsLibReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean readAnnotations, ModificationResolver modResolver, PeakProcessorChain<LibraryPeakAnnotation> processorChain) throws IOException {
 
-        super(reader, spectraSource, precision);
+        super(reader, spectraSource, precision, processorChain);
 
-        this.precision = precision;
         this.modResolver = modResolver;
 
         if (readAnnotations) {

@@ -30,6 +30,7 @@ package org.expasy.jpl.io.ms.reader;
 
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.mol.MassTable;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
@@ -70,16 +71,24 @@ public final class DtaReader extends AbstractMsReader<FragmentAnnotation, MsnSpe
         this(new FileReader(file), file.toURI(), precision);
     }
 
+    public DtaReader(File file, PeakList.Precision precision, PeakProcessorChain<FragmentAnnotation> processorChain) throws IOException {
+
+        this(new FileReader(file), file.toURI(), precision, processorChain);
+    }
+
     public DtaReader(Reader reader, PeakList.Precision precision) throws IOException {
 
-        this(reader, URI.create("unknown"), precision);
+        this(reader, URI.create("unknown"), precision, new PeakProcessorChain<FragmentAnnotation>());
     }
 
     public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        super(reader, spectraSource, precision);
+        this(reader, spectraSource, precision, new PeakProcessorChain<FragmentAnnotation>());
+    }
 
-        this.precision = precision;
+    public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<FragmentAnnotation> processorChain) throws IOException {
+
+        super(reader, spectraSource, precision, processorChain);
     }
 
 	@Override

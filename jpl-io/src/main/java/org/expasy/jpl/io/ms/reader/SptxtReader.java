@@ -30,7 +30,9 @@ package org.expasy.jpl.io.ms.reader;
 
 import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 
 import java.io.File;
 import java.io.FileReader;
@@ -82,7 +84,7 @@ public final class SptxtReader extends AbstractMsLibReader {
 
     public SptxtReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean fetchAnnotations, ModificationResolver modResolver) throws IOException {
 
-        super(reader, spectraSource, precision, fetchAnnotations, modResolver);
+        super(reader, spectraSource, precision, fetchAnnotations, modResolver, new PeakProcessorChain<LibraryPeakAnnotation>());
     }
 
     @Override

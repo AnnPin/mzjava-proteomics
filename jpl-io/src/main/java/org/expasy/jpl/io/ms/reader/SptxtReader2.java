@@ -27,7 +27,9 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.expasy.jpl.io.ms.reader.sptxt.SpectraStAnnotationResolver;
 import org.expasy.jpl.io.ms.reader.sptxt.SpectraStCommentParser;
 
@@ -47,13 +49,25 @@ public class SptxtReader2 extends MsLibReader {
 
     public SptxtReader2(File file, PeakList.Precision precision) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision);
+        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<LibraryPeakAnnotation>());
+    }
+
+    public SptxtReader2(File file, PeakList.Precision precision, PeakProcessorChain<LibraryPeakAnnotation> processorChain) throws IOException {
+
+        this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
     public SptxtReader2(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
 
+        this(reader, spectraSource, precision, new PeakProcessorChain<LibraryPeakAnnotation>());
+    }
+
+    public SptxtReader2(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<LibraryPeakAnnotation> processorChain) throws IOException {
+
         super(reader, spectraSource, precision,
-                new SpectraStCommentParser(), new SpectraStAnnotationResolver(), Pattern.compile("(\\d+\\.?\\d*)\\t(\\d+\\.?\\d*)\\t(.*)"));
+                new SpectraStCommentParser(), new SpectraStAnnotationResolver(),
+                Pattern.compile("(\\d+\\.?\\d*)\\t(\\d+\\.?\\d*)\\t(.*)"),
+                processorChain);
     }
 
 }

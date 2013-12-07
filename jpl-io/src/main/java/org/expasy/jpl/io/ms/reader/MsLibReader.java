@@ -29,6 +29,7 @@ package org.expasy.jpl.io.ms.reader;
 
 import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
@@ -59,9 +60,10 @@ public class MsLibReader extends AbstractMsReader<LibraryPeakAnnotation, Library
 
     public MsLibReader(Reader reader, final URI spectraSource, PeakList.Precision precision,
                        SpectraLibCommentParser commentParser,
-                       AnnotationResolver annotationResolver, Pattern peakPattern) throws IOException {
+                       AnnotationResolver annotationResolver, Pattern peakPattern,
+                       PeakProcessorChain<LibraryPeakAnnotation> processorChain) throws IOException {
 
-        super(reader, spectraSource, precision);
+        super(reader, spectraSource, precision, processorChain);
         this.commentParser = commentParser;
         this.annotationResolver = annotationResolver;
         this.peakPattern = peakPattern;

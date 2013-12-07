@@ -1,8 +1,6 @@
 package org.expasy.jpl.io.ms.reader;
 
 
-import com.google.common.collect.Sets;
-import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessor;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.Spectrum;
@@ -10,10 +8,10 @@ import org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.expasy.jpl.io.AbstractIterativeReader;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
@@ -30,60 +28,33 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
         TOTAL_ION_CURRENT
     }
 
-	protected PeakList.Precision precision;
+	protected final PeakList.Precision precision;
     protected boolean acceptUnsortedSpectra;
 	private String header;
-    private Set<ConsistencyCheck> consistentyChecks;
-    private PeakProcessorChain<A> processorChain;
+    private final Set<ConsistencyCheck> consistencyChecks;
+    private final PeakProcessorChain<A> processorChain;
 
-	protected AbstractMsReader(File file, PeakList.Precision precision) throws IOException {
-
-		super(file);
-
-		init(precision);
-	}
-
-	protected AbstractMsReader(Reader reader, URI source, PeakList.Precision precision) throws IOException {
+	protected AbstractMsReader(Reader reader, URI source, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
 		super(reader, source);
 
-		init(precision);
-	}
+        this.precision = precision;
+        header = parseHeader(context);
 
-	private void init(PeakList.Precision precision) throws IOException {
-
-		this.precision = precision;
-		header = parseHeader(context);
-
-        consistentyChecks = Sets.newHashSet();
-        processorChain = new PeakProcessorChain<A>();
+        consistencyChecks = EnumSet.noneOf(ConsistencyCheck.class);
+        this.processorChain = processorChain;
     }
 
     public void removeConsistencyChecks(Set<ConsistencyCheck> ccs) {
 
         checkNotNull(ccs);
-
-        for (ConsistencyCheck cc : ccs) {
-
-            consistentyChecks.remove(cc);
-        }
+        consistencyChecks.removeAll(ccs);
     }
 
     public void addConsistencyChecks(Set<ConsistencyCheck> ccs) {
 
         checkNotNull(ccs);
-
-        for (ConsistencyCheck cc : ccs) {
-
-            consistentyChecks.add(cc);
-        }
-    }
-
-    public void addPeakProcessor(PeakProcessor<A, A> peakProcessor) {
-
-        checkNotNull(peakProcessor);
-
-        processorChain.add(peakProcessor);
+        consistencyChecks.addAll(ccs);
     }
 
     @Override
@@ -93,7 +64,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
 
         if (!processorChain.isEmpty()) spectrum.apply(processorChain);
 
-        if (consistentyChecks.size() > 0) consistencyChecks(spectrum, consistentyChecks);
+        if (consistencyChecks.size() > 0) consistencyChecks(spectrum, consistencyChecks);
 
         return spectrum;
     }
