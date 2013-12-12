@@ -28,7 +28,7 @@
 package org.expasy.jpl.io;
 
 
-import org.expasy.jpl.commons.app.URIBuilder;
+import org.expasy.jpl.commons.utils.URIBuilder;
 
 import java.io.*;
 import java.net.URI;

@@ -31,7 +31,7 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import gnu.trove.list.array.TIntArrayList;
-import org.expasy.jpl.commons.app.URIBuilder;
+import org.expasy.jpl.commons.utils.URIBuilder;
 import org.expasy.jpl.core.ms.lc.*;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
