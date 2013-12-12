@@ -29,7 +29,7 @@ package org.expasy.jpl.io.ms.ident;
 
 import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.chem.AtomicSymbol;
-import org.expasy.jpl.core.mol.chem.Formula;
+import org.expasy.jpl.core.mol.chem.Composition;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
@@ -101,8 +101,8 @@ public class MaxQuantReaderTest {
         Optional<PeptideMatch> actualMatchBuilder = reader.makePeptideMatch(results);
 
         PeptideMatch expectedPeptideMatch = new PeptideMatch("AALTQMPQFKK");
-        expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(new Modification("Acetyl", new Formula(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O))));
-        expectedPeptideMatch.addModificationMatch(5, new ModificationMatch(new Modification("Oxidation", new Formula(AtomicSymbol.O))));
+        expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(new Modification("Acetyl", new Composition.Builder(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O).build())));
+        expectedPeptideMatch.addModificationMatch(5, new ModificationMatch(new Modification("Oxidation", new Composition.Builder(AtomicSymbol.O).build())));
 
         Assert.assertEquals(expectedPeptideMatch, actualMatchBuilder.get());
     }
