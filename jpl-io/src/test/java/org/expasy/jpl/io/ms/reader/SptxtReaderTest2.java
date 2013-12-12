@@ -27,7 +27,7 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
-import org.expasy.jpl.commons.app.URIBuilder;
+import org.expasy.jpl.commons.utils.URIBuilder;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
