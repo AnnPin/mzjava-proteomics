@@ -85,13 +85,13 @@ public abstract class AbstractSptxtWriter {
 
         if (peakList.size() == 0) return;
 
-        double intensityScale = 10000 / peakList.getIntensityAt(peakList.getMostIntenseIndex());
+        double intensityScale = 10000 / peakList.getIntensity(peakList.getMostIntenseIndex());
 
         for (int i = 0; i < peakList.size(); i++) {
 
-            writer.write(formatMz(peakList.getMzAt(i)));
+            writer.write(formatMz(peakList.getMz(i)));
             writer.write("\t");
-            writer.write(formatIntensity(peakList.getIntensityAt(i) * intensityScale));
+            writer.write(formatIntensity(peakList.getIntensity(i) * intensityScale));
             writer.write("\t");
             writer.write(formatAnnotations(i, peakList));
             writer.write("\n");

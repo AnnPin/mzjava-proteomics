@@ -599,8 +599,8 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
 
     private void checkPeak(double expectedMz, double expectedIntensity, int index, PeakList peakList) {
 
-        assertEquals("Mz", expectedMz, peakList.getMzAt(index), 0.00001);
-        assertEquals("Intensity", expectedIntensity, peakList.getIntensityAt(index), 0.00001);
+        assertEquals("Mz", expectedMz, peakList.getMz(index), 0.00001);
+        assertEquals("Intensity", expectedIntensity, peakList.getIntensity(index), 0.00001);
     }
 
 	@Test

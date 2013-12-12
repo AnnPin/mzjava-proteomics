@@ -210,8 +210,8 @@ public class SptxtReaderTest2 {
         assertEquals(587.64, spectrum.getPrecursor().getMz(), 0.000001);
         assertEquals(2, spectrum.getPrecursor().getCharge());
         assertEquals(1, spectrum.size());
-        assertEquals(172.1000, spectrum.getMzAt(0), 0.00001);
-        assertEquals(824.0, spectrum.getIntensityAt(0), 0.00001);
+        assertEquals(172.1000, spectrum.getMz(0), 0.00001);
+        assertEquals(824.0, spectrum.getIntensity(0), 0.00001);
 
         assertEquals(true, reader.hasNext());
         spectrum = reader.next();
@@ -220,7 +220,7 @@ public class SptxtReaderTest2 {
         assertEquals(1081.74, spectrum.getPrecursor().getMz(), 0.000001);
         assertEquals(2, spectrum.getPrecursor().getCharge());
         assertEquals(1, spectrum.size());
-        assertEquals(351.3000, spectrum.getMzAt(0), 0.00001);
-        assertEquals(706.0, spectrum.getIntensityAt(0), 0.00001);
+        assertEquals(351.3000, spectrum.getMz(0), 0.00001);
+        assertEquals(706.0, spectrum.getIntensity(0), 0.00001);
     }
 }

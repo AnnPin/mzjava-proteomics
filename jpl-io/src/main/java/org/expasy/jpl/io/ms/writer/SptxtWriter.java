@@ -92,7 +92,7 @@ public class SptxtWriter extends AbstractSptxtWriter {
             int count = 0;
 
 
-            for (PeakAnnotation annotation : peakList.getAnnotationsAt(peakIndex)) {
+            for (PeakAnnotation annotation : peakList.getAnnotations(peakIndex)) {
 
                 if (count == maxAnnotations) {
                     break;
@@ -131,7 +131,7 @@ public class SptxtWriter extends AbstractSptxtWriter {
                         sb.append(annot.getCharge());
                     }
 
-                    double mzDiff = annot.getTheoreticalMz() - peakList.getMzAt(peakIndex);
+                    double mzDiff = annot.getTheoreticalMz() - peakList.getMz(peakIndex);
                     sb.append("/");
                     sb.append(annotationFormat.format(mzDiff));
 

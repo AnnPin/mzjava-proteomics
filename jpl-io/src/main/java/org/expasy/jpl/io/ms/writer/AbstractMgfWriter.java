@@ -227,13 +227,13 @@ public abstract class AbstractMgfWriter<A extends PeakAnnotation, M, P extends A
 
         for (int i = 0; i < peakList.size(); i++) {
 
-            double mz = peakList.getMzAt(i);
-            double intensity = peakList.getIntensityAt(i);
+            double mz = peakList.getMz(i);
+            double intensity = peakList.getIntensity(i);
 
             writer.write(mzFormat.format(mz));
             writer.write("\t");
             writer.write(intensityFormat.format(intensity));
-            writePeakAnnotations(peakList.getAnnotationsAt(i), writer);
+            writePeakAnnotations(peakList.getAnnotations(i), writer);
             writer.write("\n");
         }
     }

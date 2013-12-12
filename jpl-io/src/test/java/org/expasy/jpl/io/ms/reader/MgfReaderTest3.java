@@ -81,10 +81,10 @@ public class MgfReaderTest3 {
         assertEquals(420.876707333333, spectrum.getPrecursor().getMz(), 0.0000000001);
 
         double delta = 0.000001;
-        assertEquals(116.4783935546875, spectrum.getMzAt(0), delta);
-        assertEquals(828.9000244140625, spectrum.getIntensityAt(0), delta);
-        assertEquals(120.76241302490234, spectrum.getMzAt(1), delta);
-        assertEquals(869.7999877929688, spectrum.getIntensityAt(1), delta);
+        assertEquals(116.4783935546875, spectrum.getMz(0), delta);
+        assertEquals(828.9000244140625, spectrum.getIntensity(0), delta);
+        assertEquals(120.76241302490234, spectrum.getMz(1), delta);
+        assertEquals(869.7999877929688, spectrum.getIntensity(1), delta);
     }
 
     @Test
@@ -100,10 +100,10 @@ public class MgfReaderTest3 {
         assertEquals(749.7925, spectrum.getPrecursor().getMz(), 0.00001);
 
         double delta = 0.000001;
-        assertEquals(268.1630859375, spectrum.getMzAt(0), delta);
-        assertEquals(847.0, spectrum.getIntensityAt(0), delta);
-        assertEquals(280.7532958984375, spectrum.getMzAt(1), delta);
-        assertEquals(785.0, spectrum.getIntensityAt(1), delta);
+        assertEquals(268.1630859375, spectrum.getMz(0), delta);
+        assertEquals(847.0, spectrum.getIntensity(0), delta);
+        assertEquals(280.7532958984375, spectrum.getMz(1), delta);
+        assertEquals(785.0, spectrum.getIntensity(1), delta);
     }
 
     @Test
@@ -119,12 +119,12 @@ public class MgfReaderTest3 {
         assertEquals(1040.563, spectrum.getPrecursor().getMz(), 0.00001);
 
         double delta = 0.000001;
-        assertEquals(158.8000030517578, spectrum.getMzAt(0), delta);
-        assertEquals(206.0, spectrum.getIntensityAt(0), delta);
-        assertEquals(186.8000030517578, spectrum.getMzAt(1), delta);
-        assertEquals(800.0, spectrum.getIntensityAt(1), delta);
-        assertEquals(201.1999969482422, spectrum.getMzAt(2), delta);
-        assertEquals(160.0, spectrum.getIntensityAt(2), delta);
+        assertEquals(158.8000030517578, spectrum.getMz(0), delta);
+        assertEquals(206.0, spectrum.getIntensity(0), delta);
+        assertEquals(186.8000030517578, spectrum.getMz(1), delta);
+        assertEquals(800.0, spectrum.getIntensity(1), delta);
+        assertEquals(201.1999969482422, spectrum.getMz(2), delta);
+        assertEquals(160.0, spectrum.getIntensity(2), delta);
     }
 
     @Test
@@ -140,10 +140,10 @@ public class MgfReaderTest3 {
         assertEquals(476.23272705078125, spectrum.getPrecursor().getMz(), 0.00001);
 
         double delta = 0.000001;
-        assertEquals(135.03199768066406, spectrum.getMzAt(0), delta);
-        assertEquals(1.3760000467300415, spectrum.getIntensityAt(0), delta);
-        assertEquals(146.04200744628906, spectrum.getMzAt(1), delta);
-        assertEquals(5.997000217437744, spectrum.getIntensityAt(1), delta);
+        assertEquals(135.03199768066406, spectrum.getMz(0), delta);
+        assertEquals(1.3760000467300415, spectrum.getIntensity(0), delta);
+        assertEquals(146.04200744628906, spectrum.getMz(1), delta);
+        assertEquals(5.997000217437744, spectrum.getIntensity(1), delta);
     }
 
     @Test
@@ -160,10 +160,10 @@ public class MgfReaderTest3 {
         assertEquals(23793.477, spectrum.getPrecursor().getIntensity(), 0.00001);
 
         double delta = 0.000001;
-        assertEquals(137.13076782226562, spectrum.getMzAt(0), delta);
-        assertEquals(95.81723022460938, spectrum.getIntensityAt(0), delta);
-        assertEquals(140.9105682373047, spectrum.getMzAt(1), delta);
-        assertEquals(184.6490936279297, spectrum.getIntensityAt(1), delta);
+        assertEquals(137.13076782226562, spectrum.getMz(0), delta);
+        assertEquals(95.81723022460938, spectrum.getIntensity(0), delta);
+        assertEquals(140.9105682373047, spectrum.getMz(1), delta);
+        assertEquals(184.6490936279297, spectrum.getIntensity(1), delta);
     }
 
     @Test
@@ -180,10 +180,10 @@ public class MgfReaderTest3 {
         assertEquals(468515.31, spectrum.getPrecursor().getIntensity(), 0.01);
 
         double delta = 0.000001;
-        assertEquals(128.8025360107422, spectrum.getMzAt(0), delta);
-        assertEquals(51434.48046875, spectrum.getIntensityAt(0), delta);
-        assertEquals(129.63063049316406, spectrum.getMzAt(1), delta);
-        assertEquals(157186.9375, spectrum.getIntensityAt(1), delta);
+        assertEquals(128.8025360107422, spectrum.getMz(0), delta);
+        assertEquals(51434.48046875, spectrum.getIntensity(0), delta);
+        assertEquals(129.63063049316406, spectrum.getMz(1), delta);
+        assertEquals(157186.9375, spectrum.getIntensity(1), delta);
     }
 
     @Test
@@ -200,10 +200,10 @@ public class MgfReaderTest3 {
         assertEquals(468515.31, spectrum.getPrecursor().getIntensity(), 0.01);
 
         double delta = 0.000001;
-        assertEquals(128.8025360107422, spectrum.getMzAt(0), delta);
-        assertEquals(51434.48046875, spectrum.getIntensityAt(0), delta);
-        assertEquals(129.63063049316406, spectrum.getMzAt(1), delta);
-        assertEquals(157186.9375, spectrum.getIntensityAt(1), delta);
+        assertEquals(128.8025360107422, spectrum.getMz(0), delta);
+        assertEquals(51434.48046875, spectrum.getIntensity(0), delta);
+        assertEquals(129.63063049316406, spectrum.getMz(1), delta);
+        assertEquals(157186.9375, spectrum.getIntensity(1), delta);
     }
 
     @Test
@@ -220,10 +220,10 @@ public class MgfReaderTest3 {
         assertEquals(89994.258, spectrum.getPrecursor().getIntensity(), 0.001);
 
         double delta = 0.000001;
-        assertEquals(227.05462646484375, spectrum.getMzAt(0), delta);
-        assertEquals(199.5477294921875, spectrum.getIntensityAt(0), delta);
-        assertEquals(242.21568298339844, spectrum.getMzAt(1), delta);
-        assertEquals(120.42233276367188, spectrum.getIntensityAt(1), delta);
+        assertEquals(227.05462646484375, spectrum.getMz(0), delta);
+        assertEquals(199.5477294921875, spectrum.getIntensity(0), delta);
+        assertEquals(242.21568298339844, spectrum.getMz(1), delta);
+        assertEquals(120.42233276367188, spectrum.getIntensity(1), delta);
     }
 
     @Test
@@ -240,10 +240,10 @@ public class MgfReaderTest3 {
         assertEquals(19193.301, spectrum.getPrecursor().getIntensity(), 0.001);
 
         double delta = 0.000001;
-        assertEquals(173.23782348632812, spectrum.getMzAt(0), delta);
-        assertEquals(480.6231384277344, spectrum.getIntensityAt(0), delta);
-        assertEquals(181.7628631591797, spectrum.getMzAt(1), delta);
-        assertEquals(107.39108276367188, spectrum.getIntensityAt(1), delta);
+        assertEquals(173.23782348632812, spectrum.getMz(0), delta);
+        assertEquals(480.6231384277344, spectrum.getIntensity(0), delta);
+        assertEquals(181.7628631591797, spectrum.getMz(1), delta);
+        assertEquals(107.39108276367188, spectrum.getIntensity(1), delta);
     }
 
     @Test
@@ -259,10 +259,10 @@ public class MgfReaderTest3 {
         assertEquals(505.8808, spectrum.getPrecursor().getMz(), 0.00001);
 
         double delta = 0.000001;
-        assertEquals(144.18130493164062, spectrum.getMzAt(0), delta);
-        assertEquals(5.699999809265137, spectrum.getIntensityAt(0), delta);
-        assertEquals(150.16830444335938, spectrum.getMzAt(1), delta);
-        assertEquals(18.850000381469727, spectrum.getIntensityAt(1), delta);
+        assertEquals(144.18130493164062, spectrum.getMz(0), delta);
+        assertEquals(5.699999809265137, spectrum.getIntensity(0), delta);
+        assertEquals(150.16830444335938, spectrum.getMz(1), delta);
+        assertEquals(18.850000381469727, spectrum.getIntensity(1), delta);
     }
 
     @Test
@@ -279,10 +279,10 @@ public class MgfReaderTest3 {
         assertEquals(1897.9000, spectrum.getPrecursor().getIntensity(), 0.0001);
 
         double delta = 0.000001;
-        assertEquals(129.2469024658203, spectrum.getMzAt(0), delta);
-        assertEquals(9.0, spectrum.getIntensityAt(0), delta);
-        assertEquals(129.960205078125, spectrum.getMzAt(1), delta);
-        assertEquals(11.0, spectrum.getIntensityAt(1), delta);
+        assertEquals(129.2469024658203, spectrum.getMz(0), delta);
+        assertEquals(9.0, spectrum.getIntensity(0), delta);
+        assertEquals(129.960205078125, spectrum.getMz(1), delta);
+        assertEquals(11.0, spectrum.getIntensity(1), delta);
     }
 
     @Test
@@ -299,10 +299,10 @@ public class MgfReaderTest3 {
         assertEquals(18.1315, spectrum.getPrecursor().getIntensity(), 0.0001);
 
         double delta = 0.000001;
-        assertEquals(156.12789916992188, spectrum.getMzAt(0), delta);
-        assertEquals(2.139400005340576, spectrum.getIntensityAt(0), delta);
-        assertEquals(181.93634033203125, spectrum.getMzAt(1), delta);
-        assertEquals(1.2020000219345093, spectrum.getIntensityAt(1), delta);
+        assertEquals(156.12789916992188, spectrum.getMz(0), delta);
+        assertEquals(2.139400005340576, spectrum.getIntensity(0), delta);
+        assertEquals(181.93634033203125, spectrum.getMz(1), delta);
+        assertEquals(1.2020000219345093, spectrum.getIntensity(1), delta);
     }
 
     @Test
@@ -319,10 +319,10 @@ public class MgfReaderTest3 {
         assertEquals(941599.25000, spectrum.getPrecursor().getIntensity(), 0.00001);
 
         double delta = 0.000001;
-        assertEquals(70.06523132324219, spectrum.getMzAt(0), delta);
-        assertEquals(21397.0, spectrum.getIntensityAt(0), delta);
-        assertEquals(73.0469970703125, spectrum.getMzAt(1), delta);
-        assertEquals(2051.6201171875, spectrum.getIntensityAt(1), delta);
+        assertEquals(70.06523132324219, spectrum.getMz(0), delta);
+        assertEquals(21397.0, spectrum.getIntensity(0), delta);
+        assertEquals(73.0469970703125, spectrum.getMz(1), delta);
+        assertEquals(2051.6201171875, spectrum.getIntensity(1), delta);
     }
 
     private void checkScanNumbers(ScanNumberList actualScanNumberList, int... expectedScanNumbers) {

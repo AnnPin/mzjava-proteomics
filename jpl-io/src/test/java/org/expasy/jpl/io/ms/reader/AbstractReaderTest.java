@@ -68,10 +68,10 @@ public class AbstractReaderTest<A extends PeakAnnotation, M extends MetaData, S 
 
     protected void checkPeak(double expectedMz, double expectedIntensity, int index, S spectrum, double delta, LibraryPeakAnnotation... expectedAnnotations) {
 
-        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMzAt(index), delta);
-        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensityAt(index), delta);
+        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
+        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
 
-        List<A> actualAnnotations = spectrum.getAnnotationsAt(index);
+        List<A> actualAnnotations = spectrum.getAnnotations(index);
 
         Assert.assertEquals("Checking annotations at " + index, expectedAnnotations.length, actualAnnotations.size());
         for (int i = 0; i < expectedAnnotations.length; i++) {
@@ -85,10 +85,10 @@ public class AbstractReaderTest<A extends PeakAnnotation, M extends MetaData, S 
 
     protected void checkPeak(double expectedMz, double expectedIntensity, int index, S spectrum, double delta) {
 
-        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMzAt(index), delta);
-        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensityAt(index), delta);
+        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
+        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
 
-        List<A> actualAnnotations = spectrum.getAnnotationsAt(index);
+        List<A> actualAnnotations = spectrum.getAnnotations(index);
         Assert.assertEquals(0, actualAnnotations.size());
     }
 }

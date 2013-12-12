@@ -142,7 +142,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
 
 		if (!acceptUnsortedSpectra) {
 
-			if (spectrum.size() == 0 || mz >= spectrum.getMzAt(spectrum.size()-1) ) {
+			if (spectrum.size() == 0 || mz >= spectrum.getMz(spectrum.size() - 1) ) {
 
 				return spectrum.add(mz, intensity);
 			} else {
@@ -172,7 +172,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
 
 		if (!acceptUnsortedSpectra) {
 
-			if (spectrum.size() == 0 || mz >= spectrum.getMzAt(spectrum.size() - 1)) {
+			if (spectrum.size() == 0 || mz >= spectrum.getMz(spectrum.size() - 1)) {
 
 				return spectrum.add(mz, intensity, annots);
 			} else {

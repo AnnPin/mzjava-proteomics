@@ -349,7 +349,7 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
 
         if (spectrum.size() > 0) {
 
-            double obs = spectrum.getMzAt(0);
+            double obs = spectrum.getMz(0);
 
             Optional<String> opt = XMLEventUtils.getOptionalAttribute(startScan, "lowMz");
 
@@ -372,7 +372,7 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
 
         if (spectrum.size() > 0) {
 
-            double obs = spectrum.getMzAt(spectrum.size() - 1);
+            double obs = spectrum.getMz(spectrum.size() - 1);
 
             Optional<String> opt = XMLEventUtils.getOptionalAttribute(startScan, "highMz");
 
@@ -398,8 +398,8 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
 
             if (mii >= 0) {
 
-                double obsMz = spectrum.getMzAt(mii);
-                double obsIntensity = spectrum.getIntensityAt(mii);
+                double obsMz = spectrum.getMz(mii);
+                double obsIntensity = spectrum.getIntensity(mii);
 
                 Optional<String> optMz = XMLEventUtils.getOptionalAttribute(startScan, "basePeakMz");
                 Optional<String> optIntensity = XMLEventUtils.getOptionalAttribute(startScan, "basePeakIntensity");
