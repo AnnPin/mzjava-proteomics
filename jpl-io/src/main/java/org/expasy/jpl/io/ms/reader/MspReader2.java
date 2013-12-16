@@ -31,7 +31,7 @@ import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.expasy.jpl.io.ms.reader.msp.MspCommentParser;
-import org.expasy.jpl.io.ms.reader.sptxt.SpectraStAnnotationResolver;
+import org.expasy.jpl.io.ms.reader.sptxt.MspAnnotationResolver;
 
 import java.io.File;
 import java.io.FileReader;
@@ -64,7 +64,7 @@ public class MspReader2 extends MsLibReader {
 
     public MspReader2(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<LibraryPeakAnnotation> processorChain) throws IOException {
 
-        super(reader, spectraSource, precision, new MspCommentParser(), new SpectraStAnnotationResolver(),
+        super(reader, spectraSource, precision, new MspCommentParser(), new MspAnnotationResolver(),
                 Pattern.compile("^([+-]?\\d+\\.?\\d*(?:[eE][-+]?\\d+)?)\\s+([+-]?\\d+)\\s+\"([^\"]+)\"$"),
                 processorChain);
     }

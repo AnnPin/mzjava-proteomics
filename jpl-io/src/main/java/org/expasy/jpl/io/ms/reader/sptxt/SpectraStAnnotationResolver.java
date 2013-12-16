@@ -49,6 +49,21 @@ import java.util.regex.Pattern;
  */
 public class SpectraStAnnotationResolver implements AnnotationResolver {
 
+    // 1: type, 2: res#, 3: nl, 4: charge,
+    // 5: isotope, 6: isotope#, 7: mz diff
+    private final String regex =
+            "([abcxyzp?]|I[A-Z]{1,2})((?!-)" + RegexConstants.INTEGER
+                    + ")?((?=[-+])" + RegexConstants.INTEGER + ")?\\*?(?:\\^("
+                    + RegexConstants.INTEGER + "))?(i)?(" + RegexConstants.INTEGER
+                    + "|\\+)?/(" + RegexConstants.REAL + ")";
+
+    private final Pattern annotPattern = Pattern.compile(regex);
+
+    public SpectraStAnnotationResolver() {
+
+        System.out.println(regex);                      //sout
+    }
+
     @Override
     public List<LibraryPeakAnnotation> resolveAnnotations(String value, Peptide peptide) {
 
@@ -90,15 +105,6 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
         int c13Number = 0;
         double mzDiff = 0;
 
-        // 1: type, 2: res#, 3: nl, 4: charge,
-        // 5: isotope, 6: isotope#, 7: mz diff
-        final String regex =
-                "([abcxyzp?]|I[A-Z]{1,2})((?!-)" + RegexConstants.INTEGER
-                        + ")?((?=[-+])" + RegexConstants.INTEGER + ")?\\*?(?:\\^("
-                        + RegexConstants.INTEGER + "))?(i)?(" + RegexConstants.INTEGER
-                        + "|\\+)?\\/(" + RegexConstants.REAL + ")";
-
-        final Pattern annotPattern = Pattern.compile(regex);
         final Matcher matcher = annotPattern.matcher(annot);
 
         if (matcher.find()) {

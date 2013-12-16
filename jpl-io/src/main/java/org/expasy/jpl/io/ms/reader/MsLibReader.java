@@ -147,11 +147,16 @@ public class MsLibReader extends AbstractMsReader<LibraryPeakAnnotation, Library
 
         StringBuilder buff = new StringBuilder();
 
+        int bracketCount = 0;
         for(int i = 0; i < value.length(); i++) {
 
             char c = value.charAt(i);
-            if(Character.isUpperCase(c))
+            if(bracketCount == 0 && Character.isUpperCase(c))
                 buff.append(c);
+            else if(c == '(')
+                bracketCount += 1;
+            else if(c == ')')
+                bracketCount -= 1;
         }
 
         spectrumBuilder.setPeptideSequence(buff.toString());
