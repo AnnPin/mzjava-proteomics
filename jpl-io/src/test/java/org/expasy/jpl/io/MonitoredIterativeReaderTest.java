@@ -3,7 +3,9 @@ package org.expasy.jpl.io;
 import org.junit.Assert;
 import org.junit.Test;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
 
 /**
  * @author fnikitin
@@ -11,12 +13,16 @@ import java.io.IOException;
  */
 public class MonitoredIterativeReaderTest {
 
+
+    PrintStream ps = new PrintStream(new ByteArrayOutputStream());
+
     @Test
     public void test() throws IOException {
 
         int maxIteration = 10;
 
-        MonitoredIterativeReader reader = new MonitoredIterativeReader(new MockIterativeReader(maxIteration));
+        MonitoredIterativeReader reader = new MonitoredIterativeReader<Integer>(new MockIterativeReader(maxIteration));
+        reader.setProgressBarPrintStream(ps);
 
         int i=1;
         while (reader.hasNext()) {
@@ -39,7 +45,8 @@ public class MonitoredIterativeReaderTest {
 
         int maxIteration = 10;
 
-        MonitoredIterativeReader reader = new MonitoredIterativeReader(new MockMaxcountIterativeReader(maxIteration));
+        MonitoredIterativeReader reader = new MonitoredIterativeReader<Integer>(new MockMaxcountIterativeReader(maxIteration));
+        reader.setProgressBarPrintStream(ps);
 
         int i=1;
         while (reader.hasNext()) {
