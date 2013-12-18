@@ -298,7 +298,7 @@ public class SptxtWriterTest {
 
         Modification mod = Mockito.mock(Modification.class);
         Mockito.when(mod.getLabel()).thenReturn(label);
-        Mockito.when(mod.getMolecularWeight()).thenReturn(mw);
+        Mockito.when(mod.getMolecularMass()).thenReturn(mw);
 
         return mod;
     }

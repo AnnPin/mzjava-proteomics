@@ -37,17 +37,13 @@ import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotationComparator;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.junit.Assert;
-import org.junit.Ignore;
 import org.junit.Test;
-import org.mockito.Mockito;
 
-import java.io.*;
-import java.nio.CharBuffer;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.StringReader;
 import java.util.Comparator;
-
-import static org.mockito.Matchers.anyInt;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * @author ohorlach
@@ -388,27 +384,5 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
         }
 
         Assert.assertTrue(errorStr.isEmpty());
-    }
-
-    @Test @Ignore
-    public void testInfiniteRead() throws Exception {
-
-        Reader in = mock(Reader.class);
-        when(in.read()).thenThrow(new IOException());
-        when(in.read(Mockito.<CharBuffer>any())).thenThrow(new IOException());
-        when(in.read(Mockito.<char[]>any())).thenThrow(new IOException());
-        when(in.read(Mockito.<char[]>any(), anyInt(), anyInt())).thenThrow(new IOException());
-
-        SptxtReader2 reader = new SptxtReader2(in, URIBuilder.UNDEFINED_URI, PeakList.Precision.FLOAT);
-
-        while (reader.hasNext()) {
-            try {
-
-                reader.next();
-            } catch (IOException e) {
-
-                System.out.println("Exception");                      //sout
-            }
-        }
     }
 }

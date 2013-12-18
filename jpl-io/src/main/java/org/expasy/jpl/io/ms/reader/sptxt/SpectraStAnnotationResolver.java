@@ -59,11 +59,6 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
 
     private final Pattern annotPattern = Pattern.compile(regex);
 
-    public SpectraStAnnotationResolver() {
-
-        System.out.println(regex);                      //sout
-    }
-
     @Override
     public List<LibraryPeakAnnotation> resolveAnnotations(String value, Peptide peptide) {
 

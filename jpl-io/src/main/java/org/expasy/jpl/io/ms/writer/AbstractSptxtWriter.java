@@ -143,9 +143,9 @@ public abstract class AbstractSptxtWriter {
         writer.write("Comment: Mz_exact=");
         writer.write(formatMz((peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
         writer.write(" Mz_diff=");
-        writer.write(formatMz((peakList.getPrecursor().getMolecularWeight() + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge() - (peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
+        writer.write(formatMz((peakList.getPrecursor().getMolecularMass() + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge() - (peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
         writer.write(" Parent=");
-        writer.write(formatMz((peakList.getPrecursor().getMolecularWeight() + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
+        writer.write(formatMz((peakList.getPrecursor().getMolecularMass() + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
         writer.write(" PrecursorIntensity=");
         writer.write(formatIntensity(peakList.getPrecursor().getIntensity()));
         writer.write(" TotalIonCurrent=");

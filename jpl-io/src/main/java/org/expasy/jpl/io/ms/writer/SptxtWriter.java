@@ -118,7 +118,7 @@ public class SptxtWriter extends AbstractSptxtWriter {
                     sb.append(annot.getPeptideFragment().size());
                     if (!annot.getNeutralLoss().equals(Mass.ZERO)) {
 
-                        double mw = annot.getNeutralLoss().getMolecularWeight();
+                        double mw = annot.getNeutralLoss().getMolecularMass();
                         if (mw > 0) {
 
                             sb.append('+');
