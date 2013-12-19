@@ -647,7 +647,7 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
         ConsistencyCheckException(ConsistencyCheck consistencyCheck, String message) {
 
             super(message + "\n<Call method removeConsistencyChecks(EnumSet.of(ConsistencyCheck."
-                    + consistencyCheck + ")) to disable this consistency check exception>");
+                    + consistencyCheck + ")) to disable this consistency check exception (logger will warn for potential inconsistencies)>");
 
             this.consistencyCheck = consistencyCheck;
             shortMessage = message;
