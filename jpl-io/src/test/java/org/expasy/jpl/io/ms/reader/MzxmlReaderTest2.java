@@ -75,8 +75,8 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
     public void testStrictReaderReadInconsistenciesSetDelta() throws Exception {
 
         MzxmlReader reader = MzxmlReader.newStrictReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
-        reader.removeConsistencyChecks(EnumSet.allOf(AbstractMsReader.ConsistencyCheck.class));
-        reader.addConsistencyChecks(EnumSet.of(AbstractMsReader.ConsistencyCheck.HIGHEST_MZ));
+        reader.removeConsistencyChecks(EnumSet.allOf(MzxmlReader.ConsistencyCheck.class));
+        reader.addConsistencyChecks(EnumSet.of(MzxmlReader.ConsistencyCheck.HIGHEST_MZ));
         reader.setDelta(0.1f);
 
         reader.next();

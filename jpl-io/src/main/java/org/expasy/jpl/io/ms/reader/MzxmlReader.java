@@ -45,6 +45,15 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
 
     private static final float DEFAULT_DELTA = 0.001f;
 
+    public enum ConsistencyCheck {
+
+        PEAKS_COUNT,
+        LOWEST_MZ,
+        HIGHEST_MZ,
+        MOST_INTENSE_PEAK,
+        TOTAL_ION_CURRENT
+    }
+
     private XMLEventReader xmlEventReader;
     private int expectedScanNumber;
     private float delta;
@@ -52,6 +61,7 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
     private final Base64 base64;
     private Optional<MsnSpectrum> lastPrecursorSpectrum;
     private Optional<MsnSpectrum> previousSpectrum;
+    private final Set<ConsistencyCheck> consistencyChecks;
 
     // global for consistency checks
     private StartElement startScan;
@@ -80,7 +90,7 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
         lastPrecursorSpectrum = previousSpectrum = Optional.absent();
         delta = DEFAULT_DELTA;
 
-        addConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
+        consistencyChecks = EnumSet.allOf(ConsistencyCheck.class);
     }
 
     /**
@@ -127,6 +137,18 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
         reader.removeConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
 
         return reader;
+    }
+
+    public void removeConsistencyChecks(Set<ConsistencyCheck> ccs) {
+
+        checkNotNull(ccs);
+        consistencyChecks.removeAll(ccs);
+    }
+
+    public void addConsistencyChecks(Set<ConsistencyCheck> ccs) {
+
+        checkNotNull(ccs);
+        consistencyChecks.addAll(ccs);
     }
 
     @Override
@@ -202,6 +224,16 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
     public int getNumOfMaximumIteration() {
 
         return expectedScanNumber;
+    }
+
+    @Override
+    public MsnSpectrum next() throws IOException {
+
+        MsnSpectrum spectrum = super.next();
+
+        if (consistencyChecks.size() > 0) consistencyChecks(spectrum, consistencyChecks);
+
+        return spectrum;
     }
 
     @Override

@@ -11,27 +11,15 @@ import org.expasy.jpl.io.AbstractIterativeReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
 public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spectrum<A>> extends AbstractIterativeReader<S> {
 
-    public enum ConsistencyCheck {
-
-        PEAKS_COUNT,
-        LOWEST_MZ,
-        HIGHEST_MZ,
-        MOST_INTENSE_PEAK,
-        TOTAL_ION_CURRENT
-    }
-
 	protected final PeakList.Precision precision;
     protected boolean acceptUnsortedSpectra;
 	private String header;
-    private final Set<ConsistencyCheck> consistencyChecks;
     private final PeakProcessorChain<A> processorChain;
 
 	protected AbstractMsReader(Reader reader, URI source, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
@@ -41,20 +29,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
         this.precision = precision;
         header = parseHeader(context);
 
-        consistencyChecks = EnumSet.noneOf(ConsistencyCheck.class);
         this.processorChain = processorChain;
-    }
-
-    public void removeConsistencyChecks(Set<ConsistencyCheck> ccs) {
-
-        checkNotNull(ccs);
-        consistencyChecks.removeAll(ccs);
-    }
-
-    public void addConsistencyChecks(Set<ConsistencyCheck> ccs) {
-
-        checkNotNull(ccs);
-        consistencyChecks.addAll(ccs);
     }
 
     @Override
@@ -64,14 +39,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
 
         if (!processorChain.isEmpty()) spectrum.apply(processorChain);
 
-        if (consistencyChecks.size() > 0) consistencyChecks(spectrum, consistencyChecks);
-
         return spectrum;
-    }
-
-    protected void consistencyChecks(S spectrum, Set<ConsistencyCheck> consistentyChecks) {
-
-        // do nothing
     }
 
 	public void acceptUnsortedSpectra() {

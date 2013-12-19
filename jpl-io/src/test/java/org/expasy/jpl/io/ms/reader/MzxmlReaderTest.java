@@ -222,7 +222,7 @@ public class MzxmlReaderTest {
                 new PeakProcessorChain<FragmentAnnotation>()
                         .add(new ThresholdPeakFilter<FragmentAnnotation>(0, ThresholdPeakFilter.Inequality.GREATER)));
 
-        reader.removeConsistencyChecks(EnumSet.of(AbstractMsReader.ConsistencyCheck.PEAKS_COUNT));
+        reader.removeConsistencyChecks(EnumSet.of(MzxmlReader.ConsistencyCheck.PEAKS_COUNT));
 
         int count = 0;
 
