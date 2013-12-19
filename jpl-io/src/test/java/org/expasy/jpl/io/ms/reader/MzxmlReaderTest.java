@@ -119,7 +119,6 @@ public class MzxmlReaderTest {
         assertEquals(1, sp.getMetaData().getScanNumbers().get(0).getValue());
 
         assertEquals(600.5, sp.getPrecursor().getMz(), 0.01);
-
     }
 
     @Test
@@ -242,7 +241,7 @@ public class MzxmlReaderTest {
         Assert.assertEquals(3, count);
     }
 
-    @Test(expected = IllegalStateException.class)
+    @Test(expected = MzxmlReader.ConsistencyCheckException.class)
     public void testAddingFilterBadPeakCountCheck() throws Exception {
 
         File input = new File(getClass().getResource("issue30.mzXML").getFile());

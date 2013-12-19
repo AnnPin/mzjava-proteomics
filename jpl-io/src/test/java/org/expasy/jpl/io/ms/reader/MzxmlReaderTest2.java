@@ -1,15 +1,29 @@
 package org.expasy.jpl.io.ms.reader;
 
+import org.apache.log4j.Appender;
+import org.apache.log4j.Level;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.spi.LoggingEvent;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.junit.After;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 
 import java.io.File;
 import java.util.EnumSet;
+import java.util.List;
+
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 /**
  * @author fnikitin
@@ -18,6 +32,18 @@ import java.util.EnumSet;
 public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum>{
 
     File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
+
+    Appender mockAppender = Mockito.mock(Appender.class);
+
+    @Before
+    public void setup() {
+        LogManager.getRootLogger().addAppender(mockAppender);
+    }
+
+    @After
+    public void teardown() {
+        LogManager.getRootLogger().removeAppender(mockAppender);
+    }
 
     @Test
     public void testHeader() throws Exception {
@@ -51,7 +77,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         reader.next();
     }
 
-    @Test (expected = IllegalStateException.class)
+    @Test(expected = MzxmlReader.ConsistencyCheckException.class)
     public void testStrictReaderReadInconsistencies() throws Exception {
 
         MzxmlReader reader = MzxmlReader.newStrictReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
@@ -64,11 +90,29 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
     @Test
     public void testTolerantReaderReadInconsistencies() throws Exception {
 
+        ArgumentCaptor<LoggingEvent> captorLoggingEvent = ArgumentCaptor.forClass(LoggingEvent.class);
+
         MzxmlReader reader = MzxmlReader.newTolerantReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
 
         reader.next();
         reader.next();
         reader.next();
+
+        verify(mockAppender, times(2)).doAppend(captorLoggingEvent.capture());
+
+        List<LoggingEvent> loggingEvents = captorLoggingEvent.getAllValues();
+
+        LoggingEvent loggingEvent = loggingEvents.get(0);
+
+        assertThat(loggingEvent.getLevel(), is(Level.INFO));
+        assertThat(loggingEvent.getRenderedMessage(),
+                is("The total ion current of scan 2 (246943.03729248047) is not equals to attribute 'totIonCurrent' (57661.4)!"));
+
+        loggingEvent = loggingEvents.get(1);
+
+        assertThat(loggingEvent.getLevel(), is(Level.INFO));
+        assertThat(loggingEvent.getRenderedMessage(),
+                is("The total ion current of scan 3 (3634.476331293583) is not equals to attribute 'totIonCurrent' (3634.48)!"));
     }
 
     @Test
