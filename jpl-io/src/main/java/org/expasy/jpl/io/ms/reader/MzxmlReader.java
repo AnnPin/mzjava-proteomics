@@ -2,6 +2,8 @@ package org.expasy.jpl.io.ms.reader;
 
 import com.google.common.base.Optional;
 import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.expasy.jpl.commons.utils.BytesUtils;
 import org.expasy.jpl.commons.utils.PrimitiveArrayUtils;
 import org.expasy.jpl.commons.utils.RegexConstants;
@@ -39,6 +41,8 @@ import static java.lang.StrictMath.abs;
  * Date: 6/24/13
  */
 public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectrum> implements MaxIterationCountAware {
+
+    private static final Log log = LogFactory.getLog(MzxmlReader.class);
 
     private static final Pattern DURATION_PATTERN = Pattern.compile("PT(" + RegexConstants.REAL + ")([SM])");
 
@@ -230,7 +234,7 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
 
         MsnSpectrum spectrum = super.next();
 
-        if (consistencyChecks.size() > 0) consistencyChecks(spectrum, consistencyChecks);
+        consistencyChecks(spectrum);
 
         return spectrum;
     }
@@ -296,42 +300,39 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
         }
     }
 
-    protected void consistencyChecks(MsnSpectrum spectrum, Set<ConsistencyCheck> consistentyChecks) {
+    /**
+     * Check for all spectrum consistencies
+     *
+     * @param spectrum the spectrum on which checks are done
+     *
+     * @throws IllegalStateException if xml stream error
+     * @throws ConsistencyCheckException if a check reveals inconsistencies else warn the logger
+     */
+    protected void consistencyChecks(MsnSpectrum spectrum) {
 
-        for (ConsistencyCheck cc : consistentyChecks) {
+        try {
 
-            try {
-                switch (cc) {
+            checkExpectedTIC(spectrum);
+            checkExpectedPeakCounts(spectrum);
+            checkExpectedLowestMz(spectrum);
+            checkExpectedHighestMz(spectrum);
+            checkExpectedMostIntensePeak(spectrum);
+        } catch (XMLStreamException e) {
 
-                    case TOTAL_ION_CURRENT:
+            throw new IllegalStateException(e);
+        } catch (ConsistencyCheckException e) {
 
-                        checkExpectedTIC(spectrum);
-                        break;
-                    case PEAKS_COUNT:
+            if (!consistencyChecks.contains(e.getConsistencyCheck()))
 
-                        checkExpectedPeakCounts(spectrum);
-                        break;
-                    case LOWEST_MZ:
+                log.info(e.getShortMessage());
+            else {
 
-                        checkExpectedLowestMz(spectrum);
-                        break;
-                    case HIGHEST_MZ:
-
-                        checkExpectedHighestMz(spectrum);
-                        break;
-                    case MOST_INTENSE_PEAK:
-
-                        checkExpectedMostIntensePeak(spectrum);
-                }
-
-            } catch (XMLStreamException e) {
-
-                throw new IllegalStateException(e);
+                throw e;
             }
         }
     }
 
-    private void checkExpectedTIC(MsnSpectrum spectrum) throws XMLStreamException {
+    private void checkExpectedTIC(MsnSpectrum spectrum) throws XMLStreamException, ConsistencyCheckException {
 
         checkNotNull(startScan);
 
@@ -344,13 +345,13 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
             double exp = Double.parseDouble(opt.get());
 
             if (abs(obs - exp) > delta)
-                throw new IllegalStateException("The total ion current of scan " +
-                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'totIonCurrent' (" + exp + ")!\n" +
-                        "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.TOTAL_ION_CURRENT))");
+                throw new ConsistencyCheckException(ConsistencyCheck.TOTAL_ION_CURRENT, "The total ion current of scan " +
+                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'totIonCurrent' (" + exp + ")!");
+                        //"To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.TOTAL_ION_CURRENT))");
         }
     }
 
-    private void checkExpectedPeakCounts(MsnSpectrum spectrum) throws XMLStreamException {
+    private void checkExpectedPeakCounts(MsnSpectrum spectrum) throws XMLStreamException, ConsistencyCheckException {
 
         checkNotNull(startScan);
 
@@ -363,13 +364,13 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
             double exp = Double.parseDouble(opt.get());
 
             if (obs != exp)
-                throw new IllegalStateException("The peaks count of scan " +
-                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'peaksCount' (" + exp + ")!\n" +
-                        "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.PEAKS_COUNT))");
+                throw new ConsistencyCheckException(ConsistencyCheck.PEAKS_COUNT, "The peaks count of scan " +
+                        XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'peaksCount' (" + exp + ")!");
+                        //"To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.PEAKS_COUNT))");
         }
     }
 
-    private void checkExpectedLowestMz(MsnSpectrum spectrum) throws XMLStreamException {
+    private void checkExpectedLowestMz(MsnSpectrum spectrum) throws XMLStreamException, ConsistencyCheckException {
 
         checkNotNull(startScan);
 
@@ -385,14 +386,14 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
 
                 if (abs(obs - exp) > delta)
 
-                    throw new IllegalStateException("The first m/z peak of scan " +
-                            XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'lowMz' (" + exp + ")!\n" +
-                            "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.LOWEST_MZ))");
+                    throw new ConsistencyCheckException(ConsistencyCheck.LOWEST_MZ, "The first m/z peak of scan " +
+                            XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'lowMz' (" + exp + ")!");
+                            //"To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.LOWEST_MZ))");
             }
         }
     }
 
-    private void checkExpectedHighestMz(MsnSpectrum spectrum) throws XMLStreamException {
+    private void checkExpectedHighestMz(MsnSpectrum spectrum) throws XMLStreamException, ConsistencyCheckException {
 
         checkNotNull(startScan);
 
@@ -407,14 +408,14 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
                 double exp = Double.parseDouble(opt.get());
 
                 if (abs(obs - exp) > delta)
-                    throw new IllegalStateException("The last m/z peak of scan " +
-                            XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'highMz' (" + exp + ")!/n" +
-                            "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.HIGHEST_MZ))");
+                    throw new ConsistencyCheckException(ConsistencyCheck.HIGHEST_MZ, "The last m/z peak of scan " +
+                            XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obs + ") is not equals to attribute 'highMz' (" + exp + ")!");
+                            //"To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.HIGHEST_MZ))");
             }
         }
     }
 
-    private void checkExpectedMostIntensePeak(MsnSpectrum spectrum) throws XMLStreamException {
+    private void checkExpectedMostIntensePeak(MsnSpectrum spectrum) throws XMLStreamException, ConsistencyCheckException {
 
         checkNotNull(startScan);
 
@@ -434,12 +435,12 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
 
                     double expMz = Double.parseDouble(optMz.get());
                     if (abs(obsMz - expMz) > DEFAULT_DELTA)
-                        throw new IllegalStateException("The most intense peak m/z of scan " +
-                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obsMz + ") is not equals to attribute 'basePeakMz' (" + expMz + ")!\n" +
-                                "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.MOST_INTENSE_PEAK))");
+                        throw new ConsistencyCheckException(ConsistencyCheck.MOST_INTENSE_PEAK, "The most intense peak m/z of scan " +
+                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obsMz + ") is not equals to attribute 'basePeakMz' (" + expMz + ")!");
+                                //"To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.MOST_INTENSE_PEAK))");
 
                     if (abs(obsMz - expMz) > delta)
-                        throw new IllegalStateException("The most intense peak of scan " +
+                        throw new ConsistencyCheckException(ConsistencyCheck.MOST_INTENSE_PEAK, "The most intense peak of scan " +
                                 XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (m/z=" + obsMz + ") != 'basePeakMz' (m/z=" + expMz + " +/-" + delta + ")!");
                 }
 
@@ -447,12 +448,12 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
                     double expIntensity = Double.parseDouble(optIntensity.get());
 
                     if (abs(obsIntensity - expIntensity) > DEFAULT_DELTA)
-                        throw new IllegalStateException("The most intense peak intensity of scan " +
-                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obsIntensity + ") is not equals to attribute 'basePeakIntensity' (" + expIntensity + ")!\n" +
-                                "To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.CONS))");
+                        throw new ConsistencyCheckException(ConsistencyCheck.MOST_INTENSE_PEAK, "The most intense peak intensity of scan " +
+                                XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (" + obsIntensity + ") is not equals to attribute 'basePeakIntensity' (" + expIntensity + ")!");
+                                //"To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.CONS))");
 
                     if (abs(obsIntensity - expIntensity) > delta)
-                        throw new IllegalStateException("The most intense peak of scan " +
+                        throw new ConsistencyCheckException(ConsistencyCheck.MOST_INTENSE_PEAK, "The most intense peak of scan " +
                                 XMLEventUtils.getMandatoryAttribute(startScan, "num") + " (intensity=" + obsIntensity + ") != 'basePeakIntensity' (intensity=" + expIntensity + " +/-" + delta + ")!");
 
                 }
@@ -631,5 +632,31 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
         context.setColumnNumber(event.getLocation().getColumnNumber());
 
         return new XMLStreamException(message);
+    }
+
+    public static class ConsistencyCheckException extends RuntimeException {
+
+        private ConsistencyCheck consistencyCheck;
+        private String shortMessage;
+
+        ConsistencyCheckException(ConsistencyCheck consistencyCheck, String message) {
+
+            super(message + "\n<Call method removeConsistencyChecks(EnumSet.of(ConsistencyCheck."
+                    + consistencyCheck + ")) to disable this consistency check exception (logger will warn for potential inconsistencies)>");
+
+            this.consistencyCheck = consistencyCheck;
+            shortMessage = message;
+        }
+
+        private ConsistencyCheck getConsistencyCheck() {
+
+            return consistencyCheck;
+        }
+
+        private String getShortMessage() {
+
+            return shortMessage;
+        }
+
     }
 }
