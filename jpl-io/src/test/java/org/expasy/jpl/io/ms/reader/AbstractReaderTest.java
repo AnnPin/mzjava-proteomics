@@ -28,8 +28,6 @@
 package org.expasy.jpl.io.ms.reader;
 
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
-import org.expasy.jpl.core.ms.spectrum.MetaData;
-import org.expasy.jpl.core.ms.spectrum.ScanNumber;
 import org.expasy.jpl.core.ms.spectrum.Spectrum;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
@@ -41,7 +39,7 @@ import java.util.List;
  * @author ohorlach
  * @version 1.0
  */
-public class AbstractReaderTest<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A>> {
+public class AbstractReaderTest<A extends PeakAnnotation, S extends Spectrum<A>> {
 
     protected void checkRetentionTime(RetentionTimeList retentionTimeList, double... expectedTimes) {
 
@@ -49,20 +47,6 @@ public class AbstractReaderTest<A extends PeakAnnotation, M extends MetaData, S 
         for (int i = 0; i < expectedTimes.length; i++) {
 
             Assert.assertEquals(expectedTimes[i], retentionTimeList.get(i).getTime(), 0.000001);
-        }
-    }
-
-    protected void checkScanNumber(ScanNumber scanNumber, String expectedType, int... expectedNumbers) {
-
-        Assert.assertEquals("org.expasy.jpl.core.ms.spectrum." + expectedType, scanNumber.getClass().getName());
-
-        if(expectedType.equals("ScanNumberDiscrete")) {
-
-            Assert.assertEquals(expectedNumbers[0], scanNumber.getValue());
-        } else if(expectedType.equals("ScanNumberInterval")) {
-
-            Assert.assertEquals(expectedNumbers[0], scanNumber.getMinScanNumber());
-            Assert.assertEquals(expectedNumbers[1], scanNumber.getMaxScanNumber());
         }
     }
 

@@ -112,7 +112,7 @@ public class DtaReaderTest {
         }
 
         assertNotNull(sp);
-        assertEquals(59, sp.getMetaData().getScanNumbers().get(0).getValue());
+        assertEquals(59, sp.getScanNumbers().get(0).getValue());
     }
 
     @Test

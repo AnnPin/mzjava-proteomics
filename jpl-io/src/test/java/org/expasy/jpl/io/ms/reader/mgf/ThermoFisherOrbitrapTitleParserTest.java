@@ -34,10 +34,8 @@ import org.expasy.jpl.core.ms.lc.TimeUnit;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.junit.Assert;
 import org.junit.Test;
-import org.mockito.Mockito;
 import org.openide.util.Lookup;
 
 /**
@@ -52,20 +50,15 @@ public class ThermoFisherOrbitrapTitleParserTest {
 
         String title = "msmsid:F000005,quan:0.000,start:0.026,end:0.026,survey:S000004,parent:458.700000,parent_area:103.5685,Qstart:0.026,Qend:0.026,AnalTime:111,Activation:cid";
 
-        @SuppressWarnings("unchecked")
-        MsnSpectrum spectrum = Mockito.mock(MsnSpectrum.class);
-        SpectrumMetaData metaData = new SpectrumMetaData();
-        Mockito.when(spectrum.getMetaData()).thenReturn(metaData);
+        MsnSpectrum spectrum = new MsnSpectrum();
 
         boolean parsed = parser.parseTitle(title, spectrum);
 
         Assert.assertEquals(true, parsed);
-        Assert.assertEquals(new ScanNumberList(new ScanNumberDiscrete(4)), metaData.getScanNumbers());
-        Assert.assertEquals(title, metaData.getComment());
-        Assert.assertEquals(103.5685, metaData.getBasePeakIntensity(), 0.0001);
-        Assert.assertEquals(458.700000, metaData.getBasePeakMz(), 0.000001);
-        Assert.assertEquals("cid", metaData.getFragMethod());
-        Assert.assertEquals(new RetentionTimeList(new RetentionTimeDiscrete(0.026, TimeUnit.HOUR)), metaData.getRetentionTimes());
+        Assert.assertEquals(new ScanNumberList(new ScanNumberDiscrete(4)), spectrum.getScanNumbers());
+        Assert.assertEquals(title, spectrum.getComment());
+        Assert.assertEquals("cid", spectrum.getFragMethod());
+        Assert.assertEquals(new RetentionTimeList(new RetentionTimeDiscrete(0.026, TimeUnit.HOUR)), spectrum.getRetentionTimes());
     }
 
     @Test
@@ -75,20 +68,15 @@ public class ThermoFisherOrbitrapTitleParserTest {
 
         String title = "msmsid:F000005,quan:0.000,start:0.026,end:0.036,survey:S000004,parent:458.700000,parent_area:103.5685,Qstart:0.026,Qend:0.026,AnalTime:111,Activation:cid";
 
-        @SuppressWarnings("unchecked")
-        MsnSpectrum spectrum = Mockito.mock(MsnSpectrum.class);
-        SpectrumMetaData metaData = new SpectrumMetaData();
-        Mockito.when(spectrum.getMetaData()).thenReturn(metaData);
+        MsnSpectrum spectrum = new MsnSpectrum();
 
         boolean parsed = parser.parseTitle(title, spectrum);
 
         Assert.assertEquals(true, parsed);
-        Assert.assertEquals(new ScanNumberList(new ScanNumberDiscrete(4)), metaData.getScanNumbers());
-        Assert.assertEquals(title, metaData.getComment());
-        Assert.assertEquals(103.5685, metaData.getBasePeakIntensity(), 0.0001);
-        Assert.assertEquals(458.700000, metaData.getBasePeakMz(), 0.000001);
-        Assert.assertEquals("cid", metaData.getFragMethod());
-        Assert.assertEquals(new RetentionTimeList(new RetentionTimeInterval(0.026, 0.036, TimeUnit.HOUR)), metaData.getRetentionTimes());
+        Assert.assertEquals(new ScanNumberList(new ScanNumberDiscrete(4)), spectrum.getScanNumbers());
+        Assert.assertEquals(title, spectrum.getComment());
+        Assert.assertEquals("cid", spectrum.getFragMethod());
+        Assert.assertEquals(new RetentionTimeList(new RetentionTimeInterval(0.026, 0.036, TimeUnit.HOUR)), spectrum.getRetentionTimes());
     }
 
     @Test

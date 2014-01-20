@@ -12,7 +12,6 @@ import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.expasy.jpl.io.MaxIterationCountAware;
 import org.expasy.jpl.io.ms.reader.xml.XMLEventUtils;
@@ -239,11 +238,6 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
     @Override
     protected MsnSpectrum parseNextEntry(ParseContext context) throws IOException {
 
-        SpectrumMetaData metadata = new SpectrumMetaData();
-
-        metadata.setSpectrumIndex(context.getNumberOfParsedEntry());
-        metadata.setSpectrumSource(context.getSource());
-
         try {
 
             // parse <scan>
@@ -260,7 +254,7 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
             startScan = optionalStartScan.get();
 
             // create new spectrum + set infos from scan attributes
-            MsnSpectrum spectrum = newSpectrum(metadata, startScan);
+            MsnSpectrum spectrum = newSpectrum(startScan);
 
             // parse <precursorMz>
             Optional<StartElement> optPrecMzStartElement = XMLEventUtils.nextStartElementIf(xmlEventReader, "precursorMz");
@@ -289,7 +283,7 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
 
             if (lastPrecursorSpectrum.isPresent()) {
 
-                metadata.setParentScanNumber(lastPrecursorSpectrum.get().getMetaData().getScanNumbers().getFirst());
+                spectrum.setParentScanNumber(lastPrecursorSpectrum.get().getScanNumbers().getFirst());
             }
 
             previousSpectrum = Optional.of(spectrum);
@@ -470,16 +464,17 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
     /**
      * Create a spectrum
      *
-     * @param metadata    the spectrum metadata
      * @param scanElement the container providing data to spectrum
      * @return a new instance of MsnSpectrum<M>
      */
-    protected MsnSpectrum newSpectrum(SpectrumMetaData metadata, StartElement scanElement) throws XMLStreamException {
+    protected MsnSpectrum newSpectrum(StartElement scanElement) throws XMLStreamException {
 
-        MsnSpectrum spectrum = new MsnSpectrum(metadata, precision);
+        MsnSpectrum spectrum = new MsnSpectrum(precision);
+        spectrum.setSpectrumIndex(context.getNumberOfParsedEntry());
+        spectrum.setSpectrumSource(context.getSource());
         context.setColumnNumber(scanElement.getLocation().getColumnNumber());
 
-        metadata.addScanNumber(Integer.parseInt(XMLEventUtils.getMandatoryAttribute(scanElement, "num")));
+        spectrum.addScanNumber(Integer.parseInt(XMLEventUtils.getMandatoryAttribute(scanElement, "num")));
         spectrum.setMsLevel(Integer.parseInt(XMLEventUtils.getMandatoryAttribute(scanElement, "msLevel")));
 
         Optional<String> optRetentionTime = XMLEventUtils.getOptionalAttribute(scanElement, "retentionTime");
@@ -487,7 +482,7 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
         if (optRetentionTime.isPresent()) {
 
             RetentionTime rt = mzXMLDuration2retentionTime(optRetentionTime.get());
-            metadata.addRetentionTime(rt);
+            spectrum.addRetentionTime(rt);
         }
 
         return spectrum;
@@ -521,7 +516,7 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
 
         if (optActivationMethod.isPresent()) {
 
-            spectrum.getMetaData().setFragMethod(optActivationMethod.get());
+            spectrum.setFragMethod(optActivationMethod.get());
         }
 
         spectrum.setPrecursor(precursor);

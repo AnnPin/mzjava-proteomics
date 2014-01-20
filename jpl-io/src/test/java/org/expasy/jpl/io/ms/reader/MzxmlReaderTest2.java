@@ -3,7 +3,6 @@ package org.expasy.jpl.io.ms.reader;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
@@ -15,7 +14,7 @@ import java.util.EnumSet;
  * @author fnikitin
  * Date: 6/24/13
  */
-public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum>{
+public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, MsnSpectrum>{
 
     File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 
@@ -90,7 +89,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
 
         Peak precursor;
         MsnSpectrum spectrum;
-        SpectrumMetaData metaData;
+        
         double delta = 0.000001;
 
         //Spectrum 0
@@ -100,14 +99,14 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(0, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
+        
 
-        Assert.assertEquals("", metaData.getComment());
+        Assert.assertEquals("", spectrum.getComment());
         Assert.assertEquals(1, spectrum.getMsLevel());
-        Assert.assertEquals(1, metaData.getScanNumbers().get(0).getValue());
-        Assert.assertEquals(-1, metaData.getParentScanNumber().getValue());
-        Assert.assertEquals(0, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes(), 120.04);
+        Assert.assertEquals(1, spectrum.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(-1, spectrum.getParentScanNumber().getValue());
+        Assert.assertEquals(0, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes(), 120.04);
         Assert.assertEquals(421, spectrum.size());
         Assert.assertEquals(52649718, spectrum.getTotalIonCurrent(), 0.0001);    // OK
         checkPeak(400.41302490234375, 11825.0, 0, spectrum, delta);
@@ -539,13 +538,13 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(0, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
+        
         Assert.assertEquals(1, spectrum.getMsLevel());
-        Assert.assertEquals("", metaData.getComment());
-        Assert.assertEquals(2, metaData.getScanNumbers().get(0).getValue());
-        Assert.assertEquals(-1, metaData.getParentScanNumber().getValue());
-        Assert.assertEquals(1, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes(), 59.4346);
+        Assert.assertEquals("", spectrum.getComment());
+        Assert.assertEquals(2, spectrum.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(-1, spectrum.getParentScanNumber().getValue());
+        Assert.assertEquals(1, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes(), 59.4346);
         Assert.assertEquals(1733, spectrum.size());
         Assert.assertEquals(246943.03729248, spectrum.getTotalIonCurrent(), 0.0001);
         checkPeak(400.0003662109375, 0.0, 0, spectrum, delta);
@@ -2289,13 +2288,13 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         Assert.assertEquals(309.587, precursor.getIntensity(), delta);
         Assert.assertEquals(3, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("", metaData.getComment());
+        
+        Assert.assertEquals("", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(3, metaData.getScanNumbers().get(0).getValue());
-        Assert.assertEquals(2, metaData.getParentScanNumber().getValue());
-        Assert.assertEquals(2, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes(), 61.3281);
+        Assert.assertEquals(3, spectrum.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(2, spectrum.getParentScanNumber().getValue());
+        Assert.assertEquals(2, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes(), 61.3281);
         Assert.assertEquals(193, spectrum.size());
         Assert.assertEquals(3634.476, spectrum.getTotalIonCurrent(), 0.001);
         checkPeak(139.10064697265625, 2.3126256465911865, 0, spectrum, delta);

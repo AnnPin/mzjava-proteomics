@@ -28,72 +28,47 @@
 package org.expasy.jpl.io.ms.reader;
 
 
-import org.expasy.jpl.core.mol.modification.ModificationResolver;
-import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.expasy.jpl.io.ms.reader.sptxt.SpectraStAnnotationResolver;
+import org.expasy.jpl.io.ms.reader.sptxt.SpectraStCommentParser;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
-
+import java.util.regex.Pattern;
 
 /**
- * Reader for {@code sptxt} format containing library of peptide ion
- * fragmentation annotated spectra.
+ * @author ohorlache
  *
- * @author nikitin
- * @author ohorlach
- *
- * @version 1.0
+ *  @version sqrt -1
  */
-public final class SptxtReader extends AbstractMsLibReader {
-
-    private static final String PEAK_WITH_ANNOT_REGEXP =
-            PEAK_REAL_REAL_REGEXP + "\\s+\"?([^\\s]+).*$";
-
-    public static final String NUMBER_PEAKS_TOKEN = "NumPeaks";
+public class SptxtReader extends MsLibReader {
 
     public SptxtReader(File file, PeakList.Precision precision) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, true, new UnimodModificationResolver());
+        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<LibraryPeakAnnotation>());
     }
 
-    public SptxtReader(File file, PeakList.Precision precision, boolean fetchAnnotations, ModificationResolver modResolver) throws IOException {
+    public SptxtReader(File file, PeakList.Precision precision, PeakProcessorChain<LibraryPeakAnnotation> processorChain) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, fetchAnnotations, modResolver);
+        this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
-    public SptxtReader(File file, PeakList.Precision precision, boolean fetchAnnotations) throws IOException {
+    public SptxtReader(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, fetchAnnotations, new UnimodModificationResolver());
+        this(reader, spectraSource, precision, new PeakProcessorChain<LibraryPeakAnnotation>());
     }
 
-    public SptxtReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
+    public SptxtReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<LibraryPeakAnnotation> processorChain) throws IOException {
 
-        this(reader, spectraSource, precision, true, new UnimodModificationResolver());
+        super(reader, spectraSource, precision,
+                new SpectraStCommentParser(), new SpectraStAnnotationResolver(),
+                Pattern.compile("(\\d+\\.?\\d*)\\t(\\d+\\.?\\d*)\\t(.*)"),
+                processorChain);
     }
 
-    public SptxtReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean fetchAnnotations) throws IOException {
-
-        this(reader, spectraSource, precision, fetchAnnotations, new UnimodModificationResolver());
-    }
-
-    public SptxtReader(Reader reader, URI spectraSource, PeakList.Precision precision, boolean fetchAnnotations, ModificationResolver modResolver) throws IOException {
-
-        super(reader, spectraSource, precision, fetchAnnotations, modResolver, new PeakProcessorChain<LibraryPeakAnnotation>());
-    }
-
-    @Override
-    public String getPeakRegExp() {
-        return PEAK_WITH_ANNOT_REGEXP;
-    }
-
-    @Override
-    public String getPeakNumberToken() {
-        return NUMBER_PEAKS_TOKEN;
-    }
 }
