@@ -34,7 +34,6 @@ import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 
 import java.io.*;
@@ -118,12 +117,11 @@ public final class DtaReader extends AbstractMsReader<FragmentAnnotation, MsnSpe
 
         Matcher matcher = PAT_PREC.matcher(precursorBuffer);
 
-        SpectrumMetaData metaData = new SpectrumMetaData();
-        metaData.setSpectrumIndex(context.getNumberOfParsedEntry());
-        metaData.addScanNumber(metaData.getSpectrumIndex() + 1);
-        metaData.setSpectrumSource(context.getSource());
+        MsnSpectrum spectrum = new MsnSpectrum(precision);
+        spectrum.setSpectrumIndex(context.getNumberOfParsedEntry());
+        spectrum.addScanNumber(spectrum.getSpectrumIndex() + 1);
+        spectrum.setSpectrumSource(context.getSource());
 
-        MsnSpectrum spectrum = new MsnSpectrum(metaData, precision);
         spectrum.setMsLevel(2);
 
         // 1. get precursor mass + charge

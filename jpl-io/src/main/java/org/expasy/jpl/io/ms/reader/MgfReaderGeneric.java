@@ -34,15 +34,16 @@ import org.expasy.jpl.core.ms.lc.RetentionTimeInterval;
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
-import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
-import org.expasy.jpl.io.ms.reader.mgf.TitleParser;
-import org.openide.util.Lookup;
+import org.expasy.jpl.core.ms.spectrum.Peak;
+import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
+import org.expasy.jpl.core.ms.spectrum.Spectrum;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.LineNumberReader;
+import java.io.Reader;
 import java.net.URI;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -56,7 +57,7 @@ import java.util.regex.Pattern;
  *
  * @version 1.0
  */
-public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMetaData, S extends MsnSpectrumGeneric<A, M>> extends AbstractMsReader<A, S> {
+public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spectrum<A>> extends AbstractMsReader<A, S> {
 
     private static final int READ_AHEAD_LIMIT = 4096; //Half of the default buffer size
 
@@ -71,43 +72,12 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
                     + RegexConstants.INTEGER + ")\\s+(" + RegexConstants.REAL + "|"
                     + RegexConstants.INTEGER + ").*");
 
-    private final List<TitleParser<A, M>> titleParsers;
-    private TitleParser<A, M> currentTitleParser;
-
     //Set to a non null value by parseHeader
     private int[] defaultCharge;
 
     public MgfReaderGeneric(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
-
-        titleParsers = new ArrayList<TitleParser<A, M>>();
-
-        Lookup lookup = Lookup.getDefault();
-
-        for(TitleParser titleParser : lookup.lookupAll(TitleParser.class)) {
-
-            if(SpectrumMetaData.class.equals(titleParser.getMetaDataClass())) {
-
-                //noinspection unchecked
-                addTitleParser(titleParser);
-            }
-        }
-
-        if (titleParsers.size() == 0) {
-
-            throw new IllegalStateException("No TitleParser implementation class found: org.openide.util.Lookup has not" +
-                    " properly worked (hint: check that Annotation Compiler Processing is enable)");
-
-        } else {
-
-            currentTitleParser = titleParsers.get(0);
-        }
-    }
-
-    public void addTitleParser(TitleParser<A, M> parser) {
-
-        titleParsers.add(parser);
     }
 
     public String getExtension() {
@@ -356,26 +326,19 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
 
         if (tag.startsWith("TITLE")) {
 
-            if (currentTitleParser != null)
-                parseTitleTag(value, spectrum);
-
-            return true;
+            return parseTitleTag(value, spectrum);
         } else if (tag.startsWith("PEPMASS")) {
 
-            parsePepMassTag(value, spectrum);
-            return true;
+            return parsePepMassTag(value, spectrum);
         } else if (tag.startsWith("CHARGE")) {
 
-            parseChargeTag(value, spectrum);
-            return true;
+            return parseChargeTag(value, spectrum);
         } else if (tag.startsWith("SCANS")) {
 
-            parseScanTag(value, spectrum);
-            return true;
+            return parseScanTag(value, spectrum);
         } else if (tag.startsWith("RTINSECONDS")) {
 
-            parseRetentionTimeTag(value, spectrum);
-            return true;
+            return parseRetentionTimeTag(value, spectrum);
         } else {
 
             return parseUnknownTag(tag, value, spectrum);
@@ -467,25 +430,7 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
      * @param spectrum the spectrum being parsed
      * @return true if any of the registered title parses extracted information from the title
      */
-    protected boolean parseTitleTag(String value, S spectrum) {
-
-        boolean parsed = currentTitleParser.parseTitle(value, spectrum);
-
-        if (!parsed) {
-
-            for (TitleParser<A, M> titleParser : titleParsers) {
-
-                if (titleParser.parseTitle(value, spectrum)) {
-
-                    currentTitleParser = titleParser;
-                    break;
-                }
-            }
-        }
-
-        spectrum.getMetaData().setComment(value);
-        return parsed;
-    }
+    protected abstract boolean parseTitleTag(String value, S spectrum);
 
     /**
      * Called if there are any tags that are not handled by MgfReader
@@ -536,13 +481,15 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
 
         if (!retentionTimeList.isEmpty()) {
 
-            spectrum.getMetaData().setRetentionTimes(retentionTimeList);
+            setRetentionTimes(spectrum, retentionTimeList);
             return true;
         } else {
 
             return false;
         }
     }
+
+    protected abstract void setRetentionTimes(S spectrum, RetentionTimeList retentionTimeList);
 
     /**
      * Parse the line that starts with CHARGE
@@ -574,13 +521,15 @@ public abstract class MgfReaderGeneric<A extends FragmentAnnotation, M extends S
 
         if (!scanNumbers.isEmpty()) {
 
-            spectrum.getMetaData().setScanNumbers(scanNumbers);
+            setScanNumbers(spectrum, scanNumbers);
             return true;
         } else {
 
             return false;
         }
     }
+
+    protected abstract void setScanNumbers(S spectrum, ScanNumberList scanNumbers);
 
     /**
      * Parse the line that starts with CHARGE

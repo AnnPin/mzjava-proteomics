@@ -105,7 +105,7 @@ public class MzxmlReaderTest {
         MsnSpectrum sp = reader.next();
 
         assertEquals(421, sp.size());
-        assertEquals(1, sp.getMetaData().getScanNumbers().get(0).getValue());
+        assertEquals(1, sp.getScanNumbers().get(0).getValue());
 
     }
 
@@ -116,7 +116,7 @@ public class MzxmlReaderTest {
 
         MsnSpectrum sp = reader.next();
 
-        assertEquals(1, sp.getMetaData().getScanNumbers().get(0).getValue());
+        assertEquals(1, sp.getScanNumbers().get(0).getValue());
 
         assertEquals(600.5, sp.getPrecursor().getMz(), 0.01);
     }
@@ -126,20 +126,20 @@ public class MzxmlReaderTest {
 
         MsnSpectrum sp = reader.next();
 
-        assertEquals(1, sp.getMetaData().getScanNumbers().get(0).getValue());
+        assertEquals(1, sp.getScanNumbers().get(0).getValue());
 
-        assertEquals(120.04, sp.getMetaData().getRetentionTimes().get(0).getTime(), 0.01);
+        assertEquals(120.04, sp.getRetentionTimes().get(0).getTime(), 0.01);
 
         sp = reader.next();
         reader.hasNext();
         reader.hasNext();
-        assertEquals(2, sp.getMetaData().getScanNumbers().get(0).getValue());
+        assertEquals(2, sp.getScanNumbers().get(0).getValue());
 
         while (reader.hasNext()) {
             sp = reader.next();
         }
 
-        assertEquals(3, sp.getMetaData().getScanNumbers().get(0).getValue());
+        assertEquals(3, sp.getScanNumbers().get(0).getValue());
     }
 
     @Test

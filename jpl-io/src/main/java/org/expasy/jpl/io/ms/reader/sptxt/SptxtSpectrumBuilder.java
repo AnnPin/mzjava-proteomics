@@ -37,7 +37,6 @@ import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.mol.polymer.pept.PeptideBuilder;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
-import org.expasy.jpl.core.ms.spectrum.LibrarySpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException;
 
@@ -59,7 +58,8 @@ public class SptxtSpectrumBuilder {
     private List<String> cTermModList = new ArrayList<String>();
     private Multimap<Integer, String> sideChainModMap = ArrayListMultimap.create();
     private PeptideBuilder peptideBuilder = new PeptideBuilder();
-    private LibrarySpectrumMetaData metaData = new LibrarySpectrumMetaData();
+    private String comment = "";
+    private LibrarySpectrum.Status status = LibrarySpectrum.Status.UNKNOWN;
     private TDoubleArrayList mzList = new TDoubleArrayList();
     private TDoubleArrayList intensityList = new TDoubleArrayList();
     private Set<String> proteinAccessionNumbers = new HashSet<String>();
@@ -73,7 +73,8 @@ public class SptxtSpectrumBuilder {
         sideChainModMap.clear();
         precursorMz = 0;
         precursorCharge = 0;
-        metaData = new LibrarySpectrumMetaData();
+        comment = "";
+        status = LibrarySpectrum.Status.UNKNOWN;
         mzList.resetQuick();
         intensityList.resetQuick();
         proteinAccessionNumbers.clear();
@@ -113,9 +114,9 @@ public class SptxtSpectrumBuilder {
         }
     }
 
-    public void setStatus(LibrarySpectrumMetaData.Status status) {
+    public void setStatus(LibrarySpectrum.Status status) {
 
-        metaData.setStatus(status);
+        this.status = status;
     }
 
     public void setPrecursorMz(double precursorMz) {
@@ -165,7 +166,7 @@ public class SptxtSpectrumBuilder {
 
     public void setComment(String comment) {
 
-        metaData.setComment(comment);
+        this.comment = comment;
     }
 
     public LibrarySpectrum build(PeakList.Precision precision, ModificationResolver modificationResolver, AnnotationResolver annotationResolver, boolean acceptUnsortedSpectra){
@@ -182,7 +183,9 @@ public class SptxtSpectrumBuilder {
         }
         addMods(peptideBuilder, ModAttachment.C_TERM, cTermModList, modificationResolver);
 
-        LibrarySpectrum spectrum = new LibrarySpectrum(metaData, peptideBuilder.build(), precision);
+        LibrarySpectrum spectrum = new LibrarySpectrum(peptideBuilder.build(), precision);
+        spectrum.setComment(comment);
+        spectrum.setStatus(status);
         spectrum.getPrecursor().setMzAndCharge(precursorMz, precursorCharge);
         spectrum.setMsLevel(2);
 

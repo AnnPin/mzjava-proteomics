@@ -48,14 +48,14 @@ import java.util.Comparator;
  * @author ohorlach
  * @version 1.0
  */
-public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, LibrarySpectrumMetaData, LibrarySpectrum>{
+public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, LibrarySpectrum>{
 
     @Test
     public void test() throws Exception {
 
         FileReader fr = new FileReader(new File(getClass().getResource("msp_test.msp").getFile()));
 
-        MspReader2 reader = new MspReader2(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        MspReader reader = new MspReader(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
         Peak precursor;
         LibrarySpectrum spectrum;
@@ -296,7 +296,7 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
 
 		FileReader fr = new FileReader(new File(getClass().getResource("msp-unsorted_test.msp").getFile()));
 
-		MspReader2 reader = new MspReader2(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+		MspReader reader = new MspReader(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 		reader.acceptUnsortedSpectra();
 
 		//Spectrum 0
@@ -334,7 +334,7 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
 
 		FileReader fr = new FileReader(new File(getClass().getResource("msp-unsorted_test.msp").getFile()));
 
-		MspReader2 reader = new MspReader2(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+		MspReader reader = new MspReader(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
 		//Spectrum 0
 		reader.next();

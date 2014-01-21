@@ -33,8 +33,6 @@ public class SptxtWriterTest {
 
         List<PeptideSpectrum> spectra = new ArrayList<PeptideSpectrum>();
 
-        SpectrumMetaData metaData = new SpectrumMetaData();
-        metaData.setSpectrumIndex(0);
 
         //Spectrum 0
         Peptide peptide = Peptide.parsePeptide("AAAAYIYEAVNK");
@@ -46,6 +44,7 @@ public class SptxtWriterTest {
         spectrum.addAnnotation(2, makeFragAnnotation(IonType.y, 1, 5, 0, new NumericMass(-17), peptide));
         spectrum.addAnnotation(2, makeFragAnnotation(IonType.b, 1, 6, 0, new NumericMass(-17), peptide));
         spectrum.setMsLevel(2);
+        spectrum.setSpectrumIndex(0);
 
         spectra.add(spectrum);
 
@@ -173,12 +172,11 @@ public class SptxtWriterTest {
         PeakList.Precision precision = PeakList.Precision.FLOAT;
         SptxtWriter writer = new SptxtWriter(sw, precision);
 
-        SpectrumMetaData metaData = new SpectrumMetaData();
-        metaData.setSpectrumIndex(0);
 
         //Spectrum 0
         Peptide peptide = Peptide.parsePeptide("AAAAYIYEAVNK");
-        MsnSpectrum spectrum = new MsnSpectrum(metaData, precision);
+        MsnSpectrum spectrum = new MsnSpectrum(precision);
+        spectrum.setSpectrumIndex(0);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
 
         spectrum.addSorted(new double[]{396.26 + 0.02, 414.26 - 0.17, 543.3 - 0.02}, new double[]{277.0, 216.0, 248.0});
@@ -197,7 +195,7 @@ public class SptxtWriterTest {
                 .addModification(19, mockMod("Carbamidomethyl", 57.02146))
                 .build();
 
-        spectrum = new MsnSpectrum(metaData, precision);
+        spectrum = new MsnSpectrum(precision);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
         spectrum.addSorted(new double[]{256.64 - 0.05}, new double[]{317.0});
         spectrum.addAnnotation(0, makeFragAnnotation(IonType.b, 2, 5, 0, new NumericMass(-17), peptide));
@@ -237,12 +235,9 @@ public class SptxtWriterTest {
         PeakList.Precision precision = PeakList.Precision.FLOAT;
         SptxtWriter writer = new SptxtWriter(sw, precision);
 
-        LibrarySpectrumMetaData metaData = new LibrarySpectrumMetaData();
-
         //Spectrum 0
         Peptide peptide = Peptide.parsePeptide("AAAAYIYEAVNK");
-        LibrarySpectrum spectrum =
-                new LibrarySpectrum(metaData, peptide, precision);
+        LibrarySpectrum spectrum = new LibrarySpectrum(peptide, precision);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
 
         spectrum.addSorted(new double[]{396.26 + 0.02, 414.26 - 0.17, 543.3 - 0.02}, new double[]{277.0, 216.0, 248.0});
@@ -261,7 +256,7 @@ public class SptxtWriterTest {
                 .addModification(19, mockMod("Carbamidomethyl", 57.02146))
                 .build();
 
-        spectrum = new LibrarySpectrum(metaData, peptide, precision);
+        spectrum = new LibrarySpectrum(peptide, precision);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
         spectrum.addSorted(new double[]{256.64 - 0.05}, new double[]{317.0});
 

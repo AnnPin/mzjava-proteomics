@@ -29,7 +29,6 @@ package org.expasy.jpl.io.ms.reader.mgf;
 
 import org.junit.Assert;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.junit.Test;
 
 import java.util.regex.Pattern;
@@ -45,11 +44,11 @@ public class RegexScanNumTitleParserTest {
 
         RegexScanNumTitleParser parser = new RegexScanNumTitleParser(Pattern.compile("Cmpd\\s+(\\d+).*"));
 
-        MsnSpectrum spectrum = new MsnSpectrum(new SpectrumMetaData());
+        MsnSpectrum spectrum = new MsnSpectrum();
         boolean parsed = parser.parseTitle("Cmpd 11, +MSn(786.25) 16.0 min", spectrum);
 
         Assert.assertEquals(true, parsed);
-        Assert.assertEquals(11, spectrum.getMetaData().getScanNumbers().get(0).getValue());
+        Assert.assertEquals(11, spectrum.getScanNumbers().get(0).getValue());
     }
 
     @Test (expected = IllegalArgumentException.class)
@@ -75,10 +74,10 @@ public class RegexScanNumTitleParserTest {
 
         RegexScanNumTitleParser parser = new RegexScanNumTitleParser(Pattern.compile("Cmpd\\s+(\\d+).*"));
 
-        MsnSpectrum spectrum = new MsnSpectrum(new SpectrumMetaData());
+        MsnSpectrum spectrum = new MsnSpectrum();
         boolean parsed = parser.parseTitle("scan 11, +MSn(786.25) 16.0 min", spectrum);
 
         Assert.assertEquals(false, parsed);
-        Assert.assertEquals(0, spectrum.getMetaData().getScanNumbers().size());
+        Assert.assertEquals(0, spectrum.getScanNumbers().size());
     }
 }

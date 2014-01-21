@@ -1,22 +1,30 @@
 package org.expasy.jpl.io.ms.reader;
 
+import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
+import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.io.ms.reader.mgf.TitleParser;
+import org.openide.util.Lookup;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author fnikitin
  * @author ohorlache
  */
-public class MgfReader extends MgfReaderGeneric<FragmentAnnotation, SpectrumMetaData, MsnSpectrum> {
+public class MgfReader extends MgfReaderGeneric<FragmentAnnotation, MsnSpectrum> {
+
+    private final List<TitleParser> titleParsers;
+    private TitleParser currentTitleParser;
 
     public MgfReader(File file, PeakList.Precision precision) throws IOException {
 
@@ -36,17 +44,73 @@ public class MgfReader extends MgfReaderGeneric<FragmentAnnotation, SpectrumMeta
     public MgfReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<FragmentAnnotation> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
+
+        titleParsers = new ArrayList<TitleParser>();
+
+        Lookup lookup = Lookup.getDefault();
+
+        for(TitleParser titleParser : lookup.lookupAll(TitleParser.class)) {
+
+            addTitleParser(titleParser);
+        }
+
+        if (titleParsers.size() == 0) {
+
+            throw new IllegalStateException("No TitleParser implementation class found: org.openide.util.Lookup has not" +
+                    " properly worked (hint: check that Annotation Compiler Processing is enable)");
+
+        } else {
+
+            currentTitleParser = titleParsers.get(0);
+        }
     }
 
     @Override
     protected MsnSpectrum newSpectrum(ParseContext context, PeakList.Precision precision) {
 
-        SpectrumMetaData metaData = new SpectrumMetaData();
-        metaData.setSpectrumIndex(context.getNumberOfParsedEntry());
-        metaData.setSpectrumSource(context.getSource());
+        MsnSpectrum spectrum = new MsnSpectrum(precision);
+        spectrum.setSpectrumIndex(context.getNumberOfParsedEntry());
+        spectrum.setSpectrumSource(context.getSource());
 
-        return new MsnSpectrum(metaData, precision);
+        return spectrum;
     }
 
+    @Override
+    protected boolean parseTitleTag(String value, MsnSpectrum spectrum) {
 
+        boolean parsed = currentTitleParser.parseTitle(value, spectrum);
+
+        if (!parsed) {
+
+            for (TitleParser titleParser : titleParsers) {
+
+                if (titleParser.parseTitle(value, spectrum)) {
+
+                    currentTitleParser = titleParser;
+                    break;
+                }
+            }
+        }
+
+        spectrum.setComment(value);
+
+        return parsed;
+    }
+
+    @Override
+    protected void setRetentionTimes(MsnSpectrum spectrum, RetentionTimeList retentionTimeList) {
+
+        spectrum.setRetentionTimes(retentionTimeList);
+    }
+
+    @Override
+    protected void setScanNumbers(MsnSpectrum spectrum, ScanNumberList scanNumbers) {
+
+        spectrum.setScanNumbers(scanNumbers);
+    }
+
+    public void addTitleParser(TitleParser parser) {
+
+        titleParsers.add(parser);
+    }
 }

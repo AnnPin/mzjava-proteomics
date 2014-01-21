@@ -31,7 +31,6 @@ import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
-import org.expasy.jpl.core.ms.spectrum.LibrarySpectrumMetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.expasy.jpl.io.ms.reader.sptxt.*;
@@ -51,7 +50,7 @@ import java.util.regex.Pattern;
  */
 public class MsLibReader extends AbstractMsReader<LibraryPeakAnnotation, LibrarySpectrum> {
 
-    private final Map<String, LibrarySpectrumMetaData.Status> statusMap;
+    private final Map<String, LibrarySpectrum.Status> statusMap;
     private final SpectraLibCommentParser commentParser;
     private final AnnotationResolver annotationResolver;
     private final Pattern peakPattern;
@@ -68,9 +67,9 @@ public class MsLibReader extends AbstractMsReader<LibraryPeakAnnotation, Library
         this.annotationResolver = annotationResolver;
         this.peakPattern = peakPattern;
 
-        LibrarySpectrumMetaData.Status[] values = LibrarySpectrumMetaData.Status.values();
-        statusMap = new HashMap<String, LibrarySpectrumMetaData.Status>(values.length);
-        for(LibrarySpectrumMetaData.Status status : values) {
+        LibrarySpectrum.Status[] values = LibrarySpectrum.Status.values();
+        statusMap = new HashMap<String, LibrarySpectrum.Status>(values.length);
+        for(LibrarySpectrum.Status status : values) {
 
             statusMap.put(status.toString().toLowerCase(), status);
         }
@@ -111,7 +110,9 @@ public class MsLibReader extends AbstractMsReader<LibraryPeakAnnotation, Library
 
         if (!readPeaks) return null; //review should we be returning null?
 
-        return spectrumBuilder.build(precision, modResolver, annotationResolver, acceptUnsortedSpectra);
+        LibrarySpectrum librarySpectrum = spectrumBuilder.build(precision, modResolver, annotationResolver, acceptUnsortedSpectra);
+        librarySpectrum.setSpectrumSource(context.getSource());
+        return librarySpectrum;
     }
 
     /**
@@ -180,8 +181,8 @@ public class MsLibReader extends AbstractMsReader<LibraryPeakAnnotation, Library
 
     boolean parseStatusLine(String value, SptxtSpectrumBuilder spectrumBuilder) {
 
-        LibrarySpectrumMetaData.Status status = statusMap.get(value.toLowerCase());
-        if(status == null) status = LibrarySpectrumMetaData.Status.UNKNOWN;
+        LibrarySpectrum.Status status = statusMap.get(value.toLowerCase());
+        if(status == null) status = LibrarySpectrum.Status.UNKNOWN;
         spectrumBuilder.setStatus(status);
         return true;
     }

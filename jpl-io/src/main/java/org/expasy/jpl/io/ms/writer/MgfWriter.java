@@ -93,19 +93,19 @@ public class MgfWriter extends AbstractMgfWriter<FragmentAnnotation, MsnSpectrum
     @Override
     protected String extractTitle(MsnSpectrum spectrum) {
 
-        return spectrum.getMetaData().getComment();
+        return spectrum.getComment();
     }
 
     @Override
     protected List<ScanNumber> extractScanNumbers(MsnSpectrum spectrum) {
 
-        return spectrum.getMetaData().getScanNumbers();
+        return spectrum.getScanNumbers();
     }
 
     @Override
     protected List<RetentionTime> extractRetentionTime(MsnSpectrum spectrum) {
 
-        return spectrum.getMetaData().getRetentionTimes();
+        return spectrum.getRetentionTimes();
     }
 
     @Override
