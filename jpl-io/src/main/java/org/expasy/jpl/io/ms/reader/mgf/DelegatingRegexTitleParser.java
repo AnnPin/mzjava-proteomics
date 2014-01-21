@@ -58,7 +58,6 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
         titleParsers.add(new TitleParser1());
         titleParsers.add(new TitleParser2());
         titleParsers.add(new TitleParser3());
-        titleParsers.add(new TitleParser4());
 
         defaultTitleParser = titleParsers.get(0);
     }
@@ -87,39 +86,6 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
     }
 
     private static class TitleParser1 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
-
-        private Pattern pattern = Pattern.compile("^([^\\.]+)\\.(\\d+)\\.(\\d+)\\.(\\d+)");
-
-        @Override
-        public boolean parseTitle(String title, MsnSpectrumGeneric<FragmentAnnotation, SpectrumMetaData> spectrum) {
-
-            Matcher matcher = pattern.matcher(title);
-
-            if (matcher.find()) {
-
-                try {
-
-                    spectrum.getMetaData().addScanNumber(Integer.parseInt(matcher.group(2)));
-                } catch (NumberFormatException e) {
-
-                    return false;
-                }
-
-                return true;
-            } else {
-
-                return false;
-            }
-        }
-
-        @Override
-        public Class<SpectrumMetaData> getMetaDataClass() {
-
-            return SpectrumMetaData.class;
-        }
-    }
-
-    private static class TitleParser2 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
 
         private Pattern pattern = Pattern.compile("[Ss]can\\s[Nn]umber\\s?(\\d+)");
 
@@ -151,7 +117,7 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
         }
     }
 
-    private static class TitleParser3 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
+    private static class TitleParser2 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
 
         private Pattern pattern = Pattern.compile("[Ss]can\\s*(\\d+)");
 
@@ -183,7 +149,7 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
         }
     }
 
-    private static class TitleParser4 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
+    private static class TitleParser3 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
 
         private Pattern scanNumberPattern = Pattern.compile("survey:S(\\d+)");
         private Pattern retentionTimePattern = Pattern.compile("start:(\\d+\\.?\\d+)[,\\s]end:(\\d+\\.?\\d+)");
