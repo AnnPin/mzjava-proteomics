@@ -72,9 +72,9 @@ public class MzIdentMlReader implements PsmReader {
     private final Map<String, String> cvScoreMap = new HashMap<String, String>();
 
     private Pattern patternInteger = Pattern.compile("(\\d+)");
-    private HashMap<String, PeptideType> peptideRefMap = null;
-    private HashMap<String, List<String>> peptideIDProteinMap = null;
-    private HashMap<String, PeptideEvidenceType> peptideIDPositionMap = null;
+    private Map<String, PeptideType> peptideRefMap = null;
+    private Map<String, List<String>> peptideIDProteinMap = null;
+    private Map<String, PeptideEvidenceType> peptideIDPositionMap = null;
 
     private final ModificationResolver modResolver;
 
@@ -87,24 +87,19 @@ public class MzIdentMlReader implements PsmReader {
 
         this.modResolver = modResolver;
 
-        addScoreCv("MS:1001330", "X\\!Tandem:expect");
-        addScoreCv("MS:1001331", "X\\!Tandem:hyperscore");
-        addScoreCv("MS:1001328", "OMSSA:evalue");
-        addScoreCv("MS:1001329", "OMSSA:pvalue");
-        addScoreCv("MS:1002049", "MS-GF:RawScore");
-        addScoreCv("MS:1002050", "MS-GF:DeNovoScore");
-        addScoreCv("MS:1002052", "MS-GF:SpecEValue");
-        addScoreCv("MS:1002053", "MS-GF:EValue");
-        addScoreCv("MS:1002054", "MS-GF:QValue");
-        addScoreCv("MS:1002055", "MS-GF:PepQValue");
-        addScoreCv("MS:1001171", "Mascot:score");
-        addScoreCv("MS:1001172", "Mascot:expectation value");
-        addScoreCv("MS:1002012", "Mascot:delta score");
-    }
-
-    public void addScoreCv(String cv, String scoreName) {
-
-        cvScoreMap.put(cv, scoreName);
+        cvScoreMap.put("MS:1001330", "X\\!Tandem:expect");
+        cvScoreMap.put("MS:1001331", "X\\!Tandem:hyperscore");
+        cvScoreMap.put("MS:1001328", "OMSSA:evalue");
+        cvScoreMap.put("MS:1001329", "OMSSA:pvalue");
+        cvScoreMap.put("MS:1002049", "MS-GF:RawScore");
+        cvScoreMap.put("MS:1002050", "MS-GF:DeNovoScore");
+        cvScoreMap.put("MS:1002052", "MS-GF:SpecEValue");
+        cvScoreMap.put("MS:1002053", "MS-GF:EValue");
+        cvScoreMap.put("MS:1002054", "MS-GF:QValue");
+        cvScoreMap.put("MS:1002055", "MS-GF:PepQValue");
+        cvScoreMap.put("MS:1001171", "Mascot:score");
+        cvScoreMap.put("MS:1001172", "Mascot:expectation value");
+        cvScoreMap.put("MS:1002012", "Mascot:delta score");
     }
 
     @Override
@@ -187,11 +182,8 @@ public class MzIdentMlReader implements PsmReader {
                             }
                         }
                         peptideMatch.setRank(idItem.getRank());
-//                        peptideMatch.setNumMatchedIons();
                         peptideMatch.setMassDiff(idItem.getExperimentalMassToCharge() - idItem.getCalculatedMassToCharge());
-//                        peptideMatch.setNumMissedCleavages();
                         peptideMatch.setRejected(false);
-//                        peptideMatch.setTotalNumIons();
 
                         callback.resultRead(identifier, peptideMatch);
                     }
@@ -218,7 +210,7 @@ public class MzIdentMlReader implements PsmReader {
         if (seqCollection==null) return;
 
         List<DBSequenceType> proteins = seqCollection.getDBSequence();
-        if (proteins==null || proteins.size()==0) return;
+        if (proteins==null || proteins.isEmpty()) return;
 
         HashMap<String,String> protIDACMap = new HashMap<String,String>();
         for (DBSequenceType protein : proteins) {
@@ -226,7 +218,7 @@ public class MzIdentMlReader implements PsmReader {
         }
 
         List<PeptideEvidenceType> peptideProteinMap = seqCollection.getPeptideEvidence();
-        if (peptideProteinMap==null || peptideProteinMap.size()==0) return;
+        if (peptideProteinMap==null || peptideProteinMap.isEmpty()) return;
 
         peptideIDProteinMap = new HashMap<String,List<String>>();
         for (PeptideEvidenceType entry : peptideProteinMap) {
@@ -249,7 +241,7 @@ public class MzIdentMlReader implements PsmReader {
         if (seqCollection==null) return;
 
         List<PeptideEvidenceType> peptideEvidences = seqCollection.getPeptideEvidence();
-        if (peptideEvidences==null || peptideEvidences.size()==0) return;
+        if (peptideEvidences==null || peptideEvidences.isEmpty()) return;
 
         peptideIDPositionMap = new HashMap<String,PeptideEvidenceType>();
         for (PeptideEvidenceType entry : peptideEvidences) {
@@ -301,7 +293,7 @@ public class MzIdentMlReader implements PsmReader {
             }
 
             if (peptideIDPositionMap!=null && peptideIDPositionMap.containsKey(peptideRef)){
-                if (peptideIDPositionMap.get(peptideRef).getPre().equals("-")) {
+                if ("-".equals(peptideIDPositionMap.get(peptideRef).getPre())) {
                     peptideMatch.setProteinNterm(true);
                 } else {
                     peptideMatch.setProteinNterm(false);
@@ -372,7 +364,7 @@ public class MzIdentMlReader implements PsmReader {
                 return new ScanNumberList(scanNumber);
             } catch (NumberFormatException e) {
 
-                throw new UnsupportedOperationException("Cannot yet parse scan number like " + cvParamType.getValue());
+                throw new UnsupportedOperationException("Cannot yet parse scan number like " + cvParamType.getValue(), e);
             }
         }
 
@@ -397,7 +389,7 @@ public class MzIdentMlReader implements PsmReader {
                 time = Double.parseDouble(cvParamType.getValue());
             } catch (NumberFormatException e) {
 
-                throw new UnsupportedOperationException("Time values of " + cvParamType.getValue() + " are not yet suported");
+                throw new UnsupportedOperationException("Time values of " + cvParamType.getValue() + " are not yet suported", e);
             }
 
             RetentionTimeList retentionTimes = new RetentionTimeList();
@@ -411,13 +403,7 @@ public class MzIdentMlReader implements PsmReader {
             CVParamType cvParamType = get(accession);
             if(cvParamType == null) return defaultValue;
 
-            try {
-
-                return Double.parseDouble(cvParamType.getValue());
-            } catch (NumberFormatException e) {
-
-                throw new NumberFormatException("Could not format the mascot score " + cvParamType.getValue() + " as a double");
-            }
+            return Double.parseDouble(cvParamType.getValue());
         }
     }
 }
