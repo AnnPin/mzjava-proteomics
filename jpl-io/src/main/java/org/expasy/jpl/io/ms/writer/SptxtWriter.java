@@ -34,7 +34,7 @@ import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.PeptideSpectrum;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 
@@ -98,13 +98,13 @@ public class SptxtWriter extends AbstractSptxtWriter {
                     break;
                 }
 
-                FragmentAnnotation annot;
-                if(annotation instanceof FragmentAnnotation)
+                PeptideFragmentAnnotation annot;
+                if(annotation instanceof PeptideFragmentAnnotation)
 
-                    annot = (FragmentAnnotation)annotation;
+                    annot = (PeptideFragmentAnnotation)annotation;
                 else if(annotation instanceof LibraryPeakAnnotation){
 
-                    Optional<FragmentAnnotation> optFragmentAnnotation = ((LibraryPeakAnnotation) annotation).getOptFragmentAnnotation();
+                    Optional<PeptideFragmentAnnotation> optFragmentAnnotation = ((LibraryPeakAnnotation) annotation).getOptFragmentAnnotation();
                     if (optFragmentAnnotation.isPresent()) {
                         annot = optFragmentAnnotation.get();
                     } else {
@@ -115,7 +115,7 @@ public class SptxtWriter extends AbstractSptxtWriter {
                 }
                 if (annot != null) {
                     sb.append(annot.getIonType());
-                    sb.append(annot.getPeptideFragment().size());
+                    sb.append(annot.getFragment().size());
                     if (!annot.getNeutralLoss().equals(Mass.ZERO)) {
 
                         double mw = annot.getNeutralLoss().getMolecularMass();

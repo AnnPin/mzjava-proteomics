@@ -30,7 +30,7 @@ package org.expasy.jpl.io.ms.reader;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -41,7 +41,7 @@ import java.io.FileReader;
  * @author ohorlach
  * @version 1.0
  */
-public class DtaReaderTest2 extends AbstractReaderTest<FragmentAnnotation, MsnSpectrum> {
+public class DtaReaderTest2 extends AbstractReaderTest<PeptideFragmentAnnotation, MsnSpectrum> {
 
     @Test
     public void test() throws Exception {

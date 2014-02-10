@@ -3,10 +3,10 @@ package org.expasy.jpl.io.ms.writer;
 import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.modification.Modification;
+import org.expasy.jpl.core.mol.polymer.pept.AminoAcidSequenceBuilder;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.mol.polymer.pept.PeptideBuilder;
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
@@ -35,7 +35,7 @@ public class SptxtWriterTest {
 
 
         //Spectrum 0
-        Peptide peptide = Peptide.parsePeptide("AAAAYIYEAVNK");
+        Peptide peptide = Peptide.parse("AAAAYIYEAVNK");
         PeptideSpectrum spectrum = new PeptideSpectrum(peptide, prec);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
         spectrum.addSorted(new double[]{396.26 + 0.02, 414.26 - 0.17, 543.3 + -0.02}, new double[]{277.0, 216.0, 248.0});
@@ -49,7 +49,7 @@ public class SptxtWriterTest {
         spectra.add(spectrum);
 
         //Spectrum 1
-        peptide = new PeptideBuilder("AFNPVCGTDGVTYDNECLLC")
+        peptide = new AminoAcidSequenceBuilder("AFNPVCGTDGVTYDNECLLC")
                 .addModification(5, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(16, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(19, mockMod("Carbamidomethyl", 57.02146))
@@ -66,9 +66,9 @@ public class SptxtWriterTest {
         return spectra;
     }
 
-    private static FragmentAnnotation makeFragAnnotation(IonType ionType, int charge, int residueNumber, int isotopeCount, NumericMass neutralLoss, Peptide peptide) {
+    private static PeptideFragmentAnnotation makeFragAnnotation(IonType ionType, int charge, int residueNumber, int isotopeCount, NumericMass neutralLoss, Peptide peptide) {
 
-        return new FragmentAnnotation(ionType, charge, peptide.subSequence(ionType, residueNumber), isotopeCount, neutralLoss);
+        return new PeptideFragmentAnnotation.Builder(ionType, charge, peptide.subSequence(ionType, residueNumber)).addC13(isotopeCount).setNeutralLoss(neutralLoss).build();
     }
 
     @Test
@@ -151,7 +151,7 @@ public class SptxtWriterTest {
     public void testChargeList() throws Exception {
 
         PeakList.Precision precision = PeakList.Precision.DOUBLE;
-        PeptideSpectrum spectrum = new PeptideSpectrum(Peptide.parsePeptide("PEPTIDE"), precision);
+        PeptideSpectrum spectrum = new PeptideSpectrum(Peptide.parse("PEPTIDE"), precision);
         spectrum.setMsLevel(2);
         spectrum.getPrecursor().setValues(562.876, 132, 2, 3);
 
@@ -174,7 +174,7 @@ public class SptxtWriterTest {
 
 
         //Spectrum 0
-        Peptide peptide = Peptide.parsePeptide("AAAAYIYEAVNK");
+        Peptide peptide = Peptide.parse("AAAAYIYEAVNK");
         MsnSpectrum spectrum = new MsnSpectrum(precision);
         spectrum.setSpectrumIndex(0);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
@@ -189,7 +189,7 @@ public class SptxtWriterTest {
         writer.write(spectrum, peptide, Collections.<String>emptyList());
 
         //Spectrum 1
-        peptide = new PeptideBuilder("AFNPVCGTDGVTYDNECLLC")
+        peptide = new AminoAcidSequenceBuilder("AFNPVCGTDGVTYDNECLLC")
                 .addModification(5, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(16, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(19, mockMod("Carbamidomethyl", 57.02146))
@@ -236,7 +236,7 @@ public class SptxtWriterTest {
         SptxtWriter writer = new SptxtWriter(sw, precision);
 
         //Spectrum 0
-        Peptide peptide = Peptide.parsePeptide("AAAAYIYEAVNK");
+        Peptide peptide = Peptide.parse("AAAAYIYEAVNK");
         LibrarySpectrum spectrum = new LibrarySpectrum(peptide, precision);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
 
@@ -250,7 +250,7 @@ public class SptxtWriterTest {
         writer.write(spectrum);
 
         //Spectrum 1
-        peptide = new PeptideBuilder("AFNPVCGTDGVTYDNECLLC")
+        peptide = new AminoAcidSequenceBuilder("AFNPVCGTDGVTYDNECLLC")
                 .addModification(5, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(16, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(19, mockMod("Carbamidomethyl", 57.02146))

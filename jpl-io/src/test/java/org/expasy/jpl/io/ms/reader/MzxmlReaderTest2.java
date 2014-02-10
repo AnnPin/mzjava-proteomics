@@ -7,7 +7,7 @@ import org.apache.log4j.spi.LoggingEvent;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
  * @author fnikitin
  * Date: 6/24/13
  */
-public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, MsnSpectrum>{
+public class MzxmlReaderTest2 extends AbstractReaderTest<PeptideFragmentAnnotation, MsnSpectrum>{
 
     File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 

@@ -31,7 +31,7 @@ import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.IonType;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
@@ -49,9 +49,9 @@ public class MspAnnotationResolverTest {
 
         MspAnnotationResolver annotationResolver = new MspAnnotationResolver();
 
-        Peptide peptide = Peptide.parsePeptide("AAAAAAGAGPEMVR");
+        Peptide peptide = Peptide.parse("AAAAAAGAGPEMVR");
         List<LibraryPeakAnnotation> annotations = annotationResolver.resolveAnnotations("\"b6-43^2/0.48 20/20 0.9\"", peptide);
-        Assert.assertEquals(new LibraryPeakAnnotation(0, 0, 0, Optional.of(new FragmentAnnotation(IonType.b, 2, Peptide.parsePeptide("AAAAAA"), 0, new NumericMass(-43)))), annotations.get(0));
+        Assert.assertEquals(new LibraryPeakAnnotation(0, 0, 0, Optional.of(new PeptideFragmentAnnotation.Builder(IonType.b, 2, Peptide.parse("AAAAAA")).setNeutralLoss(new NumericMass(-43)).build())), annotations.get(0));
     }
 
     @Test
@@ -59,8 +59,8 @@ public class MspAnnotationResolverTest {
 
         MspAnnotationResolver annotationResolver = new MspAnnotationResolver();
 
-        Peptide peptide = Peptide.parsePeptide("AAAAAAGAGPEMVR");
+        Peptide peptide = Peptide.parse("AAAAAAGAGPEMVR");
         List<LibraryPeakAnnotation> annotations = annotationResolver.resolveAnnotations("\"b6-43i^2/1.48 17/18 0.3\"", peptide);
-        Assert.assertEquals(new LibraryPeakAnnotation(0, 0, 0, Optional.of(new FragmentAnnotation(IonType.b, 2, Peptide.parsePeptide("AAAAAA"), 1, new NumericMass(-43)))), annotations.get(0));
+        Assert.assertEquals(new LibraryPeakAnnotation(0, 0, 0, Optional.of(new PeptideFragmentAnnotation.Builder(IonType.b, 2, Peptide.parse("AAAAAA")).addC13(1).setNeutralLoss(new NumericMass(-43)).build())), annotations.get(0));
     }
 }

@@ -28,11 +28,10 @@
 package org.expasy.jpl.io.ms.writer;
 
 import com.google.common.base.Preconditions;
-import org.expasy.jpl.core.mol.MassTable;
+import org.expasy.jpl.core.mol.MassCalculator;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.spectrum.IonType;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 
@@ -141,11 +140,11 @@ public abstract class AbstractSptxtWriter {
     protected void writeComment(PeakList peakList, Peptide peptide, Writer writer, List<String> proteinAccessionNumbers) throws IOException {
 
         writer.write("Comment: Mz_exact=");
-        writer.write(formatMz((peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
+        writer.write(formatMz((peptide.calculateMass() + (peakList.getPrecursor().getCharge() * MassCalculator.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
         writer.write(" Mz_diff=");
-        writer.write(formatMz((peakList.getPrecursor().getMolecularMass() + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge() - (peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
+        writer.write(formatMz(peakList.getPrecursor().getMz() - peptide.calculateMz(peakList.getPrecursor().getCharge())));
         writer.write(" Parent=");
-        writer.write(formatMz((peakList.getPrecursor().getMolecularMass() + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
+        writer.write(formatMz((peakList.getPrecursor().getMz())));
         writer.write(" PrecursorIntensity=");
         writer.write(formatIntensity(peakList.getPrecursor().getIntensity()));
         writer.write(" TotalIonCurrent=");
@@ -234,8 +233,7 @@ public abstract class AbstractSptxtWriter {
 
         writer.write("PrecursorMZ: ");
         // exact mz of the peptide ion
-        writer.write(formatMz((peptide.calculateMz(IonType.p, peakList.getPrecursor().getCharge(), MassTable.ChargeCarrier.PROTON))));
-//        writer.write(formatMz((peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
+        writer.write(formatMz((peptide.calculateMz(peakList.getPrecursor().getCharge()))));
         writer.write("\n");
     }
 
@@ -243,7 +241,7 @@ public abstract class AbstractSptxtWriter {
 
         // exact molecular mass of the peptide ion
         writer.write("MW: ");
-        writer.write(formatMz(peptide.calculateMass(IonType.p) + (peakList.getPrecursor().getCharge() * MassTable.PROTON_MASS)));
+        writer.write(formatMz(peptide.calculateMass() + (peakList.getPrecursor().getCharge() * MassCalculator.PROTON_MASS)));
         writer.write("\n");
     }
 

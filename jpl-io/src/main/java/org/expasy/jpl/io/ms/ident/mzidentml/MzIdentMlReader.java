@@ -28,7 +28,7 @@
 package org.expasy.jpl.io.ms.ident.mzidentml;
 
 import com.google.common.base.Optional;
-import org.expasy.jpl.core.mol.MassTable;
+import org.expasy.jpl.core.mol.AAMassCalculator;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.modification.ModificationResolver;
@@ -39,8 +39,8 @@ import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
-import org.expasy.jpl.io.ms.ident.PSMReaderCallback;
 import org.expasy.jpl.io.ms.ident.NamespaceFilterXMLReader;
+import org.expasy.jpl.io.ms.ident.PSMReaderCallback;
 import org.expasy.jpl.io.ms.ident.PsmReader;
 import org.expasy.jpl.io.ms.ident.mzidentml.v110.*;
 import org.xml.sax.*;
@@ -172,7 +172,7 @@ public class MzIdentMlReader implements PsmReader {
                         identifier.addScanNumber(scanNumbers);
                         identifier.setIndex(index);
                         identifier.setAssumedCharge(idItem.getChargeState());
-                        identifier.setPrecursorNeutralMass(MassTable.calculateMw(idItem.getExperimentalMassToCharge(), idItem.getChargeState()));
+                        identifier.setPrecursorNeutralMass(AAMassCalculator.getInstance().calculateNeutralMolecularMass(idItem.getExperimentalMassToCharge(), idItem.getChargeState()));
 
                         PeptideMatch peptideMatch = readPeptide(idItem.getPeptideRef(), doc.getSequenceCollection());
 

@@ -33,7 +33,7 @@ import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotationComparator;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.junit.Assert;
@@ -59,7 +59,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
         Peak precursor;
         double delta = 0.000001;
 
-        final Comparator<FragmentAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
+        final Comparator<PeptideFragmentAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
 
         //Spectrum 0
         LibrarySpectrum spectrum = reader.next();
@@ -67,8 +67,8 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
             @Override
             public int compare(LibraryPeakAnnotation a1, LibraryPeakAnnotation a2) {
 
-                Optional<FragmentAnnotation> opt1 = a1.getOptFragmentAnnotation();
-                Optional<FragmentAnnotation> opt2 = a2.getOptFragmentAnnotation();
+                Optional<PeptideFragmentAnnotation> opt1 = a1.getOptFragmentAnnotation();
+                Optional<PeptideFragmentAnnotation> opt2 = a2.getOptFragmentAnnotation();
 
                 if(opt1.isPresent() && opt2.isPresent()) {
 
@@ -115,7 +115,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 
             peptideFragment = spectrum.getPeptide().subSequence(ionType, residueNumber);
         }
-        return new LibraryPeakAnnotation(0, 0, 0, Optional.of(new FragmentAnnotation(ionType, charge, peptideFragment, isotopeCount, massShift)));
+        return new LibraryPeakAnnotation(0, 0, 0, Optional.of(new PeptideFragmentAnnotation.Builder(ionType, charge, peptideFragment).addC13(isotopeCount).setNeutralLoss(massShift).build()));
     }
 
     /**
@@ -192,13 +192,13 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 		//Spectrum 0
 		LibrarySpectrum spectrum = reader.next();
 
-        final FragmentAnnotationComparator<FragmentAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
+        final FragmentAnnotationComparator<PeptideFragmentAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
         spectrum.sortAnnotations(new Comparator<LibraryPeakAnnotation>() {
             @Override
             public int compare(LibraryPeakAnnotation a1, LibraryPeakAnnotation a2) {
 
-                Optional<FragmentAnnotation> opt1 = a1.getOptFragmentAnnotation();
-                Optional<FragmentAnnotation> opt2 = a2.getOptFragmentAnnotation();
+                Optional<PeptideFragmentAnnotation> opt1 = a1.getOptFragmentAnnotation();
+                Optional<PeptideFragmentAnnotation> opt2 = a2.getOptFragmentAnnotation();
 
                 if(opt1.isPresent() && opt2.isPresent()) {
 

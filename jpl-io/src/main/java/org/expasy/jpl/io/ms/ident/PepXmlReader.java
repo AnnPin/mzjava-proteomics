@@ -28,9 +28,6 @@
 package org.expasy.jpl.io.ms.ident;
 
 import com.google.common.base.Optional;
-import org.expasy.jpl.core.mol.AAMassTable;
-import org.expasy.jpl.core.mol.AminoAcid;
-import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
@@ -64,8 +61,6 @@ import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRu
  * @version 1.0
  */
 public class PepXmlReader implements PsmReader {
-
-    private MassTable<AminoAcid> aaMassTable = AAMassTable.getInstance();
 
     public PepXmlReader() {
 

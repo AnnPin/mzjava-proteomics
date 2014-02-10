@@ -14,7 +14,7 @@ import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
 import org.expasy.jpl.io.MaxIterationCountAware;
 import org.expasy.jpl.io.ms.reader.xml.XMLEventUtils;
 
@@ -40,7 +40,7 @@ import static java.lang.StrictMath.abs;
  * @author fnikitin
  * Date: 6/24/13
  */
-public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectrum> implements MaxIterationCountAware {
+public class MzxmlReader extends AbstractMsReader<PeptideFragmentAnnotation, MsnSpectrum> implements MaxIterationCountAware {
 
     private static final Log log = LogFactory.getLog(MzxmlReader.class);
 
@@ -74,16 +74,16 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
         this(new FileReader(file), file.toURI(), precision);
     }
 
-    public MzxmlReader(File file, PeakList.Precision precision, PeakProcessorChain<FragmentAnnotation> processorChain) throws IOException {
+    public MzxmlReader(File file, PeakList.Precision precision, PeakProcessorChain<PeptideFragmentAnnotation> processorChain) throws IOException {
 
         this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
     private MzxmlReader(Reader reader, URI source, PeakList.Precision precision) throws IOException {
 
-        this(reader, source, precision, new PeakProcessorChain<FragmentAnnotation>());
+        this(reader, source, precision, new PeakProcessorChain<PeptideFragmentAnnotation>());
     }
-    private MzxmlReader(Reader reader, URI source, PeakList.Precision precision, PeakProcessorChain<FragmentAnnotation> processorChain) throws IOException {
+    private MzxmlReader(Reader reader, URI source, PeakList.Precision precision, PeakProcessorChain<PeptideFragmentAnnotation> processorChain) throws IOException {
 
         super(reader, source, precision, processorChain);
 
@@ -120,7 +120,7 @@ public class MzxmlReader extends AbstractMsReader<FragmentAnnotation, MsnSpectru
      * @return MzxmlReader object
      * @throws IOException
      */
-    public static MzxmlReader newStrictReader(File file, PeakList.Precision precision, PeakProcessorChain<FragmentAnnotation> processorChain) throws IOException {
+    public static MzxmlReader newStrictReader(File file, PeakList.Precision precision, PeakProcessorChain<PeptideFragmentAnnotation> processorChain) throws IOException {
 
         return new MzxmlReader(file, precision, processorChain);
     }

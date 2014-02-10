@@ -29,12 +29,13 @@ package org.expasy.jpl.io.ms.reader;
 
 
 import org.expasy.jpl.commons.utils.RegexConstants;
-import org.expasy.jpl.core.mol.MassTable;
+import org.expasy.jpl.core.mol.AAMassCalculator;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
+import org.expasy.jpl.core.ms.spectrum.IonType;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
 
 import java.io.*;
 import java.net.URI;
@@ -55,7 +56,7 @@ import java.util.regex.Pattern;
  * @version 1.0
  *
  */
-public final class DtaReader extends AbstractMsReader<FragmentAnnotation, MsnSpectrum> {
+public final class DtaReader extends AbstractMsReader<PeptideFragmentAnnotation, MsnSpectrum> {
 
     private static final Pattern PAT_PREC =
             Pattern.compile("(" + RegexConstants.REAL + ")\\s+("
@@ -70,22 +71,22 @@ public final class DtaReader extends AbstractMsReader<FragmentAnnotation, MsnSpe
         this(new FileReader(file), file.toURI(), precision);
     }
 
-    public DtaReader(File file, PeakList.Precision precision, PeakProcessorChain<FragmentAnnotation> processorChain) throws IOException {
+    public DtaReader(File file, PeakList.Precision precision, PeakProcessorChain<PeptideFragmentAnnotation> processorChain) throws IOException {
 
         this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
     public DtaReader(Reader reader, PeakList.Precision precision) throws IOException {
 
-        this(reader, URI.create("unknown"), precision, new PeakProcessorChain<FragmentAnnotation>());
+        this(reader, URI.create("unknown"), precision, new PeakProcessorChain<PeptideFragmentAnnotation>());
     }
 
     public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(reader, spectraSource, precision, new PeakProcessorChain<FragmentAnnotation>());
+        this(reader, spectraSource, precision, new PeakProcessorChain<PeptideFragmentAnnotation>());
     }
 
-    public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<FragmentAnnotation> processorChain) throws IOException {
+    public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PeptideFragmentAnnotation> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
     }
@@ -133,7 +134,7 @@ public final class DtaReader extends AbstractMsReader<FragmentAnnotation, MsnSpe
             double neutralMass = Double.parseDouble(matcher.group(1)) - 1;
             int z = Integer.parseInt(matcher.group(2));
 
-            double mz = MassTable.calculateMz(neutralMass, z, MassTable.ChargeCarrier.PROTON);
+            double mz = AAMassCalculator.getInstance().calculateMz(neutralMass, z, IonType.p);
 
             Peak precursor = spectrum.getPrecursor();
             precursor.setValues(mz, 1, z);

@@ -33,7 +33,7 @@ import org.expasy.jpl.core.ms.lc.RetentionTime;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.ScanNumber;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -50,7 +50,7 @@ import java.util.List;
  *
  * @version 1.0
  */
-public class MgfWriter extends AbstractMgfWriter<FragmentAnnotation, MsnSpectrum, MgfParameters> {
+public class MgfWriter extends AbstractMgfWriter<PeptideFragmentAnnotation, MsnSpectrum, MgfParameters> {
 
     public MgfWriter(Writer writer, PeakList.Precision precision) throws IOException {
 

@@ -34,7 +34,7 @@ import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.IonType;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 
 import java.util.ArrayList;
@@ -89,7 +89,7 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
      * @param annot the annotation to parse.
      * @return an annotation.
      */ //todo this should read the stats and return a LibraryPeakAnnotations
-    public FragmentAnnotation parseAnnotation(final String annot, final Peptide peptide) {
+    public PeptideFragmentAnnotation parseAnnotation(final String annot, final Peptide peptide) {
 
         AminoAcid aa = null;
         IonType ionType = null;
@@ -216,15 +216,13 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
                 throw new IllegalArgumentException("Cannot create annotation for ions of type " + ionType);
         }
 
-        FragmentAnnotation annotation =
-                new FragmentAnnotation(ionType, charge, peptideFragment, c13Number, Mass.ZERO);
-
+        Mass neutralLoss = Mass.ZERO;
         if (neutralLossMass < 0) {
 
-            annotation.setNeutralLoss(new NumericMass(neutralLossMass));
+            neutralLoss = new NumericMass(neutralLossMass);
         }
 
-        return annotation;
+        return new PeptideFragmentAnnotation.Builder(ionType, charge, peptideFragment).addC13(c13Number).setNeutralLoss(neutralLoss).build();
     }
 
 }

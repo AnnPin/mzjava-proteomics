@@ -34,8 +34,8 @@ import gnu.trove.list.array.TDoubleArrayList;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.modification.ModificationResolver;
+import org.expasy.jpl.core.mol.polymer.pept.AminoAcidSequenceBuilder;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.mol.polymer.pept.PeptideBuilder;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException;
@@ -57,7 +57,7 @@ public class SptxtSpectrumBuilder {
     private List<String> nTermModList = new ArrayList<String>();
     private List<String> cTermModList = new ArrayList<String>();
     private Multimap<Integer, String> sideChainModMap = ArrayListMultimap.create();
-    private PeptideBuilder peptideBuilder = new PeptideBuilder();
+    private AminoAcidSequenceBuilder peptideBuilder = new AminoAcidSequenceBuilder();
     private String comment = "";
     private LibrarySpectrum.Status status = LibrarySpectrum.Status.UNKNOWN;
     private TDoubleArrayList mzList = new TDoubleArrayList();
@@ -129,7 +129,7 @@ public class SptxtSpectrumBuilder {
         this.precursorCharge = precursorCharge;
     }
 
-    private void addMods(PeptideBuilder builder, ModAttachment modAttachment, List<String> modList, ModificationResolver modResolver) {
+    private void addMods(AminoAcidSequenceBuilder builder, ModAttachment modAttachment, List<String> modList, ModificationResolver modResolver) {
 
         for(String mod : modList) {
 
