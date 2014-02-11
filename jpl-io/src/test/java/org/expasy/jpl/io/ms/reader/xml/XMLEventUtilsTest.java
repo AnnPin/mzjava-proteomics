@@ -173,13 +173,13 @@ public class XMLEventUtilsTest {
     }
 
     @Test
-    public void testWriteAllUntilStartScanElement() throws Exception {
+    public void testWriteAllEventsUntilStartScanElement() throws Exception {
 
         XMLEventReader reader = newReader(file);
 
         Writer writer = new StringWriter();
 
-        XMLEventUtils.writeAllUntilStartElement(reader, "scan", writer);
+        XMLEventUtils.writeAllEventsUntilStartElement(reader, "scan", writer);
 
         writer.close();
 
