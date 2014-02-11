@@ -58,7 +58,7 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
 
     private final ModificationResolver modResolver;
 
-    private Pattern aaPattern = Pattern.compile("(.)\\((..)\\)|([A-Z])");
+    private final Pattern aaPattern = Pattern.compile("(.)\\((..)\\)|([A-Z])");
 
     public MaxQuantReader() {
 

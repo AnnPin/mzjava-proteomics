@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
 @ServiceProvider(service=TitleParser.class, position = 1000)
 public class AnalystTitleParser implements TitleParser {
 
-    private Pattern retentionTimePattern = Pattern.compile("Elution:\\s?(\\d+\\.?\\d*)\\s?min");
+    private final Pattern retentionTimePattern = Pattern.compile("Elution:\\s?(\\d+\\.?\\d*)\\s?min");
 
     @Override
     public boolean parseTitle(String title, MsnSpectrum spectrum) {

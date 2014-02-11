@@ -15,8 +15,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
  */
 public class MonitoredIterativeReader<T> implements IterativeReader<T> {
 
-    private IterativeReader<T> reader;
-    private ConsoleProgressBar pb;
+    private final IterativeReader<T> reader;
+    private final ConsoleProgressBar pb;
 
     public MonitoredIterativeReader(IterativeReader<T> reader) {
 

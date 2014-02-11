@@ -54,16 +54,16 @@ public class SptxtSpectrumBuilder {
     private double precursorMz;
     private int precursorCharge;
     private String peptideSequence;
-    private List<String> nTermModList = new ArrayList<String>();
-    private List<String> cTermModList = new ArrayList<String>();
-    private Multimap<Integer, String> sideChainModMap = ArrayListMultimap.create();
-    private AminoAcidSequenceBuilder peptideBuilder = new AminoAcidSequenceBuilder();
+    private final List<String> nTermModList = new ArrayList<String>();
+    private final List<String> cTermModList = new ArrayList<String>();
+    private final Multimap<Integer, String> sideChainModMap = ArrayListMultimap.create();
+    private final AminoAcidSequenceBuilder peptideBuilder = new AminoAcidSequenceBuilder();
     private String comment = "";
     private LibrarySpectrum.Status status = LibrarySpectrum.Status.UNKNOWN;
-    private TDoubleArrayList mzList = new TDoubleArrayList();
-    private TDoubleArrayList intensityList = new TDoubleArrayList();
-    private Set<String> proteinAccessionNumbers = new HashSet<String>();
-    private List<String> annotationList = new ArrayList<String>();
+    private final TDoubleArrayList mzList = new TDoubleArrayList();
+    private final TDoubleArrayList intensityList = new TDoubleArrayList();
+    private final Set<String> proteinAccessionNumbers = new HashSet<String>();
+    private final List<String> annotationList = new ArrayList<String>();
 
     public void clear() {
 

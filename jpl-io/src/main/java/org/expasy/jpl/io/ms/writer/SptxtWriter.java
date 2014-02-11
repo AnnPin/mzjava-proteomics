@@ -57,7 +57,7 @@ public class SptxtWriter extends AbstractSptxtWriter {
     private int libId = 1;
 
     private int maxAnnotations = 1000;
-    private NumberFormat annotationFormat = DecimalFormat.getInstance();
+    private final NumberFormat annotationFormat = DecimalFormat.getInstance();
 
     public SptxtWriter(Writer writer, PeakList.Precision precision) {
 
