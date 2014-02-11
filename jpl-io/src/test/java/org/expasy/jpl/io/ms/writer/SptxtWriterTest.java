@@ -36,7 +36,7 @@ public class SptxtWriterTest {
 
         //Spectrum 0
         Peptide peptide = Peptide.parse("AAAAYIYEAVNK");
-        PeptideSpectrum spectrum = new PeptideSpectrum(peptide, prec);
+        PeptideSpectrum spectrum = new PeptideSpectrum(peptide, 1, prec);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
         spectrum.addSorted(new double[]{396.26 + 0.02, 414.26 - 0.17, 543.3 + -0.02}, new double[]{277.0, 216.0, 248.0});
         spectrum.addAnnotation(0, makeFragAnnotation(IonType.y, 1, 4, 0, new NumericMass(-35), peptide));
@@ -44,7 +44,6 @@ public class SptxtWriterTest {
         spectrum.addAnnotation(2, makeFragAnnotation(IonType.y, 1, 5, 0, new NumericMass(-17), peptide));
         spectrum.addAnnotation(2, makeFragAnnotation(IonType.b, 1, 6, 0, new NumericMass(-17), peptide));
         spectrum.setMsLevel(2);
-        spectrum.setSpectrumIndex(0);
 
         spectra.add(spectrum);
 
@@ -55,7 +54,7 @@ public class SptxtWriterTest {
                 .addModification(19, mockMod("Carbamidomethyl", 57.02146))
                 .build();
 
-        spectrum = new PeptideSpectrum(peptide, prec);
+        spectrum = new PeptideSpectrum(peptide, 2, prec);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
         spectrum.addSorted(new double[]{256.64 - 0.05}, new double[]{317.0});
         spectrum.addAnnotation(0, makeFragAnnotation(IonType.b, 2, 5, 0, new NumericMass(-17), peptide));
@@ -151,7 +150,7 @@ public class SptxtWriterTest {
     public void testChargeList() throws Exception {
 
         PeakList.Precision precision = PeakList.Precision.DOUBLE;
-        PeptideSpectrum spectrum = new PeptideSpectrum(Peptide.parse("PEPTIDE"), precision);
+        PeptideSpectrum spectrum = new PeptideSpectrum(Peptide.parse("PEPTIDE"), 2, precision);
         spectrum.setMsLevel(2);
         spectrum.getPrecursor().setValues(562.876, 132, 2, 3);
 

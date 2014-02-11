@@ -105,13 +105,13 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<PeptideFragmentAnnotati
 
         assertThat(loggingEvent.getLevel(), is(Level.INFO));
         assertThat(loggingEvent.getRenderedMessage(),
-                is("The total ion current of scan 2 (246943.03729248047) is not equals to attribute 'totIonCurrent' (57661.4)!"));
+                is("The total ion current of scan 2 (246943.03729248047) is not equals to attribute 'totIonCurrent' (57661.4). To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.TOTAL_ION_CURRENT))"));
 
         loggingEvent = loggingEvents.get(1);
 
         assertThat(loggingEvent.getLevel(), is(Level.INFO));
         assertThat(loggingEvent.getRenderedMessage(),
-                is("The total ion current of scan 3 (3634.476331293583) is not equals to attribute 'totIonCurrent' (3634.48)!"));
+                is("The total ion current of scan 3 (3634.476331293583) is not equals to attribute 'totIonCurrent' (3634.48). To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.TOTAL_ION_CURRENT))"));
     }
 
     @Test
