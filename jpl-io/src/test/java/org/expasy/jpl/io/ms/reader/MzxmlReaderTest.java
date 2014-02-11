@@ -32,7 +32,7 @@ import com.google.common.base.Predicate;
 import org.apache.commons.codec.binary.Base64;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.filter.ThresholdPeakFilter;
-import org.expasy.jpl.core.ms.spectrasim.peakprocessor.transformer.IntensitySqrtTransformer;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.transformer.SqrtTransformer;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
@@ -273,7 +273,7 @@ public class MzxmlReaderTest {
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
         MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT, new PeakProcessorChain<PeptideFragmentAnnotation>()
-                .add(new IntensitySqrtTransformer<PeptideFragmentAnnotation>()));
+                .add(new SqrtTransformer<PeptideFragmentAnnotation>()));
 
         int count = 0;
 
