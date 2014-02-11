@@ -2,7 +2,7 @@ package org.expasy.jpl.io.ms.reader;
 
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -14,7 +14,7 @@ import java.io.IOException;
  * @author ohorlach
  * @version sqrt -1
  */
-public class MzxmlReaderTest3 extends AbstractReaderTest<PeptideFragmentAnnotation, MsnSpectrum>{
+public class MzxmlReaderTest3 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum>{
 
     private MzxmlReader reader;
 

@@ -28,7 +28,7 @@
 package org.expasy.jpl.io.ms.reader;
 
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.expasy.jpl.io.ms.reader.mgf.RegexScanNumTitleParser;
 import org.junit.Assert;
 import org.junit.Test;
@@ -40,7 +40,7 @@ import java.util.regex.Pattern;
  * @author ohorlach
  * @version 1.0
  */
-public class MgfReaderTest2 extends AbstractReaderTest<PeptideFragmentAnnotation, MsnSpectrum> {
+public class MgfReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum> {
 
     @Test
     public void test() throws Exception {
@@ -48,7 +48,7 @@ public class MgfReaderTest2 extends AbstractReaderTest<PeptideFragmentAnnotation
         MgfReader reader = new MgfReader(new File(getClass().getResource("mgf_test.mgf").getFile()), PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        MsnSpectrum spectrum;        
+        MsnSpectrum spectrum;
         double delta = 0.000001;
 
         //Spectrum 0

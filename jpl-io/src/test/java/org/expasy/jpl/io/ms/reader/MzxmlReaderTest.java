@@ -31,11 +31,11 @@ import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
 import org.apache.commons.codec.binary.Base64;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
-import org.expasy.jpl.core.ms.spectrasim.peakprocessor.filter.ThresholdPeakFilter;
-import org.expasy.jpl.core.ms.spectrasim.peakprocessor.transformer.IntensitySqrtTransformer;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.filter.ThresholdFilter;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.transformer.SqrtTransformer;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -194,7 +194,7 @@ public class MzxmlReaderTest {
 
         int[] expectedPeakCount = new int[]{2, 1, 0};
 
-        ThresholdPeakFilter<PeptideFragmentAnnotation> filter = new ThresholdPeakFilter<PeptideFragmentAnnotation>(0, ThresholdPeakFilter.Inequality.GREATER);
+        ThresholdFilter<PepFragAnnotation> filter = new ThresholdFilter<PepFragAnnotation>(0, ThresholdFilter.Inequality.GREATER);
 
         while (reader.hasNext()) {
 
@@ -218,8 +218,8 @@ public class MzxmlReaderTest {
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
         MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT,
-                new PeakProcessorChain<PeptideFragmentAnnotation>()
-                        .add(new ThresholdPeakFilter<PeptideFragmentAnnotation>(0, ThresholdPeakFilter.Inequality.GREATER)));
+                new PeakProcessorChain<PepFragAnnotation>()
+                        .add(new ThresholdFilter<PepFragAnnotation>(0, ThresholdFilter.Inequality.GREATER)));
 
         reader.removeConsistencyChecks(EnumSet.of(MzxmlReader.ConsistencyCheck.PEAKS_COUNT));
 
@@ -246,8 +246,8 @@ public class MzxmlReaderTest {
 
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
-        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT, new PeakProcessorChain<PeptideFragmentAnnotation>()
-                .add(new ThresholdPeakFilter<PeptideFragmentAnnotation>(0, ThresholdPeakFilter.Inequality.GREATER)));
+        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT, new PeakProcessorChain<PepFragAnnotation>()
+                .add(new ThresholdFilter<PepFragAnnotation>(0, ThresholdFilter.Inequality.GREATER)));
 
         int count = 0;
 
@@ -272,8 +272,8 @@ public class MzxmlReaderTest {
 
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
-        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT, new PeakProcessorChain<PeptideFragmentAnnotation>()
-                .add(new IntensitySqrtTransformer<PeptideFragmentAnnotation>()));
+        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT, new PeakProcessorChain<PepFragAnnotation>()
+                .add(new SqrtTransformer<PepFragAnnotation>()));
 
         int count = 0;
 

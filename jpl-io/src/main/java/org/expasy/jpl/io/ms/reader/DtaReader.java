@@ -35,7 +35,7 @@ import org.expasy.jpl.core.ms.spectrum.IonType;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 
 import java.io.*;
 import java.net.URI;
@@ -56,7 +56,7 @@ import java.util.regex.Pattern;
  * @version 1.0
  *
  */
-public final class DtaReader extends AbstractMsReader<PeptideFragmentAnnotation, MsnSpectrum> {
+public final class DtaReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum> {
 
     private static final Pattern PAT_PREC =
             Pattern.compile("(" + RegexConstants.REAL + ")\\s+("
@@ -71,22 +71,22 @@ public final class DtaReader extends AbstractMsReader<PeptideFragmentAnnotation,
         this(new FileReader(file), file.toURI(), precision);
     }
 
-    public DtaReader(File file, PeakList.Precision precision, PeakProcessorChain<PeptideFragmentAnnotation> processorChain) throws IOException {
+    public DtaReader(File file, PeakList.Precision precision, PeakProcessorChain<PepFragAnnotation> processorChain) throws IOException {
 
         this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
     public DtaReader(Reader reader, PeakList.Precision precision) throws IOException {
 
-        this(reader, URI.create("unknown"), precision, new PeakProcessorChain<PeptideFragmentAnnotation>());
+        this(reader, URI.create("unknown"), precision, new PeakProcessorChain<PepFragAnnotation>());
     }
 
     public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(reader, spectraSource, precision, new PeakProcessorChain<PeptideFragmentAnnotation>());
+        this(reader, spectraSource, precision, new PeakProcessorChain<PepFragAnnotation>());
     }
 
-    public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PeptideFragmentAnnotation> processorChain) throws IOException {
+    public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PepFragAnnotation> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
     }

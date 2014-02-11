@@ -34,7 +34,7 @@ import gnu.trove.list.array.TIntArrayList;
 import org.expasy.jpl.commons.utils.URIBuilder;
 import org.expasy.jpl.core.ms.lc.*;
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -53,7 +53,7 @@ import static org.junit.Assert.assertEquals;
  * @author ohorlach
  * @version 1.0
  */
-public class MgfReaderTest extends AbstractReaderTest<PeptideFragmentAnnotation, MsnSpectrum> {
+public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum> {
 
     @Test
     public void testParseCharge() throws Exception {

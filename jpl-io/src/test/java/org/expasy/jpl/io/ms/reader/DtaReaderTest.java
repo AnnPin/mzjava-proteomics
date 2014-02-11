@@ -30,7 +30,7 @@ package org.expasy.jpl.io.ms.reader;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -73,7 +73,7 @@ public class DtaReaderTest {
         System.out.print(Calendar.getInstance().getTime() + "\n");
     }
 
-    class PeakNumMaxPredicate implements Predicate<Spectrum<PeptideFragmentAnnotation>> {
+    class PeakNumMaxPredicate implements Predicate<Spectrum<PepFragAnnotation>> {
 
         private int max;
 
@@ -84,7 +84,7 @@ public class DtaReaderTest {
         }
 
         @Override
-        public boolean apply(Spectrum<PeptideFragmentAnnotation> spectrum) {
+        public boolean apply(Spectrum<PepFragAnnotation> spectrum) {
 
             return spectrum.size() <= max;
         }
@@ -141,7 +141,7 @@ public class DtaReaderTest {
 		reader = new DtaReader(new File(filename), PeakList.Precision.DOUBLE);
 		reader.acceptUnsortedSpectra();
 
-        Spectrum<PeptideFragmentAnnotation> spectrum = reader.next();
+        Spectrum<PepFragAnnotation> spectrum = reader.next();
 
 		assertEquals(346, spectrum.size());
 	}
