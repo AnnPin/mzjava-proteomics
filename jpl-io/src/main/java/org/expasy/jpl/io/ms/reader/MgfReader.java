@@ -5,7 +5,7 @@ import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
-import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.expasy.jpl.io.ms.reader.mgf.TitleParser;
 import org.openide.util.Lookup;
 
@@ -21,7 +21,7 @@ import java.util.List;
  * @author fnikitin
  * @author ohorlache
  */
-public class MgfReader extends MgfReaderGeneric<PeptideFragmentAnnotation, MsnSpectrum> {
+public class MgfReader extends MgfReaderGeneric<PepFragAnnotation, MsnSpectrum> {
 
     private final List<TitleParser> titleParsers;
     private TitleParser currentTitleParser;
@@ -31,17 +31,17 @@ public class MgfReader extends MgfReaderGeneric<PeptideFragmentAnnotation, MsnSp
         this(new FileReader(file), file.toURI(), precision);
     }
 
-    public MgfReader(File file, PeakList.Precision precision, PeakProcessorChain<PeptideFragmentAnnotation> processorChain) throws IOException {
+    public MgfReader(File file, PeakList.Precision precision, PeakProcessorChain<PepFragAnnotation> processorChain) throws IOException {
 
         this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
     public MgfReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(reader, spectraSource, precision, new PeakProcessorChain<PeptideFragmentAnnotation>());
+        this(reader, spectraSource, precision, new PeakProcessorChain<PepFragAnnotation>());
     }
 
-    public MgfReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PeptideFragmentAnnotation> processorChain) throws IOException {
+    public MgfReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PepFragAnnotation> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
 

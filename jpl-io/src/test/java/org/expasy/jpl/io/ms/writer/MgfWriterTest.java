@@ -1,7 +1,7 @@
 package org.expasy.jpl.io.ms.writer;
 
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.expasy.jpl.commons.utils.NumberFormatFactory;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
@@ -47,7 +47,7 @@ public class MgfWriterTest {
 
         spectrum.addSorted(new double[]{197.725, 198.053, 199.141, 711.524, 715.513, 738.915, 739.374, 743.954, 744.386, 751.116, 768.535, 771.675, 772.725},
 		        new double[]{96.0, 38.0, 34.0, 29.0, 48.0, 186.0, 81.0, 37.0, 88.0, 90.0, 462.0, 169.0, 70.0});
-        spectrum.addAnnotation(0, new PeptideFragmentAnnotation(IonType.a, 1, Peptide.parse("C")));
+        spectrum.addAnnotation(0, new PepFragAnnotation(IonType.a, 1, Peptide.parse("C")));
         spectrum.setMsLevel(2);
         spectrum.setPrecursor(new Peak(786.24, 6955, 1));
 

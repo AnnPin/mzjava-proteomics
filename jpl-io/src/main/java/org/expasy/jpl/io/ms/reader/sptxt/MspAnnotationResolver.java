@@ -34,7 +34,7 @@ import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.IonType;
-import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 
 import java.util.ArrayList;
@@ -88,7 +88,7 @@ public class MspAnnotationResolver implements AnnotationResolver {
      * @param annot the annotation to parse.
      * @return an annotation.
      */ //todo this should read the stats and return a LibraryPeakAnnotations
-    public PeptideFragmentAnnotation parseAnnotation(final String annot, final Peptide peptide) {
+    public PepFragAnnotation parseAnnotation(final String annot, final Peptide peptide) {
 
         AminoAcid aa = null;
         IonType ionType = null;
@@ -220,7 +220,7 @@ public class MspAnnotationResolver implements AnnotationResolver {
             neutralLoss = new NumericMass(neutralLossMass);
         }
 
-        return new PeptideFragmentAnnotation.Builder(ionType, charge, peptideFragment).addC13(c13Number).setNeutralLoss(neutralLoss).build();
+        return new PepFragAnnotation.Builder(ionType, charge, peptideFragment).addC13(c13Number).setNeutralLoss(neutralLoss).build();
     }
 
 }

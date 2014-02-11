@@ -33,7 +33,7 @@ import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotationComparator;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.junit.Assert;
@@ -61,13 +61,13 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
         LibrarySpectrum spectrum;
         double delta = 0.000001;
 
-        final Comparator<PeptideFragmentAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
+        final Comparator<PepFragAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
         Comparator<LibraryPeakAnnotation> libAnnotationComparator = new Comparator<LibraryPeakAnnotation>() {
             @Override
             public int compare(LibraryPeakAnnotation a1, LibraryPeakAnnotation a2) {
 
-                Optional<PeptideFragmentAnnotation> opt1 = a1.getOptFragmentAnnotation();
-                Optional<PeptideFragmentAnnotation> opt2 = a2.getOptFragmentAnnotation();
+                Optional<PepFragAnnotation> opt1 = a1.getOptFragmentAnnotation();
+                Optional<PepFragAnnotation> opt2 = a2.getOptFragmentAnnotation();
 
                 if (opt1.isPresent() && opt2.isPresent()) {
 
@@ -288,7 +288,7 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
 
             peptideFragment = spectrum.getPeptide().subSequence(ionType, residueNumber);
         }
-        return new LibraryPeakAnnotation(0, 0, 0, Optional.of(new PeptideFragmentAnnotation.Builder(ionType, charge, peptideFragment).addC13(isotopeCount).setNeutralLoss(massShift).build()));
+        return new LibraryPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(ionType, charge, peptideFragment).addC13(isotopeCount).setNeutralLoss(massShift).build()));
     }
 
 	@Test
@@ -302,13 +302,13 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
 		//Spectrum 0
 		LibrarySpectrum spectrum = reader.next();
 
-        final FragmentAnnotationComparator<PeptideFragmentAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
+        final FragmentAnnotationComparator<PepFragAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
         spectrum.sortAnnotations(new Comparator<LibraryPeakAnnotation>() {
             @Override
             public int compare(LibraryPeakAnnotation a1, LibraryPeakAnnotation a2) {
 
-                Optional<PeptideFragmentAnnotation> opt1 = a1.getOptFragmentAnnotation();
-                Optional<PeptideFragmentAnnotation> opt2 = a2.getOptFragmentAnnotation();
+                Optional<PepFragAnnotation> opt1 = a1.getOptFragmentAnnotation();
+                Optional<PepFragAnnotation> opt2 = a2.getOptFragmentAnnotation();
 
                 if(opt1.isPresent() && opt2.isPresent()) {
 

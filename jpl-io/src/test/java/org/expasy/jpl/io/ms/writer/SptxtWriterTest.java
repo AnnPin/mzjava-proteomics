@@ -6,7 +6,7 @@ import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.polymer.pept.AminoAcidSequenceBuilder;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.PeptideFragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
@@ -65,9 +65,9 @@ public class SptxtWriterTest {
         return spectra;
     }
 
-    private static PeptideFragmentAnnotation makeFragAnnotation(IonType ionType, int charge, int residueNumber, int isotopeCount, NumericMass neutralLoss, Peptide peptide) {
+    private static PepFragAnnotation makeFragAnnotation(IonType ionType, int charge, int residueNumber, int isotopeCount, NumericMass neutralLoss, Peptide peptide) {
 
-        return new PeptideFragmentAnnotation.Builder(ionType, charge, peptide.subSequence(ionType, residueNumber)).addC13(isotopeCount).setNeutralLoss(neutralLoss).build();
+        return new PepFragAnnotation.Builder(ionType, charge, peptide.subSequence(ionType, residueNumber)).addC13(isotopeCount).setNeutralLoss(neutralLoss).build();
     }
 
     @Test
