@@ -19,7 +19,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
 
 	protected final PeakList.Precision precision;
     protected boolean acceptUnsortedSpectra;
-	private String header;
+	private final String header;
     private final PeakProcessorChain<A> processorChain;
 
 	protected AbstractMsReader(Reader reader, URI source, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {

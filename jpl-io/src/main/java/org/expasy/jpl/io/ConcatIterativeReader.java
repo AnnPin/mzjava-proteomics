@@ -97,6 +97,7 @@ public class ConcatIterativeReader<T> implements IterativeReader<T> {
 
             inputs.next().close();
         }
+        closed = true;
     }
 
     /**

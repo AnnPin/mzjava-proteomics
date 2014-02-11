@@ -44,7 +44,7 @@ public class MgfParameters implements AbstractMgfWriter.Parameters {
 
     private NumberFormat mzFormat;
     private NumberFormat intensityFormat;
-    private static NumberFormat RT_NUMBER_FORMAT = NumberFormatFactory.valueOf(2);
+    private static final NumberFormat RT_NUMBER_FORMAT = NumberFormatFactory.valueOf(2);
 
     private Optional<MsnSpectrum> headerData = Optional.absent();
 

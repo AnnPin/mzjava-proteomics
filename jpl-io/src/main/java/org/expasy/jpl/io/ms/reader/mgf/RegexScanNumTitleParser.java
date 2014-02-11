@@ -45,7 +45,7 @@ public class RegexScanNumTitleParser implements TitleParser {
 
     private static final Pattern CAPT_GROUP_PATTERN = Pattern.compile("(?<!\\\\)\\([^)]+\\)");
 
-    private Pattern pat;
+    private final Pattern pat;
 
     public RegexScanNumTitleParser(Pattern pat) {
 
