@@ -211,7 +211,7 @@ public class MzxmlReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum
 
                 startRun.writeAsEncodedUnicode(writer);
 
-                XMLEventUtils.writeAllUntilStartElement(xmlEventReader, "scan", writer);
+                XMLEventUtils.writeAllEventsUntilStartElement(xmlEventReader, "scan", writer);
 
                 writer.close();
 
