@@ -29,7 +29,6 @@ package org.expasy.jpl.io.ms.reader.sptxt;
 
 import com.google.common.base.Optional;
 import org.expasy.jpl.commons.utils.RegexConstants;
-import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
@@ -91,14 +90,11 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
      */ //todo this should read the stats and return a LibraryPeakAnnotations
     public PepFragAnnotation parseAnnotation(final String annot, final Peptide peptide) {
 
-        AminoAcid aa = null;
         IonType ionType = null;
         int residueNumber = 0;
         double neutralLossMass = 0;
         int charge = 1;
-        boolean hasC13 = false;
         int c13Number = 0;
-        double mzDiff = 0;
 
         final Matcher matcher = annotPattern.matcher(annot);
 
@@ -113,7 +109,6 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
                 // ionType = JPLImmoniumPeakType.getInstance(residueChar);
                 ionType = IonType.i;
                 try {
-                    aa = AminoAcid.valueOf(residueChar);
                     residueNumber = 1;
                 } catch (IllegalArgumentException e) {
                     throw new IllegalStateException("invalid immonium I" + residueChar + "!");
@@ -168,7 +163,7 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
 
             /** 5. C13 inside */
             if (matcher.group(5) != null) {
-                hasC13 = true;
+
                 c13Number = 1;
                 /**
                  * 6. number of C13 (with optional number of c13 (int) or '+' if
@@ -188,10 +183,6 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
 
 
             /** 7. exp-theo peak mz */
-            if (matcher.group(7) != null) {
-
-                mzDiff = Double.parseDouble(matcher.group(7));
-            }
         }
         if (ionType == null) {
             return null;

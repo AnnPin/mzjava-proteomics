@@ -329,7 +329,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
 
             if (!consistencyChecks.contains(e.getConsistencyCheck()))
 
-                LOG.info(e.getShortMessage());
+                LOG.info(e.getShortMessage(), e);
             else {
 
                 throw e;
