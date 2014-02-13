@@ -34,6 +34,7 @@ import gnu.trove.list.array.TIntArrayList;
 import org.expasy.jpl.commons.utils.URIBuilder;
 import org.expasy.jpl.core.ms.lc.*;
 import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
@@ -53,7 +54,7 @@ import static org.junit.Assert.assertEquals;
  * @author ohorlach
  * @version 1.0
  */
-public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum> {
+public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>> {
 
     @Test
     public void testParseCharge() throws Exception {
@@ -82,8 +83,8 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
     @Test
     public void testParsePepMass() throws Exception {
 
-        MgfReader reader = new MgfReader(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
-        MsnSpectrum spectrum = new MsnSpectrum(PeakList.Precision.DOUBLE);
+        MgfReader<PepFragAnnotation> reader = new MgfReader<PepFragAnnotation>(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        MsnSpectrum<PepFragAnnotation> spectrum = new MsnSpectrum<PepFragAnnotation>(PeakList.Precision.DOUBLE);
 
         reader.parsePepMassTag("786.240 6955 1", spectrum);
 
@@ -92,7 +93,7 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
         assertEquals(6955.0, precursor.getIntensity(), 0.001);
         assertEquals(1, precursor.getCharge());
 
-        spectrum = new MsnSpectrum(PeakList.Precision.DOUBLE);
+        spectrum = new MsnSpectrum<PepFragAnnotation>(PeakList.Precision.DOUBLE);
 
         reader.parsePepMassTag("565.828 14150 2,3", spectrum);
 
@@ -105,8 +106,8 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
     @Test
     public void testRetentionTime() throws Exception {
 
-        MgfReader reader = new MgfReader(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
-        MsnSpectrum spectrum = new MsnSpectrum(PeakList.Precision.DOUBLE);
+        MgfReader<PepFragAnnotation> reader = new MgfReader<PepFragAnnotation>(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        MsnSpectrum<PepFragAnnotation> spectrum = new MsnSpectrum<PepFragAnnotation>(PeakList.Precision.DOUBLE);
 
         reader.parseRetentionTimeTag("12.76-456.98", spectrum);
 
@@ -563,9 +564,9 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
     @Test
     public void testScan() throws Exception {
 
-        MgfReader reader = new MgfReader(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        MgfReader<PepFragAnnotation> reader = new MgfReader<PepFragAnnotation>(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-        MsnSpectrum spectrum = new MsnSpectrum();
+        MsnSpectrum<PepFragAnnotation> spectrum = new MsnSpectrum<PepFragAnnotation>();
         reader.parseScanTag("1278,1280-1284,1290-1294,1298", spectrum);
 
         List<ScanNumber> scanNumbers = spectrum.getScanNumbers();
@@ -682,7 +683,7 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
 		reader.next();
 	}
 
-    @Test
+    @Test //review does this test any production code?
     public void testOverridingParseUnknownTag() throws IOException {
 
         String mgf =
@@ -924,7 +925,7 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
         Assert.assertEquals(1, count);
     }
 
-    private static class ParseUnknownTagOverridingReader extends MgfReader {
+    private static class ParseUnknownTagOverridingReader extends MgfReader<PeakAnnotation> {
 
         private Map<Integer, Double> quanti;
 
@@ -936,7 +937,7 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
         }
 
         @Override
-        protected boolean parseUnknownTag(String tag, String value, MsnSpectrum spectrum) {
+        protected boolean parseUnknownTag(String tag, String value, MsnSpectrum<PeakAnnotation> spectrum) {
 
             if (tag.startsWith("QUANTIPEAKS"))
 

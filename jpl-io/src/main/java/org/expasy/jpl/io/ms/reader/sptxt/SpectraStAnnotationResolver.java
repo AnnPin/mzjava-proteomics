@@ -34,8 +34,8 @@ import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.IonType;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -60,21 +60,21 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
     private final Pattern annotPattern = Pattern.compile(regex);
 
     @Override
-    public List<LibraryPeakAnnotation> resolveAnnotations(String value, Peptide peptide) {
+    public List<LibPeakAnnotation> resolveAnnotations(String value, Peptide peptide) {
 
         if(value.startsWith("?")) return Collections.emptyList();
 
         final String[] split = value.split("\\s+")[0].split(",");
-        List<LibraryPeakAnnotation> annotationList = new ArrayList<LibraryPeakAnnotation>(split.length);
+        List<LibPeakAnnotation> annotationList = new ArrayList<LibPeakAnnotation>(split.length);
 
         for (final String annotation : split) {
-            LibraryPeakAnnotation peakAnnotation;
+            LibPeakAnnotation peakAnnotation;
 
             // do not parse unknown annots and internals
             if (annotation.charAt(0) != '?'
                     && !annotation.substring(0, 3).equals("Int")) {
 
-                peakAnnotation = new LibraryPeakAnnotation(0, 0, 0, Optional.fromNullable(parseAnnotation(annotation, peptide)));
+                peakAnnotation = new LibPeakAnnotation(0, 0, 0, Optional.fromNullable(parseAnnotation(annotation, peptide)));
 
                 annotationList.add(peakAnnotation);
             }

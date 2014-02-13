@@ -5,7 +5,7 @@ import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
-import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.expasy.jpl.io.ms.reader.mgf.TitleParser;
 import org.openide.util.Lookup;
 
@@ -21,7 +21,7 @@ import java.util.List;
  * @author fnikitin
  * @author ohorlache
  */
-public class MgfReader extends MgfReaderGeneric<PepFragAnnotation, MsnSpectrum> {
+public class MgfReader<A extends PeakAnnotation> extends MgfReaderGeneric<A, MsnSpectrum<A>> {
 
     private final List<TitleParser> titleParsers;
     private TitleParser currentTitleParser;
@@ -31,17 +31,17 @@ public class MgfReader extends MgfReaderGeneric<PepFragAnnotation, MsnSpectrum> 
         this(new FileReader(file), file.toURI(), precision);
     }
 
-    public MgfReader(File file, PeakList.Precision precision, PeakProcessorChain<PepFragAnnotation> processorChain) throws IOException {
+    public MgfReader(File file, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
         this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
     public MgfReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(reader, spectraSource, precision, new PeakProcessorChain<PepFragAnnotation>());
+        this(reader, spectraSource, precision, new PeakProcessorChain<A>());
     }
 
-    public MgfReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PepFragAnnotation> processorChain) throws IOException {
+    public MgfReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
 
@@ -112,5 +112,17 @@ public class MgfReader extends MgfReaderGeneric<PepFragAnnotation, MsnSpectrum> 
     public void addTitleParser(TitleParser parser) {
 
         titleParsers.add(parser);
+    }
+
+    /**
+     * Overridden so that the compiler knows that MsnSpectra are returned by next().
+     * If this method is missing the compiler thinks Spectrum are returned
+     *
+     * @inheritDoc
+     */
+    @Override
+    public MsnSpectrum<A> next() throws IOException {
+
+        return super.next();
     }
 }

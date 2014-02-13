@@ -28,7 +28,7 @@
 package org.expasy.jpl.io.ms.reader;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.jpl.io.ms.reader.msp.MspCommentParser;
 import org.expasy.jpl.io.ms.reader.sptxt.MspAnnotationResolver;
 
@@ -47,20 +47,20 @@ public class MspReader extends MsLibReader {
 
     public MspReader(File file, PeakList.Precision precision) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<LibraryPeakAnnotation>());
+        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<LibPeakAnnotation>());
     }
 
-    public MspReader(File file, PeakList.Precision precision, PeakProcessorChain<LibraryPeakAnnotation> processorChain) throws IOException {
+    public MspReader(File file, PeakList.Precision precision, PeakProcessorChain<LibPeakAnnotation> processorChain) throws IOException {
 
         this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
     public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(reader, spectraSource, precision, new PeakProcessorChain<LibraryPeakAnnotation>());
+        this(reader, spectraSource, precision, new PeakProcessorChain<LibPeakAnnotation>());
     }
 
-    public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<LibraryPeakAnnotation> processorChain) throws IOException {
+    public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<LibPeakAnnotation> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, new MspCommentParser(), new MspAnnotationResolver(),
                 Pattern.compile("^([+-]?\\d+\\.?\\d*(?:[eE][-+]?\\d+)?)\\s+([+-]?\\d+)\\s+\"([^\"]+)\"$"),

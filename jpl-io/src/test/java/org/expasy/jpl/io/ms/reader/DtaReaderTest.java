@@ -27,19 +27,15 @@
  */
 package org.expasy.jpl.io.ms.reader;
 
-import com.google.common.base.Preconditions;
-import com.google.common.base.Predicate;
-import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
-import org.junit.After;
-import org.junit.Before;
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
+import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.Spectrum;
 import org.junit.Test;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.text.ParseException;
-import java.util.Calendar;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -51,51 +47,10 @@ import static org.junit.Assert.assertNotNull;
  */
 public class DtaReaderTest {
 
-    DtaReader reader;
-    static String filename;
-    static FileReader fr;
-
-    @Before
-    public void init() throws IOException {
-
-        filename = getClass().getResource("dta_test.dta").getFile();
-
-        fr = new FileReader(new File(filename));
-
-        reader = new DtaReader(fr, PeakList.Precision.DOUBLE);
-
-        System.out.print(Calendar.getInstance().getTime() + ",  " + filename
-                + "\n");
-    }
-
-    @After
-    public void exit() {
-        System.out.print(Calendar.getInstance().getTime() + "\n");
-    }
-
-    class PeakNumMaxPredicate implements Predicate<Spectrum<PepFragAnnotation>> {
-
-        private int max;
-
-        public PeakNumMaxPredicate(int num) {
-
-            Preconditions.checkArgument(num > 0);
-            this.max = num;
-        }
-
-        @Override
-        public boolean apply(Spectrum<PepFragAnnotation> spectrum) {
-
-            return spectrum.size() <= max;
-        }
-    }
-
     @Test(expected = IOException.class)
     public void testRead() throws IOException {
 
-        filename = getClass().getResource("dta_badfile.dta").getFile();
-
-        reader = new DtaReader(new File(filename), PeakList.Precision.DOUBLE);
+        DtaReader reader = new DtaReader(new FileReader(new File(getClass().getResource("dta_badfile.dta").getFile())), PeakList.Precision.DOUBLE);
 
         while (reader.hasNext()) {
             reader.next();
@@ -104,6 +59,8 @@ public class DtaReaderTest {
 
     @Test
     public void testReadTwice() throws ParseException, IOException {
+
+        DtaReader reader = new DtaReader(new FileReader(new File(getClass().getResource("dta_test.dta").getFile())), PeakList.Precision.DOUBLE);
 
         MsnSpectrum sp = null;
         while (reader.hasNext()) {
@@ -115,33 +72,13 @@ public class DtaReaderTest {
         assertEquals(59, sp.getScanNumbers().get(0).getValue());
     }
 
-    @Test
-    public void testReadWithFilter() throws IOException {
-
-        PeakNumMaxPredicate pred = new PeakNumMaxPredicate(100);
-
-        int count = 0;
-        while (reader.hasNext()) {
-
-            if (pred.apply(reader.next())) {
-
-                count++;
-            }
-
-        }
-
-        assertEquals(12, count);
-    }
-
 	@Test
 	public void testReadUnsortedPeaks() throws IOException {
 
-		filename = getClass().getResource("dta-unsorted_test.dta").getFile();
-
-		reader = new DtaReader(new File(filename), PeakList.Precision.DOUBLE);
+        DtaReader reader = new DtaReader(new FileReader(new File(getClass().getResource("dta-unsorted_test.dta").getFile())), PeakList.Precision.DOUBLE);
 		reader.acceptUnsortedSpectra();
 
-        Spectrum<PepFragAnnotation> spectrum = reader.next();
+        Spectrum spectrum = reader.next();
 
 		assertEquals(346, spectrum.size());
 	}
@@ -149,10 +86,7 @@ public class DtaReaderTest {
 	@Test (expected = IOException.class)
 	public void testReadUnsortedPeaksNotAccepted() throws IOException {
 
-		filename = getClass().getResource("dta-unsorted_test.dta").getFile();
-
-		reader = new DtaReader(new File(filename), PeakList.Precision.DOUBLE);
-
+        DtaReader reader = new DtaReader(new FileReader(new File(getClass().getResource("dta-unsorted_test.dta").getFile())), PeakList.Precision.DOUBLE);
 		reader.next();
 	}
 }

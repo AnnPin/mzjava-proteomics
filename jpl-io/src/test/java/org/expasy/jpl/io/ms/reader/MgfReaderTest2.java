@@ -40,15 +40,15 @@ import java.util.regex.Pattern;
  * @author ohorlach
  * @version 1.0
  */
-public class MgfReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum> {
+public class MgfReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>> {
 
     @Test
     public void test() throws Exception {
 
-        MgfReader reader = new MgfReader(new File(getClass().getResource("mgf_test.mgf").getFile()), PeakList.Precision.DOUBLE);
+        MgfReader<PepFragAnnotation> reader = new MgfReader<PepFragAnnotation>(new File(getClass().getResource("mgf_test.mgf").getFile()), PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        MsnSpectrum spectrum;
+        MsnSpectrum<PepFragAnnotation> spectrum;
         double delta = 0.000001;
 
         //Spectrum 0

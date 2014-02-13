@@ -14,7 +14,7 @@ import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.expasy.jpl.io.MaxIterationCountAware;
 import org.expasy.jpl.io.ms.reader.xml.XMLEventUtils;
 
@@ -40,7 +40,7 @@ import static java.lang.StrictMath.abs;
  * @author fnikitin
  *         Date: 6/24/13
  */
-public class MzxmlReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum> implements MaxIterationCountAware {
+public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, MsnSpectrum<A>> implements MaxIterationCountAware {
 
     private static final Log LOG = LogFactory.getLog(MzxmlReader.class);
 
@@ -64,8 +64,8 @@ public class MzxmlReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum
     private float delta;
     private double[] mzInts;
     private final Base64 base64;
-    private Optional<MsnSpectrum> lastPrecursorSpectrum;
-    private Optional<MsnSpectrum> previousSpectrum;
+    private Optional<MsnSpectrum<A>> lastPrecursorSpectrum;
+    private Optional<MsnSpectrum<A>> previousSpectrum;
     private final Set<ConsistencyCheck> consistencyChecks;
 
     // global for consistency checks
@@ -76,17 +76,17 @@ public class MzxmlReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum
         this(new FileReader(file), file.toURI(), precision);
     }
 
-    public MzxmlReader(File file, PeakList.Precision precision, PeakProcessorChain<PepFragAnnotation> processorChain) throws IOException {
+    public MzxmlReader(File file, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
         this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
     private MzxmlReader(Reader reader, URI source, PeakList.Precision precision) throws IOException {
 
-        this(reader, source, precision, new PeakProcessorChain<PepFragAnnotation>());
+        this(reader, source, precision, new PeakProcessorChain<A>());
     }
 
-    private MzxmlReader(Reader reader, URI source, PeakList.Precision precision, PeakProcessorChain<PepFragAnnotation> processorChain) throws IOException {
+    private MzxmlReader(Reader reader, URI source, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
         super(reader, source, precision, processorChain);
 
@@ -108,9 +108,9 @@ public class MzxmlReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum
      * @return MzxmlReader object
      * @throws IOException
      */
-    public static MzxmlReader newStrictReader(File file, PeakList.Precision precision) throws IOException {
+    public static <PA extends PeakAnnotation> MzxmlReader<PA> newStrictReader(File file, PeakList.Precision precision) throws IOException {
 
-        return new MzxmlReader(file, precision);
+        return new MzxmlReader<PA>(file, precision);
     }
 
     /**
@@ -123,9 +123,9 @@ public class MzxmlReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum
      * @return MzxmlReader object
      * @throws IOException
      */
-    public static MzxmlReader newStrictReader(File file, PeakList.Precision precision, PeakProcessorChain<PepFragAnnotation> processorChain) throws IOException {
+    public static <PA extends PeakAnnotation> MzxmlReader<PA> newStrictReader(File file, PeakList.Precision precision, PeakProcessorChain<PA> processorChain) throws IOException {
 
-        return new MzxmlReader(file, precision, processorChain);
+        return new MzxmlReader<PA>(file, precision, processorChain);
     }
 
     /**
@@ -136,9 +136,9 @@ public class MzxmlReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum
      * @return MzxmlReader object
      * @throws IOException
      */
-    public static MzxmlReader newTolerantReader(File file, PeakList.Precision precision) throws IOException {
+    public static <PA extends PeakAnnotation> MzxmlReader<PA> newTolerantReader(File file, PeakList.Precision precision) throws IOException {
 
-        MzxmlReader reader = new MzxmlReader(file, precision);
+        MzxmlReader<PA> reader = new MzxmlReader<PA>(file, precision);
 
         reader.removeConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
 
@@ -233,9 +233,9 @@ public class MzxmlReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum
     }
 
     @Override
-    public MsnSpectrum next() throws IOException {
+    public MsnSpectrum<A> next() throws IOException {
 
-        MsnSpectrum spectrum = super.next();
+        MsnSpectrum<A> spectrum = super.next();
 
         consistencyChecks(spectrum);
 
@@ -243,7 +243,7 @@ public class MzxmlReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum
     }
 
     @Override
-    protected MsnSpectrum parseNextEntry(ParseContext context) throws IOException {
+    protected MsnSpectrum<A> parseNextEntry(ParseContext context) throws IOException {
 
         try {
 
@@ -261,7 +261,7 @@ public class MzxmlReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum
             startScan = optionalStartScan.get();
 
             // create new spectrum + set infos from scan attributes
-            MsnSpectrum spectrum = newSpectrum(startScan);
+            MsnSpectrum<A> spectrum = newSpectrum(startScan);
 
             // parse <precursorMz>
             Optional<StartElement> optPrecMzStartElement = XMLEventUtils.nextStartElementIf(xmlEventReader, "precursorMz");
@@ -467,9 +467,9 @@ public class MzxmlReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum
      * @param scanElement the container providing data to spectrum
      * @return a new instance of MsnSpectrum<M>
      */
-    protected MsnSpectrum newSpectrum(StartElement scanElement) throws XMLStreamException {
+    protected MsnSpectrum<A> newSpectrum(StartElement scanElement) throws XMLStreamException {
 
-        MsnSpectrum spectrum = new MsnSpectrum(precision);
+        MsnSpectrum<A> spectrum = new MsnSpectrum<A>(precision);
         spectrum.setSpectrumIndex(context.getNumberOfParsedEntry());
         spectrum.setSpectrumSource(context.getSource());
         context.setColumnNumber(scanElement.getLocation().getColumnNumber());
