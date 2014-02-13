@@ -36,7 +36,7 @@ import java.io.InputStream;
  */
 public interface PsmReader {
 
-    void parse(File file, IdentParserCallback callback);
+    void parse(File file, PSMReaderCallback callback);
 
-    void parse(InputStream inputStream, IdentParserCallback callback);
+    void parse(InputStream inputStream, PSMReaderCallback callback);
 }

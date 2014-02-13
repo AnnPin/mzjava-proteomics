@@ -29,9 +29,7 @@ package org.expasy.jpl.io.ms.reader.mgf;
 
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
-import org.expasy.jpl.core.ms.spectrum.Spectrum;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.openide.util.lookup.ServiceProvider;
 
 import java.util.regex.Matcher;
@@ -44,29 +42,23 @@ import java.util.regex.Pattern;
  * @version 1.0
  */
 @ServiceProvider(service=TitleParser.class, position = 1000)
-public class AnalystTitleParser implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
+public class AnalystTitleParser implements TitleParser {
 
-    private Pattern retentionTimePattern = Pattern.compile("Elution:\\s?(\\d+\\.?\\d*)\\s?min");
+    private final Pattern retentionTimePattern = Pattern.compile("Elution:\\s?(\\d+\\.?\\d*)\\s?min");
 
     @Override
-    public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+    public boolean parseTitle(String title, MsnSpectrum spectrum) {
 
         Matcher matcher = retentionTimePattern.matcher(title);
 
         if (matcher.find()) {
 
             String time = matcher.group(1);
-            spectrum.getMetaData().addRetentionTime(new RetentionTimeDiscrete(Double.parseDouble(time), TimeUnit.MINUTE));
+            spectrum.addRetentionTime(new RetentionTimeDiscrete(Double.parseDouble(time), TimeUnit.MINUTE));
             return true;
         } else {
 
             return false;
         }
-    }
-
-    @Override
-    public Class<SpectrumMetaData> getMetaDataClass() {
-
-        return SpectrumMetaData.class;
     }
 }

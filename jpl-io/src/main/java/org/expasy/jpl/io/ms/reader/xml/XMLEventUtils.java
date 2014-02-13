@@ -179,15 +179,15 @@ public class XMLEventUtils {
     }
 
     /**
-     * Return every events except if is a start element named <code>tagName</code>
+     * Return every events until reaching start element named <code>tagName</code>
      * @param reader
      * @param tagName
-     * @return
+     * @return absent if start element named <code>tagName</code> or end of file
      * @throws XMLStreamException
      */
-    public static Optional<XMLEvent> nextEventUntilStartElement(XMLEventReader reader, String tagName) throws XMLStreamException {
+    private static Optional<XMLEvent> nextEventUntilStartElement(XMLEventReader reader, String tagName) throws XMLStreamException {
 
-        while (reader.hasNext()) {
+        if (reader.hasNext()) {
 
             XMLEvent event = reader.peek();
 
@@ -204,10 +204,11 @@ public class XMLEventUtils {
             return Optional.of(reader.nextEvent());
         }
 
+        // no more events
         return Optional.absent();
     }
 
-    public static void writeAllUntilStartElement(XMLEventReader reader, String tagName, Writer writer) throws XMLStreamException {
+    public static void writeAllEventsUntilStartElement(XMLEventReader reader, String tagName, Writer writer) throws XMLStreamException {
 
         while(reader.hasNext()) {
 

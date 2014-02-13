@@ -1,28 +1,53 @@
 package org.expasy.jpl.io.ms.reader;
 
+import org.apache.log4j.Appender;
+import org.apache.log4j.Level;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.spi.LoggingEvent;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
+import org.junit.After;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 
 import java.io.File;
 import java.util.EnumSet;
+import java.util.List;
+
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 /**
  * @author fnikitin
  * Date: 6/24/13
  */
-public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>>{
+public class MzxmlReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>>{
 
     File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
+
+    Appender mockAppender = Mockito.mock(Appender.class);
+
+    @Before
+    public void setup() {
+        LogManager.getRootLogger().addAppender(mockAppender);
+    }
+
+    @After
+    public void teardown() {
+        LogManager.getRootLogger().removeAppender(mockAppender);
+    }
 
     @Test
     public void testHeader() throws Exception {
 
-        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(file, PeakList.Precision.DOUBLE);
+        MzxmlReader reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
 
         String expectedHeader = "<['http://sashimi.sourceforge.net/schema_revision/mzXML_2.1']::msRun startTime='PT120.040000S' endTime='PT5880.080000S' scanCount='3'>\n" +
                 "  <['http://sashimi.sourceforge.net/schema_revision/mzXML_2.1']::parentFile fileSha1='da39a3ee5e6b4b0d3255bfef95601890afd80709' fileType='RAWData' fileName='threeSpectra.mzXML'></parentFile>\n" +
@@ -44,17 +69,17 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
     @Test
     public void testStrictReader() throws Exception {
 
-        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.newStrictReader(file, PeakList.Precision.DOUBLE);
+        MzxmlReader reader = MzxmlReader.newStrictReader(file, PeakList.Precision.DOUBLE);
 
         reader.next();
         reader.next();
         reader.next();
     }
 
-    @Test (expected = IllegalStateException.class)
+    @Test(expected = MzxmlReader.ConsistencyCheckException.class)
     public void testStrictReaderReadInconsistencies() throws Exception {
 
-        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.newStrictReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
+        MzxmlReader reader = MzxmlReader.newStrictReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
 
         reader.next();
         reader.next();
@@ -64,19 +89,37 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
     @Test
     public void testTolerantReaderReadInconsistencies() throws Exception {
 
-        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.newTolerantReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
+        ArgumentCaptor<LoggingEvent> captorLoggingEvent = ArgumentCaptor.forClass(LoggingEvent.class);
+
+        MzxmlReader reader = MzxmlReader.newTolerantReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
 
         reader.next();
         reader.next();
         reader.next();
+
+        verify(mockAppender, times(2)).doAppend(captorLoggingEvent.capture());
+
+        List<LoggingEvent> loggingEvents = captorLoggingEvent.getAllValues();
+
+        LoggingEvent loggingEvent = loggingEvents.get(0);
+
+        assertThat(loggingEvent.getLevel(), is(Level.INFO));
+        assertThat(loggingEvent.getRenderedMessage(),
+                is("The total ion current of scan 2 (246943.03729248047) is not equals to attribute 'totIonCurrent' (57661.4). To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.TOTAL_ION_CURRENT))"));
+
+        loggingEvent = loggingEvents.get(1);
+
+        assertThat(loggingEvent.getLevel(), is(Level.INFO));
+        assertThat(loggingEvent.getRenderedMessage(),
+                is("The total ion current of scan 3 (3634.476331293583) is not equals to attribute 'totIonCurrent' (3634.48). To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.TOTAL_ION_CURRENT))"));
     }
 
     @Test
     public void testStrictReaderReadInconsistenciesSetDelta() throws Exception {
 
-        MzxmlReader<SpectrumMetaData> reader = MzxmlReader.newStrictReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
-        reader.removeConsistencyChecks(EnumSet.allOf(AbstractMsReader.ConsistencyCheck.class));
-        reader.addConsistencyChecks(EnumSet.of(AbstractMsReader.ConsistencyCheck.HIGHEST_MZ));
+        MzxmlReader reader = MzxmlReader.newStrictReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
+        reader.removeConsistencyChecks(EnumSet.allOf(MzxmlReader.ConsistencyCheck.class));
+        reader.addConsistencyChecks(EnumSet.of(MzxmlReader.ConsistencyCheck.HIGHEST_MZ));
         reader.setDelta(0.1f);
 
         reader.next();
@@ -86,11 +129,11 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
     @Test
     public void test() throws Exception {
 
-        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader<SpectrumMetaData>(file, PeakList.Precision.DOUBLE);
+        MzxmlReader<PepFragAnnotation> reader = new MzxmlReader<PepFragAnnotation>(file, PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        MsnSpectrum<SpectrumMetaData> spectrum;
-        SpectrumMetaData metaData;
+        MsnSpectrum<PepFragAnnotation> spectrum;
+        
         double delta = 0.000001;
 
         //Spectrum 0
@@ -100,14 +143,14 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(0, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
+        
 
-        Assert.assertEquals("", metaData.getComment());
+        Assert.assertEquals("", spectrum.getComment());
         Assert.assertEquals(1, spectrum.getMsLevel());
-        Assert.assertEquals(1, metaData.getScanNumbers().get(0).getValue());
-        Assert.assertEquals(-1, metaData.getParentScanNumber().getValue());
-        Assert.assertEquals(0, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes(), 120.04);
+        Assert.assertEquals(1, spectrum.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(-1, spectrum.getParentScanNumber().getValue());
+        Assert.assertEquals(0, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes(), 120.04);
         Assert.assertEquals(421, spectrum.size());
         Assert.assertEquals(52649718, spectrum.getTotalIonCurrent(), 0.0001);    // OK
         checkPeak(400.41302490234375, 11825.0, 0, spectrum, delta);
@@ -539,13 +582,13 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(0, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
+        
         Assert.assertEquals(1, spectrum.getMsLevel());
-        Assert.assertEquals("", metaData.getComment());
-        Assert.assertEquals(2, metaData.getScanNumbers().get(0).getValue());
-        Assert.assertEquals(-1, metaData.getParentScanNumber().getValue());
-        Assert.assertEquals(1, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes(), 59.4346);
+        Assert.assertEquals("", spectrum.getComment());
+        Assert.assertEquals(2, spectrum.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(-1, spectrum.getParentScanNumber().getValue());
+        Assert.assertEquals(1, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes(), 59.4346);
         Assert.assertEquals(1733, spectrum.size());
         Assert.assertEquals(246943.03729248, spectrum.getTotalIonCurrent(), 0.0001);
         checkPeak(400.0003662109375, 0.0, 0, spectrum, delta);
@@ -2289,13 +2332,13 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
         Assert.assertEquals(309.587, precursor.getIntensity(), delta);
         Assert.assertEquals(3, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("", metaData.getComment());
+        
+        Assert.assertEquals("", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(3, metaData.getScanNumbers().get(0).getValue());
-        Assert.assertEquals(2, metaData.getParentScanNumber().getValue());
-        Assert.assertEquals(2, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes(), 61.3281);
+        Assert.assertEquals(3, spectrum.getScanNumbers().get(0).getValue());
+        Assert.assertEquals(2, spectrum.getParentScanNumber().getValue());
+        Assert.assertEquals(2, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes(), 61.3281);
         Assert.assertEquals(193, spectrum.size());
         Assert.assertEquals(3634.476, spectrum.getTotalIonCurrent(), 0.001);
         checkPeak(139.10064697265625, 2.3126256465911865, 0, spectrum, delta);
@@ -2500,10 +2543,10 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spe
 
         File file = new File(getClass().getResource("mzxml-unsorted_test.mzXML").getFile());
 
-        MzxmlReader<SpectrumMetaData> reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
+        MzxmlReader reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
         reader.acceptUnsortedSpectra();
 
-        MsnSpectrum<SpectrumMetaData> spectrum = reader.next();
+        MsnSpectrum spectrum = reader.next();
 
         Assert.assertArrayEquals(new double[] {400.41302, 401.2552, 402.16833, 402.81537, 403.84955, 404.66064, 405.50946, 406.63464, 407.72656, 408.53906, 409.14014, 409.98096, 410.94904, 411.98584, 412.88306, 413.98328, 415.09833, 416.29175, 417.52808, 418.20312, 419.15552, 420.0996, 420.91827, 421.7306, 422.7777, 423.66382, 424.49774, 425.33948, 426.17877, 427.1729, 428.02728, 429.05188, 429.91632, 430.73608, 431.59674, 432.44122, 433.448, 434.26898, 435.2627, 436.1756, 437.07275, 438.28918, 439.4702, 440.33746, 441.24396, 442.41223, 443.29388, 444.15802, 445.19818, 446.02863, 447.02783, 448.23425, 449.35608, 450.12543, 451.05383, 451.99164, 452.995, 454.12256, 455.1595, 456.1541, 457.31818, 458.48914, 459.3285, 460.24335, 461.23627, 462.2328, 463.14105, 464.14954, 465.27625, 465.92334, 466.81256, 467.7556, 468.735, 469.61792, 470.78394, 471.9732, 473.3028, 474.67297, 475.75732, 476.53918, 477.53503, 478.35205, 479.2992, 480.25958, 480.88104, 481.66235, 482.42706, 483.26, 484.1742, 485.34662, 486.4239, 487.34412, 488.14526, 489.19464, 489.93628, 490.87732, 491.80957, 492.83112, 493.5921, 494.8056, 495.8199, 496.79456, 497.94464, 499.1292, 500.13647, 501.13348, 502.22046, 503.23425, 504.12677, 505.1787, 506.02094, 506.9254, 507.98712, 508.83594, 509.50867, 510.15375, 510.99573, 512.0032, 512.7241, 513.3784, 514.08496, 515.0574, 515.88354, 516.97314, 517.7595, 518.7466, 519.7517, 520.53906, 521.22974, 522.172, 523.2417, 524.0488, 524.6936, 525.3722, 526.3458, 527.6145, 528.7688, 529.5105, 530.2926, 531.2919, 532.46497, 533.5923, 534.3169, 535.03955, 535.8872, 536.9297, 537.8325, 538.7152, 539.77783, 540.7567, 541.6201, 542.3457, 543.001, 544.03894, 545.60657, 546.60974, 547.7627, 548.5305, 549.4794, 550.10376, 550.83765, 551.93286, 552.8071, 553.82495, 554.6001, 555.3772, 556.5869, 557.739, 558.636, 559.6919, 560.72656, 561.5591, 562.53296, 563.177, 564.1277, 565.3203, 566.499, 567.46045, 568.35974, 569.28394, 570.12, 571.2029, 572.06055, 573.0735, 574.0171, 575.1555, 576.2554, 577.2368, 578.1721, 579.4719, 580.79346, 581.64136, 582.365, 583.3071, 584.15234, 584.9657, 586.1814, 587.3533, 588.39624, 589.3313, 590.21716, 591.19434, 592.42554, 593.3562, 594.31006, 595.0326, 595.8357, 596.55115, 597.33813, 598.4468, 599.6251, 600.56177, 601.4099, 602.2615, 603.0465, 604.04785, 604.96533, 606.1992, 607.3218, 608.17773, 608.8877, 610.3042, 611.62964, 612.458, 613.3862, 614.19275, 615.2323, 616.2356, 617.18335, 618.2742, 619.2527, 620.13135, 621.4927, 622.48486, 623.65283, 624.57446, 625.4414, 626.2638, 627.23193, 628.13574, 628.99097, 629.94727, 630.73596, 631.70264, 632.7051, 633.4685, 634.2749, 635.302, 636.10803, 637.07007, 638.1821, 639.15845, 640.20154, 641.12756, 642.2301, 643.2313, 644.1791, 645.459, 646.324, 647.7268, 648.79846, 649.7854, 651.01855, 652.20435, 653.19946, 654.0344, 654.91797, 655.8545, 656.7643, 657.3944, 658.322, 659.1172, 659.94434, 661.1492, 662.25134, 662.9862, 663.84546, 664.7982, 665.55994, 666.5625, 667.58215, 668.6682, 669.667, 670.6521, 671.61914, 672.6465, 673.6472, 674.58325, 675.71094, 676.7882, 677.4995, 678.1677, 679.14404, 679.9536, 680.907, 681.81006, 682.6687, 683.68005, 684.881, 685.8574, 686.73315, 687.7042, 688.67163, 689.5669, 690.4756, 691.3489, 692.46216, 693.4617, 694.50635, 695.3064, 696.0349, 696.7529, 697.395, 698.4187, 699.3584, 700.25195, 700.9407, 701.58154, 702.54346, 703.511, 704.38025, 705.3623, 706.60645, 707.5923, 708.5513, 709.5344, 710.6205, 711.6588, 712.76794, 713.9293, 714.7804, 715.77466, 716.81226, 717.6089, 718.6146, 719.7114, 720.58936, 721.68115, 722.7634, 723.7091, 724.6658, 725.5759, 726.2825, 727.1388, 728.25024, 729.2262, 730.1478, 731.1428, 731.9905, 733.05347, 734.1299, 735.073, 736.3246, 737.3335, 738.42395, 739.47363, 740.1384, 740.9081, 741.98206, 742.86865, 743.86865, 744.89233, 745.8242, 746.8015, 747.7571, 748.629, 749.4302, 750.4155, 751.0686, 751.79126, 752.8319, 753.69727, 754.6201, 755.54443, 756.3723, 757.59375, 758.5759, 759.18005, 760.03906, 761.33203, 762.3103, 763.2084, 764.1853, 765.1072, 766.365, 767.3716, 767.9851, 768.88025, 769.7871, 770.47705, 771.47705, 772.4104, 773.3325, 774.5172, 775.3749, 776.3782, 777.4038, 778.4546, 779.5746, 780.74243, 781.8052, 782.9204, 783.77344, 784.4238, 785.39685, 786.56396, 787.4857, 788.3157, 789.1289, 789.8257, 790.6089, 791.5984, 792.4729, 793.27783, 794.2323, 795.3479, 796.5962, 797.626, 798.3967, 799.08545, 799.70386},
                 spectrum.getMzs(null), 0.001);

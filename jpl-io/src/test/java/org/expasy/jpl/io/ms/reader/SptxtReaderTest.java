@@ -28,14 +28,14 @@
 package org.expasy.jpl.io.ms.reader;
 
 import com.google.common.base.Optional;
-import org.expasy.jpl.commons.app.URIBuilder;
+import org.expasy.jpl.commons.utils.URIBuilder;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotationComparator;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotationComparator;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -49,7 +49,7 @@ import java.util.Comparator;
  * @author ohorlach
  * @version 1.0
  */
-public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, LibrarySpectrumMetaData, LibrarySpectrum>{
+public class SptxtReaderTest extends AbstractReaderTest<LibPeakAnnotation, LibrarySpectrum>{
 
     @Test
     public void test() throws Exception {
@@ -57,19 +57,18 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
         SptxtReader reader = new SptxtReader(new File(getClass().getResource("sptxt_test.sptxt").getFile()), PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        LibrarySpectrumMetaData metaData;
         double delta = 0.000001;
 
-        final Comparator<FragmentAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
+        final Comparator<PepFragAnnotation> annotationComparator = PepFragAnnotationComparator.newInstance();
 
         //Spectrum 0
         LibrarySpectrum spectrum = reader.next();
-        spectrum.sortAnnotations(new Comparator<LibraryPeakAnnotation>() {
+        spectrum.sortAnnotations(new Comparator<LibPeakAnnotation>() {
             @Override
-            public int compare(LibraryPeakAnnotation a1, LibraryPeakAnnotation a2) {
+            public int compare(LibPeakAnnotation a1, LibPeakAnnotation a2) {
 
-                Optional<FragmentAnnotation> opt1 = a1.getOptFragmentAnnotation();
-                Optional<FragmentAnnotation> opt2 = a2.getOptFragmentAnnotation();
+                Optional<PepFragAnnotation> opt1 = a1.getOptFragmentAnnotation();
+                Optional<PepFragAnnotation> opt2 = a2.getOptFragmentAnnotation();
 
                 if(opt1.isPresent() && opt2.isPresent()) {
 
@@ -91,8 +90,8 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(3, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("AvePrecursorMz=384.4051 BinaryFileOffset=378 ConsFracAssignedPeaks=0.708 DeltaCn=0.1070 DotConsensus=0.85,0.02;0/2 FracUnassigned=0.00,0/5;0.02,2/20;0.06,19/65 Inst=0 MaxRepSN=47.9 Mods=1/3,Y,Phospho NAA=8 NMC=0 NTT=2 Nreps=2/2 OrigMaxIntensity=4.1e+03 Parent=384.181 Pep=Tryptic Prob=0.9332 ProbRange=0.989579,0.9332,0.8886,0.844 Protein=8/IPI00182717/IPI00000352/IPI00014344/IPI00215873/IPI00219250/IPI00219251/IPI00219252/IPI00332215 RepFracAssignedPeaks=0.492 RepNumPeaks=216.5/56.5 RetentionTime=0.0,0.0,0.0 SN=200.0 Sample=1/TiO2,2,2 Se=1^S2:dc=0.1320/0.0250,fv=2.0476/0.1727,pb=0.8886/0.0446,xc=2.4030/0.0450 Spec=Consensus XCorr=2.4480", metaData.getComment());
+        Assert.assertEquals("AvePrecursorMz=384.4051 BinaryFileOffset=378 ConsFracAssignedPeaks=0.708 DeltaCn=0.1070 DotConsensus=0.85,0.02;0/2 FracUnassigned=0.00,0/5;0.02,2/20;0.06,19/65 Inst=0 MaxRepSN=47.9 Mods=1/3,Y,Phospho NAA=8 NMC=0 NTT=2 Nreps=2/2 OrigMaxIntensity=4.1e+03 Parent=384.181 Pep=Tryptic Prob=0.9332 ProbRange=0.989579,0.9332,0.8886,0.844 Protein=8/IPI00182717/IPI00000352/IPI00014344/IPI00215873/IPI00219250/IPI00219251/IPI00219252/IPI00332215 RepFracAssignedPeaks=0.492 RepNumPeaks=216.5/56.5 RetentionTime=0.0,0.0,0.0 SN=200.0 Sample=1/TiO2,2,2 Se=1^S2:dc=0.1320/0.0250,fv=2.0476/0.1727,pb=0.8886/0.0446,xc=2.4030/0.0450 Spec=Consensus XCorr=2.4480",
+                spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
         Assert.assertNotNull(spectrum.getId());
 	    checkPeaksSpectrum0(spectrum, delta);
@@ -106,39 +105,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
         Assert.assertEquals(7, count);
     }
 
-    @Test
-    public void testExceptionOnNextNotHasNext() throws Exception {
-
-        SptxtReader reader = new SptxtReader(new File(getClass().getResource("sptxt_invalid_pep.sptxt").getFile()), PeakList.Precision.DOUBLE);
-
-        Assert.assertEquals(true, reader.hasNext());
-        Assert.assertNotNull(reader.next());
-        Assert.assertEquals(true, reader.hasNext());
-        Assert.assertNotNull(reader.next());
-        Assert.assertEquals(true, reader.hasNext());
-        Assert.assertNotNull(reader.next());
-        Assert.assertEquals(true, reader.hasNext());
-        Assert.assertNotNull(reader.next());
-        Assert.assertEquals(true, reader.hasNext());
-        Assert.assertNotNull(reader.next());
-        Assert.assertEquals(true, reader.hasNext());
-        Assert.assertNotNull(reader.next());
-        Assert.assertEquals(true, reader.hasNext());
-        IOException exception = null;
-        try {
-
-            reader.next();
-        } catch (IOException e) {
-
-            exception = e;
-        }
-        Assert.assertNotNull(exception);
-        Assert.assertEquals(true, reader.hasNext());
-        Assert.assertNotNull(reader.next());
-        Assert.assertEquals(false, reader.hasNext());
-    }
-
-    private LibraryPeakAnnotation nAnt(IonType ionType, int charge, int residueNumber, int isotopeCount, Mass massShift, LibrarySpectrum spectrum) {
+    private LibPeakAnnotation nAnt(IonType ionType, int charge, int residueNumber, int isotopeCount, Mass massShift, LibrarySpectrum spectrum) {
 
         Peptide peptideFragment;
         if (ionType == IonType.p) {
@@ -148,7 +115,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 
             peptideFragment = spectrum.getPeptide().subSequence(ionType, residueNumber);
         }
-        return new LibraryPeakAnnotation(0, 0, 0, Optional.of(new FragmentAnnotation(ionType, charge, peptideFragment, isotopeCount, massShift)));
+        return new LibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(ionType, charge, peptideFragment).addC13(isotopeCount).setNeutralLoss(massShift).build()));
     }
 
     /**
@@ -163,7 +130,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
                 "LibID: 0\n" +
                 "MW: 1660.88\n" +
                 "PrecursorMZ: 830.44\n" +
-                "FullName: H_QTVLPGA(Acetyl)V(Acetyl)SLTFGGTK_HO/2\n" +
+                "FullName: QTVLPGA(Acetyl)V(Acetyl)SLTFGGTK/2\n" +
                 "Comment: Mz_exact=830.4406798827 Mz_diff=0.0000000000 Parent=830.4406798827 PrecursorIntensity=1.0000000000 TotalIonCurrent=11214.7190228701 Mods=2/6,A,Acetyl/7,V,Acetyl\n" +
                 "NumPeaks: 7\n" +
                 "200.24\t184.8787170549\t?\n" +
@@ -225,13 +192,13 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 		//Spectrum 0
 		LibrarySpectrum spectrum = reader.next();
 
-        final FragmentAnnotationComparator<FragmentAnnotation> annotationComparator = FragmentAnnotationComparator.<FragmentAnnotation>newInstance();
-        spectrum.sortAnnotations(new Comparator<LibraryPeakAnnotation>() {
+        final PepFragAnnotationComparator<PepFragAnnotation> annotationComparator = PepFragAnnotationComparator.newInstance();
+        spectrum.sortAnnotations(new Comparator<LibPeakAnnotation>() {
             @Override
-            public int compare(LibraryPeakAnnotation a1, LibraryPeakAnnotation a2) {
+            public int compare(LibPeakAnnotation a1, LibPeakAnnotation a2) {
 
-                Optional<FragmentAnnotation> opt1 = a1.getOptFragmentAnnotation();
-                Optional<FragmentAnnotation> opt2 = a2.getOptFragmentAnnotation();
+                Optional<PepFragAnnotation> opt1 = a1.getOptFragmentAnnotation();
+                Optional<PepFragAnnotation> opt2 = a2.getOptFragmentAnnotation();
 
                 if(opt1.isPresent() && opt2.isPresent()) {
 
@@ -289,7 +256,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 		checkPeak(290.1435, 53.4, 20, spectrum, delta);
 		checkPeak(309.1732, 47.5, 21, spectrum, delta);
 		checkPeak(324.3744, 215.8, 22, spectrum, delta, nAnt(IonType.y, 2, 5, 0, new NumericMass(-98.0), spectrum), nAnt(IonType.b, 2, 4, 0, new NumericMass(0.0), spectrum));
-		checkPeak(325.0726, 105.5, 23, spectrum, delta, nAnt(IonType.b, 2, 4, 0, new NumericMass(0.0), spectrum));
+		checkPeak(325.0726, 105.5, 23, spectrum, delta, nAnt(IonType.b, 2, 4, 1, new NumericMass(0.0), spectrum));
 		checkPeak(329.0662, 55.3, 24, spectrum, delta);
 		checkPeak(340.1576, 98.1, 25, spectrum, delta, nAnt(IonType.y, 3, 7, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 3, 7, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-134.0), spectrum));
 		checkPeak(341.1334, 25.8, 26, spectrum, delta, nAnt(IonType.b, 2, 5, 0, new NumericMass(-80.0), spectrum));
@@ -306,7 +273,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 		checkPeak(372.2138, 1906.3, 37, spectrum, delta, nAnt(IonType.y, 1, 3, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.b, 2, 5, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-35.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-36.0), spectrum));
 		checkPeak(373.1972, 1194.2, 38, spectrum, delta, nAnt(IonType.y, 1, 3, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 2, 5, 0, new NumericMass(0.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-34.0), spectrum));
 		checkPeak(374.2436, 242.0, 39, spectrum, delta, nAnt(IonType.y, 1, 3, 1, new NumericMass(-17.0), spectrum));
-		checkPeak(375.4273, 472.5, 40, spectrum, delta, nAnt(IonType.y, 1, 3, 2, new NumericMass(-17.0), spectrum));
+		checkPeak(375.4273, 472.5, 40, spectrum, delta, nAnt(IonType.y, 1, 3, 1, new NumericMass(-17.0), spectrum));
 		checkPeak(378.103, 702.5, 41, spectrum, delta, nAnt(IonType.a, 1, 3, 0, new NumericMass(0.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-18.0), spectrum));
 		checkPeak(378.9725, 64.3, 42, spectrum, delta, nAnt(IonType.y, 2, 6, 0, new NumericMass(-116.0), spectrum));
 		checkPeak(384.8119, 391.4, 43, spectrum, delta, nAnt(IonType.p, 3, 8, 0, new NumericMass(0.0), spectrum));
@@ -330,14 +297,14 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 		checkPeak(648.9694, 990.9, 61, spectrum, delta, nAnt(IonType.b, 1, 4, 1, new NumericMass(0.0), spectrum));
 		checkPeak(703.3777, 2213.1, 62, spectrum, delta, nAnt(IonType.z, 1, 6, 0, new NumericMass(0.0), spectrum), nAnt(IonType.y, 2, 7, 0, new NumericMass(0.0), spectrum));
 		checkPeak(704.3649, 590.2, 63, spectrum, delta, nAnt(IonType.z, 1, 6, 1, new NumericMass(0.0), spectrum));
-		checkPeak(705.4604, 55.3, 64, spectrum, delta, nAnt(IonType.z, 1, 6, 2, new NumericMass(0.0), spectrum));
+		checkPeak(705.4604, 55.3, 64, spectrum, delta, nAnt(IonType.z, 1, 6, 1, new NumericMass(0.0), spectrum));
 		checkPeak(709.4297, 688.9, 65, spectrum, delta, nAnt(IonType.c, 2, 7, 0, new NumericMass(0.0), spectrum));
 		checkPeak(710.1908, 126.9, 66, spectrum, delta, nAnt(IonType.c, 2, 7, 1, new NumericMass(0.0), spectrum));
 		checkPeak(743.7762, 25.7, 67, spectrum, delta, nAnt(IonType.b, 1, 5, 0, new NumericMass(-17.0), spectrum));
 		checkPeak(761.0124, 546.3, 68, spectrum, delta, nAnt(IonType.b, 1, 5, 0, new NumericMass(0.0), spectrum));
 		checkPeak(761.9772, 62.8, 69, spectrum, delta, nAnt(IonType.b, 1, 5, 1, new NumericMass(0.0), spectrum));
 		checkPeak(762.1734, 10.2, 70, spectrum, delta, nAnt(IonType.b, 1, 6, 0, new NumericMass(-13.0), spectrum));
-		checkPeak(762.937, 42.3, 71, spectrum, delta, nAnt(IonType.b, 1, 5, 0, new NumericMass(0.0), spectrum));
+		checkPeak(762.937, 42.3, 71, spectrum, delta, nAnt(IonType.b, 1, 5, 1, new NumericMass(0.0), spectrum));
 	}
 
     @Test
@@ -350,7 +317,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
                 "PrecursorMZ: 771.0494626293671\n" +
                 "Status: Impure\n" +
                 "FullName: G.C[160]AM[147]Y[243]E[143]LVKVGHNLVGE[143]VIRc[31].I/3\n" +
-                "Comment: BinaryFileOffset=69834322 DeltaCn=0.7310 FracUnassigned=0.71,3/5;0.66,12/20;0.32,24/79 Mods=6/0,C,Carbamidomethyl/2,M,Oxidation/3,Y,Phospho/4,E,Methyl/16,E,Methyl/-2,R,Methyl NMC=1 NTT=1 Nreps=1/1 OrigMaxIntensity=11 Parent=814.426 Pep=Semi-tryp Prob=0.9873 Protein=2/UPTR:Q86Z53_YEAST/UPTR:Q874H1_YEAST RawSpectrum=B06-7355_c.7367.7367.3 RetentionTime=0,0,0 Sample=1/PAC,1,1 Se=1^S1:pb=0.9873/0,fv=5.4163/0,xc=0.7080/0,dc=0.7310/0 Spec=Single XCorr=0.7080\n" +
+                "Comment: BinaryFileOffset=69834322 DeltaCn=0.7310 FracUnassigned=0.71,3/5;0.66,12/20;0.32,24/79 Mods=6/0,C,Carbamidomethyl/2,M,Oxidation/3,Y,Phospho/4,E,Methyl/15,E,Methyl/-2,R,Methyl NMC=1 NTT=1 Nreps=1/1 OrigMaxIntensity=11 Parent=814.426 Pep=Semi-tryp Prob=0.9873 Protein=2/UPTR:Q86Z53_YEAST/UPTR:Q874H1_YEAST RawSpectrum=B06-7355_c.7367.7367.3 RetentionTime=0,0,0 Sample=1/PAC,1,1 Se=1^S1:pb=0.9873/0,fv=5.4163/0,xc=0.7080/0,dc=0.7310/0 Spec=Single XCorr=0.7080\n" +
                 "NumPeaks: 12\n" +
                 "266.9167\t1010.8\ty7-17^3/0.75,b4-91^2/0.85,b6-82^3/0.82,b6-80^3/0.14\n" +
                 "301.8333\t1187.0\ty2/-0.39,y5^2/0.65\n" +
@@ -371,11 +338,11 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 
         LibrarySpectrum spectrum = reader.next();
 
-        Assert.assertTrue(spectrum.getPeptide().toSymbolString().equals("CAMYELVKVGHNLVGEVIR"));
-        Assert.assertEquals(spectrum.getPrecursor().getMz(),771.0494,0.001);
-        Assert.assertEquals(spectrum.getPrecursor().getCharge(),3);
-        Assert.assertEquals(spectrum.size(),12);
-
+        Assert.assertEquals("CAMYELVKVGHNLVGEVIR", spectrum.getPeptide().toSymbolString());
+        Assert.assertEquals("C(Carbamidomethyl)AM(Oxidation)Y(Phospho)E(Methyl)LVKVGHNLVGE(Methyl)VIR_(Methyl)", spectrum.getPeptide().toString());
+        Assert.assertEquals(771.0494626293671, spectrum.getPrecursor().getMz(),0.001);
+        Assert.assertEquals(3, spectrum.getPrecursor().getCharge());
+        Assert.assertEquals(12, spectrum.size());
     }
 
     @Test
@@ -411,11 +378,11 @@ public class SptxtReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, L
 
         String errorStr = "";
         try {
-            LibrarySpectrum spectrum = reader.next();
+            reader.next();
         } catch(IOException e) {
             errorStr = e.toString();
         }
 
-        Assert.assertTrue(errorStr.contains("B does not have a defined residue mass"));
+        Assert.assertTrue(errorStr.isEmpty());
     }
 }

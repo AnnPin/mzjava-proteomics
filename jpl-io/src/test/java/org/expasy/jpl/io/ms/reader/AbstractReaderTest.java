@@ -28,10 +28,8 @@
 package org.expasy.jpl.io.ms.reader;
 
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
-import org.expasy.jpl.core.ms.spectrum.MetaData;
-import org.expasy.jpl.core.ms.spectrum.ScanNumber;
 import org.expasy.jpl.core.ms.spectrum.Spectrum;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.junit.Assert;
 
@@ -41,7 +39,7 @@ import java.util.List;
  * @author ohorlach
  * @version 1.0
  */
-public class AbstractReaderTest<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A, M>> {
+public class AbstractReaderTest<A extends PeakAnnotation, S extends Spectrum<A>> {
 
     protected void checkRetentionTime(RetentionTimeList retentionTimeList, double... expectedTimes) {
 
@@ -52,32 +50,18 @@ public class AbstractReaderTest<A extends PeakAnnotation, M extends MetaData, S 
         }
     }
 
-    protected void checkScanNumber(ScanNumber scanNumber, String expectedType, int... expectedNumbers) {
+    protected void checkPeak(double expectedMz, double expectedIntensity, int index, S spectrum, double delta, LibPeakAnnotation... expectedAnnotations) {
 
-        Assert.assertEquals("org.expasy.jpl.core.ms.spectrum." + expectedType, scanNumber.getClass().getName());
+        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
+        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
 
-        if(expectedType.equals("ScanNumberDiscrete")) {
-
-            Assert.assertEquals(expectedNumbers[0], scanNumber.getValue());
-        } else if(expectedType.equals("ScanNumberInterval")) {
-
-            Assert.assertEquals(expectedNumbers[0], scanNumber.getMinScanNumber());
-            Assert.assertEquals(expectedNumbers[1], scanNumber.getMaxScanNumber());
-        }
-    }
-
-    protected void checkPeak(double expectedMz, double expectedIntensity, int index, S spectrum, double delta, LibraryPeakAnnotation... expectedAnnotations) {
-
-        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMzAt(index), delta);
-        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensityAt(index), delta);
-
-        List<A> actualAnnotations = spectrum.getAnnotationsAt(index);
+        List<A> actualAnnotations = spectrum.getAnnotations(index);
 
         Assert.assertEquals("Checking annotations at " + index, expectedAnnotations.length, actualAnnotations.size());
         for (int i = 0; i < expectedAnnotations.length; i++) {
 
-            LibraryPeakAnnotation expectedAnnotation = expectedAnnotations[i];
-            LibraryPeakAnnotation actualAnnotation = ((LibraryPeakAnnotation)actualAnnotations.get(i));
+            LibPeakAnnotation expectedAnnotation = expectedAnnotations[i];
+            LibPeakAnnotation actualAnnotation = ((LibPeakAnnotation)actualAnnotations.get(i));
 
             Assert.assertEquals(expectedAnnotation, actualAnnotation);
         }
@@ -85,10 +69,10 @@ public class AbstractReaderTest<A extends PeakAnnotation, M extends MetaData, S 
 
     protected void checkPeak(double expectedMz, double expectedIntensity, int index, S spectrum, double delta) {
 
-        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMzAt(index), delta);
-        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensityAt(index), delta);
+        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
+        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
 
-        List<A> actualAnnotations = spectrum.getAnnotationsAt(index);
+        List<A> actualAnnotations = spectrum.getAnnotations(index);
         Assert.assertEquals(0, actualAnnotations.size());
     }
 }

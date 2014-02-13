@@ -28,9 +28,6 @@
 package org.expasy.jpl.io.ms.ident;
 
 import com.google.common.base.Optional;
-import org.expasy.jpl.core.mol.AAMassTable;
-import org.expasy.jpl.core.mol.AminoAcid;
-import org.expasy.jpl.core.mol.MassTable;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
@@ -65,15 +62,13 @@ import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRu
  */
 public class PepXmlReader implements PsmReader {
 
-    private MassTable<AminoAcid> aaMassTable = AAMassTable.getInstance();
-
     public PepXmlReader() {
 
     }
 
     public void parse(InputStream inputStream, final SearchResultMap searchResultMap) {
 
-        parse(inputStream, new IdentParserCallback() {
+        parse(inputStream, new PSMReaderCallback() {
             @Override
             public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
                 searchResultMap.put(identifier, searchResult);
@@ -85,7 +80,7 @@ public class PepXmlReader implements PsmReader {
     }
 
     @Override
-    public void parse(File file, IdentParserCallback callback) {
+    public void parse(File file, PSMReaderCallback callback) {
 
         try {
             parse(new BufferedInputStream(new FileInputStream(file)), callback);
@@ -95,7 +90,7 @@ public class PepXmlReader implements PsmReader {
         }
     }
 
-    public void parse(InputStream inputStream, IdentParserCallback callback) {
+    public void parse(InputStream inputStream, PSMReaderCallback callback) {
 
         try {
 
@@ -134,7 +129,7 @@ public class PepXmlReader implements PsmReader {
                     identifier.setSpectrum(query.getSpectrum());
                     int startScan = (int) query.getStartScan();
                     int endScan = (int) query.getEndScan();
-                    if (startScan == endScan) identifier.addScanNumber(new ScanNumberDiscrete(startScan));
+                    if (startScan >= endScan) identifier.addScanNumber(new ScanNumberDiscrete(startScan));
                     else identifier.addScanNumber(new ScanNumberInterval(startScan, endScan));
 
                     identifier.setPrecursorNeutralMass(query.getPrecursorNeutralMass());
@@ -167,7 +162,7 @@ public class PepXmlReader implements PsmReader {
     }
 
     private void processSearchHit(
-            IdentParserCallback callback,
+            PSMReaderCallback callback,
             SpectrumIdentifier identifier,
             SpectrumQuery.SearchResult.SearchHit searchHit,
             List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs,
@@ -217,15 +212,17 @@ public class PepXmlReader implements PsmReader {
             List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs)  throws IllegalStateException
     {
 
-        for (SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass : modInfo.getModAminoacidMass()) {
+        if(modInfo.getModAminoacidMass() != null) {
+            for (SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass : modInfo.getModAminoacidMass()) {
 
-            Optional<MsmsRunSummary.SearchSummary.AminoacidModification> modif = fetchInternalModif(peptideMatch,modAaMass,internalModifs);
-            int modPosition = modAaMass.getPosition().intValue() - 1;
+                Optional<MsmsRunSummary.SearchSummary.AminoacidModification> modif = fetchInternalModif(peptideMatch,modAaMass,internalModifs);
+                int modPosition = modAaMass.getPosition().intValue() - 1;
 
-            if (modif.isPresent()) {
-                peptideMatch.addModificationMatch(modPosition, new ModificationMatch(Double.parseDouble(modif.get().getMassdiff())));
-            } else {
-                throw new IllegalStateException("Unknown modification "+modInfo.toString()+" while parsing pepXML file. Please add aminoacid_modification entry.");
+                if (modif.isPresent()) {
+                    peptideMatch.addModificationMatch(modPosition, new ModificationMatch(Double.parseDouble(modif.get().getMassdiff())));
+                } else {
+                    throw new IllegalStateException("Unknown modification "+modInfo.toString()+" while parsing pepXML file. Please add aminoacid_modification entry.");
+                }
             }
         }
         if(modInfo.getModNtermMass() != null) {

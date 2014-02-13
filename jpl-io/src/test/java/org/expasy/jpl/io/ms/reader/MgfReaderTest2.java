@@ -28,7 +28,7 @@
 package org.expasy.jpl.io.ms.reader;
 
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.expasy.jpl.io.ms.reader.mgf.RegexScanNumTitleParser;
 import org.junit.Assert;
 import org.junit.Test;
@@ -40,16 +40,15 @@ import java.util.regex.Pattern;
  * @author ohorlach
  * @version 1.0
  */
-public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> {
+public class MgfReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>> {
 
     @Test
     public void test() throws Exception {
 
-        MgfReader reader = new MgfReader(new File(getClass().getResource("mgf_test.mgf").getFile()), PeakList.Precision.DOUBLE);
+        MgfReader<PepFragAnnotation> reader = new MgfReader<PepFragAnnotation>(new File(getClass().getResource("mgf_test.mgf").getFile()), PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        MsnSpectrum<SpectrumMetaData> spectrum;
-        SpectrumMetaData metaData;
+        MsnSpectrum<PepFragAnnotation> spectrum;
         double delta = 0.000001;
 
         //Spectrum 0
@@ -59,12 +58,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(0.0, precursor.getMz(), delta);
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(2, precursor.getCharge());
-
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("", metaData.getComment());
+                
+        Assert.assertEquals("", spectrum.getComment());
         Assert.assertEquals(1, spectrum.getMsLevel());
-        Assert.assertEquals(0, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(0, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(10, spectrum.size());
         checkPeak(800.42261, 520.85944, 0, spectrum, delta);
         checkPeak(801.40369, 393.4707, 1, spectrum, delta);
@@ -84,12 +82,12 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(6955.0, precursor.getIntensity(), delta);
         Assert.assertEquals(1, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals(0, metaData.getScanNumbers().size());
-        Assert.assertEquals("Cmpd 11, +MSn(786.25) 16.0 min", metaData.getComment());
+        
+        Assert.assertEquals(0, spectrum.getScanNumbers().size());
+        Assert.assertEquals("Cmpd 11, +MSn(786.25) 16.0 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(1, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(1, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(13, spectrum.size());
         checkPeak(197.725, 96.0, 0, spectrum, delta);
         checkPeak(198.053, 38.0, 1, spectrum, delta);
@@ -112,11 +110,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(14150.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 12, +MSn(565.83) 16.2 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 12, +MSn(565.83) 16.2 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(2, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes(), 25.0);
+        Assert.assertEquals(2, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes(), 25.0);
         Assert.assertEquals(88, spectrum.size());
         checkPeak(178.055, 51.0, 0, spectrum, delta);
         checkPeak(206.228, 37.0, 1, spectrum, delta);
@@ -214,11 +212,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(2080.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 13, +MSn(660.46) 16.3 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 13, +MSn(660.46) 16.3 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(3, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(3, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(35, spectrum.size());
         checkPeak(225.944, 33.0, 0, spectrum, delta);
         checkPeak(269.307, 45.0, 1, spectrum, delta);
@@ -263,11 +261,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(736.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 14, +MSn(868.27) 16.5 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 14, +MSn(868.27) 16.5 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(4, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(4, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(14, spectrum.size());
         checkPeak(789.957, 125.0, 0, spectrum, delta);
         checkPeak(815.273, 34.0, 1, spectrum, delta);
@@ -291,11 +289,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(1050.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 15, +MSn(497.07) 16.7 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 15, +MSn(497.07) 16.7 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(5, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(5, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(120, spectrum.size());
         checkPeak(173.089, 56.0, 0, spectrum, delta);
         checkPeak(212.046, 62.0, 1, spectrum, delta);
@@ -425,11 +423,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(2595.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 16, +MSn(461.43) 16.8 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 16, +MSn(461.43) 16.8 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(6, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(6, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(131, spectrum.size());
         checkPeak(129.113, 50.0, 0, spectrum, delta);
         checkPeak(165.129, 46.0, 1, spectrum, delta);
@@ -570,11 +568,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(38644.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 17, +MSn(464.70) 17.0 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 17, +MSn(464.70) 17.0 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(7, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(7, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(111, spectrum.size());
         checkPeak(180.947, 69.0, 0, spectrum, delta);
         checkPeak(183.096, 107.0, 1, spectrum, delta);
@@ -695,11 +693,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(21520.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 18, +MSn(397.27) 17.0 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 18, +MSn(397.27) 17.0 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(8, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(8, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(27, spectrum.size());
         checkPeak(129.024, 101.0, 0, spectrum, delta);
         checkPeak(200.725, 44.0, 1, spectrum, delta);
@@ -736,11 +734,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(26012.0, precursor.getIntensity(), delta);
         Assert.assertEquals(1, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 19, +MSn(503.59) 17.1 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 19, +MSn(503.59) 17.1 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(9, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(9, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(69, spectrum.size());
         checkPeak(195.111, 70.0, 0, spectrum, delta);
         checkPeak(200.954, 50.0, 1, spectrum, delta);
@@ -819,11 +817,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(365812.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 20, +MSn(557.87) 17.3 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 20, +MSn(557.87) 17.3 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(10, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(10, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(152, spectrum.size());
         checkPeak(177.987, 646.0, 0, spectrum, delta);
         checkPeak(223.003, 250.0, 1, spectrum, delta);
@@ -985,11 +983,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(27102.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 21, +MSn(389.46) 17.3 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 21, +MSn(389.46) 17.3 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(11, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(11, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(125, spectrum.size());
         checkPeak(128.364, 45.0, 0, spectrum, delta);
         checkPeak(129.071, 112.0, 1, spectrum, delta);
@@ -1124,11 +1122,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(3281.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 22, +MSn(518.87) 17.3 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 22, +MSn(518.87) 17.3 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(12, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(12, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(49, spectrum.size());
         checkPeak(195.091, 45.0, 0, spectrum, delta);
         checkPeak(313.059, 66.0, 1, spectrum, delta);
@@ -1187,11 +1185,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(35371.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 23, +MSn(428.34) 17.5 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 23, +MSn(428.34) 17.5 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(13, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(13, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(185, spectrum.size());
         checkPeak(134.205, 44.0, 0, spectrum, delta);
         checkPeak(155.927, 115.0, 1, spectrum, delta);
@@ -1386,11 +1384,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(25779.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 24, +MSn(570.96) 17.5 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 24, +MSn(570.96) 17.5 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(14, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(14, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(31, spectrum.size());
         checkPeak(400.451, 30.0, 0, spectrum, delta);
         checkPeak(444.708, 38.0, 1, spectrum, delta);
@@ -1431,11 +1429,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(10216.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 25, +MSn(530.35) 17.7 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 25, +MSn(530.35) 17.7 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(15, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(15, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(88, spectrum.size());
         checkPeak(171.903, 38.0, 0, spectrum, delta);
         checkPeak(183.965, 32.0, 1, spectrum, delta);
@@ -1533,11 +1531,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(9872.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 26, +MSn(545.01) 17.7 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 26, +MSn(545.01) 17.7 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(16, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(16, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(166, spectrum.size());
         checkPeak(225.162, 44.0, 0, spectrum, delta);
         checkPeak(229.259, 46.0, 1, spectrum, delta);
@@ -1713,11 +1711,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(28072.0, precursor.getIntensity(), delta);
         Assert.assertEquals(2, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 27, +MSn(467.22) 17.8 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 27, +MSn(467.22) 17.8 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(17, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(17, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(217, spectrum.size());
         checkPeak(156.012, 123.0, 0, spectrum, delta);
         checkPeak(162.925, 69.0, 1, spectrum, delta);
@@ -1944,11 +1942,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(11994.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 28, +MSn(583.98) 17.8 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 28, +MSn(583.98) 17.8 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(18, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(18, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(210, spectrum.size());
         checkPeak(222.243, 44.0, 0, spectrum, delta);
         checkPeak(225.018, 78.0, 1, spectrum, delta);
@@ -2168,11 +2166,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(17190.0, precursor.getIntensity(), delta);
         Assert.assertEquals(2, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 29, +MSn(489.41) 18.0 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 29, +MSn(489.41) 18.0 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(19, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(19, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(16, spectrum.size());
         checkPeak(270.119, 673.0, 0, spectrum, delta);
         checkPeak(278.114, 888.0, 1, spectrum, delta);
@@ -2198,11 +2196,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(10859.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 30, +MSn(506.97) 18.0 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 30, +MSn(506.97) 18.0 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(20, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(20, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(168, spectrum.size());
         checkPeak(182.791, 44.0, 0, spectrum, delta);
         checkPeak(183.133, 50.0, 1, spectrum, delta);
@@ -2380,11 +2378,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(4650.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 31, +MSn(495.99) 18.1 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 31, +MSn(495.99) 18.1 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(21, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(21, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(222, spectrum.size());
         checkPeak(150.048, 42.0, 0, spectrum, delta);
         checkPeak(157.035, 69.0, 1, spectrum, delta);
@@ -2616,11 +2614,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(5766.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 32, +MSn(531.31) 18.2 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 32, +MSn(531.31) 18.2 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(22, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(22, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(104, spectrum.size());
         checkPeak(169.096, 87.0, 0, spectrum, delta);
         checkPeak(176.026, 29.0, 1, spectrum, delta);
@@ -2734,11 +2732,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(29905.0, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 33, +MSn(471.43) 18.3 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 33, +MSn(471.43) 18.3 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(23, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(23, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(217, spectrum.size());
         checkPeak(157.145, 82.0, 0, spectrum, delta);
         checkPeak(182.972, 186.0, 1, spectrum, delta);
@@ -2965,11 +2963,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(9169.7, precursor.getIntensity(), delta);
         Assert.assertArrayEquals(new int[]{2, 3}, precursor.getChargeList());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("Cmpd 34, +MSn(628.24) 18.3 min", metaData.getComment());
+        
+        Assert.assertEquals("Cmpd 34, +MSn(628.24) 18.3 min", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(24, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(24, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(120, spectrum.size());
         checkPeak(201.029, 98.0, 0, spectrum, delta);
         checkPeak(205.931, 30.0, 1, spectrum, delta);
@@ -3102,15 +3100,11 @@ public class MgfReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
 
         reader.addTitleParser(new RegexScanNumTitleParser(Pattern.compile("Cmpd\\s+(\\d+).*")));
 
-        MsnSpectrum<SpectrumMetaData> spectrum;
-        SpectrumMetaData metaData;
-
         //Spectrum 0
         reader.next();
         //Spectrum 1
-        spectrum = reader.next();
+        MsnSpectrum spectrum = reader.next();
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals(new ScanNumberDiscrete(11), metaData.getScanNumbers().get(0));
+        Assert.assertEquals(new ScanNumberDiscrete(11), spectrum.getScanNumbers().get(0));
     }
 }

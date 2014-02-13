@@ -1,90 +1,35 @@
 package org.expasy.jpl.io.ms.reader;
 
 
-import com.google.common.collect.Sets;
-import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessor;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
-import org.expasy.jpl.core.ms.spectrum.MetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.Spectrum;
 import org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.expasy.jpl.io.AbstractIterativeReader;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
 import java.util.List;
-import java.util.Set;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaData, S extends Spectrum<A, M>> extends AbstractIterativeReader<S> {
+public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spectrum<A>> extends AbstractIterativeReader<S> {
 
-    public enum ConsistencyCheck {
-
-        PEAKS_COUNT,
-        LOWEST_MZ,
-        HIGHEST_MZ,
-        MOST_INTENSE_PEAK,
-        TOTAL_ION_CURRENT
-    }
-
-	protected PeakList.Precision precision;
+	protected final PeakList.Precision precision;
     protected boolean acceptUnsortedSpectra;
-	private String header;
-    private Set<ConsistencyCheck> consistentyChecks;
-    private PeakProcessorChain<A> processorChain;
+	private final String header;
+    private final PeakProcessorChain<A> processorChain;
 
-	protected AbstractMsReader(File file, PeakList.Precision precision) throws IOException {
-
-		super(file);
-
-		init(precision);
-	}
-
-	protected AbstractMsReader(Reader reader, URI source, PeakList.Precision precision) throws IOException {
+	protected AbstractMsReader(Reader reader, URI source, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
 		super(reader, source);
 
-		init(precision);
-	}
+        this.precision = precision;
+        header = parseHeader(context);
 
-	private void init(PeakList.Precision precision) throws IOException {
-
-		this.precision = precision;
-		header = parseHeader(context);
-
-        consistentyChecks = Sets.newHashSet();
-        processorChain = new PeakProcessorChain<A>();
-    }
-
-    public void removeConsistencyChecks(Set<ConsistencyCheck> ccs) {
-
-        checkNotNull(ccs);
-
-        for (ConsistencyCheck cc : ccs) {
-
-            consistentyChecks.remove(cc);
-        }
-    }
-
-    public void addConsistencyChecks(Set<ConsistencyCheck> ccs) {
-
-        checkNotNull(ccs);
-
-        for (ConsistencyCheck cc : ccs) {
-
-            consistentyChecks.add(cc);
-        }
-    }
-
-    public void addPeakProcessor(PeakProcessor<A, A> peakProcessor) {
-
-        checkNotNull(peakProcessor);
-
-        processorChain.add(peakProcessor);
+        this.processorChain = processorChain;
     }
 
     @Override
@@ -94,14 +39,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 
         if (!processorChain.isEmpty()) spectrum.apply(processorChain);
 
-        if (consistentyChecks.size() > 0) consistencyChecks(spectrum, consistentyChecks);
-
         return spectrum;
-    }
-
-    protected void consistencyChecks(S spectrum, Set<ConsistencyCheck> consistentyChecks) {
-
-        // do nothing
     }
 
 	public void acceptUnsortedSpectra() {
@@ -133,7 +71,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 	 * @param intensities              the peak's intensities.
 	 * @throws org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException if reader is not allowed to add unsorted peaklists.
 	 */
-	protected void addPeaksToSpectrum(Spectrum<A, M> spectrum, double[] mzs, double[] intensities) {
+	protected void addPeaksToSpectrum(Spectrum<A> spectrum, double[] mzs, double[] intensities) {
 
 		checkNotNull(spectrum);
 
@@ -166,13 +104,13 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 	 * @return the index at which the peak was added
 	 * @throws org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException if reader is not allowed to add unsorted peaklists.
 	 */
-	protected int addPeakToSpectrum(Spectrum<A, M> spectrum, double mz, double intensity) {
+	protected int addPeakToSpectrum(Spectrum<A> spectrum, double mz, double intensity) {
 
 		checkNotNull(spectrum);
 
 		if (!acceptUnsortedSpectra) {
 
-			if (spectrum.size() == 0 || mz >= spectrum.getMzAt(spectrum.size()-1) ) {
+			if (spectrum.size() == 0 || mz >= spectrum.getMz(spectrum.size() - 1) ) {
 
 				return spectrum.add(mz, intensity);
 			} else {
@@ -196,13 +134,13 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, M extends MetaD
 	 * @return the index at which the peak was added
 	 * @throws org.expasy.jpl.core.ms.spectrum.UnsortedPeakListException if reader is not allowed to add unsorted peaklists.
 	 */
-	protected int addPeakToSpectrum(Spectrum<A, M> spectrum, double mz, double intensity, List<A> annots) {
+	protected int addPeakToSpectrum(Spectrum<A> spectrum, double mz, double intensity, List<A> annots) {
 
 		checkNotNull(spectrum);
 
 		if (!acceptUnsortedSpectra) {
 
-			if (spectrum.size() == 0 || mz >= spectrum.getMzAt(spectrum.size() - 1)) {
+			if (spectrum.size() == 0 || mz >= spectrum.getMz(spectrum.size() - 1)) {
 
 				return spectrum.add(mz, intensity, annots);
 			} else {

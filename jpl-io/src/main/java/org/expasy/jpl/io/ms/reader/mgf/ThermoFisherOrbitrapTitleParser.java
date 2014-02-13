@@ -31,8 +31,9 @@ import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.RetentionTimeInterval;
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
-import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
+import org.expasy.jpl.core.ms.spectrum.ScanNumberDiscrete;
+import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
 import org.openide.util.lookup.ServiceProvider;
 
 import java.util.regex.Matcher;
@@ -47,33 +48,31 @@ import java.util.regex.Pattern;
  * @version sqrt -1
  */
 @ServiceProvider(service=TitleParser.class, position = 10000)
-public class ThermoFisherOrbitrapTitleParser implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
+public class ThermoFisherOrbitrapTitleParser implements TitleParser {
 
     private final Pattern pattern = Pattern.compile("msmsid:F(\\d+),quan:(\\d+\\.?\\d*),start:(\\d+\\.?\\d*),end:(\\d+\\.?\\d*),survey:S(\\d+),parent:(\\d+\\.?\\d*),parent_area:(\\d+\\.?\\d*),Qstart:(\\d+\\.?\\d*),Qend:(\\d+\\.?\\d*),AnalTime:(\\d+),Activation:(\\w*)");
 
     @Override
-    public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
-
-        SpectrumMetaData metaData = spectrum.getMetaData();
+    public boolean parseTitle(String title, MsnSpectrum spectrum) {
 
         Matcher matcher = pattern.matcher(title);
         if(matcher.matches()) {
 
-            metaData.setScanNumbers(new ScanNumberList(new ScanNumberDiscrete(Integer.parseInt(matcher.group(5)))));
-            metaData.setComment(title);
-            metaData.setBasePeakIntensity(Double.parseDouble(matcher.group(7)));
-            metaData.setBasePeakMz(Double.parseDouble(matcher.group(6)));
-            metaData.setFragMethod(matcher.group(11));
+            spectrum.setScanNumbers(new ScanNumberList(new ScanNumberDiscrete(Integer.parseInt(matcher.group(5)))));
+            spectrum.setComment(title);
+//            spectrum.setBasePeakIntensity(Double.parseDouble(matcher.group(7)));
+//            spectrum.setBasePeakMz(Double.parseDouble(matcher.group(6)));
+            spectrum.setFragMethod(matcher.group(11));
 
             double timeFrom = Double.parseDouble(matcher.group(3));
             double timeTo = Double.parseDouble(matcher.group(4));
 
             if (timeFrom == timeTo) {
 
-                metaData.setRetentionTimes(new RetentionTimeList(new RetentionTimeDiscrete(timeFrom, TimeUnit.HOUR)));
+                spectrum.setRetentionTimes(new RetentionTimeList(new RetentionTimeDiscrete(timeFrom, TimeUnit.HOUR)));
             } else {
 
-                metaData.setRetentionTimes(new RetentionTimeList(new RetentionTimeInterval(timeFrom, timeTo, TimeUnit.HOUR)));
+                spectrum.setRetentionTimes(new RetentionTimeList(new RetentionTimeInterval(timeFrom, timeTo, TimeUnit.HOUR)));
             }
             return true;
         } else {
@@ -82,9 +81,4 @@ public class ThermoFisherOrbitrapTitleParser implements TitleParser<FragmentAnno
         }
     }
 
-    @Override
-    public Class<SpectrumMetaData> getMetaDataClass() {
-
-        return SpectrumMetaData.class;
-    }
 }

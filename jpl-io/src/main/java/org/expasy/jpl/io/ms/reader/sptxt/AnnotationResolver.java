@@ -25,46 +25,18 @@
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-package org.expasy.jpl.io.ms.reader;
+package org.expasy.jpl.io.ms.reader.sptxt;
 
-import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.junit.Assert;
-import org.junit.Test;
-import org.mockito.Mockito;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 
-import java.io.File;
-import java.io.Reader;
-import java.net.URI;
+import java.util.List;
 
 /**
  * @author ohorlach
  * @version sqrt -1
  */
-public class AbstractMsLibReaderTest {
+public interface AnnotationResolver {
 
-    @Test
-    public void testParseMods() throws Exception {
-
-        Reader reader = Mockito.mock(Reader.class);
-        URI uri = new File("/here/is/file").toURI();
-        AbstractMsLibReader msReader = new AbstractMsLibReader(reader, uri, PeakList.Precision.DOUBLE, true, new UnimodModificationResolver()) {
-            @Override
-            public String getPeakRegExp() {
-
-                return "";
-            }
-
-            @Override
-            public String getPeakNumberToken() {
-
-                return "";
-            }
-        };
-
-        Peptide peptide = msReader.parsePeptide("IYQYIQSR", "Mods=2/3,Y,Phospho/3,Y,Oxidation");
-
-        Assert.assertEquals(Peptide.parsePeptide("IYQY(Phospho, Oxidation)IQSR"), peptide);
-    }
+    List<LibPeakAnnotation> resolveAnnotations(String annotations, Peptide peptide);
 }

@@ -1,8 +1,6 @@
 package org.expasy.jpl.io.ms.reader.mgf;
 
-import org.expasy.jpl.core.ms.spectrum.MetaData;
-import org.expasy.jpl.core.ms.spectrum.Spectrum;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 
 /**
  * This interface has to be implemented by parsers that can extract information from
@@ -10,9 +8,7 @@ import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
  *
  * @version 1.0
  */
-public interface TitleParser<A extends FragmentAnnotation, M extends MetaData> {
+public interface TitleParser {
 
-    boolean parseTitle(String title, Spectrum<A, M> spectrum);
-
-    Class<M> getMetaDataClass();
+    boolean parseTitle(String title, MsnSpectrum spectrum);
 }

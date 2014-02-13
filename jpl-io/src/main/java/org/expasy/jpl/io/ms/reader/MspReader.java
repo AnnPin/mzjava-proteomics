@@ -26,60 +26,45 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 package org.expasy.jpl.io.ms.reader;
-
-import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
+import org.expasy.jpl.io.ms.reader.msp.MspCommentParser;
+import org.expasy.jpl.io.ms.reader.sptxt.MspAnnotationResolver;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
-
+import java.util.regex.Pattern;
 
 /**
- * Reader for {@code msp} format containing library of peptide ion fragmentation
- * annotated spectra.
- *
- * @author nikitin
- *
- * @version 1.0.0
- *
+ * @author ohorlache
+ *  @version sqrt -1
  */
-public final class MspReader extends AbstractMsLibReader {
-
-    private static final String PEAK_WITH_ANNOT_REGEXP =
-            PEAK_REAL_INT_REGEXP + "\\s+\"([^\"]+)\"$";
-
-    public static final String NUMBER_PEAKS_TOKEN = "Num peaks";
+public class MspReader extends MsLibReader {
 
     public MspReader(File file, PeakList.Precision precision) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, true);
+        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<LibPeakAnnotation>());
     }
 
-    public MspReader(Reader reader, URI spectrumSource, PeakList.Precision precision) throws IOException {
+    public MspReader(File file, PeakList.Precision precision, PeakProcessorChain<LibPeakAnnotation> processorChain) throws IOException {
 
-        this(reader, spectrumSource, precision, true);
+        this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
-    public MspReader(File file, PeakList.Precision precision, boolean fetchAnnotations) throws IOException {
+    public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, fetchAnnotations);
+        this(reader, spectraSource, precision, new PeakProcessorChain<LibPeakAnnotation>());
     }
 
-    public MspReader(Reader reader, URI spectrumSource, PeakList.Precision precision, boolean fetchAnnotations) throws IOException {
+    public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<LibPeakAnnotation> processorChain) throws IOException {
 
-        super(reader, spectrumSource, precision, fetchAnnotations, new UnimodModificationResolver());
+        super(reader, spectraSource, precision, new MspCommentParser(), new MspAnnotationResolver(),
+                Pattern.compile("^([+-]?\\d+\\.?\\d*(?:[eE][-+]?\\d+)?)\\s+([+-]?\\d+)\\s+\"([^\"]+)\"$"),
+                processorChain);
     }
 
-    @Override
-    public String getPeakRegExp() {
-        return PEAK_WITH_ANNOT_REGEXP;
-    }
-
-    @Override
-    public String getPeakNumberToken() {
-        return NUMBER_PEAKS_TOKEN;
-    }
 }

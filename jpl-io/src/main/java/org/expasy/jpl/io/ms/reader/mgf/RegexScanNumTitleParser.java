@@ -27,9 +27,7 @@
  */
 package org.expasy.jpl.io.ms.reader.mgf;
 
-import org.expasy.jpl.core.ms.spectrum.Spectrum;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -43,11 +41,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * @author nikitin
  * @version 1.0
  */
-public class RegexScanNumTitleParser implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
+public class RegexScanNumTitleParser implements TitleParser {
 
     private static final Pattern CAPT_GROUP_PATTERN = Pattern.compile("(?<!\\\\)\\([^)]+\\)");
 
-    private Pattern pat;
+    private final Pattern pat;
 
     public RegexScanNumTitleParser(Pattern pat) {
 
@@ -63,8 +61,6 @@ public class RegexScanNumTitleParser implements TitleParser<FragmentAnnotation, 
 
     private static int countCapturingGroup(Pattern pat) {
 
-        String regex = pat.pattern();
-
         Matcher matcher = CAPT_GROUP_PATTERN.matcher(pat.pattern());
 
         int count=0;
@@ -76,24 +72,19 @@ public class RegexScanNumTitleParser implements TitleParser<FragmentAnnotation, 
         return count;
     }
 
-    public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+    @Override
+    public boolean parseTitle(String title, MsnSpectrum spectrum) {
 
         Matcher matcher = pat.matcher(title);
 
         if (matcher.find()) {
 
-            spectrum.getMetaData().addScanNumber(Integer.parseInt(matcher.group(1)));
+            spectrum.addScanNumber(Integer.parseInt(matcher.group(1)));
             return true;
         } else {
 
             return false;
         }
-    }
-
-    @Override
-    public Class<SpectrumMetaData> getMetaDataClass() {
-
-        return SpectrumMetaData.class;
     }
 
 }

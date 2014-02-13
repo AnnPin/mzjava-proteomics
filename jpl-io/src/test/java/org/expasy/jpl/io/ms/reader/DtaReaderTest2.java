@@ -30,8 +30,7 @@ package org.expasy.jpl.io.ms.reader;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -42,18 +41,17 @@ import java.io.FileReader;
  * @author ohorlach
  * @version 1.0
  */
-public class DtaReaderTest2 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> {
+public class DtaReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>> {
 
     @Test
     public void test() throws Exception {
 
         FileReader fr = new FileReader(new File(getClass().getResource("dta_test.dta").getFile()));
 
-        DtaReader reader = new DtaReader(fr, PeakList.Precision.DOUBLE);
+        DtaReader<PepFragAnnotation> reader = new DtaReader<PepFragAnnotation>(fr, PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        MsnSpectrum<SpectrumMetaData> spectrum;
-        SpectrumMetaData metaData;
+        MsnSpectrum<PepFragAnnotation> spectrum;
         double delta = 0.000001;
 
         //Spectrum 0
@@ -63,11 +61,11 @@ public class DtaReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(1.0, precursor.getIntensity(), delta);
         Assert.assertEquals(2, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("", metaData.getComment());
+        
+        Assert.assertEquals("", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(0, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(0, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(346, spectrum.size());
         checkPeak(101.0909, 15.4762, 0, spectrum, delta);
         checkPeak(202.1079, 21.4762, 1, spectrum, delta);
@@ -423,11 +421,11 @@ public class DtaReaderTest2 extends AbstractReaderTest<FragmentAnnotation, Spect
         Assert.assertEquals(1.0, precursor.getIntensity(), delta);
         Assert.assertEquals(2, precursor.getCharge());
 
-        metaData = spectrum.getMetaData();
-        Assert.assertEquals("", metaData.getComment());
+        
+        Assert.assertEquals("", spectrum.getComment());
         Assert.assertEquals(2, spectrum.getMsLevel());
-        Assert.assertEquals(1, metaData.getSpectrumIndex());
-        checkRetentionTime(metaData.getRetentionTimes());
+        Assert.assertEquals(1, spectrum.getSpectrumIndex());
+        checkRetentionTime(spectrum.getRetentionTimes());
         Assert.assertEquals(326, spectrum.size());
         checkPeak(84.0946, 161.9048, 0, spectrum, delta);
         checkPeak(84.1497, 10.7143, 1, spectrum, delta);

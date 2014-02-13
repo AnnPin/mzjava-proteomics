@@ -35,7 +35,7 @@ import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
-import org.expasy.jpl.io.ms.ident.IdentParserCallback;
+import org.expasy.jpl.io.ms.ident.PSMReaderCallback;
 import org.expasy.jpl.io.ms.ident.mzidentml.v110.ModificationType;
 import org.expasy.jpl.io.ms.ident.mzidentml.v110.PeptideType;
 import org.expasy.jpl.io.ms.ident.mzidentml.v110.SequenceCollectionType;
@@ -58,7 +58,7 @@ public class MzIdentMlReaderTest {
 
     private Map<SpectrumIdentifier, List<PeptideMatch>> searchResultMap = new HashMap<SpectrumIdentifier, List<PeptideMatch>>();
 
-    IdentParserCallback insertIdResultCB = new IdentParserCallback() {
+    PSMReaderCallback insertIdResultCB = new PSMReaderCallback() {
         @Override
         public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
 
@@ -84,7 +84,7 @@ public class MzIdentMlReaderTest {
 
         InputStream fr = new FileInputStream(new File(getClass().getResource("mz_ident_ml.mzid").getFile()));
 
-        IdentParserCallback callback = mock(IdentParserCallback.class);
+        PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
         MzIdentMlReader reader = new MzIdentMlReader();
 

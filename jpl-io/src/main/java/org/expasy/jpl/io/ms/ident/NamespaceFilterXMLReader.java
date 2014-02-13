@@ -39,7 +39,7 @@ import org.xml.sax.helpers.XMLFilterImpl;
  */
 public class NamespaceFilterXMLReader extends XMLFilterImpl {
 
-    private String usedNamespaceUri;
+    private final String usedNamespaceUri;
 
     //State variable
     private boolean addedNamespace = false;

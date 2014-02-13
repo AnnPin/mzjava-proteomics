@@ -33,15 +33,17 @@ import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.RetentionTimeInterval;
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
-import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
-import org.expasy.jpl.io.ms.reader.mgf.TitleParser;
-import org.openide.util.Lookup;
+import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
+import org.expasy.jpl.core.ms.spectrum.Peak;
+import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.ScanNumberList;
+import org.expasy.jpl.core.ms.spectrum.Spectrum;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.LineNumberReader;
+import java.io.Reader;
 import java.net.URI;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -55,61 +57,27 @@ import java.util.regex.Pattern;
  *
  * @version 1.0
  */
-public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMetaData, S extends Spectrum<A, M>> extends AbstractMsReader<A, M, S> {
+public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spectrum<A>> extends AbstractMsReader<A, S> {
+
+    private static final int READ_AHEAD_LIMIT = 4096; //Half of the default buffer size
 
     private static final Pattern PAT_CHARGE = Pattern.compile("([-+]?)(\\d+)([-+]?)");
     private static final Pattern PAT_COMMENT = Pattern.compile("^[#/!;].*");
     private static final Pattern PAT_PEP_MASS = Pattern.compile("^(\\d+\\.?\\d*)\\s*(\\d+\\.?\\d*)?\\s*([\\d\\s*,?\\s*]*)?");
     private static final Pattern PAT_PEP_MASS_CHARGE = Pattern.compile("\\d+");
     private static final Pattern PAT_SCANS = Pattern.compile("\\s*(\\d+-?\\d*)[,\\s]*");
-    private static final Pattern PAT_RT_TAG = Pattern.compile("(\\d+\\.?\\d+-?\\d*\\.?\\d*)");
+    private static final Pattern PAT_RT_TAG = Pattern.compile("(\\d+\\.?\\d*-?\\d*\\.?\\d*)");
     private static final Pattern PAT_PEAK =
             Pattern.compile("(" + RegexConstants.REAL + "|"
                     + RegexConstants.INTEGER + ")\\s+(" + RegexConstants.REAL + "|"
                     + RegexConstants.INTEGER + ").*");
 
-    private final List<TitleParser<A, M>> titleParsers;
-    private TitleParser<A, M> currentTitleParser;
-
     //Set to a non null value by parseHeader
     private int[] defaultCharge;
 
-    public MgfReaderGeneric(File file, PeakList.Precision precision) throws IOException {
+    public MgfReaderGeneric(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision);
-    }
-
-    public MgfReaderGeneric(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
-
-        super(reader, spectraSource, precision);
-
-        titleParsers = new ArrayList<TitleParser<A, M>>();
-
-        Lookup lookup = Lookup.getDefault();
-
-        for(TitleParser titleParser : lookup.lookupAll(TitleParser.class)) {
-
-            if(SpectrumMetaData.class.equals(titleParser.getMetaDataClass())) {
-
-                //noinspection unchecked
-                addTitleParser(titleParser);
-            }
-        }
-
-        if (titleParsers.size() == 0) {
-
-            throw new IllegalStateException("No TitleParser implementation class found: org.openide.util.Lookup has not" +
-                    " properly worked (hint: check that Annotation Compiler Processing is enable)");
-
-        } else {
-
-            currentTitleParser = titleParsers.get(0);
-        }
-    }
-
-    public void addTitleParser(TitleParser<A, M> parser) {
-
-        titleParsers.add(parser);
+        super(reader, spectraSource, precision, processorChain);
     }
 
     public String getExtension() {
@@ -125,8 +93,8 @@ public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMe
         final String lineSeparator = System.getProperty("line.separator");
 
         boolean defaultChargeSet = false;
-        final int readAheadLimit = 4096; //Half of the default buffer size
-        reader.mark(readAheadLimit);
+
+        reader.mark(READ_AHEAD_LIMIT);
         String line = reader.readLine();
         while (line != null && (line.length() == 0 || !Character.isDigit(line.charAt(0))) && !line.startsWith("BEGIN IONS")) {
 
@@ -141,7 +109,7 @@ public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMe
                 defaultChargeSet = true;
             }
 
-            reader.mark(readAheadLimit);
+            reader.mark(READ_AHEAD_LIMIT);
             line = reader.readLine();
         }
 
@@ -151,30 +119,69 @@ public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMe
         return buff.toString();
     }
 
-    @Override
-    protected S parseNextEntry(ParseContext context) throws IOException {
+
+    protected void parseNextMs1Entry(S spectrum, ParseContext context) throws IOException {
 
         LineNumberReader reader = context.getCurrentReader();
 
-        S spectrum = newSpectrum(context, precision);
-        spectrum.getPrecursor().setMzAndCharge(0, defaultCharge);
-        spectrum.setMsLevel(1);
-
-        boolean readMs1 = true;
-        boolean readPeaks = false;
+        boolean endTag = false;
 
         for (String line = reader.readLine(); line != null; line = reader.readLine()) {
 
+            reader.mark(READ_AHEAD_LIMIT);
+
             if (line.length() > 0 && Character.isDigit(line.charAt(0))) {
 
-                readPeaks = handlePeakLine(spectrum, line);
+                handlePeakLine(spectrum, line);
             } else if (line.startsWith("BEGIN IONS")) {
 
-                readMs1 = false;
-                handleBeginIonLine(spectrum, line);
-            } else if ((readMs1 && readPeaks && line.length() == 0) || line.startsWith("END IONS")) {
+                // reset to the previous mark (for next call of parseNextEntry() that need a valid entry)
+                reader.reset();
+
+                endTag = true;
+                break;
+            } else if (line.length() == 0) {
 
                 handleEndIonLine(spectrum, line);
+
+                endTag = true;
+                break;
+            } else if(matches(line, PAT_COMMENT)){
+
+                handleComment(spectrum, line);
+            } else {
+
+                handleUnknownLine(spectrum, line);
+            }
+        }
+
+        if (!endTag) throw new IOException("mandatory 'END IONS' tag is missing!");
+    }
+
+    protected void parseNextMs2Entry(S spectrum, ParseContext context) throws IOException {
+
+        LineNumberReader reader = context.getCurrentReader();
+
+        boolean endTag = false;
+
+        String line;
+
+        for (line = reader.readLine(); line != null; line = reader.readLine()) {
+
+            if (line.length() > 0 && Character.isDigit(line.charAt(0))) {
+
+                handlePeakLine(spectrum, line);
+            } else if (line.startsWith("BEGIN IONS")) {
+
+                // begin tag has already been met! -> missing END IONS
+                // reset to the previous mark (for next call of parseNextEntry() that need a valid entry)
+                reader.reset();
+                break;
+            } else if (line.startsWith("END IONS")) {
+
+                handleEndIonLine(spectrum, line);
+
+                endTag = true;
                 break;
             } else if(line.contains("=")){
 
@@ -187,22 +194,87 @@ public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMe
 
                 handleUnknownLine(spectrum, line);
             }
+
+            reader.mark(READ_AHEAD_LIMIT);
         }
 
-        if (!readPeaks) spectrum = null;
+        if (!endTag) throw new IOException("mandatory 'END IONS' tag is missing!");
+    }
+
+    protected void handleIntermediaryComment(String line) {}
+
+    protected void handleIntermediaryEmptyLine(String line) {}
+
+    protected void handleIntermediaryUnknownLine(String line) {}
+
+    /**
+     * Handle intermediary lines between BEGIN IONS and END IONS.
+     *
+     * @param line the intermediary line to handle
+     * @return true if this line must be skipped
+     */
+    protected boolean skipIntermediaryLine(String line) {
+
+        if (line.isEmpty()) {
+            handleIntermediaryEmptyLine(line);
+            return true;
+        }
+        else if (matches(line, PAT_COMMENT)) {
+            handleIntermediaryComment(line);
+            return true;
+        }
+        // next MS1 entry: stop skipping!
+        else if (Character.isDigit(line.charAt(0))) {
+            return false;
+        }
+        // next MSn entry: stop skipping!
+        else if (line.startsWith("BEGIN IONS")) {
+            return false;
+        }
+        else {
+            handleIntermediaryUnknownLine(line);
+            return true;
+        }
+    }
+
+    @Override
+    protected S parseNextEntry(ParseContext context) throws IOException {
+
+        LineNumberReader reader = context.getCurrentReader();
+
+        String line;
+
+        // skipping intermediary lines
+        for (line = reader.readLine(); line != null; line = reader.readLine()) {
+
+            if (!skipIntermediaryLine(line)) break;
+
+            reader.mark(READ_AHEAD_LIMIT);
+        }
+
+        // stop if EOF
+        if (line == null) return null;
+
+        // prepare next spectrum
+        S spectrum = newSpectrum(context, precision);
+        spectrum.getPrecursor().setMzAndCharge(0, defaultCharge);
+        spectrum.setMsLevel(1);
+
+        if (line.startsWith("BEGIN IONS")) {
+
+            handleBeginIonLine(spectrum, line);
+            parseNextMs2Entry(spectrum, context);
+        }
+        else if (context.getNumberOfParsedEntry() == 0) {
+
+            reader.reset();
+            parseNextMs1Entry(spectrum, context);
+        }
 
         return spectrum;
     }
 
-    protected S newSpectrum(ParseContext context, PeakList.Precision precision) {
-
-        SpectrumMetaData metaData = new SpectrumMetaData();
-        metaData.setSpectrumIndex(context.getNumberOfParsedEntry());
-        metaData.setSpectrumSource(context.getSource());
-
-        //noinspection unchecked
-        return (S) new MsnSpectrum<M>((M)metaData, precision);
-    }
+    protected abstract S newSpectrum(ParseContext context, PeakList.Precision precision);
 
     /**
      * Convenience method to check if a string matches a pattern
@@ -254,26 +326,19 @@ public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMe
 
         if (tag.startsWith("TITLE")) {
 
-            if (currentTitleParser != null)
-                parseTitleTag(value, spectrum);
-
-            return true;
+            return parseTitleTag(value, spectrum);
         } else if (tag.startsWith("PEPMASS")) {
 
-            parsePepMassTag(value, spectrum);
-            return true;
+            return parsePepMassTag(value, spectrum);
         } else if (tag.startsWith("CHARGE")) {
 
-            parseChargeTag(value, spectrum);
-            return true;
+            return parseChargeTag(value, spectrum);
         } else if (tag.startsWith("SCANS")) {
 
-            parseScanTag(value, spectrum);
-            return true;
+            return parseScanTag(value, spectrum);
         } else if (tag.startsWith("RTINSECONDS")) {
 
-            parseRetentionTimeTag(value, spectrum);
-            return true;
+            return parseRetentionTimeTag(value, spectrum);
         } else {
 
             return parseUnknownTag(tag, value, spectrum);
@@ -302,7 +367,6 @@ public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMe
             return false;
         }
     }
-
 
     /**
      * Handle end ion line, which is a line that starts with "BEGIN IONS"
@@ -359,32 +423,14 @@ public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMe
 
     /**
      * Parse the line that starts with a TITLE tag.  This uses the list of title parsers
-     * to find a parser that can parse the title
+     * to find a parser that can parse the title. Note that the title parsed value is assign to
+     * the spectrum metadata comment by default.
      *
-     *
-     * @param value the value
+     * @param value the title value
      * @param spectrum the spectrum being parsed
      * @return true if any of the registered title parses extracted information from the title
      */
-    protected boolean parseTitleTag(String value, S spectrum) {
-
-        boolean parsed = currentTitleParser.parseTitle(value, spectrum);
-
-        if (!parsed) {
-
-            for (TitleParser<A, M> titleParser : titleParsers) {
-
-                if (titleParser.parseTitle(value, spectrum)) {
-
-                    currentTitleParser = titleParser;
-                    break;
-                }
-            }
-        }
-
-        spectrum.getMetaData().setComment(value);
-        return parsed;
-    }
+    protected abstract boolean parseTitleTag(String value, S spectrum);
 
     /**
      * Called if there are any tags that are not handled by MgfReader
@@ -435,13 +481,15 @@ public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMe
 
         if (!retentionTimeList.isEmpty()) {
 
-            spectrum.getMetaData().setRetentionTimes(retentionTimeList);
+            setRetentionTimes(spectrum, retentionTimeList);
             return true;
         } else {
 
             return false;
         }
     }
+
+    protected abstract void setRetentionTimes(S spectrum, RetentionTimeList retentionTimeList);
 
     /**
      * Parse the line that starts with CHARGE
@@ -473,13 +521,15 @@ public class MgfReaderGeneric<A extends FragmentAnnotation, M extends SpectrumMe
 
         if (!scanNumbers.isEmpty()) {
 
-            spectrum.getMetaData().setScanNumbers(scanNumbers);
+            setScanNumbers(spectrum, scanNumbers);
             return true;
         } else {
 
             return false;
         }
     }
+
+    protected abstract void setScanNumbers(S spectrum, ScanNumberList scanNumbers);
 
     /**
      * Parse the line that starts with CHARGE

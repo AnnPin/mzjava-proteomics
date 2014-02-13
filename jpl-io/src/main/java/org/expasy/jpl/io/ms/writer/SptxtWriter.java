@@ -32,11 +32,10 @@ import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
-import org.expasy.jpl.core.ms.spectrum.MetaData;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.PeptideSpectrum;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 
 import java.io.File;
@@ -53,12 +52,12 @@ import java.text.NumberFormat;
  * @author nikitin
  *
  */
-public class SptxtWriter extends AbstractSptxtWriter<MetaData> {
+public class SptxtWriter extends AbstractSptxtWriter {
 
     private int libId = 1;
 
     private int maxAnnotations = 1000;
-    private NumberFormat annotationFormat = DecimalFormat.getInstance();
+    private final NumberFormat annotationFormat = DecimalFormat.getInstance();
 
     public SptxtWriter(Writer writer, PeakList.Precision precision) {
 
@@ -73,12 +72,12 @@ public class SptxtWriter extends AbstractSptxtWriter<MetaData> {
 
     public void write(PeptideSpectrum spectrum) throws IOException {
 
-        write(spectrum, spectrum.getMetaData(), spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
+        write(spectrum, spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
     }
 
     public void write(LibrarySpectrum spectrum) throws IOException {
 
-        write(spectrum, spectrum.getMetaData(), spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
+        write(spectrum, spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
     }
 
     @Override
@@ -93,19 +92,19 @@ public class SptxtWriter extends AbstractSptxtWriter<MetaData> {
             int count = 0;
 
 
-            for (PeakAnnotation annotation : peakList.getAnnotationsAt(peakIndex)) {
+            for (PeakAnnotation annotation : peakList.getAnnotations(peakIndex)) {
 
                 if (count == maxAnnotations) {
                     break;
                 }
 
-                FragmentAnnotation annot;
-                if(annotation instanceof FragmentAnnotation)
+                PepFragAnnotation annot;
+                if(annotation instanceof PepFragAnnotation)
 
-                    annot = (FragmentAnnotation)annotation;
-                else if(annotation instanceof LibraryPeakAnnotation){
+                    annot = (PepFragAnnotation)annotation;
+                else if(annotation instanceof LibPeakAnnotation){
 
-                    Optional<FragmentAnnotation> optFragmentAnnotation = ((LibraryPeakAnnotation) annotation).getOptFragmentAnnotation();
+                    Optional<PepFragAnnotation> optFragmentAnnotation = ((LibPeakAnnotation) annotation).getOptFragmentAnnotation();
                     if (optFragmentAnnotation.isPresent()) {
                         annot = optFragmentAnnotation.get();
                     } else {
@@ -116,10 +115,10 @@ public class SptxtWriter extends AbstractSptxtWriter<MetaData> {
                 }
                 if (annot != null) {
                     sb.append(annot.getIonType());
-                    sb.append(annot.getPeptideFragment().size());
+                    sb.append(annot.getFragment().size());
                     if (!annot.getNeutralLoss().equals(Mass.ZERO)) {
 
-                        double mw = annot.getNeutralLoss().getMolecularWeight();
+                        double mw = annot.getNeutralLoss().getMolecularMass();
                         if (mw > 0) {
 
                             sb.append('+');
@@ -132,26 +131,27 @@ public class SptxtWriter extends AbstractSptxtWriter<MetaData> {
                         sb.append(annot.getCharge());
                     }
 
-                    double mzDiff = annot.getTheoreticalMz() - peakList.getMzAt(peakIndex);
-                    if (mzDiff != 0) {
-
-                        sb.append("/");
-                        sb.append(annotationFormat.format(mzDiff));
-                    }
+                    double mzDiff = annot.getTheoreticalMz() - peakList.getMz(peakIndex);
+                    sb.append("/");
+                    sb.append(annotationFormat.format(mzDiff));
 
                     sb.append(",");
 
                     count++;
                 }
             }
-            sb.delete(sb.length() - 1, sb.length());
+
+            // delete last comma
+            if (sb.length()>0) sb.delete(sb.length() - 1, sb.length());
         }
+
+        if (sb.length()==0) sb.append("?");
 
         return sb.toString();
     }
 
     @Override
-    protected void writeLibId(PeakList peakList, MetaData metaData, Peptide peptide, Writer writer) throws IOException {
+    protected void writeLibId(PeakList peakList, Peptide peptide, Writer writer) throws IOException {
 
         writer.write("LibID: ");
         writer.write(Integer.toString(libId++));

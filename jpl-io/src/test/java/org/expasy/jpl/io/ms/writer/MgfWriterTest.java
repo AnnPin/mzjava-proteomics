@@ -1,12 +1,12 @@
 package org.expasy.jpl.io.ms.writer;
 
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.expasy.jpl.commons.utils.NumberFormatFactory;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
 import org.junit.Test;
 
 import java.io.StringWriter;
@@ -22,14 +22,14 @@ import java.util.UUID;
  */
 public class MgfWriterTest {
 
-    public static List<MsnSpectrum<SpectrumMetaData>> setup(PeakList.Precision prec) {
+    public static List<MsnSpectrum> setup(PeakList.Precision prec) {
 
-        List<MsnSpectrum<SpectrumMetaData>> spectra = new ArrayList<MsnSpectrum<SpectrumMetaData>>();
+        List<MsnSpectrum> spectra = new ArrayList<MsnSpectrum>();
 
-        SpectrumMetaData metaData = new SpectrumMetaData();
-        metaData.setSpectrumIndex(0);
-        metaData.setComment("Cmpd 11, +MSn(786.25) 16.0 min");
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, prec);
+
+        MsnSpectrum spectrum = new MsnSpectrum(prec);
+        spectrum.setSpectrumIndex(0);
+        spectrum.setComment("Cmpd 11, +MSn(786.25) 16.0 min");
 
         //Spectrum 0
         spectrum.addSorted(new double[]{800.42261, 801.40369, 804.4314, 806.37402, 809.42621, 810.42065, 813.4176, 817.41772, 822.42627, 823.42096},
@@ -39,15 +39,15 @@ public class MgfWriterTest {
         spectra.add(spectrum);
 
         //Spectrum 1
-        metaData = new SpectrumMetaData();
-        metaData.setComment("Cmpd 11, +MSn(786.25) 16.0 min");
-        metaData.setSpectrumIndex(1);
-        metaData.addRetentionTime(new RetentionTimeDiscrete(23., TimeUnit.SECOND));
-        spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, prec);
+
+        spectrum = new MsnSpectrum(prec);
+        spectrum.setComment("Cmpd 11, +MSn(786.25) 16.0 min");
+        spectrum.setSpectrumIndex(1);
+        spectrum.addRetentionTime(new RetentionTimeDiscrete(23., TimeUnit.SECOND));
 
         spectrum.addSorted(new double[]{197.725, 198.053, 199.141, 711.524, 715.513, 738.915, 739.374, 743.954, 744.386, 751.116, 768.535, 771.675, 772.725},
 		        new double[]{96.0, 38.0, 34.0, 29.0, 48.0, 186.0, 81.0, 37.0, 88.0, 90.0, 462.0, 169.0, 70.0});
-        spectrum.addAnnotation(0, new FragmentAnnotation(IonType.a, 1, Peptide.parsePeptide("C")));
+        spectrum.addAnnotation(0, new PepFragAnnotation(IonType.a, 1, Peptide.parse("C")));
         spectrum.setMsLevel(2);
         spectrum.setPrecursor(new Peak(786.24, 6955, 1));
 
@@ -60,16 +60,14 @@ public class MgfWriterTest {
     public void testWritingMzIntensityFloat() throws Exception {
 
         PeakList.Precision precision = PeakList.Precision.FLOAT;
-        List<MsnSpectrum<SpectrumMetaData>> spectra = setup(precision);
+        List<MsnSpectrum> spectra = setup(precision);
 
         Writer sw = new StringWriter();
 
-        MgfWriter writer = new MgfWriter(sw, precision);
+        MgfParameters parameters = new MgfParameters(precision, spectra.get(0));
+        MgfWriter writer = new MgfWriter(sw, parameters);
 
-        for (MsnSpectrum<SpectrumMetaData> spectrum : spectra)  {
-
-            writer.write(spectrum);
-        }
+        writer.write(spectra.get(1));
         writer.close();
 
         String expectedString =
@@ -111,16 +109,15 @@ public class MgfWriterTest {
     public void testWritingMzIntensityDouble() throws Exception {
 
         PeakList.Precision precision = PeakList.Precision.DOUBLE;
-        List<MsnSpectrum<SpectrumMetaData>> spectra = setup(precision);
+        List<MsnSpectrum> spectra = setup(precision);
 
         Writer sw = new StringWriter();
 
-        MgfWriter writer = new MgfWriter(sw, precision);
+        MgfParameters parameters = new MgfParameters(precision, spectra.get(0));
+        MgfWriter writer = new MgfWriter(sw, parameters);
 
-        for (MsnSpectrum<SpectrumMetaData> spectrum : spectra) {
+        writer.write(spectra.get(1));
 
-            writer.write(spectrum);
-        }
         writer.close();
 
         String expectedString =
@@ -163,17 +160,15 @@ public class MgfWriterTest {
     public void testWritingMzDoubleIntensityInt() throws Exception {
 
         PeakList.Precision precision = PeakList.Precision.DOUBLE;
-        List<MsnSpectrum<SpectrumMetaData>> spectra = setup(precision);
+        List<MsnSpectrum> spectra = setup(precision);
 
         Writer sw = new StringWriter();
 
-        MgfWriter writer = new MgfWriter(sw, precision);
-        writer.setIntensityFormat(NumberFormatFactory.INT_PRECISION);
+        MgfParameters parameters = new MgfParameters(precision, spectra.get(0));
+        parameters.setIntensityFormat(NumberFormatFactory.INT_PRECISION);
+        MgfWriter writer = new MgfWriter(sw, parameters);
 
-        for (MsnSpectrum<SpectrumMetaData> spectrum : spectra) {
-
-            writer.write(spectrum);
-        }
+        writer.write(spectra.get(1));
         writer.close();
 
         String expectedString =
@@ -215,9 +210,8 @@ public class MgfWriterTest {
     @Test
     public void testNegativeCharge() throws Exception {
 
-        SpectrumMetaData metaData = new SpectrumMetaData();
         PeakList.Precision precision = PeakList.Precision.DOUBLE;
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, precision);
+        MsnSpectrum spectrum = new MsnSpectrum(precision);
         spectrum.setId(UUID.fromString("deedeb8b-b554-4695-b299-c03ec5dff963"));
         spectrum.setMsLevel(2);
         spectrum.getPrecursor().setValues(2519.65, 50, -1);
@@ -231,7 +225,6 @@ public class MgfWriterTest {
         writer.close();
 
         String expected = "BEGIN IONS\n" +
-                "TITLE=id:deedeb8b-b554-4695-b299-c03ec5dff963\n" +
                 "PEPMASS=2519.6500000000\t50.0000000000\n" +
                 "CHARGE=1-\n" +
                 "12.0000000000\t50.0000000000\n" +
@@ -244,9 +237,8 @@ public class MgfWriterTest {
     @Test
     public void testChargeList() throws Exception {
 
-        SpectrumMetaData metaData = new SpectrumMetaData();
         PeakList.Precision precision = PeakList.Precision.DOUBLE;
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, precision);
+        MsnSpectrum spectrum = new MsnSpectrum(precision);
         spectrum.setId(UUID.fromString("a4e65a2a-16e0-4048-8b06-6b085e90aab2"));
         spectrum.setMsLevel(2);
         spectrum.getPrecursor().setValues(2519.65, 50, -2, 2);
@@ -260,7 +252,6 @@ public class MgfWriterTest {
         writer.close();
 
         String expected = "BEGIN IONS\n" +
-                "TITLE=id:a4e65a2a-16e0-4048-8b06-6b085e90aab2\n" +
                 "PEPMASS=2519.6500000000\t50.0000000000\n" +
                 "CHARGE=2-, 2+\n" +
                 "12.0000000000\t50.0000000000\n" +
@@ -273,9 +264,8 @@ public class MgfWriterTest {
     @Test
     public void testWriteComment() throws Exception {
 
-        SpectrumMetaData metaData = new SpectrumMetaData();
         PeakList.Precision precision = PeakList.Precision.DOUBLE;
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(metaData, precision);
+        MsnSpectrum spectrum = new MsnSpectrum(precision);
         spectrum.setId(UUID.fromString("80de792e-5640-42f7-82e7-4d1d70096128"));
         spectrum.setMsLevel(2);
         spectrum.getPrecursor().setValues(2519.65, 50, -2, 2);
@@ -289,9 +279,8 @@ public class MgfWriterTest {
         writer.write(spectrum);
         writer.close();
 
-        String expected = "COM=This is the comment\n" +
+        String expected = "# This is the comment\n" +
                 "BEGIN IONS\n" +
-                "TITLE=id:80de792e-5640-42f7-82e7-4d1d70096128\n" +
                 "PEPMASS=2519.6500000000\t50.0000000000\n" +
                 "CHARGE=2-, 2+\n" +
                 "12.0000000000\t50.0000000000\n" +

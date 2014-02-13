@@ -28,12 +28,14 @@
 package org.expasy.jpl.io.ms.reader;
 
 import com.google.common.base.Splitter;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import gnu.trove.list.array.TIntArrayList;
-import org.expasy.jpl.commons.app.URIBuilder;
+import org.expasy.jpl.commons.utils.URIBuilder;
 import org.expasy.jpl.core.ms.lc.*;
 import org.expasy.jpl.core.ms.spectrum.*;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -52,7 +54,7 @@ import static org.junit.Assert.assertEquals;
  * @author ohorlach
  * @version 1.0
  */
-public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>> {
+public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>> {
 
     @Test
     public void testParseCharge() throws Exception {
@@ -81,8 +83,8 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
     @Test
     public void testParsePepMass() throws Exception {
 
-        MgfReader reader = new MgfReader(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData(), PeakList.Precision.DOUBLE);
+        MgfReader<PepFragAnnotation> reader = new MgfReader<PepFragAnnotation>(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        MsnSpectrum<PepFragAnnotation> spectrum = new MsnSpectrum<PepFragAnnotation>(PeakList.Precision.DOUBLE);
 
         reader.parsePepMassTag("786.240 6955 1", spectrum);
 
@@ -91,7 +93,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
         assertEquals(6955.0, precursor.getIntensity(), 0.001);
         assertEquals(1, precursor.getCharge());
 
-        spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData(), PeakList.Precision.DOUBLE);
+        spectrum = new MsnSpectrum<PepFragAnnotation>(PeakList.Precision.DOUBLE);
 
         reader.parsePepMassTag("565.828 14150 2,3", spectrum);
 
@@ -104,12 +106,12 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
     @Test
     public void testRetentionTime() throws Exception {
 
-        MgfReader reader = new MgfReader(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData(), PeakList.Precision.DOUBLE);
+        MgfReader<PepFragAnnotation> reader = new MgfReader<PepFragAnnotation>(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        MsnSpectrum<PepFragAnnotation> spectrum = new MsnSpectrum<PepFragAnnotation>(PeakList.Precision.DOUBLE);
 
         reader.parseRetentionTimeTag("12.76-456.98", spectrum);
 
-        RetentionTimeList rtList = spectrum.getMetaData().getRetentionTimes();
+        RetentionTimeList rtList = spectrum.getRetentionTimes();
 
         assertEquals(1, rtList.size());
 
@@ -152,7 +154,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
         assertEquals(1, spectrum.getPrecursor().getCharge());
         assertEquals(786.24, spectrum.getPrecursor().getMz(), 0.00001);
         assertEquals(6955.0, spectrum.getPrecursor().getIntensity(), 0.00001);
-        assertEquals("Cmpd 11, +MSn(786.25) 16.0 min", spectrum.getMetaData().getComment());
+        assertEquals("Cmpd 11, +MSn(786.25) 16.0 min", spectrum.getComment());
 
         checkPeak(197.725, 96, 0, spectrum);
         checkPeak(198.053, 38, 1, spectrum);
@@ -501,7 +503,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
 
         MgfReader mgfReader = new MgfReader(reader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.FLOAT);
 
-        List<MsnSpectrum<SpectrumMetaData>> spectra = new ArrayList<MsnSpectrum<SpectrumMetaData>>();
+        List<MsnSpectrum> spectra = new ArrayList<MsnSpectrum>();
 
         while (mgfReader.hasNext()) {
 
@@ -552,7 +554,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
         );
         MgfReader reader = new MgfReader(mgf, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-        MsnSpectrum<SpectrumMetaData> spectrum = reader.next();
+        MsnSpectrum spectrum = reader.next();
         assertEquals(2, spectrum.getPrecursor().getCharge());
 
         spectrum = reader.next();
@@ -562,20 +564,18 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
     @Test
     public void testScan() throws Exception {
 
-        MgfReader reader = new MgfReader(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        MgfReader<PepFragAnnotation> reader = new MgfReader<PepFragAnnotation>(new StringReader(""), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData());
+        MsnSpectrum<PepFragAnnotation> spectrum = new MsnSpectrum<PepFragAnnotation>();
         reader.parseScanTag("1278,1280-1284,1290-1294,1298", spectrum);
 
-        List<ScanNumber> scanNumbers = spectrum.getMetaData().getScanNumbers();
+        List<ScanNumber> scanNumbers = spectrum.getScanNumbers();
         assertEquals(4, scanNumbers.size());
     }
 
-    private void checkSpectra(MsnSpectrum<SpectrumMetaData> spectrum, ScanNumber[] scanNumbers, int msLevel, int peakCount, RetentionTime[] retentionTime, double totalIonCurrent, double precursorMz, int charge) {
+    private void checkSpectra(MsnSpectrum spectrum, ScanNumber[] scanNumbers, int msLevel, int peakCount, RetentionTime[] retentionTime, double totalIonCurrent, double precursorMz, int charge) {
 
-        SpectrumMetaData metaData = spectrum.getMetaData();
-
-        final ScanNumberList acutalScanNumbers = metaData.getScanNumbers();
+        final ScanNumberList acutalScanNumbers = spectrum.getScanNumbers();
         assertEquals("Scan number size", scanNumbers.length, acutalScanNumbers.size());
         for (int i = 0; i < scanNumbers.length; i++) {
 
@@ -583,7 +583,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
         }
 
         assertEquals("Ms level", msLevel, spectrum.getMsLevel());
-        final RetentionTimeList actualRetentionTimes = metaData.getRetentionTimes();
+        final RetentionTimeList actualRetentionTimes = spectrum.getRetentionTimes();
         assertEquals("Retention time size", retentionTime.length, actualRetentionTimes.size());
         for (int i = 0; i < retentionTime.length; i++) {
 
@@ -598,8 +598,8 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
 
     private void checkPeak(double expectedMz, double expectedIntensity, int index, PeakList peakList) {
 
-        assertEquals("Mz", expectedMz, peakList.getMzAt(index), 0.00001);
-        assertEquals("Intensity", expectedIntensity, peakList.getIntensityAt(index), 0.00001);
+        assertEquals("Mz", expectedMz, peakList.getMz(index), 0.00001);
+        assertEquals("Intensity", expectedIntensity, peakList.getIntensity(index), 0.00001);
     }
 
 	@Test
@@ -636,7 +636,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
 		assertEquals(1, spectrum.getPrecursor().getCharge());
 		assertEquals(786.24, spectrum.getPrecursor().getMz(), 0.00001);
 		assertEquals(6955.0, spectrum.getPrecursor().getIntensity(), 0.00001);
-		assertEquals("Cmpd 11, +MSn(786.25) 16.0 min", spectrum.getMetaData().getComment());
+		assertEquals("Cmpd 11, +MSn(786.25) 16.0 min", spectrum.getComment());
 
 		checkPeak(197.725, 96, 0, spectrum);
 		checkPeak(198.053, 38, 1, spectrum);
@@ -683,7 +683,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
 		reader.next();
 	}
 
-    @Test
+    @Test //review does this test any production code?
     public void testOverridingParseUnknownTag() throws IOException {
 
         String mgf =
@@ -716,12 +716,216 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
 
         Assert.assertEquals(2, map.size());
         Assert.assertTrue(map.containsKey(7305));
-        Assert.assertEquals(202337.29, map.get(7305).doubleValue(), 0.01);
+        Assert.assertEquals(202337.29, map.get(7305), 0.01);
         Assert.assertTrue(map.containsKey(7326));
-        Assert.assertEquals(744629.98, map.get(7326).doubleValue(), 0.01);
+        Assert.assertEquals(744629.98, map.get(7326), 0.01);
     }
 
-    private static class ParseUnknownTagOverridingReader extends MgfReader {
+    @Test
+    public void testReadEmptyPeaks2() throws Exception {
+
+        String mgf =
+                "BEGIN IONS\n" +
+                        "TITLE=Normoxia-9old-preview_mode_1.1039.1039.4\n" +
+                        "SCANS=1039\n" +
+                        "RTINSECONDS=806.6521\n" +
+                        "PEPMASS=1585.275512695313 7151.875\n" +
+                        "CHARGE=4+\n" +
+                        "END IONS\n";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        int count=0;
+        while(reader.hasNext()) {
+
+            MsnSpectrum sp = reader.next();
+
+            Assert.assertEquals(0, sp.size());
+
+            count++;
+        }
+        reader.close();
+
+        Assert.assertEquals(1, count);
+    }
+
+    @Test
+    public void testReadEmptyPeaks() throws Exception {
+
+        String mgf =
+                        "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "END IONS\n" +
+                        "BEGIN IONS\n" +
+                        "TITLE=HUP_18_rt1800.0-2100.0_mz822.0-823.0_withRT0.7305,7326.2\n" +
+                        "PEPMASS=822.000\t946967.268\n" +
+                        "CHARGE=2+\n" +
+                        "SCANS=7305,7326\n" +
+                        "QUANTIPEAKS=[7305=>202337.29, 7326=>744629.98]\n" +
+                        "198.053 38 0\n" +
+                        "199.141 34 0\n" +
+                        "711.524 29 0\n" +
+                        "715.513 48 0\n" +
+                        "738.915 1.86E2 0\n" +
+                        "739.374 81 1\n" +
+                        "743.954 37 0\n" +
+                        "744.386 88 0\n" +
+                        "7.51116E2 90 0\n" +
+                        "768.535 462 0\n" +
+                        "771.675 169 1\n" +
+                        "772.725 70 0\n" +
+                        "END IONS";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        List<Integer> expectedSize = Lists.newArrayList(0, 12);
+
+        int count=0;
+        while(reader.hasNext()) {
+
+            MsnSpectrum sp = reader.next();
+
+            Assert.assertEquals(expectedSize.get(count).intValue(), sp.size());
+
+            count++;
+        }
+        reader.close();
+
+        Assert.assertEquals(2, count);
+    }
+
+    @Test (expected = IOException.class)
+    public void testReadBadlyFormattedEntry() throws Exception {
+
+        String mgf =
+                        "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "END IONS\n" +
+
+                        "BEGIN IONS\n" +
+                        "TITLE=HUP_18_rt1800.0-2100.0_mz822.0-823.0_withRT0.7305,7326.2\n" +
+                        "PEPMASS=822.000\t946967.268\n" +
+                        "CHARGE=2+\n" +
+                        "SCANS=7305,7326\n" +
+                        "QUANTIPEAKS=[7305=>202337.29, 7326=>744629.98]\n" +
+                        "198.053 38 0\n" +
+                        "199.141 34 0\n" +
+                        "711.524 29 0\n" +
+                        "715.513 48 0\n" +
+                        "738.915 1.86E2 0\n" +
+                        "739.374 81 1\n" +
+                        "743.954 37 0\n" +
+                        "744.386 88 0\n" +
+                        "7.51116E2 90 0\n" +
+                        "768.535 462 0\n" +
+                        "771.675 169 1\n" +
+                        "772.725 70 0\n" +
+
+                        "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "END IONS\n";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        while(reader.hasNext()) {
+
+            MsnSpectrum sp = reader.next();
+
+            Assert.assertEquals(0, sp.size());
+        }
+        reader.close();
+    }
+
+    @Test
+    public void testReadBadlyFormattedEntry2() throws Exception {
+
+        String mgf =
+                        "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "END IONS\n" +
+
+                        "BEGIN IONS\n" +
+                        "TITLE=HUP_18_rt1800.0-2100.0_mz822.0-823.0_withRT0.7305,7326.2\n" +
+                        "PEPMASS=822.000\t946967.268\n" +
+                        "CHARGE=2+\n" +
+                        "SCANS=7305,7326\n" +
+                        "QUANTIPEAKS=[7305=>202337.29, 7326=>744629.98]\n" +
+                        "198.053 38 0\n" +
+                        "199.141 34 0\n" +
+                        "711.524 29 0\n" +
+                        "715.513 48 0\n" +
+                        "738.915 1.86E2 0\n" +
+                        "739.374 81 1\n" +
+                        "743.954 37 0\n" +
+                        "744.386 88 0\n" +
+                        "7.51116E2 90 0\n" +
+                        "768.535 462 0\n" +
+                        "771.675 169 1\n" +
+                        "772.725 70 0\n" +
+
+                        "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "END IONS\n";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        int count=0;
+        while(reader.hasNext()) {
+
+            try {
+                MsnSpectrum sp = reader.next();
+                Assert.assertEquals(0, sp.size());
+
+                count++;
+            } catch (IOException e) {
+
+                Assert.assertEquals("mandatory 'END IONS' tag is missing!: cannot parse entry, context=[source=software://www.expasy.ch/test, line=24]",
+                        e.getMessage());
+            }
+        }
+        reader.close();
+
+        Assert.assertEquals(2, count);
+    }
+
+    @Test
+    public void testReadWholeNumberRT() throws Exception {
+
+        String mgf =
+                "BEGIN IONS\n" +
+                        "TITLE=Normoxia-9old-preview_mode_1.1039.1039.4\n" +
+                        "SCANS=1039\n" +
+                        "RTINSECONDS=1\n" +
+                        "PEPMASS=1585.275512695313 7151.875\n" +
+                        "CHARGE=4+\n" +
+                        "END IONS\n";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        int count=0;
+        while(reader.hasNext()) {
+
+            MsnSpectrum sp = reader.next();
+
+            Assert.assertFalse(sp.getRetentionTimes().isEmpty());
+
+            count++;
+        }
+        reader.close();
+
+        Assert.assertEquals(1, count);
+    }
+
+    private static class ParseUnknownTagOverridingReader extends MgfReader<PeakAnnotation> {
 
         private Map<Integer, Double> quanti;
 
@@ -733,11 +937,11 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
         }
 
         @Override
-        protected boolean parseUnknownTag(String tag, String value, MsnSpectrum<SpectrumMetaData> spectrum) {
+        protected boolean parseUnknownTag(String tag, String value, MsnSpectrum<PeakAnnotation> spectrum) {
 
             if (tag.startsWith("QUANTIPEAKS"))
 
-                return parseQuantiPeaks(value, spectrum);
+                return parseQuantiPeaks(value);
             else
 
                 return super.parseUnknownTag(tag, value, spectrum);
@@ -748,7 +952,7 @@ public class MgfReaderTest extends AbstractReaderTest<FragmentAnnotation, Spectr
             return Collections.unmodifiableMap(quanti);
         }
 
-        protected boolean parseQuantiPeaks(String value, MsnSpectrum<SpectrumMetaData> spectrum) {
+        protected boolean parseQuantiPeaks(String value) {
 
             if (value.charAt(0) == '[' && value.charAt(value.length()-1) == ']') {
 

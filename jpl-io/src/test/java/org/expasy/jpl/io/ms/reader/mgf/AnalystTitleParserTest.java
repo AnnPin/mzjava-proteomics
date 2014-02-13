@@ -28,7 +28,6 @@
 package org.expasy.jpl.io.ms.reader.mgf;
 
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -43,12 +42,12 @@ public class AnalystTitleParserTest {
 
         AnalystTitleParser titleParser = new AnalystTitleParser();
 
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData());
+        MsnSpectrum spectrum = new MsnSpectrum();
 
         boolean parsed = titleParser.parseTitle("File: 4-way iTRAQ Jun07 100mM.wiff, Sample: 4-way iTRAQ Jun07 100mM (sample number 1), Elution: 7.98 min, Period: 1, Cycle(s): 439 (Experiment 2) (Charge not auto determined)", spectrum);
 
         Assert.assertEquals(true, parsed);
-        Assert.assertEquals(478.8, spectrum.getMetaData().getRetentionTimes().get(0).getTime(), 0.01);
+        Assert.assertEquals(478.8, spectrum.getRetentionTimes().get(0).getTime(), 0.01);
     }
 
     @Test
@@ -56,10 +55,10 @@ public class AnalystTitleParserTest {
 
         AnalystTitleParser titleParser = new AnalystTitleParser();
 
-        MsnSpectrum<SpectrumMetaData> spectrum = new MsnSpectrum<SpectrumMetaData>(new SpectrumMetaData());
+        MsnSpectrum spectrum = new MsnSpectrum();
 
         boolean parsed = titleParser.parseTitle("Cmpd 11, +MSn(786.25) 16.0 min", spectrum);
         Assert.assertEquals(false, parsed);
-        Assert.assertEquals(0, spectrum.getMetaData().getRetentionTimes().size());
+        Assert.assertEquals(0, spectrum.getRetentionTimes().size());
     }
 }

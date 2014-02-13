@@ -3,6 +3,7 @@ package org.expasy.jpl.io;
 import org.expasy.jpl.commons.base.pb.ConsoleProgressBar;
 
 import java.io.IOException;
+import java.io.PrintStream;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -14,8 +15,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
  */
 public class MonitoredIterativeReader<T> implements IterativeReader<T> {
 
-    private IterativeReader<T> reader;
-    private ConsoleProgressBar pb;
+    private final IterativeReader<T> reader;
+    private final ConsoleProgressBar pb;
 
     public MonitoredIterativeReader(IterativeReader<T> reader) {
 
@@ -37,6 +38,11 @@ public class MonitoredIterativeReader<T> implements IterativeReader<T> {
         }
 
         pb.start();
+    }
+
+    public void setProgressBarPrintStream(PrintStream ps) {
+
+        pb.setPrintStream(ps);
     }
 
     @Override

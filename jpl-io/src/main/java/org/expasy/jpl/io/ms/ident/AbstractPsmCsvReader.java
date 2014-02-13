@@ -23,18 +23,18 @@ public abstract class AbstractPsmCsvReader implements PsmReader {
     private int lineNumber;
 
     @Override
-    public void parse(File file, IdentParserCallback callback) {
+    public void parse(File file, PSMReaderCallback callback) {
 
         parse(file, "\t", callback);
     }
 
     @Override
-    public void parse(InputStream inputStream, IdentParserCallback callback) {
+    public void parse(InputStream inputStream, PSMReaderCallback callback) {
 
         throw new UnsupportedOperationException("Can only parse csv from files");
     }
 
-    public void parse(File file, String delimiter, IdentParserCallback callback) {
+    public void parse(File file, String delimiter, PSMReaderCallback callback) {
 
         try {
             // load the driver into memory

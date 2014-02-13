@@ -56,7 +56,7 @@ public class PepXmlReaderTest extends TestCase {
 
         InputStream fr = new FileInputStream(new File(getClass().getResource("pep_xml.pep.xml").getFile()));
 
-        IdentParserCallback callback = mock(IdentParserCallback.class);
+        PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
         PepXmlReader reader = new PepXmlReader();
         reader.parse(fr, callback);
@@ -101,7 +101,7 @@ public class PepXmlReaderTest extends TestCase {
 
         InputStream fr = new FileInputStream(new File(getClass().getResource("pep_xml_2.pep.xml").getFile()));
 
-        IdentParserCallback callback = mock(IdentParserCallback.class);
+        PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
         PepXmlReader reader = new PepXmlReader();
         reader.parse(fr, callback);
@@ -113,7 +113,7 @@ public class PepXmlReaderTest extends TestCase {
 
         InputStream fr = new FileInputStream(new File(getClass().getResource("pep_xml_3.pep.xml").getFile()));
 
-        MockIdentParserCallback callback = new MockIdentParserCallback();
+        MockPSMReaderCallback callback = new MockPSMReaderCallback();
 
         PepXmlReader reader = new PepXmlReader();
         reader.parse(fr, callback);
@@ -125,7 +125,7 @@ public class PepXmlReaderTest extends TestCase {
 
         InputStream fr = new FileInputStream(new File(getClass().getResource("pep_xml_no_xmlns.pep.xml").getFile()));
 
-        IdentParserCallback callback = mock(IdentParserCallback.class);
+        PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
         PepXmlReader reader = new PepXmlReader();
         reader.parse(fr, callback);
@@ -137,7 +137,7 @@ public class PepXmlReaderTest extends TestCase {
 
         InputStream fr = new FileInputStream(new File(getClass().getResource("pep_xml_cp1252.pep.xml").getFile()));
 
-        IdentParserCallback callback = mock(IdentParserCallback.class);
+        PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
         PepXmlReader reader = new PepXmlReader();
         reader.parse(fr, callback);
@@ -145,7 +145,7 @@ public class PepXmlReaderTest extends TestCase {
         Mockito.verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
     }
 
-    private class MockIdentParserCallback implements IdentParserCallback {
+    private class MockPSMReaderCallback implements PSMReaderCallback {
 
         List<SpectrumIdentifier> idList = new ArrayList<SpectrumIdentifier>();
         List<PeptideMatch> resultList = new ArrayList<PeptideMatch>();

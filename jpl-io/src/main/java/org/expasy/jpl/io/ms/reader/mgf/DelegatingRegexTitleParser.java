@@ -30,9 +30,7 @@ package org.expasy.jpl.io.ms.reader.mgf;
 import org.expasy.jpl.core.ms.lc.RetentionTimeDiscrete;
 import org.expasy.jpl.core.ms.lc.RetentionTimeInterval;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
-import org.expasy.jpl.core.ms.spectrum.Spectrum;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.openide.util.lookup.ServiceProvider;
 
 import java.util.ArrayList;
@@ -46,11 +44,11 @@ import java.util.regex.Pattern;
  * @author ohorlach
  * @version 1.0
  */
-@ServiceProvider(service=TitleParser.class)
-public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
+@ServiceProvider(service=TitleParser.class) //review this duplicates the code in MgfReaderGeneric for handling titles
+public class DelegatingRegexTitleParser implements TitleParser {
 
-    private final List<TitleParser<FragmentAnnotation, SpectrumMetaData>> titleParsers = new ArrayList<TitleParser<FragmentAnnotation, SpectrumMetaData>>();
-    private TitleParser<FragmentAnnotation, SpectrumMetaData> defaultTitleParser;
+    private final List<TitleParser> titleParsers = new ArrayList<TitleParser>();
+    private TitleParser defaultTitleParser;
 
     public DelegatingRegexTitleParser() {
 
@@ -64,11 +62,11 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
     }
 
     @Override
-    public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+    public boolean parseTitle(String title, MsnSpectrum spectrum) {
 
         if(defaultTitleParser.parseTitle(title, spectrum)) return true;
 
-        for(TitleParser<FragmentAnnotation, SpectrumMetaData> titleParser : titleParsers) {
+        for(TitleParser titleParser : titleParsers) {
 
             if(titleParser.parseTitle(title, spectrum)) {
 
@@ -80,18 +78,12 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
         return false;
     }
 
-    @Override
-    public Class<SpectrumMetaData> getMetaDataClass() {
-
-        return SpectrumMetaData.class;
-    }
-
-    private static class TitleParser1 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
+    private static class TitleParser1 implements TitleParser {
 
         private Pattern pattern = Pattern.compile("^([^\\.]+)\\.(\\d+)\\.(\\d+)\\.(\\d+)");
 
         @Override
-        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, MsnSpectrum spectrum) {
 
             Matcher matcher = pattern.matcher(title);
 
@@ -99,7 +91,7 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
 
                 try {
 
-                    spectrum.getMetaData().addScanNumber(Integer.parseInt(matcher.group(2)));
+                    spectrum.addScanNumber(Integer.parseInt(matcher.group(2)));
                 } catch (NumberFormatException e) {
 
                     return false;
@@ -112,19 +104,14 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
             }
         }
 
-        @Override
-        public Class<SpectrumMetaData> getMetaDataClass() {
-
-            return SpectrumMetaData.class;
-        }
     }
 
-    private static class TitleParser2 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
+    private static class TitleParser2 implements TitleParser {
 
         private Pattern pattern = Pattern.compile("[Ss]can\\s[Nn]umber\\s?(\\d+)");
 
         @Override
-        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, MsnSpectrum spectrum) {
 
             Matcher matcher = pattern.matcher(title);
 
@@ -132,7 +119,7 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
 
                 try {
 
-                    spectrum.getMetaData().addScanNumber(Integer.parseInt(matcher.group(1)));
+                    spectrum.addScanNumber(Integer.parseInt(matcher.group(1)));
                 } catch (NumberFormatException e) {
 
                     return false;
@@ -144,19 +131,14 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
             }
         }
 
-        @Override
-        public Class<SpectrumMetaData> getMetaDataClass() {
-
-            return SpectrumMetaData.class;
-        }
     }
 
-    private static class TitleParser3 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
+    private static class TitleParser3 implements TitleParser {
 
         private Pattern pattern = Pattern.compile("[Ss]can\\s*(\\d+)");
 
         @Override
-        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, MsnSpectrum spectrum) {
 
             Matcher matcher = pattern.matcher(title);
 
@@ -164,7 +146,7 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
 
                 try {
 
-                    spectrum.getMetaData().addScanNumber(Integer.parseInt(matcher.group(1)));
+                    spectrum.addScanNumber(Integer.parseInt(matcher.group(1)));
                 } catch (NumberFormatException e) {
 
                     return false;
@@ -176,32 +158,25 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
             }
         }
 
-        @Override
-        public Class<SpectrumMetaData> getMetaDataClass() {
-
-            return SpectrumMetaData.class;
-        }
     }
 
-    private static class TitleParser4 implements TitleParser<FragmentAnnotation, SpectrumMetaData> {
+    private static class TitleParser4 implements TitleParser {
 
         private Pattern scanNumberPattern = Pattern.compile("survey:S(\\d+)");
         private Pattern retentionTimePattern = Pattern.compile("start:(\\d+\\.?\\d+)[,\\s]end:(\\d+\\.?\\d+)");
         private Pattern precursorIntensityPattern = Pattern.compile("parent_area:(\\d+\\.?\\d+)");
 
         @Override
-        public boolean parseTitle(String title, Spectrum<FragmentAnnotation, SpectrumMetaData> spectrum) {
+        public boolean parseTitle(String title, MsnSpectrum spectrum) {
 
             Matcher scanNumberMatcher = scanNumberPattern.matcher(title);
             Matcher retentionTimeMatcher = retentionTimePattern.matcher(title);
             Matcher precursorIntensityMatcher = precursorIntensityPattern.matcher(title);
 
-            SpectrumMetaData metaData = spectrum.getMetaData();
-
             if(scanNumberMatcher.find() && retentionTimeMatcher.find() && precursorIntensityMatcher.find()) {
 
                 try {
-                    metaData.addScanNumber(Integer.parseInt(scanNumberMatcher.group(1)));
+                    spectrum.addScanNumber(Integer.parseInt(scanNumberMatcher.group(1)));
                 } catch (NumberFormatException e) {
                     return false;
                 }
@@ -211,8 +186,8 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
                     double rtStart = Double.parseDouble(retentionTimeMatcher.group(1));
                     double rtEnd = Double.parseDouble(retentionTimeMatcher.group(2));
 
-                    if(rtStart == rtEnd) metaData.addRetentionTime(new RetentionTimeDiscrete(rtStart, TimeUnit.SECOND));
-                    else metaData.addRetentionTime(new RetentionTimeInterval(rtStart, rtEnd, TimeUnit.SECOND));
+                    if(rtStart == rtEnd) spectrum.addRetentionTime(new RetentionTimeDiscrete(rtStart, TimeUnit.SECOND));
+                    else spectrum.addRetentionTime(new RetentionTimeInterval(rtStart, rtEnd, TimeUnit.SECOND));
                 } catch (NumberFormatException e) {
 
                     return false;
@@ -234,10 +209,5 @@ public class DelegatingRegexTitleParser implements TitleParser<FragmentAnnotatio
             }
         }
 
-        @Override
-        public Class<SpectrumMetaData> getMetaDataClass() {
-
-            return SpectrumMetaData.class;
-        }
     }
 }

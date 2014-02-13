@@ -1,10 +1,8 @@
 package org.expasy.jpl.io.ms.reader;
 
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
-import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.SpectrumMetaData;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -16,16 +14,16 @@ import java.io.IOException;
  * @author ohorlach
  * @version sqrt -1
  */
-public class MzxmlReaderTest3 extends AbstractReaderTest<FragmentAnnotation, SpectrumMetaData, MsnSpectrum<SpectrumMetaData>>{
+public class MzxmlReaderTest3 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>>{
 
-    private MzxmlReader<SpectrumMetaData> reader;
+    private MzxmlReader reader;
 
     @Before
     public void setup() throws IOException {
 
         File file = new File(getClass().getResource("mzxml_test_2.mzXML").getFile());
 
-        reader = new MzxmlReader<SpectrumMetaData>(file, PeakList.Precision.DOUBLE);
+        reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
     }
 
     @Test
@@ -44,21 +42,16 @@ public class MzxmlReaderTest3 extends AbstractReaderTest<FragmentAnnotation, Spe
                 "        ";
 
         Assert.assertEquals(expectedHeader, reader.getHeader());
+        reader.close();
     }
 
     @Test
     public void test() throws Exception {
 
-        Peak precursor;
-        MsnSpectrum<SpectrumMetaData> spectrum;
-        SpectrumMetaData metaData;
-        double delta = 0.000001;
-
-        spectrum = reader.next();
-        spectrum = reader.next();
-        spectrum = reader.next();
-        spectrum = reader.next();
-
+        reader.next();
+        reader.next();
+        reader.next();
+        reader.next();
         Assert.assertFalse(reader.hasNext());
 
         reader.close();

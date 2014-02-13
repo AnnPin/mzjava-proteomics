@@ -35,7 +35,7 @@ import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
  * @author ohorlach
  * @version 1.0
  */
-public interface IdentParserCallback {
+public interface PSMReaderCallback {
 
     void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult);
 
