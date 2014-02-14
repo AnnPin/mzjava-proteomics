@@ -105,14 +105,8 @@ public class MspAnnotationResolver implements AnnotationResolver {
             if (typeChar == 'I') {
                 final char residueChar = matcher.group(1).charAt(1);
 
-                // ionType = JPLImmoniumPeakType.getInstance(residueChar);
                 ionType = IonType.i;
-                try {
-
-                    residueNumber = 1;
-                } catch (IllegalArgumentException e) {
-                    throw new IllegalStateException("invalid immonium I" + residueChar + "!");
-                }
+                residueNumber = 1;
             } else {
                 switch (typeChar) {
                     case 'a':
