@@ -108,11 +108,7 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
 
                 // ionType = JPLImmoniumPeakType.getInstance(residueChar);
                 ionType = IonType.i;
-                try {
-                    residueNumber = 1;
-                } catch (IllegalArgumentException e) {
-                    throw new IllegalStateException("invalid immonium I" + residueChar + "!");
-                }
+                residueNumber = 1;
             } else {
                 switch (typeChar) {
                     case 'a':
