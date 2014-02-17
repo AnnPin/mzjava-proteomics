@@ -44,10 +44,10 @@ public class ModificationMap {
 
         Preconditions.checkNotNull(terminalModification);
 
-        if (terminalModification.getTerminus().equals("n"))
+        if ("n".equals(terminalModification.getTerminus()))
             nterminalModification = Optional.of(terminalModification);
 
-        if (terminalModification.getTerminus().equals("c"))
+        if ("c".equals(terminalModification.getTerminus()))
             cterminalModification = Optional.of(terminalModification);
     }
 

@@ -182,8 +182,8 @@ public class PepXmlReader implements PsmReader {
             peptideMatch.addProteinAC(protein.getProtein());
         }
 
-        peptideMatch.setProteinNterm(searchHit.getPeptidePrevAa().equals("-"));
-        peptideMatch.setProteinCterm(searchHit.getPeptideNextAa().equals("-"));
+        peptideMatch.setProteinNterm("-".equals(searchHit.getPeptidePrevAa()));
+        peptideMatch.setProteinCterm("-".equals(searchHit.getPeptideNextAa()));
 
         SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo = searchHit.getModificationInfo();
         if(modInfo != null) copyModInfo(peptideMatch, modInfo,internalModifs,terminalModifs);
@@ -306,7 +306,7 @@ public class PepXmlReader implements PsmReader {
 
         for (MsmsRunSummary.SearchSummary.TerminalModification listedModif : terminalModifs) {
 
-            if (listedModif.getTerminus().equals("n")  && modInfo.getModNtermMass() != null) {
+            if ("n".equals(listedModif.getTerminus())  && modInfo.getModNtermMass() != null) {
                 double totalMass = modInfo.getModNtermMass();
                 if (Math.abs(totalMass-listedModif.getMass())<0.001) {
                     modifMatch = Optional.of(listedModif);
@@ -314,7 +314,7 @@ public class PepXmlReader implements PsmReader {
                 }
             }
 
-            if (listedModif.getTerminus().equals("c")  && modInfo.getModNtermMass() != null) {
+            if ("c".equals(listedModif.getTerminus())  && modInfo.getModNtermMass() != null) {
                 double totalMass = modInfo.getModCtermMass();
                 if (Math.abs(totalMass-listedModif.getMass())<0.001) {
                     modifMatch = Optional.of(listedModif);

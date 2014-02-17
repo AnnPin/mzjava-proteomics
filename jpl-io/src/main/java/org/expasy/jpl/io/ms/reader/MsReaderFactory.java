@@ -5,6 +5,7 @@ import com.google.common.io.Files;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.expasy.jpl.io.IterativeReader;
 
 import java.io.File;
@@ -24,19 +25,19 @@ public class MsReaderFactory {
     private MsReaderFactory() {
     }
 
-    public static IterativeReader<MsnSpectrum> newMsnSpectraReader(File file, PeakList.Precision precision) throws IOException {
+    public static <A extends PeakAnnotation> IterativeReader<MsnSpectrum<A>> newMsnSpectraReader(File file, PeakList.Precision precision) throws IOException {
 
 		String extension = Files.getFileExtension(file.getName()).toLowerCase();
 
-		if (extension.equals("dta")) {
+		if ("dta".equals(extension)) {
 
-			return new DtaReader(file, precision);
-		} else if (extension.equals("mgf")) {
+			return new DtaReader<A>(file, precision);
+		} else if ("mgf".equals(extension)) {
 
-			return new MgfReader(file, precision);
-		} else if (extension.equals("mzxml")) {
+			return new MgfReader<A>(file, precision);
+		} else if ("mzxml".equals(extension)) {
 
-			return new MzxmlReader(file, precision);
+			return new MzxmlReader<A>(file, precision);
 		}  else {
 
             throw new IllegalStateException("Do not have a reader that can read " + extension + " files");
@@ -47,10 +48,10 @@ public class MsReaderFactory {
 
         String extension = Files.getFileExtension(file.getName()).toLowerCase();
 
-        if (extension.equals("msp")) {
+        if ("msp".equals(extension)) {
 
             return new MspReader(file, precision);
-        } else if (extension.equals("sptxt")){
+        } else if ("sptxt".equals(extension)){
 
             return new SptxtReader(file, precision);
         } else {

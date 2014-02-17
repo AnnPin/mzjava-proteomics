@@ -437,7 +437,7 @@ public class PepXmlMetadata {
                         public AminoAcidModificationBuilder peptideTerminus(String value) {
 
                             Preconditions.checkNotNull(value);
-                            Preconditions.checkArgument(value.equals("nc") || value.equals("n") || value.equals("c"));
+                            Preconditions.checkArgument("nc".equals(value) || "n".equals(value) || "c".equals(value));
 
                             currentAminoAcidModification.setPeptideTerminus(value);
 
@@ -487,9 +487,9 @@ public class PepXmlMetadata {
                         public TerminalModificationBuilder terminalModification(String terminus, String proteinTerminus, String massDiff, float mass) {
 
                             Preconditions.checkNotNull(terminus);
-                            Preconditions.checkArgument(terminus.equals("n") | terminus.equals("c"));
+                            Preconditions.checkArgument("n".equals(terminus) | "c".equals(terminus));
                             Preconditions.checkNotNull(proteinTerminus);
-                            Preconditions.checkArgument(proteinTerminus.equals("n") | proteinTerminus.equals("c"));
+                            Preconditions.checkArgument("n".equals(proteinTerminus) | "c".equals(proteinTerminus));
                             Preconditions.checkArgument(massDiff.length()>0);
                             Preconditions.checkArgument(mass > 0);
 

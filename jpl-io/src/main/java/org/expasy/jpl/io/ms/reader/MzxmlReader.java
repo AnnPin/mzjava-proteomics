@@ -534,7 +534,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
         String pairOrder = XMLEventUtils.getMandatoryAttribute(startPeaks, "pairOrder", "contentType");
 
         // decode only m/z-int peak pair order by now
-        if (pairOrder.equals("m/z-int")) {
+        if ("m/z-int".equals(pairOrder)) {
 
             // parse base64 peak content
             Characters peaksCharacters =
