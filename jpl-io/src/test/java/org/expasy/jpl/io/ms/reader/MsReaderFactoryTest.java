@@ -3,7 +3,6 @@ package org.expasy.jpl.io.ms.reader;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
 import org.expasy.jpl.io.IterativeReader;
 import org.junit.Assert;
 import org.junit.Test;
@@ -24,7 +23,7 @@ public class MsReaderFactoryTest {
 
 		file = new File(getClass().getResource("dta_test.dta").getFile());
 
-        IterativeReader<MsnSpectrum<PepFragAnnotation>> reader =
+        IterativeReader<MsnSpectrum> reader =
                 MsReaderFactory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE);
 
 		Assert.assertTrue(reader instanceof DtaReader);
@@ -35,7 +34,7 @@ public class MsReaderFactoryTest {
 
 		file = new File(getClass().getResource("mgf_test.mgf").getFile());
 
-        IterativeReader<MsnSpectrum<PepFragAnnotation>> reader =
+        IterativeReader<MsnSpectrum> reader =
                 MsReaderFactory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE);
 
 		Assert.assertTrue(reader instanceof MgfReader);
@@ -46,7 +45,7 @@ public class MsReaderFactoryTest {
 
 		file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 
-        IterativeReader<MsnSpectrum<PepFragAnnotation>> reader =
+        IterativeReader<MsnSpectrum> reader =
                 MsReaderFactory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE);
 
 		Assert.assertTrue(reader instanceof MzxmlReader);
