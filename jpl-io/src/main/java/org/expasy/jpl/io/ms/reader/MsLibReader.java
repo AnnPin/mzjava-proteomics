@@ -32,7 +32,7 @@ import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.jpl.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.jpl.io.ms.reader.sptxt.*;
 
 import java.io.IOException;
@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
  * @author ohorlach
  * @version sqrt -1
  */
-public class MsLibReader extends AbstractMsReader<LibraryPeakAnnotation, LibrarySpectrum> {
+public class MsLibReader extends AbstractMsReader<LibPeakAnnotation, LibrarySpectrum> {
 
     private final Map<String, LibrarySpectrum.Status> statusMap;
     private final SpectraLibCommentParser commentParser;
@@ -60,7 +60,7 @@ public class MsLibReader extends AbstractMsReader<LibraryPeakAnnotation, Library
     public MsLibReader(Reader reader, final URI spectraSource, PeakList.Precision precision,
                        SpectraLibCommentParser commentParser,
                        AnnotationResolver annotationResolver, Pattern peakPattern,
-                       PeakProcessorChain<LibraryPeakAnnotation> processorChain) throws IOException {
+                       PeakProcessorChain<LibPeakAnnotation> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
         this.commentParser = commentParser;

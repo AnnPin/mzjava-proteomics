@@ -35,7 +35,7 @@ import org.expasy.jpl.core.ms.spectrum.IonType;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
-import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 
 import java.io.*;
 import java.net.URI;
@@ -56,7 +56,7 @@ import java.util.regex.Pattern;
  * @version 1.0
  *
  */
-public final class DtaReader extends AbstractMsReader<PepFragAnnotation, MsnSpectrum> {
+public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<A, MsnSpectrum<A>> {
 
     private static final Pattern PAT_PREC =
             Pattern.compile("(" + RegexConstants.REAL + ")\\s+("
@@ -71,22 +71,22 @@ public final class DtaReader extends AbstractMsReader<PepFragAnnotation, MsnSpec
         this(new FileReader(file), file.toURI(), precision);
     }
 
-    public DtaReader(File file, PeakList.Precision precision, PeakProcessorChain<PepFragAnnotation> processorChain) throws IOException {
+    public DtaReader(File file, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
         this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
     public DtaReader(Reader reader, PeakList.Precision precision) throws IOException {
 
-        this(reader, URI.create("unknown"), precision, new PeakProcessorChain<PepFragAnnotation>());
+        this(reader, URI.create("unknown"), precision, new PeakProcessorChain<A>());
     }
 
     public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(reader, spectraSource, precision, new PeakProcessorChain<PepFragAnnotation>());
+        this(reader, spectraSource, precision, new PeakProcessorChain<A>());
     }
 
-    public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PepFragAnnotation> processorChain) throws IOException {
+    public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
     }
@@ -98,7 +98,7 @@ public final class DtaReader extends AbstractMsReader<PepFragAnnotation, MsnSpec
 	}
 
     @Override
-    protected MsnSpectrum parseNextEntry(ParseContext context) throws IOException {
+    protected MsnSpectrum<A> parseNextEntry(ParseContext context) throws IOException {
 
         List<String> buffer;
 
@@ -118,7 +118,7 @@ public final class DtaReader extends AbstractMsReader<PepFragAnnotation, MsnSpec
 
         Matcher matcher = PAT_PREC.matcher(precursorBuffer);
 
-        MsnSpectrum spectrum = new MsnSpectrum(precision);
+        MsnSpectrum<A> spectrum = new MsnSpectrum<A>(precision);
         spectrum.setSpectrumIndex(context.getNumberOfParsedEntry());
         spectrum.addScanNumber(spectrum.getSpectrumIndex() + 1);
         spectrum.setSpectrumSource(context.getSource());
@@ -192,5 +192,17 @@ public final class DtaReader extends AbstractMsReader<PepFragAnnotation, MsnSpec
             }
         }
         return buf;
+    }
+
+    /**
+     * Overridden so that the compiler knows that MsnSpectra are returned by next().
+     * If this method is missing the compiler thinks Spectrum are returned
+     *
+     * @inheritDoc
+     */
+    @Override
+    public MsnSpectrum<A> next() throws IOException {
+
+        return super.next();
     }
 }

@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
  * @author fnikitin
  * Date: 6/24/13
  */
-public class MzxmlReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum>{
+public class MzxmlReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>>{
 
     File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 
@@ -129,10 +129,10 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnS
     @Test
     public void test() throws Exception {
 
-        MzxmlReader reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
+        MzxmlReader<PepFragAnnotation> reader = new MzxmlReader<PepFragAnnotation>(file, PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        MsnSpectrum spectrum;
+        MsnSpectrum<PepFragAnnotation> spectrum;
         
         double delta = 0.000001;
 

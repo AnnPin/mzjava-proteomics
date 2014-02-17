@@ -28,7 +28,7 @@
 package org.expasy.jpl.io.ms.reader.sptxt;
 
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 
 import java.util.List;
 
@@ -38,5 +38,5 @@ import java.util.List;
  */
 public interface AnnotationResolver {
 
-    List<LibraryPeakAnnotation> resolveAnnotations(String annotations, Peptide peptide);
+    List<LibPeakAnnotation> resolveAnnotations(String annotations, Peptide peptide);
 }

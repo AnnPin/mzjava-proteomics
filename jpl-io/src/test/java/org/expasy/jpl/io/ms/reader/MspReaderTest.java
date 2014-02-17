@@ -33,9 +33,9 @@ import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
-import org.expasy.jpl.core.ms.spectrum.annot.FragmentAnnotationComparator;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotationComparator;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -48,7 +48,7 @@ import java.util.Comparator;
  * @author ohorlach
  * @version 1.0
  */
-public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, LibrarySpectrum>{
+public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, LibrarySpectrum>{
 
     @Test
     public void test() throws Exception {
@@ -61,10 +61,10 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
         LibrarySpectrum spectrum;
         double delta = 0.000001;
 
-        final Comparator<PepFragAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
-        Comparator<LibraryPeakAnnotation> libAnnotationComparator = new Comparator<LibraryPeakAnnotation>() {
+        final Comparator<PepFragAnnotation> annotationComparator = PepFragAnnotationComparator.newInstance();
+        Comparator<LibPeakAnnotation> libAnnotationComparator = new Comparator<LibPeakAnnotation>() {
             @Override
-            public int compare(LibraryPeakAnnotation a1, LibraryPeakAnnotation a2) {
+            public int compare(LibPeakAnnotation a1, LibPeakAnnotation a2) {
 
                 Optional<PepFragAnnotation> opt1 = a1.getOptFragmentAnnotation();
                 Optional<PepFragAnnotation> opt2 = a2.getOptFragmentAnnotation();
@@ -278,7 +278,7 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
         Assert.assertFalse(reader.hasNext());
     }
 
-    private LibraryPeakAnnotation nAnt(IonType ionType, int charge, int residueNumber, int isotopeCount, Mass massShift, LibrarySpectrum spectrum) {
+    private LibPeakAnnotation nAnt(IonType ionType, int charge, int residueNumber, int isotopeCount, Mass massShift, LibrarySpectrum spectrum) {
 
         Peptide peptideFragment;
         if (ionType == IonType.p) {
@@ -288,7 +288,7 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
 
             peptideFragment = spectrum.getPeptide().subSequence(ionType, residueNumber);
         }
-        return new LibraryPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(ionType, charge, peptideFragment).addC13(isotopeCount).setNeutralLoss(massShift).build()));
+        return new LibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(ionType, charge, peptideFragment).addC13(isotopeCount).setNeutralLoss(massShift).build()));
     }
 
 	@Test
@@ -302,10 +302,10 @@ public class MspReaderTest extends AbstractReaderTest<LibraryPeakAnnotation, Lib
 		//Spectrum 0
 		LibrarySpectrum spectrum = reader.next();
 
-        final FragmentAnnotationComparator<PepFragAnnotation> annotationComparator = FragmentAnnotationComparator.newInstance();
-        spectrum.sortAnnotations(new Comparator<LibraryPeakAnnotation>() {
+        final PepFragAnnotationComparator<PepFragAnnotation> annotationComparator = PepFragAnnotationComparator.newInstance();
+        spectrum.sortAnnotations(new Comparator<LibPeakAnnotation>() {
             @Override
-            public int compare(LibraryPeakAnnotation a1, LibraryPeakAnnotation a2) {
+            public int compare(LibPeakAnnotation a1, LibPeakAnnotation a2) {
 
                 Optional<PepFragAnnotation> opt1 = a1.getOptFragmentAnnotation();
                 Optional<PepFragAnnotation> opt2 = a2.getOptFragmentAnnotation();

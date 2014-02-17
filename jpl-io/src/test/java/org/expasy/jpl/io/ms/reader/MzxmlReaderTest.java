@@ -63,11 +63,11 @@ public class MzxmlReaderTest {
         reader = new MzxmlReader(file, PeakList.Precision.DOUBLE);
     }
 
-    private static class msLevelFilterPredicate implements Predicate<MsnSpectrum> {
+    private static class MsLevelFilterPredicate implements Predicate<MsnSpectrum> {
 
-        private int msLevel;
+        private final int msLevel;
 
-        public msLevelFilterPredicate(int msLevel) {
+        public MsLevelFilterPredicate(int msLevel) {
 
             Preconditions.checkArgument(msLevel > 0);
             this.msLevel = msLevel;
@@ -145,7 +145,7 @@ public class MzxmlReaderTest {
     @Test
     public void testBuildMS1Next() throws ParseException, IOException {
 
-        msLevelFilterPredicate pred = new msLevelFilterPredicate(1);
+        MsLevelFilterPredicate pred = new MsLevelFilterPredicate(1);
 
         int count = 0;
         while (reader.hasNext()) {
@@ -164,7 +164,7 @@ public class MzxmlReaderTest {
     @Test
     public void testBuildMS2Next() throws ParseException, IOException {
 
-        msLevelFilterPredicate pred = new msLevelFilterPredicate(2);
+        MsLevelFilterPredicate pred = new MsLevelFilterPredicate(2);
 
         int count = 0;
         while (reader.hasNext()) {
@@ -189,7 +189,7 @@ public class MzxmlReaderTest {
     public void testFixingIssue30() throws Exception {
 
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
-        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT);
+        MzxmlReader<PepFragAnnotation> reader = new MzxmlReader<PepFragAnnotation>(input, PeakList.Precision.DOUBLE_FLOAT);
         int count = 0;
 
         int[] expectedPeakCount = new int[]{2, 1, 0};
@@ -217,7 +217,7 @@ public class MzxmlReaderTest {
 
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
-        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT,
+        MzxmlReader<PepFragAnnotation> reader = new MzxmlReader<PepFragAnnotation>(input, PeakList.Precision.DOUBLE_FLOAT,
                 new PeakProcessorChain<PepFragAnnotation>()
                         .add(new ThresholdFilter<PepFragAnnotation>(0, ThresholdFilter.Inequality.GREATER)));
 
@@ -246,7 +246,7 @@ public class MzxmlReaderTest {
 
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
-        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT, new PeakProcessorChain<PepFragAnnotation>()
+        MzxmlReader<PepFragAnnotation> reader = new MzxmlReader<PepFragAnnotation>(input, PeakList.Precision.DOUBLE_FLOAT, new PeakProcessorChain<PepFragAnnotation>()
                 .add(new ThresholdFilter<PepFragAnnotation>(0, ThresholdFilter.Inequality.GREATER)));
 
         int count = 0;
@@ -272,7 +272,7 @@ public class MzxmlReaderTest {
 
         File input = new File(getClass().getResource("issue30.mzXML").getFile());
 
-        MzxmlReader reader = new MzxmlReader(input, PeakList.Precision.DOUBLE_FLOAT, new PeakProcessorChain<PepFragAnnotation>()
+        MzxmlReader<PepFragAnnotation> reader = new MzxmlReader<PepFragAnnotation>(input, PeakList.Precision.DOUBLE_FLOAT, new PeakProcessorChain<PepFragAnnotation>()
                 .add(new SqrtTransformer<PepFragAnnotation>()));
 
         int count = 0;

@@ -29,7 +29,7 @@ package org.expasy.jpl.io.ms.reader;
 
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.spectrum.Spectrum;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
 import org.junit.Assert;
 
@@ -50,7 +50,7 @@ public class AbstractReaderTest<A extends PeakAnnotation, S extends Spectrum<A>>
         }
     }
 
-    protected void checkPeak(double expectedMz, double expectedIntensity, int index, S spectrum, double delta, LibraryPeakAnnotation... expectedAnnotations) {
+    protected void checkPeak(double expectedMz, double expectedIntensity, int index, S spectrum, double delta, LibPeakAnnotation... expectedAnnotations) {
 
         Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
         Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
@@ -60,8 +60,8 @@ public class AbstractReaderTest<A extends PeakAnnotation, S extends Spectrum<A>>
         Assert.assertEquals("Checking annotations at " + index, expectedAnnotations.length, actualAnnotations.size());
         for (int i = 0; i < expectedAnnotations.length; i++) {
 
-            LibraryPeakAnnotation expectedAnnotation = expectedAnnotations[i];
-            LibraryPeakAnnotation actualAnnotation = ((LibraryPeakAnnotation)actualAnnotations.get(i));
+            LibPeakAnnotation expectedAnnotation = expectedAnnotations[i];
+            LibPeakAnnotation actualAnnotation = ((LibPeakAnnotation)actualAnnotations.get(i));
 
             Assert.assertEquals(expectedAnnotation, actualAnnotation);
         }

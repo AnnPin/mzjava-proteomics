@@ -50,7 +50,7 @@ import static org.junit.Assert.assertEquals;
 public class MgfReaderTest3 {
 
 
-    private List<MsnSpectrum> spectra = new ArrayList<MsnSpectrum>();
+    private final List<MsnSpectrum> spectra = new ArrayList<MsnSpectrum>();
 
     @Before
     public void setUp() throws IOException {

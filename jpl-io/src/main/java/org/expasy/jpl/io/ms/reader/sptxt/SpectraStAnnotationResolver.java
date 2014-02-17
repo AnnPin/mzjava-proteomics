@@ -29,13 +29,12 @@ package org.expasy.jpl.io.ms.reader.sptxt;
 
 import com.google.common.base.Optional;
 import org.expasy.jpl.commons.utils.RegexConstants;
-import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.IonType;
+import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
-import org.expasy.jpl.core.ms.spectrum.annot.LibraryPeakAnnotation;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -60,21 +59,21 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
     private final Pattern annotPattern = Pattern.compile(regex);
 
     @Override
-    public List<LibraryPeakAnnotation> resolveAnnotations(String value, Peptide peptide) {
+    public List<LibPeakAnnotation> resolveAnnotations(String value, Peptide peptide) {
 
         if(value.startsWith("?")) return Collections.emptyList();
 
         final String[] split = value.split("\\s+")[0].split(",");
-        List<LibraryPeakAnnotation> annotationList = new ArrayList<LibraryPeakAnnotation>(split.length);
+        List<LibPeakAnnotation> annotationList = new ArrayList<LibPeakAnnotation>(split.length);
 
         for (final String annotation : split) {
-            LibraryPeakAnnotation peakAnnotation;
+            LibPeakAnnotation peakAnnotation;
 
             // do not parse unknown annots and internals
             if (annotation.charAt(0) != '?'
                     && !annotation.substring(0, 3).equals("Int")) {
 
-                peakAnnotation = new LibraryPeakAnnotation(0, 0, 0, Optional.fromNullable(parseAnnotation(annotation, peptide)));
+                peakAnnotation = new LibPeakAnnotation(0, 0, 0, Optional.fromNullable(parseAnnotation(annotation, peptide)));
 
                 annotationList.add(peakAnnotation);
             }
@@ -91,14 +90,11 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
      */ //todo this should read the stats and return a LibraryPeakAnnotations
     public PepFragAnnotation parseAnnotation(final String annot, final Peptide peptide) {
 
-        AminoAcid aa = null;
         IonType ionType = null;
         int residueNumber = 0;
         double neutralLossMass = 0;
         int charge = 1;
-        boolean hasC13 = false;
         int c13Number = 0;
-        double mzDiff = 0;
 
         final Matcher matcher = annotPattern.matcher(annot);
 
@@ -112,12 +108,7 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
 
                 // ionType = JPLImmoniumPeakType.getInstance(residueChar);
                 ionType = IonType.i;
-                try {
-                    aa = AminoAcid.valueOf(residueChar);
-                    residueNumber = 1;
-                } catch (IllegalArgumentException e) {
-                    throw new IllegalStateException("invalid immonium I" + residueChar + "!");
-                }
+                residueNumber = 1;
             } else {
                 switch (typeChar) {
                     case 'a':
@@ -168,7 +159,7 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
 
             /** 5. C13 inside */
             if (matcher.group(5) != null) {
-                hasC13 = true;
+
                 c13Number = 1;
                 /**
                  * 6. number of C13 (with optional number of c13 (int) or '+' if
@@ -188,10 +179,6 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
 
 
             /** 7. exp-theo peak mz */
-            if (matcher.group(7) != null) {
-
-                mzDiff = Double.parseDouble(matcher.group(7));
-            }
         }
         if (ionType == null) {
             return null;
