@@ -31,20 +31,10 @@ public class PepXmlMetadata {
     private MsmsPipelineAnalysis pipelineAnalysis;
     private Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap;
 
-    PepXmlMetadata(Builder builder) {
+    private PepXmlMetadata(Builder builder) {
 
         pipelineAnalysis = builder.pipelineAnalysis;
         msmsRunSummaryMap = builder.msmsRunSummaryMap;
-
-        try {
-            GregorianCalendar calendar = new GregorianCalendar();
-            calendar.setTime(new Date());
-
-            XMLGregorianCalendar date = DatatypeFactory.newInstance().newXMLGregorianCalendar(calendar);
-            pipelineAnalysis.setDate(date);
-        } catch (DatatypeConfigurationException e) {
-            throw new IllegalStateException("invalid date cannot build metadata", e);
-        }
     }
 
     public static class Builder {
@@ -54,46 +44,77 @@ public class PepXmlMetadata {
 
         public Builder() {
 
-            pipelineAnalysis = new MsmsPipelineAnalysis();
             msmsRunSummaryMap = Maps.newHashMap();
+        }
+
+        public static MsmsPipelineAnalysis newMsmsPipelineAnalysis(File pepXmlFile) {
+
+            Preconditions.checkNotNull(pepXmlFile);
+
+            MsmsPipelineAnalysis pipelineAnalysis = new MsmsPipelineAnalysis();
+
+            pipelineAnalysis.setSummaryXml(pepXmlFile.getAbsolutePath());
+
+            try {
+
+                GregorianCalendar calendar = new GregorianCalendar();
+                calendar.setTime(new Date());
+
+                XMLGregorianCalendar date = DatatypeFactory.newInstance().newXMLGregorianCalendar(calendar);
+                pipelineAnalysis.setDate(date);
+            } catch (DatatypeConfigurationException e) {
+
+                throw new IllegalStateException("invalid date cannot build MsmsPipelineAnalysis", e);
+            }
+
+            return pipelineAnalysis;
         }
 
         public Builder pepXmlFile(File pepXmlFile) {
 
-            Preconditions.checkNotNull(pepXmlFile);
-
-            pipelineAnalysis.setSummaryXml(pepXmlFile.getAbsolutePath());
+            pipelineAnalysis = newMsmsPipelineAnalysis(pepXmlFile);
 
             return this;
         }
 
         public MsMsRunSummaryBuilder msmsRunSummary(File msFile) {
 
-            return new MsMsRunSummaryBuilder(msFile);
+            return new MsMsRunSummaryBuilder(msFile, this);
         }
 
-        public class MsMsRunSummaryBuilder {
+        public static class MsMsRunSummaryBuilder {
 
+            private Builder enclosingBuilder;
             private MsmsPipelineAnalysis.MsmsRunSummary currentMsmsRunSummary;
 
-            public MsMsRunSummaryBuilder(File msFile) {
+            public MsMsRunSummaryBuilder(File msFile, Builder enclosingBuilder) {
+
+                Preconditions.checkNotNull(msFile);
+                Preconditions.checkNotNull(enclosingBuilder);
+
+                this.enclosingBuilder = enclosingBuilder;
 
                 msmsRunSummary(msFile);
+            }
+
+            public static MsmsPipelineAnalysis.MsmsRunSummary newMsmsRunSummary(File msFile) {
+
+                Preconditions.checkNotNull(msFile);
+
+                MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary = new MsmsPipelineAnalysis.MsmsRunSummary();
+                msmsRunSummary.setBaseName(Files.getNameWithoutExtension(msFile.getAbsolutePath()));
+                msmsRunSummary.setRawDataType("raw");
+                msmsRunSummary.setRawData(Files.getFileExtension(msFile.getName()));
+
+                return msmsRunSummary;
             }
 
             // add new msmsRunSummary to the pipelineAnalysis
             private MsMsRunSummaryBuilder msmsRunSummary(File msFile) {
 
-                Preconditions.checkNotNull(msFile);
+                currentMsmsRunSummary = newMsmsRunSummary(msFile);
 
-                currentMsmsRunSummary = new MsmsPipelineAnalysis.MsmsRunSummary();
-                currentMsmsRunSummary.setBaseName(Files.getNameWithoutExtension(msFile.getAbsolutePath()));
-                currentMsmsRunSummary.setRawDataType("raw");
-                currentMsmsRunSummary.setRawData(Files.getFileExtension(msFile.getName()));
-
-                //pipelineAnalysis.getMsmsRunSummary().add(currentMsmsRunSummary);
-
-                msmsRunSummaryMap.put(msFile.toURI(), currentMsmsRunSummary);
+                enclosingBuilder.msmsRunSummaryMap.put(msFile.toURI(), currentMsmsRunSummary);
 
                 return this;
             }
@@ -156,40 +177,61 @@ public class PepXmlMetadata {
             // next step
             public SampleEnzymeBuilder sampleEnzyme(String name) {
 
-                return new SampleEnzymeBuilder(name);
+                return new SampleEnzymeBuilder(name, this);
             }
 
-            public class SampleEnzymeBuilder {
+            public static class SampleEnzymeBuilder {
 
+                private MsMsRunSummaryBuilder enclosingBuilder;
                 private MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme enzyme;
 
-                private SampleEnzymeBuilder(String name) {
+                public SampleEnzymeBuilder(String name, MsMsRunSummaryBuilder enclosingBuilder) {
 
                     Preconditions.checkNotNull(name);
                     Preconditions.checkArgument(name.length() > 0);
 
+                    this.enclosingBuilder = enclosingBuilder;
+
                     enzyme = new MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme();
                     enzyme.setName(name);
 
-                    currentMsmsRunSummary.setSampleEnzyme(enzyme);
+                    if (enclosingBuilder != null)
+                        enclosingBuilder.currentMsmsRunSummary.setSampleEnzyme(enzyme);
+                }
+
+                public static MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme copy(MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme other) {
+
+                    Preconditions.checkNotNull(other);
+
+                    MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme enzyme = new MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme();
+
+                    enzyme.setName(other.getName());
+                    enzyme.getSpecificity().addAll(other.getSpecificity());
+
+                    return enzyme;
                 }
 
                 public SpecificityBuilder specificity(String sense, String cut) {
 
-                    return new SpecificityBuilder(sense, cut);
+                    return new SpecificityBuilder(sense, cut, this);
                 }
 
                 // next step
                 public SearchSummaryBuilder searchSummary(EngineType engine) {
 
-                    return new SearchSummaryBuilder(engine);
+                    return new SearchSummaryBuilder(engine, enclosingBuilder);
                 }
 
-                public class SpecificityBuilder {
+                public static class SpecificityBuilder {
 
+                    private SampleEnzymeBuilder enclosingEnzymeBuilder;
                     private MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme.Specificity currentSpecificity;
 
-                    public SpecificityBuilder(String sense, String cut) {
+                    public SpecificityBuilder(String sense, String cut, SampleEnzymeBuilder enclosingEnzymeBuilder) {
+
+                        Preconditions.checkNotNull(enclosingEnzymeBuilder);
+
+                        this.enclosingEnzymeBuilder = enclosingEnzymeBuilder;
 
                         specificity(sense, cut);
                     }
@@ -205,7 +247,7 @@ public class PepXmlMetadata {
                         currentSpecificity.setSense(sense);
                         currentSpecificity.setCut(cut);
 
-                        enzyme.getSpecificity().add(currentSpecificity);
+                        enclosingEnzymeBuilder.enzyme.getSpecificity().add(currentSpecificity);
 
                         return this;
                     }
@@ -220,18 +262,28 @@ public class PepXmlMetadata {
                         return this;
                     }
 
+                    public MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme buildEnzymeCopy() {
+
+                        return copy(enclosingEnzymeBuilder.enzyme);
+                    }
+
                     // next step
                     public SearchSummaryBuilder searchSummary(EngineType engine) {
 
-                        return SampleEnzymeBuilder.this.searchSummary(engine);
+                        return new SearchSummaryBuilder(engine, enclosingEnzymeBuilder.enclosingBuilder);
                     }
                 }
 
-                public class SearchSummaryBuilder {
+                public static class SearchSummaryBuilder {
 
+                    private MsMsRunSummaryBuilder enclosingBuilder;
                     private MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary currentSearchSummary;
 
-                    private SearchSummaryBuilder(EngineType engine) {
+                    public SearchSummaryBuilder(EngineType engine, MsMsRunSummaryBuilder enclosingBuilder) {
+
+                        Preconditions.checkNotNull(enclosingBuilder);
+
+                        this.enclosingBuilder = enclosingBuilder;
 
                         searchSummary(engine);
                     }
@@ -240,18 +292,48 @@ public class PepXmlMetadata {
 
                         Preconditions.checkNotNull(engine);
 
-                        currentSearchSummary = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary();
+                        currentSearchSummary = newMsmsRunSummary(engine, enclosingBuilder.currentMsmsRunSummary.getBaseName());
 
-                        currentSearchSummary.setBaseName(currentMsmsRunSummary.getBaseName());
-                        currentSearchSummary.setSearchEngine(engine);
-                        // set default values
-                        currentSearchSummary.setPrecursorMassType(MassType.MONOISOTOPIC);
-                        currentSearchSummary.setFragmentMassType(MassType.MONOISOTOPIC);
-
-                        currentMsmsRunSummary.getSearchSummary().add(currentSearchSummary);
-                        currentSearchSummary.setSearchId(currentMsmsRunSummary.getSearchSummary().size());
+                        enclosingBuilder.currentMsmsRunSummary.getSearchSummary().add(currentSearchSummary);
 
                         return this;
+                    }
+
+                    public static MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary newMsmsRunSummary(EngineType engine, String basename) {
+
+                        Preconditions.checkNotNull(engine);
+                        Preconditions.checkNotNull(basename);
+
+                        MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary searchSummary = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary();
+
+                        searchSummary.setSearchEngine(engine);
+                        // set default values
+                        searchSummary.setPrecursorMassType(MassType.MONOISOTOPIC);
+                        searchSummary.setFragmentMassType(MassType.MONOISOTOPIC);
+
+                        searchSummary.setBaseName(basename);
+                        searchSummary.setSearchId(1);
+
+                        return searchSummary;
+                    }
+
+                    public static MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary copy(MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary other) {
+
+                        Preconditions.checkNotNull(other);
+
+                        MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary summary = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary();
+
+                        summary.setBaseName(other.getBaseName());
+                        if (other.getEnzymaticSearchConstraint() != null)
+                            summary.setEnzymaticSearchConstraint(other.getEnzymaticSearchConstraint());
+                        summary.setFragmentMassType(other.getFragmentMassType());
+                        summary.setPrecursorMassType(other.getPrecursorMassType());
+                        if (other.getSearchDatabase() != null)
+                            summary.setSearchDatabase(other.getSearchDatabase());
+                        summary.setSearchEngine(other.getSearchEngine());
+                        summary.setSearchId(other.getSearchId());
+
+                        return summary;
                     }
 
                     public SearchSummaryBuilder precMassType(MassType massType) {
@@ -300,34 +382,39 @@ public class PepXmlMetadata {
 
                     public AminoAcidModificationBuilder aminoAcidModification(AminoAcid aa, String massDiff, float mass) {
 
-                        return new AminoAcidModificationBuilder(aa, massDiff, mass);
+                        return new AminoAcidModificationBuilder(aa, massDiff, mass, this);
                     }
 
                     public TerminalModificationBuilder terminalModification(String terminus, String proteinTerminus, String massDiff, float mass) {
 
-                        return new TerminalModificationBuilder(terminus, proteinTerminus, massDiff, mass);
+                        return new TerminalModificationBuilder(terminus, proteinTerminus, massDiff, mass, this);
                     }
 
                     public ParameterBuilder parameter(String key, String value) {
 
-                        return new ParameterBuilder(key, value);
+                        return new ParameterBuilder(key, value, this);
                     }
 
                     public MsMsRunSummaryBuilder msmsRunSummary(File msFile) {
 
-                        return new MsMsRunSummaryBuilder(msFile);
+                        return new MsMsRunSummaryBuilder(msFile, enclosingBuilder.enclosingBuilder);
                     }
 
                     public PepXmlMetadata build() {
 
-                        return new PepXmlMetadata(Builder.this);
+                        return new PepXmlMetadata(enclosingBuilder.enclosingBuilder);
                     }
 
-                    public class AminoAcidModificationBuilder {
+                    public static class AminoAcidModificationBuilder {
 
+                        private SearchSummaryBuilder enclosingBuilder;
                         private MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification currentAminoAcidModification;
 
-                        private AminoAcidModificationBuilder(AminoAcid aa, String massDiff, float mass) {
+                        private AminoAcidModificationBuilder(AminoAcid aa, String massDiff, float mass, SearchSummaryBuilder enclosingBuilder) {
+
+                            Preconditions.checkNotNull(enclosingBuilder);
+
+                            this.enclosingBuilder = enclosingBuilder;
 
                             aminoAcidModification(aa, massDiff, mass);
                         }
@@ -344,9 +431,8 @@ public class PepXmlMetadata {
                             currentAminoAcidModification.setMassdiff(massDiff);
                             currentAminoAcidModification.setMass(mass);
                             currentAminoAcidModification.setVariable("N");
-                            //currentAminoAcidModification.setPeptideTerminus("nc");
 
-                            currentSearchSummary.getAminoacidModification().add(currentAminoAcidModification);
+                            enclosingBuilder.currentSearchSummary.getAminoacidModification().add(currentAminoAcidModification);
 
                             return this;
                         }
@@ -390,15 +476,20 @@ public class PepXmlMetadata {
 
                         public ParameterBuilder parameter(String key, String value) {
 
-                            return SearchSummaryBuilder.this.parameter(key, value);
+                            return new ParameterBuilder(key, value, enclosingBuilder);
                         }
                     }
 
-                    public class TerminalModificationBuilder {
+                    public static class TerminalModificationBuilder {
 
+                        private SearchSummaryBuilder enclosingBuilder;
                         private MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.TerminalModification currentTerminalModification;
 
-                        private TerminalModificationBuilder(String terminus, String proteinTerminus, String massDiff, float mass) {
+                        private TerminalModificationBuilder(String terminus, String proteinTerminus, String massDiff, float mass, SearchSummaryBuilder enclosingBuilder) {
+
+                            Preconditions.checkNotNull(enclosingBuilder);
+
+                            this.enclosingBuilder = enclosingBuilder;
 
                             terminalModification(terminus, proteinTerminus, massDiff, mass);
                         }
@@ -420,7 +511,7 @@ public class PepXmlMetadata {
                             currentTerminalModification.setVariable("N");
                             currentTerminalModification.setProteinTerminus(proteinTerminus);
 
-                            currentSearchSummary.getTerminalModification().add(currentTerminalModification);
+                            enclosingBuilder.currentSearchSummary.getTerminalModification().add(currentTerminalModification);
 
                             return this;
                         }
@@ -444,13 +535,19 @@ public class PepXmlMetadata {
 
                         public ParameterBuilder parameter(String key, String value) {
 
-                            return SearchSummaryBuilder.this.parameter(key, value);
+                            return new ParameterBuilder(key, value, enclosingBuilder);
                         }
                     }
 
-                    public class ParameterBuilder {
+                    public static class ParameterBuilder {
 
-                        private ParameterBuilder(String key, String value) {
+                        private SearchSummaryBuilder enclosingBuilder;
+
+                        private ParameterBuilder(String key, String value, SearchSummaryBuilder enclosingBuilder) {
+
+                            Preconditions.checkNotNull(enclosingBuilder);
+
+                            this.enclosingBuilder = enclosingBuilder;
 
                             parameter(key, value);
                         }
@@ -467,14 +564,19 @@ public class PepXmlMetadata {
                             nvt.setName(key);
                             nvt.setValueAttribute(value);
 
-                            currentSearchSummary.getParameter().add(nvt);
+                            enclosingBuilder.currentSearchSummary.getParameter().add(nvt);
 
                             return this;
                         }
 
+                        public MsMsRunSummaryBuilder msmsRunSummary(File msFile) {
+
+                            return new MsMsRunSummaryBuilder(msFile, enclosingBuilder.enclosingBuilder.enclosingBuilder);
+                        }
+
                         public PepXmlMetadata build() {
 
-                            return SearchSummaryBuilder.this.build();
+                            return enclosingBuilder.build();
                         }
                     }
                 }
@@ -488,34 +590,7 @@ public class PepXmlMetadata {
     }
 
     public Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> getMsmsRunSummaryMap() {
+
         return msmsRunSummaryMap;
-    }
-
-    private class SearchSummaryEnzymeBuilder {
-
-        private MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme sampleEnzyme;
-        private MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary searchSummary;
-
-        private SearchSummaryEnzymeBuilder(MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme otherEnzyme,
-                                           MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary otherSearchSummary) {
-
-            sampleEnzyme = new MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme();
-
-            sampleEnzyme.setName(otherEnzyme.getName());
-            sampleEnzyme.getSpecificity().addAll(otherEnzyme.getSpecificity());
-
-            searchSummary = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary();
-
-            searchSummary.setBaseName(otherSearchSummary.getBaseName());
-            searchSummary.setEnzymaticSearchConstraint(otherSearchSummary.getEnzymaticSearchConstraint());
-            searchSummary.setFragmentMassType(otherSearchSummary.getFragmentMassType());
-            searchSummary.setPrecursorMassType(otherSearchSummary.getPrecursorMassType());
-            searchSummary.setSearchDatabase(otherSearchSummary.getSearchDatabase());
-            searchSummary.setSearchEngine(otherSearchSummary.getSearchEngine());
-            searchSummary.setSearchId(otherSearchSummary.getSearchId());
-            searchSummary.getAminoacidModification().addAll(otherSearchSummary.getAminoacidModification());
-            searchSummary.getTerminalModification().addAll(otherSearchSummary.getTerminalModification());
-            searchSummary.getParameter().addAll(otherSearchSummary.getParameter());
-        }
     }
 }

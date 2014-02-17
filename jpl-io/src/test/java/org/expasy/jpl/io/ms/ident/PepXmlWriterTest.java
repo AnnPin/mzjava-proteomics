@@ -29,8 +29,8 @@ import java.util.List;
  */
 public class PepXmlWriterTest {
 
-    @Test
-    public void test() throws Exception {
+    //@Test
+    public void testWithMetadata() throws Exception {
 
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
 
@@ -97,20 +97,157 @@ public class PepXmlWriterTest {
 
         writer.add(spectrum, pm);
 
-        writer.write();
+        writer.flush();
 
-        System.out.println(bos.toString());      //sout
+        String expected = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
+                "<msms_pipeline_analysis xmlns=\"http://regis-web.systemsbiology.net/pepXML\" date=\"2014-02-16T17:40:36.915+01:00\" summary_xml=\"/tmp/chludwig_B1103_063.pep.xml\">\n" +
+                "    <msms_run_summary base_name=\"chludwig_B1103_063\" raw_data_type=\"raw\" raw_data=\"mgf\">\n" +
+                "        <sample_enzyme name=\"trypsin\">\n" +
+                "            <specificity sense=\"C\" cut=\"KR\" no_cut=\"P\"/>\n" +
+                "        </sample_enzyme>\n" +
+                "        <search_summary base_name=\"chludwig_B1103_063\" search_engine=\"X! Tandem\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\">\n" +
+                "            <enzymatic_search_constraint enzyme=\"trypsin\" max_num_internal_cleavages=\"1\" min_number_termini=\"2\"/>\n" +
+                "            <aminoacid_modification aminoacid=\"C\" massdiff=\"57.02\" mass=\"160.0312\" variable=\"N\"/>\n" +
+                "            <aminoacid_modification aminoacid=\"C\" massdiff=\"-17.0265\" mass=\"143.0047\" variable=\"Y\" symbol=\"^\"/>\n" +
+                "            <parameter name=\"output, maximum valid expectation value\" value=\"0.1\"/>\n" +
+                "            <parameter name=\"output, sequences\" value=\"yes\"/>\n" +
+                "        </search_summary>\n" +
+                "        <spectrum_query spectrum=\"chludwig_B1103_063.1729.1729.2\" start_scan=\"1729\" end_scan=\"1729\" precursor_neutral_mass=\"4691.8916\" assumed_charge=\"2\" index=\"1\">\n" +
+                "            <search_result>\n" +
+                "                <search_hit hit_rank=\"1\" peptide=\"ATLEEAEGESGVEDDAATGSSNK\" protein=\"YLR196W\" num_tot_proteins=\"1\" num_matched_ions=\"33\" tot_num_ions=\"44\" calc_neutral_pep_mass=\"0.0\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
+                "                    <modification_info>\n" +
+                "                        <mod_aminoacid_mass position=\"10\" mass=\"166.99803161621094\"/>\n" +
+                "                    </modification_info>\n" +
+                "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"bscore\" value=\"9.7\"/>\n" +
+                "                    <search_score name=\"nextscore\" value=\"72.0\"/>\n" +
+                "                    <search_score name=\"yscore\" value=\"11.1\"/>\n" +
+                "                    <search_score name=\"cscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"xscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"zscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"hyperscore\" value=\"123.4\"/>\n" +
+                "                    <search_score name=\"expect\" value=\"7.4E-12\"/>\n" +
+                "                </search_hit>\n" +
+                "            </search_result>\n" +
+                "        </spectrum_query>\n" +
+                "        <spectrum_query spectrum=\"chludwig_B1103_063.966.966.2\" start_scan=\"966\" end_scan=\"966\" precursor_neutral_mass=\"5014.146\" assumed_charge=\"2\" index=\"2\">\n" +
+                "            <search_result>\n" +
+                "                <search_hit hit_rank=\"1\" peptide=\"AAEAGETGAATSATEGDNNNNTAAGDK\" protein=\"YDL084W\" num_tot_proteins=\"1\" num_matched_ions=\"37\" tot_num_ions=\"52\" calc_neutral_pep_mass=\"0.0\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
+                "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"bscore\" value=\"11.4\"/>\n" +
+                "                    <search_score name=\"nextscore\" value=\"44.9\"/>\n" +
+                "                    <search_score name=\"yscore\" value=\"12.2\"/>\n" +
+                "                    <search_score name=\"cscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"xscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"zscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"hyperscore\" value=\"145.7\"/>\n" +
+                "                    <search_score name=\"expect\" value=\"2.4E-11\"/>\n" +
+                "                </search_hit>\n" +
+                "            </search_result>\n" +
+                "        </spectrum_query>\n" +
+                "    </msms_run_summary>\n" +
+                "</msms_pipeline_analysis>\n";
+
+        Assert.assertEquals(expected, bos.toString());
     }
 
-    @Test
-    public void testToAminoacidModification() {
+    //@Test
+    public void testWithoutMetadata() throws Exception {
 
-        ModificationMatch mm = new ModificationMatch(57.022);
+        PepXmlWriter writer = new PepXmlWriter(new File("/tmp/mypepxml.pepxml"), EngineType.X_TANDEM);
 
-        MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification modifs =
-                PepXmlWriter.toAminoacidModification(AminoAcid.C, mm);
+        // spectrum query 1
+        MsnSpectrum spectrum = new MsnSpectrum();
 
-        Assert.assertEquals(160.031, modifs.getMass(), 0.01);
+        spectrum.setSpectrumIndex(1);
+        spectrum.addScanNumber(1729);
+        spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_063.mgf").toURI());
+        spectrum.setPrecursor(new Peak(2345.9457, 1, 2));
+
+        PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
+
+        pm.setRank(1);
+        pm.addProteinAC("YLR196W");
+        pm.setNumMatchedIons(33);
+        pm.setTotalNumIons(44);
+        pm.setNumMissedCleavages(0);
+        pm.setRejected(false);
+        pm.setMassDiff(0.008);
+        pm.addModificationMatch(9, new ModificationMatch(79.966));
+
+        pm.addScore("hyperscore" , 123.4);
+        pm.addScore("nextscore" , 72);
+        pm.addScore("bscore" , 9.7);
+        pm.addScore("yscore" , 11.1);
+        pm.addScore("cscore" , 0);
+        pm.addScore("zscore" , 0);
+        pm.addScore("ascore" , 0);
+        pm.addScore("xscore" , 0);
+        pm.addScore("expect" , 7.4e-012);
+
+        writer.add(spectrum, pm);
+
+        // spectrum query 2
+        spectrum = new MsnSpectrum();
+
+        spectrum.setSpectrumIndex(2);
+        spectrum.addScanNumber(966);
+        spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_063.mgf").toURI());
+        spectrum.setPrecursor(new Peak(2507.0729, 1, 2));
+
+        pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
+
+        pm.setRank(1);
+        pm.addProteinAC("YDL084W");
+        pm.setNumMatchedIons(37);
+        pm.setTotalNumIons(52);
+        pm.setNumMissedCleavages(0);
+        pm.setRejected(false);
+        pm.setMassDiff(0.008);
+
+        pm.addScore("hyperscore" , 145.7);
+        pm.addScore("nextscore" , 44.9);
+        pm.addScore("bscore" , 11.4);
+        pm.addScore("yscore" , 12.2);
+        pm.addScore("cscore" , 0);
+        pm.addScore("zscore" , 0);
+        pm.addScore("ascore" , 0);
+        pm.addScore("xscore" , 0);
+        pm.addScore("expect" , 2.4e-011);
+
+        writer.add(spectrum, pm);
+
+        // spectrum query 3
+        spectrum = new MsnSpectrum();
+
+        spectrum.setSpectrumIndex(4);
+        spectrum.addScanNumber(96);
+        spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_263.mgf").toURI());
+        spectrum.setPrecursor(new Peak(2507.0729, 1, 3));
+
+        pm = new PeptideMatch("AAEAGETGAATSATEGDAGDK");
+
+        pm.setRank(1);
+        pm.addProteinAC("XPS084W");
+        pm.setNumMatchedIons(27);
+        pm.setTotalNumIons(32);
+        pm.setNumMissedCleavages(0);
+        pm.setRejected(false);
+        pm.setMassDiff(0.008);
+
+        pm.addScore("hyperscore" , 145.7);
+        pm.addScore("nextscore" , 44.9);
+        pm.addScore("bscore" , 11.4);
+        pm.addScore("yscore" , 12.2);
+        pm.addScore("cscore" , 0);
+        pm.addScore("zscore" , 0);
+        pm.addScore("ascore" , 0);
+        pm.addScore("xscore" , 0);
+        pm.addScore("expect" , 2.4e-011);
+
+        writer.add(spectrum, pm);
+
+        writer.flush();
     }
 
     @Test
@@ -119,6 +256,17 @@ public class PepXmlWriterTest {
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass = PepXmlWriter.toModAaMass(166.998f, 9);
 
         Assert.assertEquals(BigInteger.valueOf(10), modAaMass.getPosition());
+    }
+
+    @Test
+    public void testToAminoacidModification() {
+
+        MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass = PepXmlWriter.toModAaMass(166.998f, 9);
+
+        MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification modifs =
+                PepXmlWriter.toAminoacidModification(AminoAcid.S, modAaMass);
+
+        Assert.assertEquals("79.9660", modifs.getMassdiff());
     }
 
     @Test
