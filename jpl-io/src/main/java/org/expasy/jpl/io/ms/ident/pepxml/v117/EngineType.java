@@ -78,7 +78,9 @@ public enum EngineType {
     @XmlEnumValue("Crux")
     CRUX("Crux"),
     @XmlEnumValue("Tide")
-    TIDE("Tide");
+    TIDE("Tide"),
+    QUICKMOD("QUICKMOD"),
+    CUSTOM("CUSTOM");
     private final String value;
 
     EngineType(String v) {

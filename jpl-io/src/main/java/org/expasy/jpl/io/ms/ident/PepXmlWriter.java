@@ -37,7 +37,7 @@ import java.util.Set;
  * @author fnikitin
  * Date: 1/8/14
  */
-public class PepXmlWriter implements Flushable {
+public class PepXmlWriter {
 
     private Marshaller marshaller;
     private Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap;
@@ -45,50 +45,40 @@ public class PepXmlWriter implements Flushable {
     private MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme defaultEnzyme;
     private EngineType engineType;
 
-    private OutputStream os;
-    private MsmsPipelineAnalysis mpa;
-
     private Map<URI, ModificationMap> modificationMapMap;
 
-    public PepXmlWriter(File pepxmlFile, EngineType engineType) throws IOException {
+    private PepXmlWriter() {
 
-        init(pepxmlFile, engineType);
+        modificationMapMap = Maps.newHashMap();
     }
 
-    public PepXmlWriter(OutputStream os, PepXmlMetadata metadata) throws IOException {
+    public PepXmlWriter(EngineType engineType) throws IOException {
 
-        init(os, metadata);
+        this();
+        init(engineType);
+    }
+
+    public PepXmlWriter(PepXmlMetadata metadata) throws IOException {
+
+        this();
+        init(metadata);
     }
 
     private void init(OutputStream os) throws JAXBException {
 
         Preconditions.checkNotNull(os);
 
-        this.os = os;
-
-        modificationMapMap = Maps.newHashMap();
-
         JAXBContext jc = JAXBContext.newInstance(MsmsPipelineAnalysis.class.getPackage().getName());
 
         marshaller = jc.createMarshaller();
         marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
         marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
-
-        modificationMapMap = Maps.newHashMap();
     }
 
-    private void init(OutputStream os, PepXmlMetadata metadata) throws IOException {
+    private void init(PepXmlMetadata metadata) throws IOException {
 
         Preconditions.checkNotNull(metadata);
 
-        try {
-            init(os);
-        } catch (JAXBException e) {
-
-            throw new IOException(e);
-        }
-
-        mpa = metadata.getPipelineAnalysis();
         msmsRunSummaryMap = metadata.getMsmsRunSummaryMap();
 
         ModificationMap.loadModifs(msmsRunSummaryMap.values(), modificationMapMap);
@@ -101,19 +91,10 @@ public class PepXmlWriter implements Flushable {
         referenceMsmsRunSummary = iter.next();
     }
 
-    private void init(File pepXmlFile, EngineType engineType) throws IOException {
+    private void init(EngineType engineType) throws IOException {
 
-        Preconditions.checkNotNull(pepXmlFile);
         Preconditions.checkNotNull(engineType);
 
-        try {
-            init(new FileOutputStream(pepXmlFile));
-        } catch (JAXBException e) {
-
-            throw new IOException(e);
-        }
-
-        mpa = PepXmlMetadata.Builder.newMsmsPipelineAnalysis(pepXmlFile);
         msmsRunSummaryMap = Maps.newHashMap();
 
         defaultEnzyme = new PepXmlMetadata.Builder.MsMsRunSummaryBuilder.SampleEnzymeBuilder("trypsin", null)
@@ -364,8 +345,7 @@ public class PepXmlWriter implements Flushable {
             else
                 msmsRunSummary.setSampleEnzyme(defaultEnzyme);
 
-            // duplicate the search_summary
-            MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary searchSummary = null;
+            MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary searchSummary;
 
             if (referenceMsmsRunSummary != null) {
                 searchSummary = PepXmlMetadata.Builder.MsMsRunSummaryBuilder.SampleEnzymeBuilder.SearchSummaryBuilder.copy(referenceMsmsRunSummary.getSearchSummary().get(0));
@@ -447,11 +427,20 @@ public class PepXmlWriter implements Flushable {
         add(spectrum, Lists.newArrayList(peptideMatch));
     }
 
-    public void flush() throws IOException {
+    public void write(OutputStream os, URI pepXmlURI) throws IOException {
 
         try {
+            init(os);
+        } catch (JAXBException e) {
 
-            updateMsmsRunSummary();
+            throw new IOException(e);
+        }
+
+        MsmsPipelineAnalysis mpa = PepXmlMetadata.Builder.newMsmsPipelineAnalysis(new File(pepXmlURI));
+
+        update(mpa);
+
+        try {
 
             marshaller.marshal(mpa, os);
         } catch (JAXBException e) {
@@ -460,7 +449,12 @@ public class PepXmlWriter implements Flushable {
         }
     }
 
-    private void updateMsmsRunSummary() {
+    public void write(File pepXmlFile) throws IOException {
+
+        write(new FileOutputStream(pepXmlFile), pepXmlFile.toURI());
+    }
+
+    private void update(MsmsPipelineAnalysis mpa) {
 
         for (URI source : msmsRunSummaryMap.keySet()) {
 

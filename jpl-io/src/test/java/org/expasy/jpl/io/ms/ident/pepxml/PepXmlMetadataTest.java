@@ -17,7 +17,6 @@ public class PepXmlMetadataTest {
     public void test() throws Exception {
 
         PepXmlMetadata metadata = new PepXmlMetadata.Builder()
-            .pepXmlFile(new File("/tmp/chludwig_B1103.pep.xml"))
             .msmsRunSummary(new File("\"/tmp/chludwig_B1103_063.mgf"))
                 .sampleEnzyme("trypsin").specificity("C", "KR").noCut("P")
                 .searchSummary(EngineType.X_TANDEM)

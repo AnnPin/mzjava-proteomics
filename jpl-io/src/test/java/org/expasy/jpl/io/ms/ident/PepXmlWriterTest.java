@@ -10,18 +10,16 @@ import org.expasy.jpl.io.ms.ident.pepxml.v117.EngineType;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis;
 import org.junit.Assert;
 import org.junit.Test;
-import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
-import org.xml.sax.XMLReader;
-import org.xml.sax.helpers.XMLReaderFactory;
 
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.JAXBException;
-import javax.xml.bind.Unmarshaller;
-import javax.xml.transform.sax.SAXSource;
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
 import java.math.BigInteger;
+import java.nio.charset.Charset;
 import java.util.List;
+
+import static java.nio.file.Files.newBufferedReader;
 
 /**
  * @author fnikitin
@@ -29,12 +27,12 @@ import java.util.List;
  */
 public class PepXmlWriterTest {
 
-    //@Test
+    @Test
     public void testWithMetadata() throws Exception {
 
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
 
-        PepXmlWriter writer = new PepXmlWriter(bos, newPepXmlMetadata());
+        PepXmlWriter writer = new PepXmlWriter(newPepXmlMetadata());
 
         // spectrum query 1
         MsnSpectrum spectrum = new MsnSpectrum();
@@ -97,18 +95,17 @@ public class PepXmlWriterTest {
 
         writer.add(spectrum, pm);
 
-        writer.flush();
+        writer.write(bos, new File("/tmp/chludwig_B1103_063.pep.xml").toURI());
 
         String expected = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
-                "<msms_pipeline_analysis xmlns=\"http://regis-web.systemsbiology.net/pepXML\" date=\"2014-02-16T17:40:36.915+01:00\" summary_xml=\"/tmp/chludwig_B1103_063.pep.xml\">\n" +
+                "<msms_pipeline_analysis xmlns=\"http://regis-web.systemsbiology.net/pepXML\" date=\"\" summary_xml=\"/tmp/chludwig_B1103_063.pep.xml\">\n" +
                 "    <msms_run_summary base_name=\"chludwig_B1103_063\" raw_data_type=\"raw\" raw_data=\"mgf\">\n" +
                 "        <sample_enzyme name=\"trypsin\">\n" +
                 "            <specificity sense=\"C\" cut=\"KR\" no_cut=\"P\"/>\n" +
                 "        </sample_enzyme>\n" +
                 "        <search_summary base_name=\"chludwig_B1103_063\" search_engine=\"X! Tandem\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\">\n" +
                 "            <enzymatic_search_constraint enzyme=\"trypsin\" max_num_internal_cleavages=\"1\" min_number_termini=\"2\"/>\n" +
-                "            <aminoacid_modification aminoacid=\"C\" massdiff=\"57.02\" mass=\"160.0312\" variable=\"N\"/>\n" +
-                "            <aminoacid_modification aminoacid=\"C\" massdiff=\"-17.0265\" mass=\"143.0047\" variable=\"Y\" symbol=\"^\"/>\n" +
+                "            <aminoacid_modification aminoacid=\"S\" massdiff=\"79.9660\" mass=\"166.99803\" variable=\"N\"/>\n" +
                 "            <parameter name=\"output, maximum valid expectation value\" value=\"0.1\"/>\n" +
                 "            <parameter name=\"output, sequences\" value=\"yes\"/>\n" +
                 "        </search_summary>\n" +
@@ -148,13 +145,13 @@ public class PepXmlWriterTest {
                 "    </msms_run_summary>\n" +
                 "</msms_pipeline_analysis>\n";
 
-        Assert.assertEquals(expected, bos.toString());
+        Assert.assertEquals(expected, bos.toString().replaceAll("date=\"[^\"]+\"", "date=\"\""));
     }
 
-    //@Test
-    public void testWithoutMetadata() throws Exception {
+    @Test
+    public void testWithEngineType() throws Exception {
 
-        PepXmlWriter writer = new PepXmlWriter(new File("/tmp/mypepxml.pepxml"), EngineType.X_TANDEM);
+        PepXmlWriter writer = new PepXmlWriter(EngineType.X_TANDEM);
 
         // spectrum query 1
         MsnSpectrum spectrum = new MsnSpectrum();
@@ -247,7 +244,93 @@ public class PepXmlWriterTest {
 
         writer.add(spectrum, pm);
 
-        writer.flush();
+        File file = File.createTempFile("mymsidents", ".pepxml");
+
+        writer.write(file);
+
+        String expected = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
+                "<msms_pipeline_analysis xmlns=\"http://regis-web.systemsbiology.net/pepXML\" date=\"\" summary_xml=\"\">\n" +
+                "    <msms_run_summary base_name=\"chludwig_B1103_063\" raw_data_type=\"raw\" raw_data=\"mgf\">\n" +
+                "        <sample_enzyme name=\"trypsin\">\n" +
+                "            <specificity sense=\"C\" cut=\"KR\" no_cut=\"P\"/>\n" +
+                "        </sample_enzyme>\n" +
+                "        <search_summary base_name=\"chludwig_B1103_063\" search_engine=\"X! Tandem\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\">\n" +
+                "            <aminoacid_modification aminoacid=\"S\" massdiff=\"79.9660\" mass=\"166.99803\" variable=\"N\"/>\n" +
+                "        </search_summary>\n" +
+                "        <spectrum_query spectrum=\"chludwig_B1103_063.1729.1729.2\" start_scan=\"1729\" end_scan=\"1729\" precursor_neutral_mass=\"4691.8916\" assumed_charge=\"2\" index=\"1\">\n" +
+                "            <search_result>\n" +
+                "                <search_hit hit_rank=\"1\" peptide=\"ATLEEAEGESGVEDDAATGSSNK\" protein=\"YLR196W\" num_tot_proteins=\"1\" num_matched_ions=\"33\" tot_num_ions=\"44\" calc_neutral_pep_mass=\"0.0\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
+                "                    <modification_info>\n" +
+                "                        <mod_aminoacid_mass position=\"10\" mass=\"166.99803161621094\"/>\n" +
+                "                    </modification_info>\n" +
+                "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"bscore\" value=\"9.7\"/>\n" +
+                "                    <search_score name=\"nextscore\" value=\"72.0\"/>\n" +
+                "                    <search_score name=\"yscore\" value=\"11.1\"/>\n" +
+                "                    <search_score name=\"cscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"xscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"zscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"hyperscore\" value=\"123.4\"/>\n" +
+                "                    <search_score name=\"expect\" value=\"7.4E-12\"/>\n" +
+                "                </search_hit>\n" +
+                "            </search_result>\n" +
+                "        </spectrum_query>\n" +
+                "        <spectrum_query spectrum=\"chludwig_B1103_063.966.966.2\" start_scan=\"966\" end_scan=\"966\" precursor_neutral_mass=\"5014.146\" assumed_charge=\"2\" index=\"2\">\n" +
+                "            <search_result>\n" +
+                "                <search_hit hit_rank=\"1\" peptide=\"AAEAGETGAATSATEGDNNNNTAAGDK\" protein=\"YDL084W\" num_tot_proteins=\"1\" num_matched_ions=\"37\" tot_num_ions=\"52\" calc_neutral_pep_mass=\"0.0\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
+                "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"bscore\" value=\"11.4\"/>\n" +
+                "                    <search_score name=\"nextscore\" value=\"44.9\"/>\n" +
+                "                    <search_score name=\"yscore\" value=\"12.2\"/>\n" +
+                "                    <search_score name=\"cscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"xscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"zscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"hyperscore\" value=\"145.7\"/>\n" +
+                "                    <search_score name=\"expect\" value=\"2.4E-11\"/>\n" +
+                "                </search_hit>\n" +
+                "            </search_result>\n" +
+                "        </spectrum_query>\n" +
+                "    </msms_run_summary>\n" +
+                "    <msms_run_summary base_name=\"chludwig_B1103_263\" raw_data_type=\"raw\" raw_data=\"mgf\">\n" +
+                "        <sample_enzyme name=\"trypsin\">\n" +
+                "            <specificity sense=\"C\" cut=\"KR\" no_cut=\"P\"/>\n" +
+                "        </sample_enzyme>\n" +
+                "        <search_summary base_name=\"chludwig_B1103_263\" search_engine=\"X! Tandem\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\"/>\n" +
+                "        <spectrum_query spectrum=\"chludwig_B1103_263.96.96.3\" start_scan=\"96\" end_scan=\"96\" precursor_neutral_mass=\"7521.2188\" assumed_charge=\"3\" index=\"4\">\n" +
+                "            <search_result>\n" +
+                "                <search_hit hit_rank=\"1\" peptide=\"AAEAGETGAATSATEGDAGDK\" protein=\"XPS084W\" num_tot_proteins=\"1\" num_matched_ions=\"27\" tot_num_ions=\"32\" calc_neutral_pep_mass=\"0.0\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
+                "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"bscore\" value=\"11.4\"/>\n" +
+                "                    <search_score name=\"nextscore\" value=\"44.9\"/>\n" +
+                "                    <search_score name=\"yscore\" value=\"12.2\"/>\n" +
+                "                    <search_score name=\"cscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"xscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"zscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"hyperscore\" value=\"145.7\"/>\n" +
+                "                    <search_score name=\"expect\" value=\"2.4E-11\"/>\n" +
+                "                </search_hit>\n" +
+                "            </search_result>\n" +
+                "        </spectrum_query>\n" +
+                "    </msms_run_summary>\n" +
+                "</msms_pipeline_analysis>\n";
+
+        Assert.assertEquals(expected, getContent(file).replaceAll("date=\"[^\"]+\"", "date=\"\"").replaceAll("summary_xml=\"[^\"]+\"", "summary_xml=\"\""));
+    }
+
+    private String getContent(File file) throws IOException {
+
+        BufferedReader br = newBufferedReader(file.toPath(), Charset.defaultCharset());
+
+        String line;
+        StringBuilder sb = new StringBuilder();
+
+        while ( (line = br.readLine()) != null) {
+
+            sb.append(line);
+            sb.append("\n");
+        }
+
+        return sb.toString();
     }
 
     @Test
@@ -346,31 +429,9 @@ public class PepXmlWriterTest {
         Assert.assertNull(modInfo.getModCtermMass());
     }
 
-    private MsmsPipelineAnalysis readPepxml(String filename) throws FileNotFoundException, SAXException, JAXBException {
-
-        InputStream fis = new FileInputStream(new File(filename));
-
-        Class<MsmsPipelineAnalysis> docClass = MsmsPipelineAnalysis.class;
-
-        String packageName = docClass.getPackage().getName();
-        XMLReader reader = XMLReaderFactory.createXMLReader();
-        reader.setFeature("http://apache.org/xml/features/allow-java-encodings", true);
-        NamespaceFilterXMLReader filter = new NamespaceFilterXMLReader("http://regis-web.systemsbiology.net/pepXML");
-        filter.setParent(reader);
-
-        InputSource is = new InputSource(fis);
-        SAXSource ss = new SAXSource(filter, is);
-
-        JAXBContext jc = JAXBContext.newInstance(packageName);
-        Unmarshaller u = jc.createUnmarshaller();
-
-        return (MsmsPipelineAnalysis) u.unmarshal(ss);
-    }
-
     private static PepXmlMetadata newPepXmlMetadata() {
 
         return new PepXmlMetadata.Builder()
-                .pepXmlFile(new File("/tmp/chludwig_B1103_063.pep.xml"))
                 .msmsRunSummary(new File("/tmp/chludwig_B1103_063.mgf"))
                 .sampleEnzyme("trypsin").specificity("C", "KR").noCut("P")
                 .searchSummary(EngineType.X_TANDEM)

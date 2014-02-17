@@ -28,18 +28,15 @@ import java.util.Map;
  */
 public class PepXmlMetadata {
 
-    private MsmsPipelineAnalysis pipelineAnalysis;
     private Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap;
 
     private PepXmlMetadata(Builder builder) {
 
-        pipelineAnalysis = builder.pipelineAnalysis;
         msmsRunSummaryMap = builder.msmsRunSummaryMap;
     }
 
     public static class Builder {
 
-        private MsmsPipelineAnalysis pipelineAnalysis;
         private Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap;
 
         public Builder() {
@@ -68,13 +65,6 @@ public class PepXmlMetadata {
             }
 
             return pipelineAnalysis;
-        }
-
-        public Builder pepXmlFile(File pepXmlFile) {
-
-            pipelineAnalysis = newMsmsPipelineAnalysis(pepXmlFile);
-
-            return this;
         }
 
         public MsMsRunSummaryBuilder msmsRunSummary(File msFile) {
@@ -582,11 +572,6 @@ public class PepXmlMetadata {
                 }
             }
         }
-    }
-
-    public MsmsPipelineAnalysis getPipelineAnalysis() {
-
-        return pipelineAnalysis;
     }
 
     public Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> getMsmsRunSummaryMap() {
