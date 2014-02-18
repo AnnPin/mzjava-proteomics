@@ -115,7 +115,7 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
 
         assertEquals(1, rtList.size());
 
-        RetentionTimeInterval rt = (RetentionTimeInterval)rtList.get(0);
+        RetentionTimeInterval rt = (RetentionTimeInterval) rtList.get(0);
         assertEquals(12.76, rt.getMinRetentionTime(), 0.01);
         assertEquals(456.98, rt.getMaxRetentionTime(), 0.01);
     }
@@ -169,6 +169,121 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
         checkPeak(768.535, 462, 10, spectrum);
         checkPeak(771.675, 169, 11, spectrum);
         checkPeak(772.725, 70, 12, spectrum);
+    }
+
+    @Test
+    public void testIssue66() throws Exception {
+
+        String mgf = "BEGIN IONS\n" +
+                "TITLE=sample=1 period=1 cycle=1 experiment=14\n" +
+                "RTINSECONDS=1\n" +
+                "PEPMASS=655.216931982634\n" +
+                "74.06076846 15\n" +
+                "99.05170831 15\n" +
+                "130.0460095 15\n" +
+                "END IONS";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        Assert.assertTrue("mgf has one spectrum", reader.hasNext());
+
+        MsnSpectrum spectrum = reader.next();
+
+        reader.close();
+
+        assertEquals(0, spectrum.getPrecursor().getCharge());
+        assertEquals(655.216931982634, spectrum.getPrecursor().getMz(), 0.00000000000001);
+        assertEquals(0, spectrum.getPrecursor().getIntensity(), 0.00001);
+        assertEquals("sample=1 period=1 cycle=1 experiment=14", spectrum.getComment());
+        assertEquals(1, spectrum.getRetentionTimes().getFirst().getTime(), 0.0000001);
+
+        checkPeak(74.06076846, 15, 0, spectrum);
+        checkPeak(99.05170831, 15, 1, spectrum);
+        checkPeak(130.0460095, 15, 2, spectrum);
+    }
+
+    @Test
+    public void testIssue66_2() throws Exception {
+
+        String mgf = "BEGIN IONS\n" +
+                "TITLE=sample=1 period=1 cycle=1 experiment=13\n" +
+                "RTINSECONDS=0.928\n" +
+                "PEPMASS=630.210899103787\n" +
+                "142.9849912 15\n" +
+                "156.0782752 15\n" +
+                "159.0913177 15\n" +
+                "207.0823782 15\n" +
+                "END IONS\n" +
+                "BEGIN IONS\n" +
+                "TITLE=sample=1 period=1 cycle=1 experiment=14\n" +
+                "RTINSECONDS=1\n" +
+                "PEPMASS=655.216931982634\n" +
+                "74.06076846 15\n" +
+                "99.05170831 15\n" +
+                "130.0460095 15\n" +
+                "END IONS\n" +
+                "BEGIN IONS\n" +
+                "TITLE=sample=1 period=1 cycle=1 experiment=15\n" +
+                "RTINSECONDS=1.071\n" +
+                "PEPMASS=680.22253045018\n" +
+                "58.07488868 15\n" +
+                "101.0725161 15\n" +
+                "102.0534628 15\n" +
+                "123.0163917 15\n" +
+                "133.0549299 15\n" +
+                "145.1129122 15\n" +
+                "END IONS";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        Assert.assertTrue("mgf has three spectra", reader.hasNext());
+        reader.next();
+        Assert.assertTrue("mgf has three spectra", reader.hasNext());
+
+        MsnSpectrum spectrum = reader.next();
+
+        reader.close();
+
+        assertEquals(0, spectrum.getPrecursor().getCharge());
+        assertEquals(655.216931982634, spectrum.getPrecursor().getMz(), 0.00000000000001);
+        assertEquals(0, spectrum.getPrecursor().getIntensity(), 0.00001);
+        assertEquals("sample=1 period=1 cycle=1 experiment=14", spectrum.getComment());
+        assertEquals(1, spectrum.getRetentionTimes().getFirst().getTime(), 0.0000001);
+
+        checkPeak(74.06076846, 15, 0, spectrum);
+        checkPeak(99.05170831, 15, 1, spectrum);
+        checkPeak(130.0460095, 15, 2, spectrum);
+    }
+
+    @Test
+    public void testAnalystTitle() throws Exception {
+
+        String mgf = "BEGIN IONS\n" +
+                "TITLE=File: 4-way iTRAQ Jun07 100mM.wiff, Sample: 4-way iTRAQ Jun07 100mM (sample number 1), Elution: 7.98 min, Period: 1, Cycle(s): 439 (Experiment 2) (Charge not auto determined)\n" +
+                "RTINSECONDS=1\n" +
+                "PEPMASS=655.216931982634\n" +
+                "74.06076846 15\n" +
+                "99.05170831 15\n" +
+                "130.0460095 15\n" +
+                "END IONS";
+
+        MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+
+        Assert.assertTrue("mgf has one spectrum", reader.hasNext());
+
+        MsnSpectrum spectrum = reader.next();
+
+        reader.close();
+
+        assertEquals(0, spectrum.getPrecursor().getCharge());
+        assertEquals(655.216931982634, spectrum.getPrecursor().getMz(), 0.00000000000001);
+        assertEquals(0, spectrum.getPrecursor().getIntensity(), 0.00001);
+        assertEquals("File: 4-way iTRAQ Jun07 100mM.wiff, Sample: 4-way iTRAQ Jun07 100mM (sample number 1), Elution: 7.98 min, Period: 1, Cycle(s): 439 (Experiment 2) (Charge not auto determined)", spectrum.getComment());
+        assertEquals(478.8, spectrum.getRetentionTimes().getFirst().getTime(), 0.0000001);
+
+        checkPeak(74.06076846, 15, 0, spectrum);
+        checkPeak(99.05170831, 15, 1, spectrum);
+        checkPeak(130.0460095, 15, 2, spectrum);
     }
 
     @Test
@@ -435,26 +550,26 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
     @Test
     public void testRead3() throws IOException {
 
-        String mgf =    "SEARCH=MIS\n" +
-                        "REPTYPE=Peptide\n" +
-                        "BEGIN IONS\n" +
-                        "PEPMASS=555.239734369881\n" +
-                        "CHARGE=2+\n" +
-                        "TITLE=File: 80xdil 25 peptides.wiff, Sample: 80xdil 25 peptides (sample number 1), Elution: 8 min, Period: 1, Cycle(s): 426 (Experiment 2)\n" +
-                        "553.9055 0.021\n" +
-                        "554.4411 0.0735\n" +
-                        "554.6932 0.021\n" +
-                        "554.9244 0.0525\n" +
-                        "555.1872 0.904\n" +
-                        "555.3764 0.0105\n" +
-                        "555.4395 0.021\n" +
-                        "555.6813 0.4312\n" +
-                        "555.8286 0.0526\n" +
-                        "556.1757 0.1368\n" +
-                        "556.2704 0.0421\n" +
-                        "935.4138 0.0273\n" +
-                        "END IONS\n" +
-                        "";
+        String mgf = "SEARCH=MIS\n" +
+                "REPTYPE=Peptide\n" +
+                "BEGIN IONS\n" +
+                "PEPMASS=555.239734369881\n" +
+                "CHARGE=2+\n" +
+                "TITLE=File: 80xdil 25 peptides.wiff, Sample: 80xdil 25 peptides (sample number 1), Elution: 8 min, Period: 1, Cycle(s): 426 (Experiment 2)\n" +
+                "553.9055 0.021\n" +
+                "554.4411 0.0735\n" +
+                "554.6932 0.021\n" +
+                "554.9244 0.0525\n" +
+                "555.1872 0.904\n" +
+                "555.3764 0.0105\n" +
+                "555.4395 0.021\n" +
+                "555.6813 0.4312\n" +
+                "555.8286 0.0526\n" +
+                "556.1757 0.1368\n" +
+                "556.2704 0.0421\n" +
+                "935.4138 0.0273\n" +
+                "END IONS\n" +
+                "";
         MgfReader parser = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
 
@@ -587,7 +702,7 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
         assertEquals("Retention time size", retentionTime.length, actualRetentionTimes.size());
         for (int i = 0; i < retentionTime.length; i++) {
 
-            assertEquals(retentionTime[i],  actualRetentionTimes.get(i));
+            assertEquals(retentionTime[i], actualRetentionTimes.get(i));
         }
 
         assertEquals("Peak count", peakCount, spectrum.size());
@@ -602,86 +717,86 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
         assertEquals("Intensity", expectedIntensity, peakList.getIntensity(index), 0.00001);
     }
 
-	@Test
-	public void testReadUnsortedPeaks() throws Exception {
+    @Test
+    public void testReadUnsortedPeaks() throws Exception {
 
-		String mgf =
-				"BEGIN IONS\n" +
-						"TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
-						"PEPMASS=786.240 6955 1\n" +
-						"CHARGE=1+\n" +
-						"197.725 96 0\n" +
-						"198.053 38 0\n" +
-						"199.141 34 0\n" +
-						"715.513 48 0\n" +
-						"711.524 29 0\n" +
-						"738.915 1.86E2 0\n" +
-						"739.374 81 1\n" +
-						"743.954 37 0\n" +
-						"744.386 88 0\n" +
-						"7.51116E2 90 0\n" +
-						"768.535 462 0\n" +
-						"771.675 169 1\n" +
-						"772.725 70 0\n" +
-						"END IONS";
+        String mgf =
+                "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "197.725 96 0\n" +
+                        "198.053 38 0\n" +
+                        "199.141 34 0\n" +
+                        "715.513 48 0\n" +
+                        "711.524 29 0\n" +
+                        "738.915 1.86E2 0\n" +
+                        "739.374 81 1\n" +
+                        "743.954 37 0\n" +
+                        "744.386 88 0\n" +
+                        "7.51116E2 90 0\n" +
+                        "768.535 462 0\n" +
+                        "771.675 169 1\n" +
+                        "772.725 70 0\n" +
+                        "END IONS";
 
-		MgfReader reader =
-				new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
-		reader.acceptUnsortedSpectra();
+        MgfReader reader =
+                new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        reader.acceptUnsortedSpectra();
 
-		MsnSpectrum spectrum = reader.next();
+        MsnSpectrum spectrum = reader.next();
 
-		reader.close();
+        reader.close();
 
-		assertEquals(1, spectrum.getPrecursor().getCharge());
-		assertEquals(786.24, spectrum.getPrecursor().getMz(), 0.00001);
-		assertEquals(6955.0, spectrum.getPrecursor().getIntensity(), 0.00001);
-		assertEquals("Cmpd 11, +MSn(786.25) 16.0 min", spectrum.getComment());
+        assertEquals(1, spectrum.getPrecursor().getCharge());
+        assertEquals(786.24, spectrum.getPrecursor().getMz(), 0.00001);
+        assertEquals(6955.0, spectrum.getPrecursor().getIntensity(), 0.00001);
+        assertEquals("Cmpd 11, +MSn(786.25) 16.0 min", spectrum.getComment());
 
-		checkPeak(197.725, 96, 0, spectrum);
-		checkPeak(198.053, 38, 1, spectrum);
-		checkPeak(199.141, 34, 2, spectrum);
-		checkPeak(711.524, 29, 3, spectrum);
-		checkPeak(715.513, 48, 4, spectrum);
-		checkPeak(738.915, 1.86E2, 5, spectrum);
-		checkPeak(739.374, 81, 6, spectrum);
-		checkPeak(743.954, 37, 7, spectrum);
-		checkPeak(744.386, 88, 8, spectrum);
-		checkPeak(7.51116E2, 90, 9, spectrum);
-		checkPeak(768.535, 462, 10, spectrum);
-		checkPeak(771.675, 169, 11, spectrum);
-		checkPeak(772.725, 70, 12, spectrum);
-	}
+        checkPeak(197.725, 96, 0, spectrum);
+        checkPeak(198.053, 38, 1, spectrum);
+        checkPeak(199.141, 34, 2, spectrum);
+        checkPeak(711.524, 29, 3, spectrum);
+        checkPeak(715.513, 48, 4, spectrum);
+        checkPeak(738.915, 1.86E2, 5, spectrum);
+        checkPeak(739.374, 81, 6, spectrum);
+        checkPeak(743.954, 37, 7, spectrum);
+        checkPeak(744.386, 88, 8, spectrum);
+        checkPeak(7.51116E2, 90, 9, spectrum);
+        checkPeak(768.535, 462, 10, spectrum);
+        checkPeak(771.675, 169, 11, spectrum);
+        checkPeak(772.725, 70, 12, spectrum);
+    }
 
 
-	@Test(expected = IOException.class)
-	public void testReadUnsortedPeaksNotAccepted() throws IOException {
+    @Test(expected = IOException.class)
+    public void testReadUnsortedPeaksNotAccepted() throws IOException {
 
-		String mgf =
-				"BEGIN IONS\n" +
-						"TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
-						"PEPMASS=786.240 6955 1\n" +
-						"CHARGE=1+\n" +
-						"197.725 96 0\n" +
-						"198.053 38 0\n" +
-						"199.141 34 0\n" +
-						"715.513 48 0\n" +
-						"711.524 29 0\n" +
-						"738.915 1.86E2 0\n" +
-						"739.374 81 1\n" +
-						"743.954 37 0\n" +
-						"744.386 88 0\n" +
-						"7.51116E2 90 0\n" +
-						"768.535 462 0\n" +
-						"771.675 169 1\n" +
-						"772.725 70 0\n" +
-						"END IONS";
+        String mgf =
+                "BEGIN IONS\n" +
+                        "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
+                        "PEPMASS=786.240 6955 1\n" +
+                        "CHARGE=1+\n" +
+                        "197.725 96 0\n" +
+                        "198.053 38 0\n" +
+                        "199.141 34 0\n" +
+                        "715.513 48 0\n" +
+                        "711.524 29 0\n" +
+                        "738.915 1.86E2 0\n" +
+                        "739.374 81 1\n" +
+                        "743.954 37 0\n" +
+                        "744.386 88 0\n" +
+                        "7.51116E2 90 0\n" +
+                        "768.535 462 0\n" +
+                        "771.675 169 1\n" +
+                        "772.725 70 0\n" +
+                        "END IONS";
 
-		MgfReader reader =
-				new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        MgfReader reader =
+                new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-		reader.next();
-	}
+        reader.next();
+    }
 
     @Test //review does this test any production code?
     public void testOverridingParseUnknownTag() throws IOException {
@@ -735,8 +850,8 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
 
         MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-        int count=0;
-        while(reader.hasNext()) {
+        int count = 0;
+        while (reader.hasNext()) {
 
             MsnSpectrum sp = reader.next();
 
@@ -753,7 +868,7 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
     public void testReadEmptyPeaks() throws Exception {
 
         String mgf =
-                        "BEGIN IONS\n" +
+                "BEGIN IONS\n" +
                         "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
                         "PEPMASS=786.240 6955 1\n" +
                         "CHARGE=1+\n" +
@@ -781,8 +896,8 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
         MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
         List<Integer> expectedSize = Lists.newArrayList(0, 12);
 
-        int count=0;
-        while(reader.hasNext()) {
+        int count = 0;
+        while (reader.hasNext()) {
 
             MsnSpectrum sp = reader.next();
 
@@ -795,11 +910,11 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
         Assert.assertEquals(2, count);
     }
 
-    @Test (expected = IOException.class)
+    @Test(expected = IOException.class)
     public void testReadBadlyFormattedEntry() throws Exception {
 
         String mgf =
-                        "BEGIN IONS\n" +
+                "BEGIN IONS\n" +
                         "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
                         "PEPMASS=786.240 6955 1\n" +
                         "CHARGE=1+\n" +
@@ -832,7 +947,7 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
 
         MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-        while(reader.hasNext()) {
+        while (reader.hasNext()) {
 
             MsnSpectrum sp = reader.next();
 
@@ -845,7 +960,7 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
     public void testReadBadlyFormattedEntry2() throws Exception {
 
         String mgf =
-                        "BEGIN IONS\n" +
+                "BEGIN IONS\n" +
                         "TITLE=Cmpd 11, +MSn(786.25) 16.0 min\n" +
                         "PEPMASS=786.240 6955 1\n" +
                         "CHARGE=1+\n" +
@@ -878,8 +993,8 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
 
         MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-        int count=0;
-        while(reader.hasNext()) {
+        int count = 0;
+        while (reader.hasNext()) {
 
             try {
                 MsnSpectrum sp = reader.next();
@@ -911,8 +1026,8 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
 
         MgfReader reader = new MgfReader(new StringReader(mgf), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
-        int count=0;
-        while(reader.hasNext()) {
+        int count = 0;
+        while (reader.hasNext()) {
 
             MsnSpectrum sp = reader.next();
 
@@ -954,9 +1069,9 @@ public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpec
 
         protected boolean parseQuantiPeaks(String value) {
 
-            if (value.charAt(0) == '[' && value.charAt(value.length()-1) == ']') {
+            if (value.charAt(0) == '[' && value.charAt(value.length() - 1) == ']') {
 
-                Map<String, String> stringMap = Splitter.on(",").trimResults().omitEmptyStrings().withKeyValueSeparator("=>").split(value.subSequence(1, value.length()-1));
+                Map<String, String> stringMap = Splitter.on(",").trimResults().omitEmptyStrings().withKeyValueSeparator("=>").split(value.subSequence(1, value.length() - 1));
 
                 for (String scan : stringMap.keySet()) {
 

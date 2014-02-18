@@ -44,13 +44,13 @@ public class PepXmlMetadata {
             msmsRunSummaryMap = Maps.newHashMap();
         }
 
-        public static MsmsPipelineAnalysis newMsmsPipelineAnalysis(File pepXmlFile) {
+        public static MsmsPipelineAnalysis newMsmsPipelineAnalysis(URI pepXmlFile) {
 
             Preconditions.checkNotNull(pepXmlFile);
 
             MsmsPipelineAnalysis pipelineAnalysis = new MsmsPipelineAnalysis();
 
-            pipelineAnalysis.setSummaryXml(pepXmlFile.getAbsolutePath());
+            pipelineAnalysis.setSummaryXml(pepXmlFile.getRawPath());
 
             try {
 
