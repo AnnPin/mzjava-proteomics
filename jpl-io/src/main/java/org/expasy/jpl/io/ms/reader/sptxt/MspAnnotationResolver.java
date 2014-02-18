@@ -70,7 +70,7 @@ public class MspAnnotationResolver implements AnnotationResolver {
 
             // do not parse unknown annots and internals
             if (annotation.charAt(0) != '?'
-                    && !annotation.substring(0, 3).equals("Int")) {
+                    && !"Int".equals(annotation.substring(0, 3))) {
 
                 peakAnnotation = new LibPeakAnnotation(0, 0, 0, Optional.fromNullable(parseAnnotation(annotation, peptide)));
 
@@ -163,7 +163,7 @@ public class MspAnnotationResolver implements AnnotationResolver {
                     if (matcher.group(5).length() != 0) {
                         // if c13Number not known, use 1 for the moment
                         // better to set it to the closest c13Number
-                        if (!matcher.group(5).equals("+")) {
+                        if (!"+".equals(matcher.group(5))) {
                             c13Number = Integer.parseInt(matcher.group(6));
                         }
                     }
