@@ -6,6 +6,8 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
 import gnu.trove.map.TObjectDoubleMap;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.expasy.jpl.commons.utils.NumberFormatFactory;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
@@ -25,13 +27,15 @@ import org.expasy.jpl.io.ms.ident.pepxml.v117.NameValueType;
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Marshaller;
-import java.io.*;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.math.BigInteger;
 import java.net.URI;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+
+import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
  * @author fnikitin
@@ -39,32 +43,103 @@ import java.util.Set;
  */
 public class PepXmlWriter {
 
+    private static final Log LOG = LogFactory.getLog(PepXmlWriter.class);
+
     private Marshaller marshaller;
     private Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap;
     private MsmsPipelineAnalysis.MsmsRunSummary referenceMsmsRunSummary;
     private MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme defaultEnzyme;
-    private EngineType engineType;
+    private final EngineType engineType;
 
-    private Map<URI, ModificationMap> modificationMapMap;
+    private final Map<URI, ModificationMap> modificationMapMap = Maps.newHashMap();
 
-    private PepXmlWriter() {
+    public enum ConsistencyCheck {
 
-        modificationMapMap = Maps.newHashMap();
+        MSN_SPECTRUM_SCAN
     }
 
-    public PepXmlWriter(EngineType engineType) throws IOException {
+    private final Set<ConsistencyCheck> consistencyChecks = EnumSet.allOf(ConsistencyCheck.class);
 
-        this();
-        init(engineType);
+    public PepXmlWriter(EngineType engineType) {
+
+        noMetadataInit();
+
+        Preconditions.checkNotNull(engineType);
+        this.engineType = engineType;
     }
 
-    public PepXmlWriter(PepXmlMetadata metadata) throws IOException {
+    public PepXmlWriter(PepXmlMetadata metadata) {
 
-        this();
-        init(metadata);
+        metadataInit(metadata);
+
+        this.engineType = metadata.getEngineType();
     }
 
-    private void init(OutputStream os) throws JAXBException {
+    /**
+     * Create an instance of PepXmlWriter that strictly checks for inconsistencies
+     *
+     * @param engineType  the engine type was used for MS identification
+     * @return PepXmlWriter object
+     */
+    public static PepXmlWriter newStrictWriter(EngineType engineType) {
+
+        return new PepXmlWriter(engineType);
+    }
+
+    /**
+     * Create an instance of PepXmlWriter that strictly checks for inconsistencies
+     *
+     * @param metadata the pepxml metadata
+     * @return PepXmlWriter object
+     */
+    public static PepXmlWriter newStrictWriter(PepXmlMetadata metadata) {
+
+        return new PepXmlWriter(metadata);
+    }
+
+    /**
+     * Create an instance of PepXmlWriter that does not check for inconsistencies
+     *
+     * @param engineType  the engine type was used for MS identification
+     * @return PepXmlWriter object
+     */
+    public static PepXmlWriter newTolerantWriter(EngineType engineType) {
+
+        PepXmlWriter writer = new PepXmlWriter(engineType);
+
+        writer.removeConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
+
+        return writer;
+    }
+
+    /**
+     * Create an instance of PepXmlWriter that does not check for inconsistencies
+     *
+     * @param metadata the pepxml metadata
+     * @return PepXmlWriter object
+     */
+    public static PepXmlWriter newTolerantWriter(PepXmlMetadata metadata) {
+
+        PepXmlWriter writer = new PepXmlWriter(metadata);
+
+        writer.removeConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
+
+        return writer;
+    }
+
+    public void removeConsistencyChecks(Set<ConsistencyCheck> ccs) {
+
+        checkNotNull(ccs);
+        consistencyChecks.removeAll(ccs);
+    }
+
+    public void addConsistencyChecks(Set<ConsistencyCheck> ccs) {
+
+        checkNotNull(ccs);
+        consistencyChecks.addAll(ccs);
+    }
+
+    private void initMarshaller(OutputStream os) throws JAXBException {
 
         Preconditions.checkNotNull(os);
 
@@ -75,7 +150,7 @@ public class PepXmlWriter {
         marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
     }
 
-    private void init(PepXmlMetadata metadata) throws IOException {
+    private void metadataInit(PepXmlMetadata metadata) {
 
         Preconditions.checkNotNull(metadata);
 
@@ -91,41 +166,34 @@ public class PepXmlWriter {
         referenceMsmsRunSummary = iter.next();
     }
 
-    private void init(EngineType engineType) throws IOException {
-
-        Preconditions.checkNotNull(engineType);
+    private void noMetadataInit() {
 
         msmsRunSummaryMap = Maps.newHashMap();
 
         defaultEnzyme = new PepXmlMetadata.Builder.MsMsRunSummaryBuilder.SampleEnzymeBuilder("trypsin", null)
                 .specificity("C", "KR").noCut("P").buildEnzymeCopy();
-
-        this.engineType = engineType;
     }
 
-    private static String buildSpectrumQuerySpectrumAttribute(MsnSpectrum spectrum) {
-
-        StringBuilder sb = new StringBuilder();
-
-        File source = new File(spectrum.getSpectrumSource());
-
-        sb.append(Files.getNameWithoutExtension(source.getName()));
-        sb.append(".");
-        sb.append(spectrum.getScanNumbers().getFirst().getValue());
-        sb.append(".");
-        sb.append(spectrum.getScanNumbers().getLast().getValue());
-        sb.append(".");
-        sb.append(spectrum.getPrecursor().getCharge());
-
-        return sb.toString();
-    }
-
-    static MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery toSpectrumQuery(MsnSpectrum spectrum) {
+    protected MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery toSpectrumQuery(MsnSpectrum spectrum) {
 
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery sq = new MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery();
 
-        // fetch scan number
-        if (spectrum.getScanNumbers().size()>0) {
+        if (spectrum.getScanNumbers().isEmpty()) {
+
+            String message = "spectrum "+spectrum.getSpectrumSource().getRawPath()+"."+spectrum.getSpectrumIndex()+" has no scan number";
+
+            if (!consistencyChecks.contains(ConsistencyCheck.MSN_SPECTRUM_SCAN)) {
+
+                sq.setStartScan(spectrum.getSpectrumIndex());
+                sq.setEndScan(spectrum.getSpectrumIndex());
+
+                LOG.info("Warning: "+message+" - start_scan and end_scan assigned with spectrum index");
+            } else {
+
+                throw new IllegalStateException(message);
+            }
+        }
+        else {
             ScanNumber scanNumber = spectrum.getScanNumbers().getFirst();
 
             if (scanNumber instanceof ScanNumberDiscrete) {
@@ -140,14 +208,6 @@ public class PepXmlWriter {
                 sq.setEndScan(sni.getMaxScanNumber());
             }
         }
-        // no scan number
-        else {
-            // review: throw an exception or set index as scan number ??
-            //sq.setStartScan(spectrum.getSpectrumIndex());
-            //sq.setEndScan(spectrum.getSpectrumIndex());
-
-            throw new IllegalStateException("spectrum "+spectrum.getSpectrumIndex()+" misses scan number");
-        }
 
         sq.setSpectrum(buildSpectrumQuerySpectrumAttribute(spectrum));
         sq.setPrecursorNeutralMass((float) spectrum.getPrecursor().getM());
@@ -157,7 +217,33 @@ public class PepXmlWriter {
         return sq;
     }
 
-    static MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit toSearchHit(PeptideMatch peptideMatch) {
+    protected String buildSpectrumQuerySpectrumAttribute(MsnSpectrum spectrum) {
+
+        StringBuilder sb = new StringBuilder();
+
+        File source = new File(spectrum.getSpectrumSource());
+
+        sb.append(Files.getNameWithoutExtension(source.getName()));
+        sb.append(".");
+        if (spectrum.getScanNumbers().isEmpty()) {
+
+            sb.append(spectrum.getSpectrumIndex());
+            sb.append(".");
+            sb.append(spectrum.getSpectrumIndex());
+
+        } else {
+
+            sb.append(spectrum.getScanNumbers().getFirst().getValue());
+            sb.append(".");
+            sb.append(spectrum.getScanNumbers().getLast().getValue());
+        }
+        sb.append(".");
+        sb.append(spectrum.getPrecursor().getCharge());
+
+        return sb.toString();
+    }
+
+    protected MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit toSearchHit(PeptideMatch peptideMatch) {
 
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit =
                 new MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit();
@@ -227,7 +313,7 @@ public class PepXmlWriter {
         return searchHit;
     }
 
-    static List<MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass> fetchModAminoacidMassList(PeptideMatch peptideMatch) {
+    protected List<MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass> fetchModAminoacidMassList(PeptideMatch peptideMatch) {
 
         List<MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass> aminoacidModifications =
                 Lists.newArrayList();
@@ -249,7 +335,7 @@ public class PepXmlWriter {
         return aminoacidModifications;
     }
 
-    static double fetchModNtermMass(PeptideMatch peptideMatch) {
+    protected double fetchModNtermMass(PeptideMatch peptideMatch) {
 
         double mass = 0;
 
@@ -261,7 +347,7 @@ public class PepXmlWriter {
         return mass;
     }
 
-    static double fetchModCtermMass(PeptideMatch peptideMatch) {
+    protected double fetchModCtermMass(PeptideMatch peptideMatch) {
 
         double mass = 0;
 
@@ -273,7 +359,7 @@ public class PepXmlWriter {
         return mass;
     }
 
-    static MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass toModAaMass(float totalMass, int index) {
+    protected MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass toModAaMass(float totalMass, int index) {
 
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAminoacidMass =
                  new MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass();
@@ -285,7 +371,7 @@ public class PepXmlWriter {
         return modAminoacidMass;
     }
 
-    static MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification toAminoacidModification(AminoAcid aa, MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAminoacidMass) {
+    protected MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification toAminoacidModification(AminoAcid aa, MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAminoacidMass) {
 
         MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification aminoacidModification =
                 new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification();
@@ -301,7 +387,7 @@ public class PepXmlWriter {
         return aminoacidModification;
     }
 
-    static MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.TerminalModification toTerminalModification(float terminalMass, AminoAcid aa, boolean isNTerm) {
+    protected MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.TerminalModification toTerminalModification(float terminalMass, AminoAcid aa, boolean isNTerm) {
 
         MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.TerminalModification terminalModification =
                 new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.TerminalModification();
@@ -430,13 +516,13 @@ public class PepXmlWriter {
     public void write(OutputStream os, URI pepXmlURI) throws IOException {
 
         try {
-            init(os);
+            initMarshaller(os);
         } catch (JAXBException e) {
 
             throw new IOException(e);
         }
 
-        MsmsPipelineAnalysis mpa = PepXmlMetadata.Builder.newMsmsPipelineAnalysis(new File(pepXmlURI));
+        MsmsPipelineAnalysis mpa = PepXmlMetadata.Builder.newMsmsPipelineAnalysis(pepXmlURI);
 
         update(mpa);
 

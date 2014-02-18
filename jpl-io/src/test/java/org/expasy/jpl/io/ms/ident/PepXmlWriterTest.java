@@ -32,7 +32,7 @@ public class PepXmlWriterTest {
 
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
 
-        PepXmlWriter writer = new PepXmlWriter(newPepXmlMetadata());
+        PepXmlWriter writer = new PepXmlWriter(newPepXmlMetadata(EngineType.X_TANDEM));
 
         // spectrum query 1
         MsnSpectrum spectrum = new MsnSpectrum();
@@ -151,7 +151,7 @@ public class PepXmlWriterTest {
     @Test
     public void testWithEngineType() throws Exception {
 
-        PepXmlWriter writer = new PepXmlWriter(EngineType.X_TANDEM);
+        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
 
         // spectrum query 1
         MsnSpectrum spectrum = new MsnSpectrum();
@@ -217,7 +217,7 @@ public class PepXmlWriterTest {
         // spectrum query 3
         spectrum = new MsnSpectrum();
 
-        spectrum.setSpectrumIndex(4);
+        spectrum.setSpectrumIndex(43);
         spectrum.addScanNumber(96);
         spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_263.mgf").toURI());
         spectrum.setPrecursor(new Peak(2507.0729, 1, 3));
@@ -254,7 +254,7 @@ public class PepXmlWriterTest {
                 "        <sample_enzyme name=\"trypsin\">\n" +
                 "            <specificity sense=\"C\" cut=\"KR\" no_cut=\"P\"/>\n" +
                 "        </sample_enzyme>\n" +
-                "        <search_summary base_name=\"chludwig_B1103_063\" search_engine=\"X! Tandem\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\">\n" +
+                "        <search_summary base_name=\"chludwig_B1103_063\" search_engine=\"CUSTOM\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\">\n" +
                 "            <aminoacid_modification aminoacid=\"S\" massdiff=\"79.9660\" mass=\"166.99803\" variable=\"N\"/>\n" +
                 "        </search_summary>\n" +
                 "        <spectrum_query spectrum=\"chludwig_B1103_063.1729.1729.2\" start_scan=\"1729\" end_scan=\"1729\" precursor_neutral_mass=\"4691.8916\" assumed_charge=\"2\" index=\"1\">\n" +
@@ -295,8 +295,8 @@ public class PepXmlWriterTest {
                 "        <sample_enzyme name=\"trypsin\">\n" +
                 "            <specificity sense=\"C\" cut=\"KR\" no_cut=\"P\"/>\n" +
                 "        </sample_enzyme>\n" +
-                "        <search_summary base_name=\"chludwig_B1103_263\" search_engine=\"X! Tandem\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\"/>\n" +
-                "        <spectrum_query spectrum=\"chludwig_B1103_263.96.96.3\" start_scan=\"96\" end_scan=\"96\" precursor_neutral_mass=\"7521.2188\" assumed_charge=\"3\" index=\"4\">\n" +
+                "        <search_summary base_name=\"chludwig_B1103_263\" search_engine=\"CUSTOM\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\"/>\n" +
+                "        <spectrum_query spectrum=\"chludwig_B1103_263.96.96.3\" start_scan=\"96\" end_scan=\"96\" precursor_neutral_mass=\"7521.2188\" assumed_charge=\"3\" index=\"43\">\n" +
                 "            <search_result>\n" +
                 "                <search_hit hit_rank=\"1\" peptide=\"AAEAGETGAATSATEGDAGDK\" protein=\"XPS084W\" num_tot_proteins=\"1\" num_matched_ions=\"27\" tot_num_ions=\"32\" calc_neutral_pep_mass=\"0.0\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
                 "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
@@ -336,7 +336,9 @@ public class PepXmlWriterTest {
     @Test
     public void testToModAaMass() {
 
-        MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass = PepXmlWriter.toModAaMass(166.998f, 9);
+        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
+
+        MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass = writer.toModAaMass(166.998f, 9);
 
         Assert.assertEquals(BigInteger.valueOf(10), modAaMass.getPosition());
     }
@@ -344,16 +346,20 @@ public class PepXmlWriterTest {
     @Test
     public void testToAminoacidModification() {
 
-        MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass = PepXmlWriter.toModAaMass(166.998f, 9);
+        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
+
+        MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass = writer.toModAaMass(166.998f, 9);
 
         MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification modifs =
-                PepXmlWriter.toAminoacidModification(AminoAcid.S, modAaMass);
+                writer.toAminoacidModification(AminoAcid.S, modAaMass);
 
         Assert.assertEquals("79.9660", modifs.getMassdiff());
     }
 
     @Test
     public void testToSpectrumQuery() {
+
+        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
 
         MsnSpectrum spectrum = new MsnSpectrum();
 
@@ -363,7 +369,7 @@ public class PepXmlWriterTest {
         spectrum.setPrecursor(new Peak(2345.9457, 1, 1));
 
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery spectrumQuery =
-                PepXmlWriter.toSpectrumQuery(spectrum);
+                writer.toSpectrumQuery(spectrum);
 
         Assert.assertEquals("chludwig_B1103_063.1729.1729.1", spectrumQuery.getSpectrum());
         Assert.assertEquals(1729, spectrumQuery.getStartScan());
@@ -374,7 +380,7 @@ public class PepXmlWriterTest {
     }
 
     @Test (expected = IllegalStateException.class)
-    public void testToSpectrumQueryNoScanNumber() {
+    public void testToSpectrumQueryScanNumberStrict1() {
 
         MsnSpectrum spectrum = new MsnSpectrum();
 
@@ -382,7 +388,34 @@ public class PepXmlWriterTest {
         spectrum.setSpectrumSource(new File("chludwig_B1103_063.mgf").toURI());
         spectrum.setPrecursor(new Peak(2345.9457, 1, 1));
 
-        PepXmlWriter.toSpectrumQuery(spectrum);
+        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
+        writer.toSpectrumQuery(spectrum);
+    }
+
+    @Test (expected = IllegalStateException.class)
+    public void testToSpectrumQueryScanNumberStrict2() {
+
+        MsnSpectrum spectrum = new MsnSpectrum();
+
+        spectrum.setSpectrumIndex(1);
+        spectrum.setSpectrumSource(new File("chludwig_B1103_063.mgf").toURI());
+        spectrum.setPrecursor(new Peak(2345.9457, 1, 1));
+
+        PepXmlWriter writer = PepXmlWriter.newStrictWriter(EngineType.CUSTOM);
+        writer.toSpectrumQuery(spectrum);
+    }
+
+    @Test
+    public void testToSpectrumQueryScanNumberAbscenceTolerated() {
+
+        MsnSpectrum spectrum = new MsnSpectrum();
+
+        spectrum.setSpectrumIndex(1);
+        spectrum.setSpectrumSource(new File("chludwig_B1103_063.mgf").toURI());
+        spectrum.setPrecursor(new Peak(2345.9457, 1, 1));
+
+        PepXmlWriter writer = PepXmlWriter.newTolerantWriter(EngineType.CUSTOM);
+        writer.toSpectrumQuery(spectrum);
     }
 
     @Test
@@ -409,7 +442,8 @@ public class PepXmlWriterTest {
         pm.addScore("xscore" , 0);
         pm.addScore("expect" , 2.4e-011);
 
-        MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit = PepXmlWriter.toSearchHit(pm);
+        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
+        MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit = writer.toSearchHit(pm);
 
         Assert.assertEquals(1, searchHit.getHitRank());
         Assert.assertEquals("YLR196W", searchHit.getProtein());
@@ -429,12 +463,12 @@ public class PepXmlWriterTest {
         Assert.assertNull(modInfo.getModCtermMass());
     }
 
-    private static PepXmlMetadata newPepXmlMetadata() {
+    private static PepXmlMetadata newPepXmlMetadata(EngineType engineType) {
 
-        return new PepXmlMetadata.Builder()
+        return new PepXmlMetadata.Builder(engineType)
                 .msmsRunSummary(new File("/tmp/chludwig_B1103_063.mgf"))
                 .sampleEnzyme("trypsin").specificity("C", "KR").noCut("P")
-                .searchSummary(EngineType.X_TANDEM)
+                .searchSummary()
                 .enzymaticSearchConstraint("trypsin", 1, 2)
                 .aminoAcidModification(AminoAcid.C, "57.02", 160.0312f)
                 .aminoAcidModification(AminoAcid.C, "-17.0265", 143.0047f).variable().symbol("^")

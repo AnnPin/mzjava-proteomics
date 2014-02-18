@@ -28,29 +28,33 @@ import java.util.Map;
  */
 public class PepXmlMetadata {
 
-    private Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap;
+    private final EngineType engineType;
+    private final Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap;
 
     private PepXmlMetadata(Builder builder) {
 
         msmsRunSummaryMap = builder.msmsRunSummaryMap;
+        engineType = builder.engineType;
     }
 
     public static class Builder {
 
         private Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap;
+        private final EngineType engineType;
 
-        public Builder() {
+        public Builder(EngineType engineType) {
 
             msmsRunSummaryMap = Maps.newHashMap();
+            this.engineType = engineType;
         }
 
-        public static MsmsPipelineAnalysis newMsmsPipelineAnalysis(File pepXmlFile) {
+        public static MsmsPipelineAnalysis newMsmsPipelineAnalysis(URI pepXmlFile) {
 
             Preconditions.checkNotNull(pepXmlFile);
 
             MsmsPipelineAnalysis pipelineAnalysis = new MsmsPipelineAnalysis();
 
-            pipelineAnalysis.setSummaryXml(pepXmlFile.getAbsolutePath());
+            pipelineAnalysis.setSummaryXml(pepXmlFile.getRawPath());
 
             try {
 
@@ -207,9 +211,9 @@ public class PepXmlMetadata {
                 }
 
                 // next step
-                public SearchSummaryBuilder searchSummary(EngineType engine) {
+                public SearchSummaryBuilder searchSummary() {
 
-                    return new SearchSummaryBuilder(engine, enclosingBuilder);
+                    return new SearchSummaryBuilder(enclosingBuilder);
                 }
 
                 public static class SpecificityBuilder {
@@ -258,9 +262,9 @@ public class PepXmlMetadata {
                     }
 
                     // next step
-                    public SearchSummaryBuilder searchSummary(EngineType engine) {
+                    public SearchSummaryBuilder searchSummary() {
 
-                        return new SearchSummaryBuilder(engine, enclosingEnzymeBuilder.enclosingBuilder);
+                        return new SearchSummaryBuilder(enclosingEnzymeBuilder.enclosingBuilder);
                     }
                 }
 
@@ -269,20 +273,18 @@ public class PepXmlMetadata {
                     private MsMsRunSummaryBuilder enclosingBuilder;
                     private MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary currentSearchSummary;
 
-                    public SearchSummaryBuilder(EngineType engine, MsMsRunSummaryBuilder enclosingBuilder) {
+                    public SearchSummaryBuilder(MsMsRunSummaryBuilder enclosingBuilder) {
 
                         Preconditions.checkNotNull(enclosingBuilder);
 
                         this.enclosingBuilder = enclosingBuilder;
 
-                        searchSummary(engine);
+                        searchSummary();
                     }
 
-                    public SearchSummaryBuilder searchSummary(EngineType engine) {
+                    public SearchSummaryBuilder searchSummary() {
 
-                        Preconditions.checkNotNull(engine);
-
-                        currentSearchSummary = newMsmsRunSummary(engine, enclosingBuilder.currentMsmsRunSummary.getBaseName());
+                        currentSearchSummary = newMsmsRunSummary(enclosingBuilder.enclosingBuilder.engineType, enclosingBuilder.currentMsmsRunSummary.getBaseName());
 
                         enclosingBuilder.currentMsmsRunSummary.getSearchSummary().add(currentSearchSummary);
 
@@ -577,5 +579,10 @@ public class PepXmlMetadata {
     public Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> getMsmsRunSummaryMap() {
 
         return msmsRunSummaryMap;
+    }
+
+    public EngineType getEngineType() {
+
+        return engineType;
     }
 }
