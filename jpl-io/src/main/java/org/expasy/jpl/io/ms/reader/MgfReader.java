@@ -66,9 +66,9 @@ public class MgfReader<A extends PeakAnnotation> extends MgfReaderGeneric<A, Msn
     }
 
     @Override
-    protected MsnSpectrum newSpectrum(ParseContext context, PeakList.Precision precision) {
+    protected MsnSpectrum<A> newSpectrum(ParseContext context, PeakList.Precision precision) {
 
-        MsnSpectrum spectrum = new MsnSpectrum(precision);
+        MsnSpectrum<A> spectrum = new MsnSpectrum<A>(precision);
         spectrum.setSpectrumIndex(context.getNumberOfParsedEntry());
         spectrum.setSpectrumSource(context.getSource());
 
