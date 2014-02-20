@@ -302,7 +302,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
     }
 
     /**
-     * Handle
+     * Handle Begin Ion line
      *
      * @param spectrum the spectrum currently being read
      * @param line the line
@@ -395,7 +395,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
     /**
      * Extracts charges from a string. Any substring that matches [+-]\d+[+-] is said to be a charge
      * the sign of the charge is determined by the sign before or after the digit.  If there is a sign
-     * before and after the digit the sign after the digit takes precident.
+     * before and after the digit the sign after the digit takes precedent.
      *
      * @param text the String from which to extract the charges
      * @return TIntArrayList containing the charges
