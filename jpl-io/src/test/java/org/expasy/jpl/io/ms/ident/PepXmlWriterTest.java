@@ -16,6 +16,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigInteger;
+import java.net.URI;
 import java.nio.charset.Charset;
 import java.util.List;
 
@@ -39,7 +40,8 @@ public class PepXmlWriterTest {
 
         spectrum.setSpectrumIndex(1);
         spectrum.addScanNumber(1729);
-        spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_063.mgf").toURI());
+        URI spectrumSource = new File("/tmp/chludwig_B1103_063.mgf").toURI();
+        spectrum.setSpectrumSource(spectrumSource);
         spectrum.setPrecursor(new Peak(2345.9457, 1, 2));
 
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
@@ -70,7 +72,7 @@ public class PepXmlWriterTest {
 
         spectrum.setSpectrumIndex(2);
         spectrum.addScanNumber(966);
-        spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_063.mgf").toURI());
+        spectrum.setSpectrumSource(spectrumSource);
         spectrum.setPrecursor(new Peak(2507.0729, 1, 2));
 
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");

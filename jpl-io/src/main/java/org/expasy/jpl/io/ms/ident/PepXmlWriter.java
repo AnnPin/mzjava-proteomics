@@ -258,7 +258,7 @@ public class PepXmlWriter {
         searchHit.setIsRejected( (peptideMatch.isRejected()) ? BigInteger.ONE : BigInteger.ZERO);
 
         List<String> proteins = peptideMatch.getProteinACs();
-        if (proteins.size()==0)
+        if (proteins.isEmpty())
             throw new IllegalStateException("no protein matched");
 
         searchHit.setProtein(proteins.get(0));
@@ -453,7 +453,7 @@ public class PepXmlWriter {
 
         Preconditions.checkNotNull(spectrum);
         Preconditions.checkNotNull(peptideMatchList);
-        Preconditions.checkArgument(peptideMatchList.size() > 0);
+        Preconditions.checkArgument(!peptideMatchList.isEmpty());
 
         // get the correct msms_run_summary
         MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary = getMsmsRunSummary(spectrum.getSpectrumSource());
