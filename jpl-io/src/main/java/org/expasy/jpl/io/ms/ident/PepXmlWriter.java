@@ -8,6 +8,7 @@ import com.google.common.io.Files;
 import gnu.trove.map.TObjectDoubleMap;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.expasy.jpl.commons.collection.symbol.seq.SymbolSequence;
 import org.expasy.jpl.commons.utils.NumberFormatFactory;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
@@ -248,7 +249,7 @@ public class PepXmlWriter {
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit =
                 new MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit();
 
-        searchHit.setPeptide(toPeptide(peptideMatch.getSequence()));
+        searchHit.setPeptide(toPeptide(peptideMatch));
         searchHit.setHitRank(peptideMatch.getRank());
         searchHit.setNumMatchedIons(BigInteger.valueOf(peptideMatch.getNumMatchedIons()));
         searchHit.setTotNumIons(BigInteger.valueOf(peptideMatch.getTotalNumIons()));
@@ -257,7 +258,7 @@ public class PepXmlWriter {
         searchHit.setIsRejected( (peptideMatch.isRejected()) ? BigInteger.ONE : BigInteger.ZERO);
 
         List<String> proteins = peptideMatch.getProteinACs();
-        if (proteins.size()==0)
+        if (proteins.isEmpty())
             throw new IllegalStateException("no protein matched");
 
         searchHit.setProtein(proteins.get(0));
@@ -318,7 +319,7 @@ public class PepXmlWriter {
         List<MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass> aminoacidModifications =
                 Lists.newArrayList();
 
-        for (int i=0 ; i<peptideMatch.getSequence().size() ; i++) {
+        for (int i=0 ; i<peptideMatch.size() ; i++) {
 
             List<ModificationMatch> internalModMatchs = peptideMatch.getModifications(i, ModAttachment.sideChainSet);
 
@@ -406,13 +407,13 @@ public class PepXmlWriter {
         return terminalModification;
     }
 
-    private static String toPeptide(List<AminoAcid> aas) {
+    private static String toPeptide(SymbolSequence<AminoAcid> aas) {
 
         StringBuilder sb = new StringBuilder();
 
-        for (AminoAcid aa : aas) {
+        for (int i=0 ; i<aas.size() ; i++) {
 
-            sb.append(aa.getSymbol());
+            sb.append(aas.getSymbolAt(i).getSymbol());
         }
 
         return sb.toString();
@@ -452,7 +453,7 @@ public class PepXmlWriter {
 
         Preconditions.checkNotNull(spectrum);
         Preconditions.checkNotNull(peptideMatchList);
-        Preconditions.checkArgument(peptideMatchList.size() > 0);
+        Preconditions.checkArgument(!peptideMatchList.isEmpty());
 
         // get the correct msms_run_summary
         MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary = getMsmsRunSummary(spectrum.getSpectrumSource());
