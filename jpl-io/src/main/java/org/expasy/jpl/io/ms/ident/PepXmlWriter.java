@@ -8,16 +8,14 @@ import com.google.common.io.Files;
 import gnu.trove.map.TObjectDoubleMap;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.expasy.jpl.commons.collection.symbol.seq.SymbolSequence;
-import org.expasy.jpl.commons.utils.NumberFormatFactory;
+import org.expasy.jpl.core.mol.AAMassCalculator;
 import org.expasy.jpl.core.mol.AminoAcid;
+import org.expasy.jpl.core.mol.MassCalculator;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
+import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
-import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
-import org.expasy.jpl.core.ms.spectrum.ScanNumber;
-import org.expasy.jpl.core.ms.spectrum.ScanNumberDiscrete;
-import org.expasy.jpl.core.ms.spectrum.ScanNumberInterval;
+import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.io.ms.ident.pepxml.AminoacidModificationHashable;
 import org.expasy.jpl.io.ms.ident.pepxml.ModificationMap;
 import org.expasy.jpl.io.ms.ident.pepxml.PepXmlMetadata;
@@ -37,6 +35,7 @@ import java.net.URI;
 import java.util.*;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static org.expasy.jpl.io.ms.ident.pepxml.PepXmlMetadata.createTrypsin;
 
 /**
  * @author fnikitin
@@ -46,13 +45,15 @@ public class PepXmlWriter {
 
     private static final Log LOG = LogFactory.getLog(PepXmlWriter.class);
 
+    private static MassCalculator AA_MASS_CALCULATOR = AAMassCalculator.getInstance();
+
     private Marshaller marshaller;
-    private Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap;
-    private MsmsPipelineAnalysis.MsmsRunSummary referenceMsmsRunSummary;
-    private MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme defaultEnzyme;
-    private final EngineType engineType;
+
+    private final PepXmlMetadata metadata;
+    private Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap = Maps.newHashMap();
 
     private final Map<URI, ModificationMap> modificationMapMap = Maps.newHashMap();
+    private final Comparator<PeptideMatch> comparator = new PeptideMatchComparator();
 
     public enum ConsistencyCheck {
 
@@ -63,17 +64,14 @@ public class PepXmlWriter {
 
     public PepXmlWriter(EngineType engineType) {
 
-        noMetadataInit();
-
-        Preconditions.checkNotNull(engineType);
-        this.engineType = engineType;
+        this.metadata = newMetadata(engineType);
     }
 
     public PepXmlWriter(PepXmlMetadata metadata) {
 
-        metadataInit(metadata);
+        Preconditions.checkNotNull(metadata);
 
-        this.engineType = metadata.getEngineType();
+        this.metadata = metadata;
     }
 
     /**
@@ -151,28 +149,9 @@ public class PepXmlWriter {
         marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
     }
 
-    private void metadataInit(PepXmlMetadata metadata) {
+    private PepXmlMetadata newMetadata(EngineType engineType) {
 
-        Preconditions.checkNotNull(metadata);
-
-        msmsRunSummaryMap = metadata.getMsmsRunSummaryMap();
-
-        ModificationMap.loadModifs(msmsRunSummaryMap.values(), modificationMapMap);
-
-        Iterator<MsmsPipelineAnalysis.MsmsRunSummary> iter = msmsRunSummaryMap.values().iterator();
-
-        if (!iter.hasNext())
-            throw new IllegalStateException("missing msms_run_summary");
-
-        referenceMsmsRunSummary = iter.next();
-    }
-
-    private void noMetadataInit() {
-
-        msmsRunSummaryMap = Maps.newHashMap();
-
-        defaultEnzyme = new PepXmlMetadata.Builder.MsMsRunSummaryBuilder.SampleEnzymeBuilder("trypsin", null)
-                .specificity("C", "KR").noCut("P").buildEnzymeCopy();
+        return PepXmlMetadata.create(engineType).enzyme(createTrypsin()).build();
     }
 
     protected MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery toSpectrumQuery(MsnSpectrum spectrum) {
@@ -210,10 +189,16 @@ public class PepXmlWriter {
             }
         }
 
+        Peak precursor = spectrum.getPrecursor();
+
         sq.setSpectrum(buildSpectrumQuerySpectrumAttribute(spectrum));
-        sq.setPrecursorNeutralMass((float) spectrum.getPrecursor().getM());
+        sq.setPrecursorNeutralMass((float) AA_MASS_CALCULATOR.calculateNeutralMolecularMass(precursor));
         sq.setAssumedCharge(BigInteger.valueOf(spectrum.getPrecursor().getCharge()));
         sq.setIndex(spectrum.getSpectrumIndex());
+        if (spectrum.getRetentionTimes().size()>0)
+            sq.setRetentionTimeSec((float)spectrum.getRetentionTimes().getFirst().getTime());
+        if (precursor.getIntensity()>0)
+            sq.setPrecursorIntensity((float)precursor.getIntensity());
 
         return sq;
     }
@@ -249,19 +234,21 @@ public class PepXmlWriter {
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit =
                 new MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit();
 
-        searchHit.setPeptide(toPeptide(peptideMatch));
+        Peptide peptide = peptideMatch.toPeptide();
+
+        searchHit.setPeptide(peptide.toSymbolString());
+        searchHit.setCalcNeutralPepMass((float) peptide.calculateMass());
         searchHit.setHitRank(peptideMatch.getRank());
         searchHit.setNumMatchedIons(BigInteger.valueOf(peptideMatch.getNumMatchedIons()));
         searchHit.setTotNumIons(BigInteger.valueOf(peptideMatch.getTotalNumIons()));
-        searchHit.setMassdiff(String.valueOf(peptideMatch.getMassDiff()));
+        searchHit.setMassdiff(String.valueOf((float)peptideMatch.getMassDiff()));
         searchHit.setNumMissedCleavages(BigInteger.valueOf(peptideMatch.getNumMissedCleavages()));
         searchHit.setIsRejected( (peptideMatch.isRejected()) ? BigInteger.ONE : BigInteger.ZERO);
 
         List<String> proteins = peptideMatch.getProteinACs();
-        if (proteins.isEmpty())
-            throw new IllegalStateException("no protein matched");
 
-        searchHit.setProtein(proteins.get(0));
+        if (proteins.size()>0)
+            searchHit.setProtein(proteins.get(0));
 
         if (proteins.size()>1) {
 
@@ -306,7 +293,7 @@ public class PepXmlWriter {
             NameValueType score = new NameValueType();
 
             score.setName(name);
-            score.setValueAttribute(String.valueOf(scoreMap.get(name)));
+            score.setValueAttribute(String.valueOf((float)scoreMap.get(name)));
 
             searchHit.getSearchScore().add(score);
         }
@@ -380,7 +367,7 @@ public class PepXmlWriter {
         float massShift = (float) (modAminoacidMass.getMass() - aa.getMassOfMonomer());
 
         aminoacidModification.setAminoacid(aa.getSymbol());
-        aminoacidModification.setMassdiff(NumberFormatFactory.valueOf(4).format(massShift));
+        aminoacidModification.setMassdiff(String.valueOf(massShift));
         aminoacidModification.setMass((float) modAminoacidMass.getMass());
         // set a default value to this required attribute
         aminoacidModification.setVariable("N");
@@ -399,7 +386,7 @@ public class PepXmlWriter {
             terminalModification.setTerminus("n");
         else
             terminalModification.setTerminus("c");
-        terminalModification.setMassdiff(NumberFormatFactory.valueOf(4).format(massShift));
+        terminalModification.setMassdiff(String.valueOf(massShift));
         terminalModification.setMass(terminalMass);
         // set a default value to this required attribute
         terminalModification.setVariable("N");
@@ -407,41 +394,18 @@ public class PepXmlWriter {
         return terminalModification;
     }
 
-    private static String toPeptide(SymbolSequence<AminoAcid> aas) {
-
-        StringBuilder sb = new StringBuilder();
-
-        for (int i=0 ; i<aas.size() ; i++) {
-
-            sb.append(aas.getSymbolAt(i).getSymbol());
-        }
-
-        return sb.toString();
-    }
-
-    private MsmsPipelineAnalysis.MsmsRunSummary getMsmsRunSummary(URI source) {
+    private MsmsPipelineAnalysis.MsmsRunSummary getOrNewMsmsRunSummary(URI source) {
 
         if (!msmsRunSummaryMap.containsKey(source)) {
 
             // create a new msms_run_summary
-            MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary = PepXmlMetadata.Builder.MsMsRunSummaryBuilder.newMsmsRunSummary(new File(source));
+            MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary = PepXmlMetadata.newMsmsRunSummary(new File(source), metadata.getMsmsRunSummary());
 
             // set the sample_enzyme
-            if (referenceMsmsRunSummary != null)
-                msmsRunSummary.setSampleEnzyme(PepXmlMetadata.Builder.MsMsRunSummaryBuilder.SampleEnzymeBuilder.copy(referenceMsmsRunSummary.getSampleEnzyme()));
-            else
-                msmsRunSummary.setSampleEnzyme(defaultEnzyme);
+            msmsRunSummary.setSampleEnzyme(metadata.getMsmsRunSummary().getSampleEnzyme());
 
-            MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary searchSummary;
-
-            if (referenceMsmsRunSummary != null) {
-                searchSummary = PepXmlMetadata.Builder.MsMsRunSummaryBuilder.SampleEnzymeBuilder.SearchSummaryBuilder.copy(referenceMsmsRunSummary.getSearchSummary().get(0));
-                searchSummary.setBaseName(msmsRunSummary.getBaseName());
-            }else {
-                searchSummary = PepXmlMetadata.Builder.MsMsRunSummaryBuilder.SampleEnzymeBuilder.SearchSummaryBuilder.newMsmsRunSummary(engineType, msmsRunSummary.getBaseName());
-            }
-
-            msmsRunSummary.getSearchSummary().add(searchSummary);
+            // new search summary
+            msmsRunSummary.getSearchSummary().add(metadata.newSearchSummary(msmsRunSummary.getBaseName()));
 
             msmsRunSummaryMap.put(source, msmsRunSummary);
         }
@@ -449,14 +413,21 @@ public class PepXmlWriter {
         return msmsRunSummaryMap.get(source);
     }
 
+    protected void sortPeptideMatch(List<PeptideMatch> peptideMatchList) {
+
+        Collections.sort(peptideMatchList, comparator);
+    }
+
     public void add(MsnSpectrum spectrum, List<PeptideMatch> peptideMatchList) {
 
         Preconditions.checkNotNull(spectrum);
         Preconditions.checkNotNull(peptideMatchList);
-        Preconditions.checkArgument(!peptideMatchList.isEmpty());
+
+        if (peptideMatchList.isEmpty())
+            return;
 
         // get the correct msms_run_summary
-        MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary = getMsmsRunSummary(spectrum.getSpectrumSource());
+        MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary = getOrNewMsmsRunSummary(spectrum.getSpectrumSource());
 
         // new spectrum_query
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery spectrumQuery = toSpectrumQuery(spectrum);
@@ -466,14 +437,17 @@ public class PepXmlWriter {
 
         spectrumQuery.getSearchResult().add(searchResult);
 
-        for (PeptideMatch match : peptideMatchList) {
+        sortPeptideMatch(peptideMatchList);
+
+        for (int i=0 ; i<peptideMatchList.size() ; i++) {
 
             MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit =
-                    toSearchHit(match);
+                    toSearchHit(peptideMatchList.get(i));
+
+            searchHit.setHitRank(i+1);
 
             searchResult.getSearchHit().add(searchHit);
 
-            // update modif map
             updateAminoacidModificationMap(spectrum.getSpectrumSource(), searchHit);
         }
 
@@ -523,9 +497,9 @@ public class PepXmlWriter {
             throw new IOException(e);
         }
 
-        MsmsPipelineAnalysis mpa = PepXmlMetadata.Builder.newMsmsPipelineAnalysis(pepXmlURI);
+        MsmsPipelineAnalysis mpa = PepXmlMetadata.newMsmsPipelineAnalysis(pepXmlURI);
 
-        update(mpa);
+        updateSearchSummary(mpa);
 
         try {
 
@@ -541,7 +515,7 @@ public class PepXmlWriter {
         write(new FileOutputStream(pepXmlFile), pepXmlFile.toURI());
     }
 
-    private void update(MsmsPipelineAnalysis mpa) {
+    private void updateSearchSummary(MsmsPipelineAnalysis mpa) {
 
         for (URI source : msmsRunSummaryMap.keySet()) {
 
@@ -577,4 +551,13 @@ public class PepXmlWriter {
 
         mpa.getMsmsRunSummary().addAll(msmsRunSummaryMap.values());
     }
+
+    private static class PeptideMatchComparator implements Comparator<PeptideMatch> {
+
+        @Override
+        public int compare(PeptideMatch m1, PeptideMatch m2) {
+
+            return Integer.compare(m2.getNumMatchedIons(), m1.getNumMatchedIons());
+        }
+    };
 }
