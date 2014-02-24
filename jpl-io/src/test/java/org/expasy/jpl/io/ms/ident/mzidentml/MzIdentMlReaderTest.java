@@ -56,7 +56,7 @@ import static org.mockito.Mockito.mock;
  */
 public class MzIdentMlReaderTest {
 
-    private Map<SpectrumIdentifier, List<PeptideMatch>> searchResultMap = new HashMap<SpectrumIdentifier, List<PeptideMatch>>();
+    private final Map<SpectrumIdentifier, List<PeptideMatch>> searchResultMap = new HashMap<SpectrumIdentifier, List<PeptideMatch>>();
 
     PSMReaderCallback insertIdResultCB = new PSMReaderCallback() {
         @Override
@@ -386,7 +386,7 @@ public class MzIdentMlReaderTest {
         public ModificationMatch getModMatch() {
 
             ModificationMatch modMatch = new ModificationMatch(mass);
-            modMatch.addModification(mod);
+            modMatch.addPotentialModification(mod);
 
             return modMatch;
         }

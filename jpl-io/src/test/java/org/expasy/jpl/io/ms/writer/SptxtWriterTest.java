@@ -3,7 +3,7 @@ package org.expasy.jpl.io.ms.writer;
 import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.modification.Modification;
-import org.expasy.jpl.core.mol.polymer.pept.AminoAcidSequenceBuilder;
+import org.expasy.jpl.core.mol.polymer.pept.PeptideBuilder;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
@@ -48,7 +48,7 @@ public class SptxtWriterTest {
         spectra.add(spectrum);
 
         //Spectrum 1
-        peptide = new AminoAcidSequenceBuilder("AFNPVCGTDGVTYDNECLLC")
+        peptide = new PeptideBuilder("AFNPVCGTDGVTYDNECLLC")
                 .addModification(5, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(16, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(19, mockMod("Carbamidomethyl", 57.02146))
@@ -188,7 +188,7 @@ public class SptxtWriterTest {
         writer.write(spectrum, peptide, Collections.<String>emptyList());
 
         //Spectrum 1
-        peptide = new AminoAcidSequenceBuilder("AFNPVCGTDGVTYDNECLLC")
+        peptide = new PeptideBuilder("AFNPVCGTDGVTYDNECLLC")
                 .addModification(5, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(16, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(19, mockMod("Carbamidomethyl", 57.02146))
@@ -249,7 +249,7 @@ public class SptxtWriterTest {
         writer.write(spectrum);
 
         //Spectrum 1
-        peptide = new AminoAcidSequenceBuilder("AFNPVCGTDGVTYDNECLLC")
+        peptide = new PeptideBuilder("AFNPVCGTDGVTYDNECLLC")
                 .addModification(5, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(16, mockMod("Carbamidomethyl", 57.02146))
                 .addModification(19, mockMod("Carbamidomethyl", 57.02146))
