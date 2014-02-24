@@ -209,7 +209,7 @@ public class PepXmlReader implements PsmReader {
             PeptideMatch peptideMatch,
             SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo,
             List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs,
-            List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs)  throws IllegalStateException
+            List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs)
     {
 
         if(modInfo.getModAminoacidMass() != null) {
