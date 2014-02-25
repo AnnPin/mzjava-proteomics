@@ -212,7 +212,7 @@ public class MzIdentMlReader implements PsmReader {
         List<DBSequenceType> proteins = seqCollection.getDBSequence();
         if (proteins==null || proteins.isEmpty()) return;
 
-        HashMap<String,String> protIDACMap = new HashMap<String,String>();
+        Map<String,String> protIDACMap = new HashMap<String,String>();
         for (DBSequenceType protein : proteins) {
             protIDACMap.put(protein.getId(),protein.getAccession());
         }
