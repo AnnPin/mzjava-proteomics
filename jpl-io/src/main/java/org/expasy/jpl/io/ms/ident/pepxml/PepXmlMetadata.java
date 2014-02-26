@@ -3,6 +3,7 @@ package org.expasy.jpl.io.ms.ident.pepxml;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.google.common.io.Files;
+import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.EngineType;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.MassType;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis;
@@ -14,6 +15,7 @@ import javax.xml.datatype.XMLGregorianCalendar;
 import java.io.File;
 import java.math.BigInteger;
 import java.net.URI;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -34,6 +36,8 @@ public class PepXmlMetadata {
     private final MassType precMassType;
     private final File sequenceDbFile;
     private final MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.EnzymaticSearchConstraint enzymaticSearchConstraint;
+    private final Comparator<PeptideMatch> comparator;
+    private final int searchHitRank;
 
     private PepXmlMetadata(Builder builder) {
 
@@ -45,6 +49,8 @@ public class PepXmlMetadata {
         precMassType = builder.precMassType;
         sequenceDbFile = builder.protDbFile;
         params = builder.params;
+        comparator = builder.comparator;
+        searchHitRank = builder.searchHitRank;
     }
 
     public interface Build {
@@ -94,6 +100,8 @@ public class PepXmlMetadata {
         private MassType fragmentMassType = MassType.MONOISOTOPIC;
         private File protDbFile;
         private MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.EnzymaticSearchConstraint constraint;
+        private Comparator<PeptideMatch> comparator = new PeptideMatchComparator();
+        private int searchHitRank = 1;
 
         public Builder(EngineType engineType, MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme enzyme) {
 
@@ -112,6 +120,24 @@ public class PepXmlMetadata {
             constraint.setEnzyme(enzyme.getName());
             constraint.setMaxNumInternalCleavages(BigInteger.valueOf(maxNumInternalCleavages));
             constraint.setMinNumberTermini(BigInteger.valueOf(minNumberTermini));
+
+            return this;
+        }
+
+        public Builder comparator(Comparator<PeptideMatch> comparator) {
+
+            Preconditions.checkNotNull(comparator);
+
+            this.comparator = comparator;
+
+            return this;
+        }
+
+        public Builder searchHitRank(int rankCount) {
+
+            Preconditions.checkArgument(rankCount > 0);
+
+            this.searchHitRank = rankCount;
 
             return this;
         }
@@ -311,6 +337,16 @@ public class PepXmlMetadata {
         return engineType;
     }
 
+    public Comparator<PeptideMatch> getPeptideMatchComparator() {
+
+        return comparator;
+    }
+
+    public int getSearchHitRank() {
+
+        return searchHitRank;
+    }
+
     public MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary newSearchSummary(String basename) {
 
         Preconditions.checkNotNull(basename);
@@ -393,4 +429,22 @@ public class PepXmlMetadata {
 
         return pipelineAnalysis;
     }
+
+    private static class PeptideMatchComparator implements Comparator<PeptideMatch> {
+
+        @Override
+        public int compare(PeptideMatch m1, PeptideMatch m2) {
+
+            Preconditions.checkNotNull(m1);
+            Preconditions.checkNotNull(m2);
+
+            float totalM2Ions = m2.getTotalNumIons();
+            float totalM1Ions = m1.getTotalNumIons();
+
+            if (totalM1Ions <= 0 || totalM2Ions <= 0)
+                return Integer.compare(m2.getNumMatchedIons(), m1.getNumMatchedIons());
+
+            return Double.compare(m2.getNumMatchedIons()/totalM2Ions, m1.getNumMatchedIons()/totalM1Ions);
+        }
+    };
 }

@@ -53,7 +53,6 @@ public class PepXmlWriter {
     private Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap = Maps.newHashMap();
 
     private final Map<URI, ModificationMap> modificationMapMap = Maps.newHashMap();
-    private final Comparator<PeptideMatch> comparator = new PeptideMatchComparator();
 
     public enum ConsistencyCheck {
 
@@ -413,11 +412,6 @@ public class PepXmlWriter {
         return msmsRunSummaryMap.get(source);
     }
 
-    protected void sortPeptideMatch(List<PeptideMatch> peptideMatchList) {
-
-        Collections.sort(peptideMatchList, comparator);
-    }
-
     public void add(MsnSpectrum spectrum, List<PeptideMatch> peptideMatchList) {
 
         Preconditions.checkNotNull(spectrum);
@@ -437,9 +431,11 @@ public class PepXmlWriter {
 
         spectrumQuery.getSearchResult().add(searchResult);
 
-        sortPeptideMatch(peptideMatchList);
+        Collections.sort(peptideMatchList, metadata.getPeptideMatchComparator());
 
-        for (int i=0 ; i<peptideMatchList.size() ; i++) {
+        int size = Math.min(peptideMatchList.size(), metadata.getSearchHitRank());
+
+        for (int i=0 ; i<size ; i++) {
 
             MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit =
                     toSearchHit(peptideMatchList.get(i));
@@ -551,13 +547,4 @@ public class PepXmlWriter {
 
         mpa.getMsmsRunSummary().addAll(msmsRunSummaryMap.values());
     }
-
-    private static class PeptideMatchComparator implements Comparator<PeptideMatch> {
-
-        @Override
-        public int compare(PeptideMatch m1, PeptideMatch m2) {
-
-            return Integer.compare(m2.getNumMatchedIons(), m1.getNumMatchedIons());
-        }
-    };
 }
