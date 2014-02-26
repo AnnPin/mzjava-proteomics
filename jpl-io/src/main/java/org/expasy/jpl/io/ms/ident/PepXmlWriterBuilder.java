@@ -1,4 +1,4 @@
-package org.expasy.jpl.io.ms.ident.pepxml;
+package org.expasy.jpl.io.ms.ident;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
@@ -21,41 +21,27 @@ import java.util.GregorianCalendar;
 import java.util.List;
 
 /**
- * This FluentInterface guides the user as wizard menu to build PepXmlMetadata
+ * This FluentInterface guides the user as wizard menu to build PepXmlWriterBuilder
  * that PepXMLWriter needs.
  *
  * @author fnikitin
  * Date: 1/14/14
  */
-public class PepXmlMetadata {
-
-    private final EngineType engineType;
-    private final MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary;
-    private final List<NameValueType> params;
-    private final MassType fragMassType;
-    private final MassType precMassType;
-    private final File sequenceDbFile;
-    private final MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.EnzymaticSearchConstraint enzymaticSearchConstraint;
-    private final Comparator<PeptideMatch> comparator;
-    private final int searchHitRank;
-
-    private PepXmlMetadata(Builder builder) {
-
-        msmsRunSummary = builder.msmsRunSummary;
-        msmsRunSummary.setSampleEnzyme(builder.enzyme);
-        enzymaticSearchConstraint = builder.constraint;
-        engineType = builder.engineType;
-        fragMassType = builder.fragmentMassType;
-        precMassType = builder.precMassType;
-        sequenceDbFile = builder.protDbFile;
-        params = builder.params;
-        comparator = builder.comparator;
-        searchHitRank = builder.searchHitRank;
-    }
+public class PepXmlWriterBuilder {
 
     public interface Build {
 
-        PepXmlMetadata build();
+        PepXmlWriter build();
+    }
+
+    public interface RunSummaryStart {
+
+        Builder comparator(Comparator<PeptideMatch> comparator);
+    }
+
+    public interface EnzymeEnd {
+
+        MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme endEnzyme();
     }
 
     public static RunSummaryStart create(EngineType engineType) {
@@ -65,16 +51,11 @@ public class PepXmlMetadata {
         return new RunBuilder(engineType);
     }
 
-    public interface RunSummaryStart {
-
-        Builder enzyme(MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme enzyme);
-    }
-
     public static class RunBuilder implements RunSummaryStart {
 
         private final EngineType engineType;
 
-        public RunBuilder(EngineType engineType) {
+        RunBuilder(EngineType engineType) {
 
             Preconditions.checkNotNull(engineType);
 
@@ -82,31 +63,33 @@ public class PepXmlMetadata {
         }
 
         @Override
-        public Builder enzyme(MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme enzyme) {
+        public Builder comparator(Comparator<PeptideMatch> comparator) {
 
-            Preconditions.checkNotNull(enzyme);
-
-            return new Builder(engineType, enzyme);
+            return new Builder(engineType, comparator);
         }
     }
 
     public static class Builder implements Build {
 
-        private final MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary;
-        private final EngineType engineType;
-        private final MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme enzyme;
-        private final List<NameValueType> params;
-        private MassType precMassType = MassType.MONOISOTOPIC;
-        private MassType fragmentMassType = MassType.MONOISOTOPIC;
-        private File protDbFile;
-        private MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.EnzymaticSearchConstraint constraint;
-        private Comparator<PeptideMatch> comparator = new PeptideMatchComparator();
-        private int searchHitRank = 1;
+        final MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary;
+        final EngineType engineType;
+        final List<NameValueType> params;
+        final Comparator<PeptideMatch> comparator;
 
-        public Builder(EngineType engineType, MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme enzyme) {
+        MassType precMassType = MassType.MONOISOTOPIC;
+        MassType fragmentMassType = MassType.MONOISOTOPIC;
+        File protDbFile;
+        MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.EnzymaticSearchConstraint constraint;
+        MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme enzyme;
+        int searchHitRank = Integer.MAX_VALUE;
+
+        Builder(EngineType engineType, Comparator<PeptideMatch> comparator) {
+
+            Preconditions.checkNotNull(engineType);
+            Preconditions.checkNotNull(comparator);
 
             this.engineType = engineType;
-            this.enzyme = enzyme;
+            this.comparator = comparator;
             this.msmsRunSummary = new MsmsPipelineAnalysis.MsmsRunSummary();
             this.params = Lists.newArrayList();
         }
@@ -117,18 +100,18 @@ public class PepXmlMetadata {
             Preconditions.checkArgument(minNumberTermini>=0);
 
             constraint = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.EnzymaticSearchConstraint();
-            constraint.setEnzyme(enzyme.getName());
+
             constraint.setMaxNumInternalCleavages(BigInteger.valueOf(maxNumInternalCleavages));
             constraint.setMinNumberTermini(BigInteger.valueOf(minNumberTermini));
 
             return this;
         }
 
-        public Builder comparator(Comparator<PeptideMatch> comparator) {
+        public Builder enzyme(MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme enzyme) {
 
-            Preconditions.checkNotNull(comparator);
+            Preconditions.checkNotNull(enzyme);
 
-            this.comparator = comparator;
+            this.enzyme = enzyme;
 
             return this;
         }
@@ -231,9 +214,15 @@ public class PepXmlMetadata {
             return this;
         }
 
-        public PepXmlMetadata build() {
+        public PepXmlWriter build() {
 
-            return new PepXmlMetadata(this);
+            if (enzyme == null)
+                enzyme = createTrypsin();
+
+            if (constraint != null)
+                constraint.setEnzyme(enzyme.getName());
+
+            return new PepXmlWriter(this);
         }
     }
 
@@ -247,16 +236,11 @@ public class PepXmlMetadata {
         return new SampleEnzymeBuilder("trypsin").specificity("C", "KR").noCut("P").endEnzyme();
     }
 
-    public interface EnzymeEnd {
-
-        MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme endEnzyme();
-    }
-
     public static class SampleEnzymeBuilder implements EnzymeEnd {
 
         private MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme enzyme;
 
-        public SampleEnzymeBuilder(String name) {
+        SampleEnzymeBuilder(String name) {
 
             Preconditions.checkNotNull(name);
             Preconditions.checkArgument(name.length() > 0);
@@ -282,7 +266,7 @@ public class PepXmlMetadata {
         private SampleEnzymeBuilder enclosingBuilder;
         private MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme.Specificity currentSpecificity;
 
-        public SpecificityBuilder(String sense, String cut, SampleEnzymeBuilder enclosingBuilder) {
+        SpecificityBuilder(String sense, String cut, SampleEnzymeBuilder enclosingBuilder) {
 
             Preconditions.checkNotNull(enclosingBuilder);
 
@@ -322,65 +306,7 @@ public class PepXmlMetadata {
         }
     }
 
-    public MsmsPipelineAnalysis.MsmsRunSummary getMsmsRunSummary() {
-
-        return msmsRunSummary;
-    }
-
-    public List<NameValueType> getParams() {
-
-        return params;
-    }
-
-    public EngineType getEngineType() {
-
-        return engineType;
-    }
-
-    public Comparator<PeptideMatch> getPeptideMatchComparator() {
-
-        return comparator;
-    }
-
-    public int getSearchHitRank() {
-
-        return searchHitRank;
-    }
-
-    public MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary newSearchSummary(String basename) {
-
-        Preconditions.checkNotNull(basename);
-
-        MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary searchSummary = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary();
-
-        searchSummary.setSearchEngine(engineType);
-        // set default values
-        searchSummary.setPrecursorMassType(precMassType);
-        searchSummary.setFragmentMassType(fragMassType);
-
-        if (sequenceDbFile != null) {
-
-            MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.SearchDatabase db = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.SearchDatabase();
-
-            db.setLocalPath(sequenceDbFile.getAbsolutePath());
-            db.setType("AA");
-
-            searchSummary.setSearchDatabase(db);
-        }
-
-        if (enzymaticSearchConstraint != null)
-            searchSummary.setEnzymaticSearchConstraint(enzymaticSearchConstraint);
-
-        searchSummary.setBaseName(basename);
-
-        searchSummary.getParameter().addAll(params);
-
-        searchSummary.setSearchId(1);
-
-        return searchSummary;
-    }
-
-    public static MsmsPipelineAnalysis.MsmsRunSummary newMsmsRunSummary(File msFile) {
+    static MsmsPipelineAnalysis.MsmsRunSummary newMsmsRunSummary(File msFile) {
 
         Preconditions.checkNotNull(msFile);
 
@@ -392,7 +318,7 @@ public class PepXmlMetadata {
         return msmsRunSummary;
     }
 
-    public static MsmsPipelineAnalysis.MsmsRunSummary newMsmsRunSummary(File msFile, MsmsPipelineAnalysis.MsmsRunSummary other) {
+    static MsmsPipelineAnalysis.MsmsRunSummary newMsmsRunSummary(File msFile, MsmsPipelineAnalysis.MsmsRunSummary other) {
 
         Preconditions.checkNotNull(msFile);
 
@@ -403,11 +329,12 @@ public class PepXmlMetadata {
         msmsRunSummary.setMsManufacturer(other.getMsManufacturer());
         msmsRunSummary.setMsMassAnalyzer(other.getMsMassAnalyzer());
         msmsRunSummary.setMsModel(other.getMsModel());
+        msmsRunSummary.setSampleEnzyme(other.getSampleEnzyme());
 
         return msmsRunSummary;
     }
 
-    public static MsmsPipelineAnalysis newMsmsPipelineAnalysis(URI pepXmlFile) {
+    static MsmsPipelineAnalysis newMsmsPipelineAnalysis(URI pepXmlFile) {
 
         Preconditions.checkNotNull(pepXmlFile);
 
@@ -429,22 +356,4 @@ public class PepXmlMetadata {
 
         return pipelineAnalysis;
     }
-
-    private static class PeptideMatchComparator implements Comparator<PeptideMatch> {
-
-        @Override
-        public int compare(PeptideMatch m1, PeptideMatch m2) {
-
-            Preconditions.checkNotNull(m1);
-            Preconditions.checkNotNull(m2);
-
-            float totalM2Ions = m2.getTotalNumIons();
-            float totalM1Ions = m1.getTotalNumIons();
-
-            if (totalM1Ions <= 0 || totalM2Ions <= 0)
-                return Integer.compare(m2.getNumMatchedIons(), m1.getNumMatchedIons());
-
-            return Double.compare(m2.getNumMatchedIons()/totalM2Ions, m1.getNumMatchedIons()/totalM1Ions);
-        }
-    };
 }

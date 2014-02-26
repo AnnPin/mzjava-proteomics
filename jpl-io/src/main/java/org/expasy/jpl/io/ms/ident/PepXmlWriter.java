@@ -18,8 +18,8 @@ import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.io.ms.ident.pepxml.AminoacidModificationHashable;
 import org.expasy.jpl.io.ms.ident.pepxml.ModificationMap;
-import org.expasy.jpl.io.ms.ident.pepxml.PepXmlMetadata;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.EngineType;
+import org.expasy.jpl.io.ms.ident.pepxml.v117.MassType;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.NameValueType;
 
@@ -35,7 +35,7 @@ import java.net.URI;
 import java.util.*;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static org.expasy.jpl.io.ms.ident.pepxml.PepXmlMetadata.createTrypsin;
+import static org.expasy.jpl.io.ms.ident.PepXmlWriterBuilder.create;
 
 /**
  * @author fnikitin
@@ -45,32 +45,45 @@ public class PepXmlWriter {
 
     private static final Log LOG = LogFactory.getLog(PepXmlWriter.class);
 
-    private static MassCalculator AA_MASS_CALCULATOR = AAMassCalculator.getInstance();
-
-    private Marshaller marshaller;
-
-    private final PepXmlMetadata metadata;
-    private Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap = Maps.newHashMap();
-
-    private final Map<URI, ModificationMap> modificationMapMap = Maps.newHashMap();
+    private static final MassCalculator AA_MASS_CALCULATOR = AAMassCalculator.getInstance();
 
     public enum ConsistencyCheck {
 
         MSN_SPECTRUM_SCAN
     }
 
-    private final Set<ConsistencyCheck> consistencyChecks = EnumSet.allOf(ConsistencyCheck.class);
+    private Marshaller marshaller;
 
-    public PepXmlWriter(EngineType engineType) {
+    private final EngineType engineType;
+    private final MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary;
+    private final List<NameValueType> params;
+    private final MassType fragMassType;
+    private final MassType precMassType;
+    private final File sequenceDbFile;
+    private final MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.EnzymaticSearchConstraint enzymaticSearchConstraint;
+    private final Comparator<PeptideMatch> comparator;
+    private final int searchHitRank;
 
-        this.metadata = newMetadata(engineType);
-    }
+    private final Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap;
+    private final Map<URI, ModificationMap> modificationMapMap;
+    private final Set<ConsistencyCheck> consistencyChecks;
 
-    public PepXmlWriter(PepXmlMetadata metadata) {
+    public PepXmlWriter(PepXmlWriterBuilder.Builder builder) {
 
-        Preconditions.checkNotNull(metadata);
+        msmsRunSummary = builder.msmsRunSummary;
+        msmsRunSummary.setSampleEnzyme(builder.enzyme);
+        enzymaticSearchConstraint = builder.constraint;
+        engineType = builder.engineType;
+        fragMassType = builder.fragmentMassType;
+        precMassType = builder.precMassType;
+        sequenceDbFile = builder.protDbFile;
+        params = builder.params;
+        comparator = builder.comparator;
+        searchHitRank = builder.searchHitRank;
 
-        this.metadata = metadata;
+        msmsRunSummaryMap = Maps.newHashMap();
+        modificationMapMap = Maps.newHashMap();
+        consistencyChecks = EnumSet.allOf(ConsistencyCheck.class);
     }
 
     /**
@@ -79,20 +92,9 @@ public class PepXmlWriter {
      * @param engineType  the engine type was used for MS identification
      * @return PepXmlWriter object
      */
-    public static PepXmlWriter newStrictWriter(EngineType engineType) {
+    public static PepXmlWriter newStrictWriter(EngineType engineType, Comparator<PeptideMatch> comparator) {
 
-        return new PepXmlWriter(engineType);
-    }
-
-    /**
-     * Create an instance of PepXmlWriter that strictly checks for inconsistencies
-     *
-     * @param metadata the pepxml metadata
-     * @return PepXmlWriter object
-     */
-    public static PepXmlWriter newStrictWriter(PepXmlMetadata metadata) {
-
-        return new PepXmlWriter(metadata);
+        return create(engineType).comparator(comparator).build();
     }
 
     /**
@@ -101,24 +103,9 @@ public class PepXmlWriter {
      * @param engineType  the engine type was used for MS identification
      * @return PepXmlWriter object
      */
-    public static PepXmlWriter newTolerantWriter(EngineType engineType) {
+    public static PepXmlWriter newTolerantWriter(EngineType engineType, Comparator<PeptideMatch> comparator) {
 
-        PepXmlWriter writer = new PepXmlWriter(engineType);
-
-        writer.removeConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
-
-        return writer;
-    }
-
-    /**
-     * Create an instance of PepXmlWriter that does not check for inconsistencies
-     *
-     * @param metadata the pepxml metadata
-     * @return PepXmlWriter object
-     */
-    public static PepXmlWriter newTolerantWriter(PepXmlMetadata metadata) {
-
-        PepXmlWriter writer = new PepXmlWriter(metadata);
+        PepXmlWriter writer = newStrictWriter(engineType, comparator);
 
         writer.removeConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
 
@@ -146,11 +133,6 @@ public class PepXmlWriter {
         marshaller = jc.createMarshaller();
         marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
         marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
-    }
-
-    private PepXmlMetadata newMetadata(EngineType engineType) {
-
-        return PepXmlMetadata.create(engineType).enzyme(createTrypsin()).build();
     }
 
     protected MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery toSpectrumQuery(MsnSpectrum spectrum) {
@@ -398,15 +380,12 @@ public class PepXmlWriter {
         if (!msmsRunSummaryMap.containsKey(source)) {
 
             // create a new msms_run_summary
-            MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary = PepXmlMetadata.newMsmsRunSummary(new File(source), metadata.getMsmsRunSummary());
-
-            // set the sample_enzyme
-            msmsRunSummary.setSampleEnzyme(metadata.getMsmsRunSummary().getSampleEnzyme());
+            MsmsPipelineAnalysis.MsmsRunSummary mmrs = PepXmlWriterBuilder.newMsmsRunSummary(new File(source), msmsRunSummary);
 
             // new search summary
-            msmsRunSummary.getSearchSummary().add(metadata.newSearchSummary(msmsRunSummary.getBaseName()));
+            mmrs.getSearchSummary().add(newSearchSummary(mmrs.getBaseName()));
 
-            msmsRunSummaryMap.put(source, msmsRunSummary);
+            msmsRunSummaryMap.put(source, mmrs);
         }
 
         return msmsRunSummaryMap.get(source);
@@ -431,9 +410,9 @@ public class PepXmlWriter {
 
         spectrumQuery.getSearchResult().add(searchResult);
 
-        Collections.sort(peptideMatchList, metadata.getPeptideMatchComparator());
+        Collections.sort(peptideMatchList, comparator);
 
-        int size = Math.min(peptideMatchList.size(), metadata.getSearchHitRank());
+        int size = Math.min(peptideMatchList.size(), searchHitRank);
 
         for (int i=0 ; i<size ; i++) {
 
@@ -493,7 +472,7 @@ public class PepXmlWriter {
             throw new IOException(e);
         }
 
-        MsmsPipelineAnalysis mpa = PepXmlMetadata.newMsmsPipelineAnalysis(pepXmlURI);
+        MsmsPipelineAnalysis mpa = PepXmlWriterBuilder.newMsmsPipelineAnalysis(pepXmlURI);
 
         updateSearchSummary(mpa);
 
@@ -546,5 +525,43 @@ public class PepXmlWriter {
         }
 
         mpa.getMsmsRunSummary().addAll(msmsRunSummaryMap.values());
+    }
+
+    private MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary newSearchSummary(String basename) {
+
+        Preconditions.checkNotNull(basename);
+
+        MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary searchSummary = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary();
+
+        searchSummary.setSearchEngine(engineType);
+        // set default values
+        searchSummary.setPrecursorMassType(precMassType);
+        searchSummary.setFragmentMassType(fragMassType);
+
+        if (sequenceDbFile != null) {
+
+            MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.SearchDatabase db = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.SearchDatabase();
+
+            db.setLocalPath(sequenceDbFile.getAbsolutePath());
+            db.setType("AA");
+
+            searchSummary.setSearchDatabase(db);
+        }
+
+        if (enzymaticSearchConstraint != null)
+            searchSummary.setEnzymaticSearchConstraint(enzymaticSearchConstraint);
+
+        searchSummary.setBaseName(basename);
+
+        searchSummary.getParameter().addAll(params);
+
+        searchSummary.setSearchId(1);
+
+        return searchSummary;
+    }
+
+    public EngineType getEngineType() {
+
+        return engineType;
     }
 }

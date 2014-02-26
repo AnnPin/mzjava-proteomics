@@ -1,5 +1,6 @@
 package org.expasy.jpl.io.ms.ident;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.NumericMass;
@@ -8,7 +9,6 @@ import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
-import org.expasy.jpl.io.ms.ident.pepxml.PepXmlMetadata;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.EngineType;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis;
 import org.junit.Assert;
@@ -20,6 +20,7 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.charset.Charset;
+import java.util.Comparator;
 import java.util.List;
 
 import static java.nio.file.Files.newBufferedReader;
@@ -31,11 +32,23 @@ import static java.nio.file.Files.newBufferedReader;
 public class PepXmlWriterTest {
 
     @Test
+    public void test() throws Exception {
+
+        PepXmlWriter writer = PepXmlWriterBuilder.create(EngineType.X_TANDEM).comparator(new PeptideMatchComparator())
+                .enzyme(PepXmlWriterBuilder.createEnzyme("trypsin").specificity("C", "KR").noCut("P").endEnzyme())
+                .parameter("output, maximum valid expectation value", "0.1")
+                .parameter("output, sequences", "yes")
+                .build();
+
+        Assert.assertEquals(EngineType.X_TANDEM, writer.getEngineType());
+    }
+
+    @Test
     public void test1() throws Exception {
 
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
 
-        PepXmlWriter writer = new PepXmlWriter(newPepXmlMetadata(EngineType.X_TANDEM));
+        PepXmlWriter writer = newPepXmlWriter2(EngineType.X_TANDEM);
 
         // spectrum query 1
         MsnSpectrum spectrum = new MsnSpectrum();
@@ -155,7 +168,7 @@ public class PepXmlWriterTest {
     @Test
     public void test2() throws Exception {
 
-        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
+        PepXmlWriter writer = newPepXmlWriter(EngineType.CUSTOM);
 
         // spectrum query 1
         MsnSpectrum spectrum = new MsnSpectrum();
@@ -325,7 +338,7 @@ public class PepXmlWriterTest {
     @Test
     public void test3() throws Exception {
 
-        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
+        PepXmlWriter writer = newPepXmlWriter(EngineType.CUSTOM);
 
         // spectrum query 1
         MsnSpectrum spectrum = new MsnSpectrum();
@@ -423,10 +436,7 @@ public class PepXmlWriterTest {
                 "        </search_summary>\n" +
                 "        <spectrum_query spectrum=\"chludwig_B1103_063.1729.1729.2\" start_scan=\"1729\" end_scan=\"1729\" precursor_neutral_mass=\"4689.877\" assumed_charge=\"2\" index=\"1\">\n" +
                 "            <search_result>\n" +
-                "                <search_hit hit_rank=\"1\" peptide=\"AAEAGETGAATSATEGDNNNNTAAGDK\" protein=\"YDL084W\" num_tot_proteins=\"1\" num_matched_ions=\"37\" tot_num_ions=\"52\" calc_neutral_pep_mass=\"2587.0305\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
-                "                    <modification_info>\n" +
-                "                        <mod_aminoacid_mass position=\"12\" mass=\"166.99803161621094\"/>\n" +
-                "                    </modification_info>\n" +
+                "                <search_hit hit_rank=\"1\" peptide=\"AAEAGETGAATSATEGDAGDK\" protein=\"XPS084W\" num_tot_proteins=\"1\" num_matched_ions=\"27\" tot_num_ions=\"32\" calc_neutral_pep_mass=\"1878.8079\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
                 "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
                 "                    <search_score name=\"bscore\" value=\"11.4\"/>\n" +
                 "                    <search_score name=\"nextscore\" value=\"44.9\"/>\n" +
@@ -451,7 +461,10 @@ public class PepXmlWriterTest {
                 "                    <search_score name=\"hyperscore\" value=\"123.4\"/>\n" +
                 "                    <search_score name=\"expect\" value=\"7.4E-12\"/>\n" +
                 "                </search_hit>\n" +
-                "                <search_hit hit_rank=\"3\" peptide=\"AAEAGETGAATSATEGDAGDK\" protein=\"XPS084W\" num_tot_proteins=\"1\" num_matched_ions=\"27\" tot_num_ions=\"32\" calc_neutral_pep_mass=\"1878.8079\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
+                "                <search_hit hit_rank=\"3\" peptide=\"AAEAGETGAATSATEGDNNNNTAAGDK\" protein=\"YDL084W\" num_tot_proteins=\"1\" num_matched_ions=\"37\" tot_num_ions=\"52\" calc_neutral_pep_mass=\"2587.0305\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
+                "                    <modification_info>\n" +
+                "                        <mod_aminoacid_mass position=\"12\" mass=\"166.99803161621094\"/>\n" +
+                "                    </modification_info>\n" +
                 "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
                 "                    <search_score name=\"bscore\" value=\"11.4\"/>\n" +
                 "                    <search_score name=\"nextscore\" value=\"44.9\"/>\n" +
@@ -489,7 +502,7 @@ public class PepXmlWriterTest {
     @Test
     public void testToModAaMass() {
 
-        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
+        PepXmlWriter writer = newPepXmlWriter(EngineType.CUSTOM);
 
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass = writer.toModAaMass(166.998f, 9);
 
@@ -499,7 +512,7 @@ public class PepXmlWriterTest {
     @Test
     public void testToAminoacidModification() {
 
-        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
+        PepXmlWriter writer = newPepXmlWriter(EngineType.CUSTOM);
 
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass = writer.toModAaMass(166.998f, 9);
 
@@ -512,7 +525,7 @@ public class PepXmlWriterTest {
     @Test
     public void testToSpectrumQuery() {
 
-        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
+        PepXmlWriter writer = newPepXmlWriter(EngineType.CUSTOM);
 
         MsnSpectrum spectrum = new MsnSpectrum();
 
@@ -541,7 +554,7 @@ public class PepXmlWriterTest {
         spectrum.setSpectrumSource(new File("chludwig_B1103_063.mgf").toURI());
         spectrum.setPrecursor(new Peak(2345.9457, 1, 1));
 
-        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
+        PepXmlWriter writer = newPepXmlWriter(EngineType.CUSTOM);
         writer.toSpectrumQuery(spectrum);
     }
 
@@ -554,7 +567,7 @@ public class PepXmlWriterTest {
         spectrum.setSpectrumSource(new File("chludwig_B1103_063.mgf").toURI());
         spectrum.setPrecursor(new Peak(2345.9457, 1, 1));
 
-        PepXmlWriter writer = PepXmlWriter.newStrictWriter(EngineType.CUSTOM);
+        PepXmlWriter writer = PepXmlWriter.newStrictWriter(EngineType.CUSTOM, new PeptideMatchComparator());
         writer.toSpectrumQuery(spectrum);
     }
 
@@ -567,7 +580,7 @@ public class PepXmlWriterTest {
         spectrum.setSpectrumSource(new File("chludwig_B1103_063.mgf").toURI());
         spectrum.setPrecursor(new Peak(2345.9457, 1, 1));
 
-        PepXmlWriter writer = PepXmlWriter.newTolerantWriter(EngineType.CUSTOM);
+        PepXmlWriter writer = PepXmlWriter.newTolerantWriter(EngineType.CUSTOM, new PeptideMatchComparator());
         writer.toSpectrumQuery(spectrum);
     }
 
@@ -596,7 +609,7 @@ public class PepXmlWriterTest {
         pm.addScore("xscore" , 0);
         pm.addScore("expect" , 2.4e-011);
 
-        PepXmlWriter writer = new PepXmlWriter(EngineType.CUSTOM);
+        PepXmlWriter writer = newPepXmlWriter(EngineType.CUSTOM);
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit = writer.toSearchHit(pm);
 
         Assert.assertEquals(1, searchHit.getHitRank());
@@ -617,12 +630,39 @@ public class PepXmlWriterTest {
         Assert.assertNull(modInfo.getModCtermMass());
     }
 
-    private static PepXmlMetadata newPepXmlMetadata(EngineType engineType) {
+    private static PepXmlWriter newPepXmlWriter(EngineType engineType) {
 
-        return new PepXmlMetadata.Builder(engineType, PepXmlMetadata.createTrypsin())
+        return PepXmlWriterBuilder.create(engineType).comparator(new PeptideMatchComparator())
+                //.enzymaticSearchConstraint(1, 2)
+                //.parameter("output, maximum valid expectation value", "0.1")
+                //.parameter("output, sequences", "yes")
+                .build();
+    }
+
+    private static PepXmlWriter newPepXmlWriter2(EngineType engineType) {
+
+        return PepXmlWriterBuilder.create(engineType).comparator(new PeptideMatchComparator())
                 .enzymaticSearchConstraint(1, 2)
                 .parameter("output, maximum valid expectation value", "0.1")
                 .parameter("output, sequences", "yes")
                 .build();
     }
+
+    private static class PeptideMatchComparator implements Comparator<PeptideMatch> {
+
+        @Override
+        public int compare(PeptideMatch m1, PeptideMatch m2) {
+
+            Preconditions.checkNotNull(m1);
+            Preconditions.checkNotNull(m2);
+
+            float totalM2Ions = m2.getTotalNumIons();
+            float totalM1Ions = m1.getTotalNumIons();
+
+            if (totalM1Ions <= 0 || totalM2Ions <= 0)
+                return Integer.compare(m2.getNumMatchedIons(), m1.getNumMatchedIons());
+
+            return Double.compare(m2.getNumMatchedIons()/totalM2Ions, m1.getNumMatchedIons()/totalM1Ions);
+        }
+    };
 }
