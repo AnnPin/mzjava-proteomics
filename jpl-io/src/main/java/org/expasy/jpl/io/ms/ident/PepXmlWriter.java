@@ -26,6 +26,9 @@ import org.expasy.jpl.io.ms.ident.pepxml.v117.NameValueType;
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Marshaller;
+import javax.xml.datatype.DatatypeConfigurationException;
+import javax.xml.datatype.DatatypeFactory;
+import javax.xml.datatype.XMLGregorianCalendar;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -38,6 +41,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static org.expasy.jpl.io.ms.ident.PepXmlWriterBuilder.create;
 
 /**
+ * This Writer writes peptide identifications in PepXML format.
+ *
+ * Use PepXmlWriterBuilder to make instances of this class,
+ * add peptide identifications by calling method add(spectrum, peptideMatchs),
+ * and write to a OutputStream or a file.
+ *
  * @author fnikitin
  * Date: 1/8/14
  */
@@ -61,14 +70,14 @@ public class PepXmlWriter {
     private final MassType precMassType;
     private final File sequenceDbFile;
     private final MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.EnzymaticSearchConstraint enzymaticSearchConstraint;
-    private final Comparator<PeptideMatch> comparator;
+    private final Comparator<PeptideMatch> peptideMatchComparator;
     private final int searchHitRank;
 
     private final Map<URI, MsmsPipelineAnalysis.MsmsRunSummary> msmsRunSummaryMap;
     private final Map<URI, ModificationMap> modificationMapMap;
     private final Set<ConsistencyCheck> consistencyChecks;
 
-    PepXmlWriter(PepXmlWriterBuilder.Builder builder) {
+    protected PepXmlWriter(PepXmlWriterBuilder.Builder builder) {
 
         msmsRunSummary = builder.msmsRunSummary;
         msmsRunSummary.setSampleEnzyme(builder.enzyme);
@@ -78,7 +87,7 @@ public class PepXmlWriter {
         precMassType = builder.precMassType;
         sequenceDbFile = builder.protDbFile;
         params = builder.params;
-        comparator = builder.comparator;
+        peptideMatchComparator = builder.peptideMatchComparator;
         searchHitRank = builder.searchHitRank;
 
         msmsRunSummaryMap = Maps.newHashMap();
@@ -90,22 +99,56 @@ public class PepXmlWriter {
      * Create an instance of PepXmlWriter that strictly checks for inconsistencies
      *
      * @param engineType  the engine type was used for MS identification
+     * @param peptideMatchComparator the peptide match comparator
+     *
      * @return PepXmlWriter object
      */
-    public static PepXmlWriter newStrictWriter(EngineType engineType, Comparator<PeptideMatch> comparator) {
+    public static PepXmlWriter newStrictWriter(EngineType engineType, Comparator<PeptideMatch> peptideMatchComparator) {
 
-        return create(engineType).comparator(comparator).build();
+        return create(engineType, peptideMatchComparator).build();
+    }
+
+    /**
+     * Create an instance of PepXmlWriter that strictly checks for inconsistencies
+     *
+     * @param engineType  the engine type was used for MS identification
+     * @param scoreName the score name used to compare peptide matches
+     *
+     * @return PepXmlWriter object
+     */
+    public static PepXmlWriter newStrictWriter(EngineType engineType, String scoreName) {
+
+        return create(engineType, scoreName).build();
     }
 
     /**
      * Create an instance of PepXmlWriter that does not check for inconsistencies
      *
      * @param engineType  the engine type was used for MS identification
+     * @param peptideMatchComparator the peptide match comparator
+     *
      * @return PepXmlWriter object
      */
-    public static PepXmlWriter newTolerantWriter(EngineType engineType, Comparator<PeptideMatch> comparator) {
+    public static PepXmlWriter newTolerantWriter(EngineType engineType, Comparator<PeptideMatch> peptideMatchComparator) {
 
-        PepXmlWriter writer = newStrictWriter(engineType, comparator);
+        PepXmlWriter writer = newStrictWriter(engineType, peptideMatchComparator);
+
+        writer.removeConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
+
+        return writer;
+    }
+
+    /**
+     * Create an instance of PepXmlWriter that does not check for inconsistencies
+     *
+     * @param engineType  the engine type was used for MS identification
+     * @param scoreName the score name used to compare peptide matches
+     *
+     * @return PepXmlWriter object
+     */
+    public static PepXmlWriter newTolerantWriter(EngineType engineType, String scoreName) {
+
+        PepXmlWriter writer = newStrictWriter(engineType, scoreName);
 
         writer.removeConsistencyChecks(EnumSet.allOf(ConsistencyCheck.class));
 
@@ -116,12 +159,6 @@ public class PepXmlWriter {
 
         checkNotNull(ccs);
         consistencyChecks.removeAll(ccs);
-    }
-
-    public void addConsistencyChecks(Set<ConsistencyCheck> ccs) {
-
-        checkNotNull(ccs);
-        consistencyChecks.addAll(ccs);
     }
 
     private void initMarshaller(OutputStream os) throws JAXBException {
@@ -135,7 +172,18 @@ public class PepXmlWriter {
         marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
     }
 
+    /**
+     * Convert MsnSpectrum to PepXml element SpectrumQuery
+     *
+     * @param spectrum the MsnSpectrum to convert
+     *
+     * @return SpectrumQuery
+     * @throws IllegalStateException if spectrum does not contain scan number and
+     *   this writer expect have one (see removeConsistencyChecks() to disable the check)
+     */
     protected MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery toSpectrumQuery(MsnSpectrum spectrum) {
+
+        Preconditions.checkNotNull(spectrum);
 
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery sq = new MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery();
 
@@ -184,12 +232,28 @@ public class PepXmlWriter {
         return sq;
     }
 
+    /**
+     * Format MsnSpectrum id for element spectrum attribute of spectrum_query element.
+     * The default format is defined in PepXmlWriter.toDefaultSpectrumQuerySpectrumAttribute() that this method is calling
+     *
+     * Needs to be overriden to change format.
+     */
     protected String buildSpectrumQuerySpectrumAttribute(MsnSpectrum spectrum) {
 
-        return toSpectrumQuerySpectrumAttribute(spectrum);
+        return toDefaultSpectrumQuerySpectrumAttribute(spectrum);
     }
 
-    public static String toSpectrumQuerySpectrumAttribute(MsnSpectrum spectrum) {
+    /**
+     * Create the following spectrum format 'basename.scanNumberStart.scanNumberEnd.charge' or
+     * 'basename.scanNumberIndex.scanNumberIndex.charge' if no scan numbers
+     *
+     * @param spectrum the spectrum to create the id from
+     *
+     * @return the spectrum attribute value
+     */
+    public static String toDefaultSpectrumQuerySpectrumAttribute(MsnSpectrum spectrum) {
+
+        Preconditions.checkNotNull(spectrum);
 
         StringBuilder sb = new StringBuilder();
 
@@ -215,7 +279,16 @@ public class PepXmlWriter {
         return sb.toString();
     }
 
-    protected MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit toSearchHit(PeptideMatch peptideMatch) {
+    /**
+     * Convert PeptideMatch to PepXml element SearchHit
+     *
+     * @param peptideMatch the PeptideMatch to convert
+     *
+     * @return SearchHit
+     */
+    MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit toSearchHit(PeptideMatch peptideMatch) {
+
+        Preconditions.checkNotNull(peptideMatch);
 
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit =
                 new MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit();
@@ -287,7 +360,12 @@ public class PepXmlWriter {
         return searchHit;
     }
 
-    protected List<MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass> fetchModAminoacidMassList(PeptideMatch peptideMatch) {
+    /**
+     * Fetch ModAminoacidMass list from PeptideMatch
+     * @param peptideMatch the peptide match to get mods from
+     * @return list of ModAminoacidMass
+     */
+    private List<MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass> fetchModAminoacidMassList(PeptideMatch peptideMatch) {
 
         List<MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass> aminoacidModifications =
                 Lists.newArrayList();
@@ -309,7 +387,14 @@ public class PepXmlWriter {
         return aminoacidModifications;
     }
 
-    protected double fetchModNtermMass(PeptideMatch peptideMatch) {
+    /**
+     * Fetch N terminal mass shift from PeptideMatch
+     * @param peptideMatch the peptide match to get mass shift from
+     * @return mass shift
+     */
+    private double fetchModNtermMass(PeptideMatch peptideMatch) {
+
+        Preconditions.checkNotNull(peptideMatch);
 
         double mass = 0;
 
@@ -321,7 +406,14 @@ public class PepXmlWriter {
         return mass;
     }
 
-    protected double fetchModCtermMass(PeptideMatch peptideMatch) {
+    /**
+     * Fetch C terminal mass shift from PeptideMatch
+     * @param peptideMatch the peptide match to get mass shift from
+     * @return mass shift
+     */
+    private double fetchModCtermMass(PeptideMatch peptideMatch) {
+
+        Preconditions.checkNotNull(peptideMatch);
 
         double mass = 0;
 
@@ -333,7 +425,13 @@ public class PepXmlWriter {
         return mass;
     }
 
-    protected MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass toModAaMass(float totalMass, int index) {
+    /**
+     * Convert totalMass float to ModAminoacidMass
+     * @param totalMass the total mass
+     * @param index the aa index
+     * @return ModAminoacidMass
+     */
+    MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass toModAaMass(float totalMass, int index) {
 
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAminoacidMass =
                  new MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass();
@@ -345,7 +443,9 @@ public class PepXmlWriter {
         return modAminoacidMass;
     }
 
-    protected MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification toAminoacidModification(AminoAcid aa, MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAminoacidMass) {
+    MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification toAminoacidModification(AminoAcid aa, MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAminoacidMass) {
+
+        Preconditions.checkNotNull(modAminoacidMass);
 
         MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification aminoacidModification =
                 new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.AminoacidModification();
@@ -361,7 +461,9 @@ public class PepXmlWriter {
         return aminoacidModification;
     }
 
-    protected MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.TerminalModification toTerminalModification(float terminalMass, AminoAcid aa, boolean isNTerm) {
+    private MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.TerminalModification toTerminalModification(float terminalMass, AminoAcid aa, boolean isNTerm) {
+
+        Preconditions.checkNotNull(aa);
 
         MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.TerminalModification terminalModification =
                 new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.TerminalModification();
@@ -380,6 +482,13 @@ public class PepXmlWriter {
         return terminalModification;
     }
 
+    /**
+     * Get or create new MsmsRunSummary instance based on Ms data source URI
+     *
+     * @param source the Ms data source URI
+     *
+     * @return an instance of MsmsRunSummary
+     */
     private MsmsPipelineAnalysis.MsmsRunSummary getOrNewMsmsRunSummary(URI source) {
 
         if (!msmsRunSummaryMap.containsKey(source)) {
@@ -396,44 +505,44 @@ public class PepXmlWriter {
         return msmsRunSummaryMap.get(source);
     }
 
-    public void add(MsnSpectrum spectrum, List<PeptideMatch> peptideMatchList) {
+    private MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary newSearchSummary(String basename) {
 
-        Preconditions.checkNotNull(spectrum);
-        Preconditions.checkNotNull(peptideMatchList);
+        Preconditions.checkNotNull(basename);
 
-        if (peptideMatchList.isEmpty())
-            return;
+        MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary searchSummary = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary();
 
-        // get the correct msms_run_summary
-        MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary = getOrNewMsmsRunSummary(spectrum.getSpectrumSource());
+        searchSummary.setSearchEngine(engineType);
+        // set default values
+        searchSummary.setPrecursorMassType(precMassType);
+        searchSummary.setFragmentMassType(fragMassType);
 
-        // new spectrum_query
-        MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery spectrumQuery = toSpectrumQuery(spectrum);
+        if (sequenceDbFile != null) {
 
-        MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult searchResult =
-                new MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult();
+            MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.SearchDatabase db = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.SearchDatabase();
 
-        spectrumQuery.getSearchResult().add(searchResult);
+            db.setLocalPath(sequenceDbFile.getAbsolutePath());
+            db.setType("AA");
 
-        Collections.sort(peptideMatchList, comparator);
-
-        int size = Math.min(peptideMatchList.size(), searchHitRank);
-
-        for (int i=0 ; i<size ; i++) {
-
-            MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit =
-                    toSearchHit(peptideMatchList.get(i));
-
-            searchHit.setHitRank(i+1);
-
-            searchResult.getSearchHit().add(searchHit);
-
-            updateAminoacidModificationMap(spectrum.getSpectrumSource(), searchHit);
+            searchSummary.setSearchDatabase(db);
         }
 
-        msmsRunSummary.getSpectrumQuery().add(spectrumQuery);
+        if (enzymaticSearchConstraint != null)
+            searchSummary.setEnzymaticSearchConstraint(enzymaticSearchConstraint);
+
+        searchSummary.setBaseName(basename);
+
+        searchSummary.getParameter().addAll(params);
+
+        searchSummary.setSearchId(1);
+
+        return searchSummary;
     }
 
+    /**
+     * Update the internal Map of ModificationMap here from potential mods found in SearchHit
+     * @param source the MS data source URI
+     * @param searchHit the SearchHit to update mods from
+     */
     private void updateAminoacidModificationMap(URI source, MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit) {
 
         if (!modificationMapMap.containsKey(source))
@@ -461,6 +570,54 @@ public class PepXmlWriter {
         }
     }
 
+    /**
+     * Collect the list of peptide identifications for the given spectrum
+     * @param spectrum the spectrum
+     * @param peptideMatchList the list of peptide identifications
+     */
+    public void add(MsnSpectrum spectrum, List<PeptideMatch> peptideMatchList) {
+
+        Preconditions.checkNotNull(spectrum);
+        Preconditions.checkNotNull(peptideMatchList);
+
+        if (peptideMatchList.isEmpty())
+            return;
+
+        // get the correct msms_run_summary
+        MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary = getOrNewMsmsRunSummary(spectrum.getSpectrumSource());
+
+        // new spectrum_query
+        MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery spectrumQuery = toSpectrumQuery(spectrum);
+
+        MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult searchResult =
+                new MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult();
+
+        spectrumQuery.getSearchResult().add(searchResult);
+
+        Collections.sort(peptideMatchList, peptideMatchComparator);
+
+        int size = Math.min(peptideMatchList.size(), searchHitRank);
+
+        for (int i=0 ; i<size ; i++) {
+
+            MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit searchHit =
+                    toSearchHit(peptideMatchList.get(i));
+
+            searchHit.setHitRank(i+1);
+
+            searchResult.getSearchHit().add(searchHit);
+
+            updateAminoacidModificationMap(spectrum.getSpectrumSource(), searchHit);
+        }
+
+        msmsRunSummary.getSpectrumQuery().add(spectrumQuery);
+    }
+
+    /**
+     * Collect the list of peptide identifications for the given spectrum
+     * @param spectrum the spectrum
+     * @param peptideMatch the peptide identification(s)
+     */
     public void add(MsnSpectrum spectrum, PeptideMatch... peptideMatch) {
 
         Preconditions.checkNotNull(peptideMatch);
@@ -468,6 +625,12 @@ public class PepXmlWriter {
         add(spectrum, Lists.newArrayList(peptideMatch));
     }
 
+    /**
+     * Write the PepXml after peptide identifications been collected (see add(spectrum, peptideMatches))
+     * @param os the output stream to flush PepXml into
+     * @param pepXmlURI the PepXml URI
+     * @throws IOException
+     */
     public void write(OutputStream os, URI pepXmlURI) throws IOException {
 
         try {
@@ -477,9 +640,7 @@ public class PepXmlWriter {
             throw new IOException(e);
         }
 
-        MsmsPipelineAnalysis mpa = PepXmlWriterBuilder.newMsmsPipelineAnalysis(pepXmlURI);
-
-        updateSearchSummary(mpa);
+        MsmsPipelineAnalysis mpa = newMsmsPipelineAnalysis(pepXmlURI);
 
         try {
 
@@ -490,9 +651,39 @@ public class PepXmlWriter {
         }
     }
 
+    /**
+     * Write the PepXml after peptide identifications been collected (see add(spectrum, peptideMatches))
+     * @param pepXmlFile the output file to flush PepXml into
+     * @throws IOException
+     */
     public void write(File pepXmlFile) throws IOException {
 
         write(new FileOutputStream(pepXmlFile), pepXmlFile.toURI());
+    }
+
+    private MsmsPipelineAnalysis newMsmsPipelineAnalysis(URI pepXmlURI) {
+
+        Preconditions.checkNotNull(pepXmlURI);
+
+        MsmsPipelineAnalysis pipelineAnalysis = new MsmsPipelineAnalysis();
+
+        pipelineAnalysis.setSummaryXml(pepXmlURI.getPath());
+
+        try {
+
+            GregorianCalendar calendar = new GregorianCalendar();
+            calendar.setTime(new Date());
+
+            XMLGregorianCalendar date = DatatypeFactory.newInstance().newXMLGregorianCalendar(calendar);
+            pipelineAnalysis.setDate(date);
+        } catch (DatatypeConfigurationException e) {
+
+            throw new IllegalStateException("invalid date cannot build MsmsPipelineAnalysis", e);
+        }
+
+        updateSearchSummary(pipelineAnalysis);
+
+        return pipelineAnalysis;
     }
 
     private void updateSearchSummary(MsmsPipelineAnalysis mpa) {
@@ -530,43 +721,5 @@ public class PepXmlWriter {
         }
 
         mpa.getMsmsRunSummary().addAll(msmsRunSummaryMap.values());
-    }
-
-    private MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary newSearchSummary(String basename) {
-
-        Preconditions.checkNotNull(basename);
-
-        MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary searchSummary = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary();
-
-        searchSummary.setSearchEngine(engineType);
-        // set default values
-        searchSummary.setPrecursorMassType(precMassType);
-        searchSummary.setFragmentMassType(fragMassType);
-
-        if (sequenceDbFile != null) {
-
-            MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.SearchDatabase db = new MsmsPipelineAnalysis.MsmsRunSummary.SearchSummary.SearchDatabase();
-
-            db.setLocalPath(sequenceDbFile.getAbsolutePath());
-            db.setType("AA");
-
-            searchSummary.setSearchDatabase(db);
-        }
-
-        if (enzymaticSearchConstraint != null)
-            searchSummary.setEnzymaticSearchConstraint(enzymaticSearchConstraint);
-
-        searchSummary.setBaseName(basename);
-
-        searchSummary.getParameter().addAll(params);
-
-        searchSummary.setSearchId(1);
-
-        return searchSummary;
-    }
-
-    public EngineType getEngineType() {
-
-        return engineType;
     }
 }

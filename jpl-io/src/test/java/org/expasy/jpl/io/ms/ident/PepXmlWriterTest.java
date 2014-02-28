@@ -1,12 +1,12 @@
 package org.expasy.jpl.io.ms.ident;
 
-import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
+import org.expasy.jpl.core.ms.ident.PeptideMatchComparator;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.EngineType;
@@ -22,7 +22,6 @@ import java.math.BigInteger;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
-import java.util.Comparator;
 import java.util.List;
 
 import static java.nio.file.Files.newBufferedReader;
@@ -36,13 +35,13 @@ public class PepXmlWriterTest {
     @Test
     public void test() throws Exception {
 
-        PepXmlWriter writer = PepXmlWriterBuilder.create(EngineType.X_TANDEM).comparator(new PeptideMatchComparator())
+        PepXmlWriter writer = PepXmlWriterBuilder.create(EngineType.X_TANDEM, "hyperscore")
                 .enzyme(PepXmlWriterBuilder.createEnzyme("trypsin").specificity("C", "KR").noCut("P").endEnzyme())
                 .parameter("output, maximum valid expectation value", "0.1")
                 .parameter("output, sequences", "yes")
                 .build();
 
-        Assert.assertEquals(EngineType.X_TANDEM, writer.getEngineType());
+        Assert.assertNotNull(writer);
     }
 
     @Test
@@ -416,7 +415,7 @@ public class PepXmlWriterTest {
         pm.setRejected(false);
         pm.setMassDiff(0.008);
 
-        pm.addScore("hyperscore" , 145.7);
+        pm.addScore("hyperscore" , 143.7);
         pm.addScore("nextscore" , 44.9);
         pm.addScore("bscore" , 11.4);
         pm.addScore("yscore" , 12.2);
@@ -448,32 +447,7 @@ public class PepXmlWriterTest {
                 "        </search_summary>\n" +
                 "        <spectrum_query spectrum=\"chludwig_B1103_063.1729.1729.2\" start_scan=\"1729\" end_scan=\"1729\" precursor_neutral_mass=\"4689.877\" assumed_charge=\"2\" index=\"1\">\n" +
                 "            <search_result>\n" +
-                "                <search_hit hit_rank=\"1\" peptide=\"AAEAGETGAATSATEGDAGDK\" protein=\"XPS084W\" num_tot_proteins=\"1\" num_matched_ions=\"27\" tot_num_ions=\"32\" calc_neutral_pep_mass=\"1878.8079\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
-                "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
-                "                    <search_score name=\"bscore\" value=\"11.4\"/>\n" +
-                "                    <search_score name=\"nextscore\" value=\"44.9\"/>\n" +
-                "                    <search_score name=\"yscore\" value=\"12.2\"/>\n" +
-                "                    <search_score name=\"cscore\" value=\"0.0\"/>\n" +
-                "                    <search_score name=\"xscore\" value=\"0.0\"/>\n" +
-                "                    <search_score name=\"zscore\" value=\"0.0\"/>\n" +
-                "                    <search_score name=\"hyperscore\" value=\"145.7\"/>\n" +
-                "                    <search_score name=\"expect\" value=\"2.4E-11\"/>\n" +
-                "                </search_hit>\n" +
-                "                <search_hit hit_rank=\"2\" peptide=\"ATLEEAEGESGVEDDAATGSSNK\" protein=\"YLR196W\" num_tot_proteins=\"1\" num_matched_ions=\"33\" tot_num_ions=\"44\" calc_neutral_pep_mass=\"2345.938\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
-                "                    <modification_info>\n" +
-                "                        <mod_aminoacid_mass position=\"10\" mass=\"166.99803161621094\"/>\n" +
-                "                    </modification_info>\n" +
-                "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
-                "                    <search_score name=\"bscore\" value=\"9.7\"/>\n" +
-                "                    <search_score name=\"nextscore\" value=\"72.0\"/>\n" +
-                "                    <search_score name=\"yscore\" value=\"11.1\"/>\n" +
-                "                    <search_score name=\"cscore\" value=\"0.0\"/>\n" +
-                "                    <search_score name=\"xscore\" value=\"0.0\"/>\n" +
-                "                    <search_score name=\"zscore\" value=\"0.0\"/>\n" +
-                "                    <search_score name=\"hyperscore\" value=\"123.4\"/>\n" +
-                "                    <search_score name=\"expect\" value=\"7.4E-12\"/>\n" +
-                "                </search_hit>\n" +
-                "                <search_hit hit_rank=\"3\" peptide=\"AAEAGETGAATSATEGDNNNNTAAGDK\" protein=\"YDL084W\" num_tot_proteins=\"1\" num_matched_ions=\"37\" tot_num_ions=\"52\" calc_neutral_pep_mass=\"2587.0305\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
+                "                <search_hit hit_rank=\"1\" peptide=\"AAEAGETGAATSATEGDNNNNTAAGDK\" protein=\"YDL084W\" num_tot_proteins=\"1\" num_matched_ions=\"37\" tot_num_ions=\"52\" calc_neutral_pep_mass=\"2587.0305\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
                 "                    <modification_info>\n" +
                 "                        <mod_aminoacid_mass position=\"12\" mass=\"166.99803161621094\"/>\n" +
                 "                    </modification_info>\n" +
@@ -486,6 +460,31 @@ public class PepXmlWriterTest {
                 "                    <search_score name=\"zscore\" value=\"0.0\"/>\n" +
                 "                    <search_score name=\"hyperscore\" value=\"145.7\"/>\n" +
                 "                    <search_score name=\"expect\" value=\"2.4E-11\"/>\n" +
+                "                </search_hit>\n" +
+                "                <search_hit hit_rank=\"2\" peptide=\"AAEAGETGAATSATEGDAGDK\" protein=\"XPS084W\" num_tot_proteins=\"1\" num_matched_ions=\"27\" tot_num_ions=\"32\" calc_neutral_pep_mass=\"1878.8079\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
+                "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"bscore\" value=\"11.4\"/>\n" +
+                "                    <search_score name=\"nextscore\" value=\"44.9\"/>\n" +
+                "                    <search_score name=\"yscore\" value=\"12.2\"/>\n" +
+                "                    <search_score name=\"cscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"xscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"zscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"hyperscore\" value=\"143.7\"/>\n" +
+                "                    <search_score name=\"expect\" value=\"2.4E-11\"/>\n" +
+                "                </search_hit>\n" +
+                "                <search_hit hit_rank=\"3\" peptide=\"ATLEEAEGESGVEDDAATGSSNK\" protein=\"YLR196W\" num_tot_proteins=\"1\" num_matched_ions=\"33\" tot_num_ions=\"44\" calc_neutral_pep_mass=\"2345.938\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
+                "                    <modification_info>\n" +
+                "                        <mod_aminoacid_mass position=\"10\" mass=\"166.99803161621094\"/>\n" +
+                "                    </modification_info>\n" +
+                "                    <search_score name=\"ascore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"bscore\" value=\"9.7\"/>\n" +
+                "                    <search_score name=\"nextscore\" value=\"72.0\"/>\n" +
+                "                    <search_score name=\"yscore\" value=\"11.1\"/>\n" +
+                "                    <search_score name=\"cscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"xscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"zscore\" value=\"0.0\"/>\n" +
+                "                    <search_score name=\"hyperscore\" value=\"123.4\"/>\n" +
+                "                    <search_score name=\"expect\" value=\"7.4E-12\"/>\n" +
                 "                </search_hit>\n" +
                 "            </search_result>\n" +
                 "        </spectrum_query>\n" +
@@ -579,12 +578,12 @@ public class PepXmlWriterTest {
         spectrum.setSpectrumSource(new File("chludwig_B1103_063.mgf").toURI());
         spectrum.setPrecursor(new Peak(2345.9457, 1, 1));
 
-        PepXmlWriter writer = PepXmlWriter.newStrictWriter(EngineType.CUSTOM, new PeptideMatchComparator());
+        PepXmlWriter writer = PepXmlWriter.newStrictWriter(EngineType.CUSTOM, "hyperscore");
         writer.toSpectrumQuery(spectrum);
     }
 
     @Test
-    public void testToSpectrumQueryScanNumberAbscenceTolerated() throws URISyntaxException {
+    public void testToSpectrumQueryScanNumberAbscenceTolerated1() throws URISyntaxException {
 
         MsnSpectrum spectrum = new MsnSpectrum();
 
@@ -592,7 +591,20 @@ public class PepXmlWriterTest {
         spectrum.setSpectrumSource(new URI("file:///tmp/chludwig_B1103_063.mgf"));
         spectrum.setPrecursor(new Peak(2345.9457, 1, 1));
 
-        PepXmlWriter writer = PepXmlWriter.newTolerantWriter(EngineType.CUSTOM, new PeptideMatchComparator());
+        PepXmlWriter writer = PepXmlWriter.newTolerantWriter(EngineType.CUSTOM, "hyperscore");
+        writer.toSpectrumQuery(spectrum);
+    }
+
+    @Test
+    public void testToSpectrumQueryScanNumberAbscenceTolerated2() throws URISyntaxException {
+
+        MsnSpectrum spectrum = new MsnSpectrum();
+
+        spectrum.setSpectrumIndex(1);
+        spectrum.setSpectrumSource(new URI("file:///tmp/chludwig_B1103_063.mgf"));
+        spectrum.setPrecursor(new Peak(2345.9457, 1, 1));
+
+        PepXmlWriter writer = PepXmlWriter.newTolerantWriter(EngineType.CUSTOM, new PeptideMatchComparator("hyperscore"));
         writer.toSpectrumQuery(spectrum);
     }
 
@@ -644,28 +656,10 @@ public class PepXmlWriterTest {
 
     private static PepXmlWriter newPepXmlWriter(EngineType engineType) {
 
-        return PepXmlWriterBuilder.create(engineType).comparator(new PeptideMatchComparator())
+        return PepXmlWriterBuilder.create(engineType, "hyperscore")
                 .enzymaticSearchConstraint(1, 2)
                 .parameter("output, maximum valid expectation value", "0.1")
                 .parameter("output, sequences", "yes")
                 .build();
-    }
-
-    private static class PeptideMatchComparator implements Comparator<PeptideMatch> {
-
-        @Override
-        public int compare(PeptideMatch m1, PeptideMatch m2) {
-
-            Preconditions.checkNotNull(m1);
-            Preconditions.checkNotNull(m2);
-
-            float totalM2Ions = m2.getTotalNumIons();
-            float totalM1Ions = m1.getTotalNumIons();
-
-            if (totalM1Ions <= 0 || totalM2Ions <= 0)
-                return Integer.compare(m2.getNumMatchedIons(), m1.getNumMatchedIons());
-
-            return Double.compare(m2.getNumMatchedIons()/totalM2Ions, m1.getNumMatchedIons()/totalM1Ions);
-        }
     }
 }
