@@ -19,6 +19,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigInteger;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.charset.Charset;
 import java.util.Comparator;
 import java.util.List;
@@ -48,14 +50,14 @@ public class PepXmlWriterTest {
 
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
 
-        PepXmlWriter writer = newPepXmlWriter2(EngineType.X_TANDEM);
+        PepXmlWriter writer = newPepXmlWriter(EngineType.X_TANDEM);
 
         // spectrum query 1
         MsnSpectrum spectrum = new MsnSpectrum();
 
         spectrum.setSpectrumIndex(1);
         spectrum.addScanNumber(1729);
-        spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_063.mgf").toURI());
+        spectrum.setSpectrumSource(new URI("file:///tmp/chludwig_B1103_063.mgf"));
         spectrum.setPrecursor(new Peak(2345.9457, 0, 2));
 
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
@@ -87,7 +89,7 @@ public class PepXmlWriterTest {
 
         spectrum.setSpectrumIndex(2);
         spectrum.addScanNumber(966);
-        spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_063.mgf").toURI());
+        spectrum.setSpectrumSource(new URI("file:///tmp/chludwig_B1103_063.mgf"));
         spectrum.setPrecursor(new Peak(2507.0729, 0, 2));
 
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
@@ -112,7 +114,7 @@ public class PepXmlWriterTest {
 
         writer.add(spectrum, pm);
 
-        writer.write(bos, new File("/tmp/chludwig_B1103_063.pep.xml").toURI());
+        writer.write(bos, new URI("file:///tmp/chludwig_B1103_063.pep.xml"));
 
         String expected = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
                 "<msms_pipeline_analysis xmlns=\"http://regis-web.systemsbiology.net/pepXML\" date=\"\" summary_xml=\"/tmp/chludwig_B1103_063.pep.xml\">\n" +
@@ -175,7 +177,7 @@ public class PepXmlWriterTest {
 
         spectrum.setSpectrumIndex(1);
         spectrum.addScanNumber(1729);
-        spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_063.mgf").toURI());
+        spectrum.setSpectrumSource(new URI("file:///tmp/chludwig_B1103_063.mgf"));
         spectrum.setPrecursor(new Peak(2345.9457, 0, 2));
 
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
@@ -207,7 +209,7 @@ public class PepXmlWriterTest {
 
         spectrum.setSpectrumIndex(2);
         spectrum.addScanNumber(966);
-        spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_063.mgf").toURI());
+        spectrum.setSpectrumSource(new URI("file:///tmp/chludwig_B1103_063.mgf"));
         spectrum.setPrecursor(new Peak(2507.0729, 0, 2));
 
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
@@ -237,7 +239,7 @@ public class PepXmlWriterTest {
 
         spectrum.setSpectrumIndex(43);
         spectrum.addScanNumber(96);
-        spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_263.mgf").toURI());
+        spectrum.setSpectrumSource(new URI("file:///tmp/chludwig_B1103_263.mgf"));
         spectrum.setPrecursor(new Peak(2507.0729, 0, 3));
 
         pm = new PeptideMatch("AAEAGETGAATSATEGDAGDK");
@@ -273,7 +275,10 @@ public class PepXmlWriterTest {
                 "            <specificity sense=\"C\" cut=\"KR\" no_cut=\"P\"/>\n" +
                 "        </sample_enzyme>\n" +
                 "        <search_summary base_name=\"chludwig_B1103_063\" search_engine=\"CUSTOM\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\">\n" +
+                "            <enzymatic_search_constraint enzyme=\"trypsin\" max_num_internal_cleavages=\"1\" min_number_termini=\"2\"/>\n"+
                 "            <aminoacid_modification aminoacid=\"S\" massdiff=\"79.966\" mass=\"166.99803\" variable=\"N\"/>\n" +
+                "            <parameter name=\"output, maximum valid expectation value\" value=\"0.1\"/>\n" +
+                "            <parameter name=\"output, sequences\" value=\"yes\"/>\n" +
                 "        </search_summary>\n" +
                 "        <spectrum_query spectrum=\"chludwig_B1103_063.1729.1729.2\" start_scan=\"1729\" end_scan=\"1729\" precursor_neutral_mass=\"4689.877\" assumed_charge=\"2\" index=\"1\">\n" +
                 "            <search_result>\n" +
@@ -313,7 +318,11 @@ public class PepXmlWriterTest {
                 "        <sample_enzyme name=\"trypsin\">\n" +
                 "            <specificity sense=\"C\" cut=\"KR\" no_cut=\"P\"/>\n" +
                 "        </sample_enzyme>\n" +
-                "        <search_summary base_name=\"chludwig_B1103_263\" search_engine=\"CUSTOM\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\"/>\n" +
+                "        <search_summary base_name=\"chludwig_B1103_263\" search_engine=\"CUSTOM\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\">\n" +
+                "            <enzymatic_search_constraint enzyme=\"trypsin\" max_num_internal_cleavages=\"1\" min_number_termini=\"2\"/>\n"+
+                "            <parameter name=\"output, maximum valid expectation value\" value=\"0.1\"/>\n" +
+                "            <parameter name=\"output, sequences\" value=\"yes\"/>\n" +
+                "        </search_summary>\n" +
                 "        <spectrum_query spectrum=\"chludwig_B1103_263.96.96.3\" start_scan=\"96\" end_scan=\"96\" precursor_neutral_mass=\"7518.197\" assumed_charge=\"3\" index=\"43\">\n" +
                 "            <search_result>\n" +
                 "                <search_hit hit_rank=\"1\" peptide=\"AAEAGETGAATSATEGDAGDK\" protein=\"XPS084W\" num_tot_proteins=\"1\" num_matched_ions=\"27\" tot_num_ions=\"32\" calc_neutral_pep_mass=\"1878.8079\" massdiff=\"0.008\" num_missed_cleavages=\"0\" is_rejected=\"0\">\n" +
@@ -345,7 +354,7 @@ public class PepXmlWriterTest {
 
         spectrum.setSpectrumIndex(1);
         spectrum.addScanNumber(1729);
-        spectrum.setSpectrumSource(new File("/tmp/chludwig_B1103_063.mgf").toURI());
+        spectrum.setSpectrumSource(new URI("file:///tmp/chludwig_B1103_063.mgf"));
         spectrum.setPrecursor(new Peak(2345.9457, 0, 2));
 
         List<PeptideMatch> pms = Lists.newArrayList();
@@ -432,7 +441,10 @@ public class PepXmlWriterTest {
                 "            <specificity sense=\"C\" cut=\"KR\" no_cut=\"P\"/>\n" +
                 "        </sample_enzyme>\n" +
                 "        <search_summary base_name=\"chludwig_B1103_063\" search_engine=\"CUSTOM\" precursor_mass_type=\"monoisotopic\" fragment_mass_type=\"monoisotopic\" search_id=\"1\">\n" +
+                "            <enzymatic_search_constraint enzyme=\"trypsin\" max_num_internal_cleavages=\"1\" min_number_termini=\"2\"/>\n" +
                 "            <aminoacid_modification aminoacid=\"S\" massdiff=\"79.966\" mass=\"166.99803\" variable=\"N\"/>\n" +
+                "            <parameter name=\"output, maximum valid expectation value\" value=\"0.1\"/>\n" +
+                "            <parameter name=\"output, sequences\" value=\"yes\"/>\n" +
                 "        </search_summary>\n" +
                 "        <spectrum_query spectrum=\"chludwig_B1103_063.1729.1729.2\" start_scan=\"1729\" end_scan=\"1729\" precursor_neutral_mass=\"4689.877\" assumed_charge=\"2\" index=\"1\">\n" +
                 "            <search_result>\n" +
@@ -572,12 +584,12 @@ public class PepXmlWriterTest {
     }
 
     @Test
-    public void testToSpectrumQueryScanNumberAbscenceTolerated() {
+    public void testToSpectrumQueryScanNumberAbscenceTolerated() throws URISyntaxException {
 
         MsnSpectrum spectrum = new MsnSpectrum();
 
         spectrum.setSpectrumIndex(1);
-        spectrum.setSpectrumSource(new File("chludwig_B1103_063.mgf").toURI());
+        spectrum.setSpectrumSource(new URI("file:///tmp/chludwig_B1103_063.mgf"));
         spectrum.setPrecursor(new Peak(2345.9457, 1, 1));
 
         PepXmlWriter writer = PepXmlWriter.newTolerantWriter(EngineType.CUSTOM, new PeptideMatchComparator());
@@ -625,21 +637,12 @@ public class PepXmlWriterTest {
         MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo = searchHit.getModificationInfo();
         List<MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass> modAminoacidMassList = modInfo.getModAminoacidMass();
 
-        Assert.assertEquals(1, modInfo.getModAminoacidMass().size());
+        Assert.assertEquals(1, modAminoacidMassList.size());
         Assert.assertNull(modInfo.getModNtermMass());
         Assert.assertNull(modInfo.getModCtermMass());
     }
 
     private static PepXmlWriter newPepXmlWriter(EngineType engineType) {
-
-        return PepXmlWriterBuilder.create(engineType).comparator(new PeptideMatchComparator())
-                //.enzymaticSearchConstraint(1, 2)
-                //.parameter("output, maximum valid expectation value", "0.1")
-                //.parameter("output, sequences", "yes")
-                .build();
-    }
-
-    private static PepXmlWriter newPepXmlWriter2(EngineType engineType) {
 
         return PepXmlWriterBuilder.create(engineType).comparator(new PeptideMatchComparator())
                 .enzymaticSearchConstraint(1, 2)
@@ -664,5 +667,5 @@ public class PepXmlWriterTest {
 
             return Double.compare(m2.getNumMatchedIons()/totalM2Ions, m1.getNumMatchedIons()/totalM1Ions);
         }
-    };
+    }
 }
