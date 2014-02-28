@@ -68,7 +68,7 @@ public class PepXmlWriter {
     private final Map<URI, ModificationMap> modificationMapMap;
     private final Set<ConsistencyCheck> consistencyChecks;
 
-    public PepXmlWriter(PepXmlWriterBuilder.Builder builder) {
+    PepXmlWriter(PepXmlWriterBuilder.Builder builder) {
 
         msmsRunSummary = builder.msmsRunSummary;
         msmsRunSummary.setSampleEnzyme(builder.enzyme);
@@ -185,6 +185,11 @@ public class PepXmlWriter {
     }
 
     protected String buildSpectrumQuerySpectrumAttribute(MsnSpectrum spectrum) {
+
+        return toSpectrumQuerySpectrumAttribute(spectrum);
+    }
+
+    public static String toSpectrumQuerySpectrumAttribute(MsnSpectrum spectrum) {
 
         StringBuilder sb = new StringBuilder();
 

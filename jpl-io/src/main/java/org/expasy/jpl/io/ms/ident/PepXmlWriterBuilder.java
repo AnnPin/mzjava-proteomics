@@ -21,37 +21,26 @@ import java.util.GregorianCalendar;
 import java.util.List;
 
 /**
- * This FluentInterface guides the user as wizard menu to build PepXmlWriterBuilder
- * that PepXMLWriter needs.
+ * Build PepXMLWriter.
  *
  * @author fnikitin
  * Date: 1/14/14
  */
 public class PepXmlWriterBuilder {
 
-    public interface Build {
-
-        PepXmlWriter build();
-    }
-
-    public interface RunSummaryStart {
-
-        Builder comparator(Comparator<PeptideMatch> comparator);
-    }
-
-    public interface EnzymeEnd {
-
-        MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme endEnzyme();
-    }
-
-    public static RunSummaryStart create(EngineType engineType) {
+    /**
+     * Main entry point to build PepXmlWriter
+     * @param engineType
+     * @return
+     */
+    public static RunBuilder create(EngineType engineType) {
 
         Preconditions.checkNotNull(engineType);
 
         return new RunBuilder(engineType);
     }
 
-    public static class RunBuilder implements RunSummaryStart {
+    public static class RunBuilder {
 
         private final EngineType engineType;
 
@@ -62,14 +51,13 @@ public class PepXmlWriterBuilder {
             this.engineType = engineType;
         }
 
-        @Override
         public Builder comparator(Comparator<PeptideMatch> comparator) {
 
             return new Builder(engineType, comparator);
         }
     }
 
-    public static class Builder implements Build {
+    public static class Builder {
 
         final MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary;
         final EngineType engineType;
@@ -234,6 +222,11 @@ public class PepXmlWriterBuilder {
     public static MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme createTrypsin() {
 
         return new SampleEnzymeBuilder("trypsin").specificity("C", "KR").noCut("P").endEnzyme();
+    }
+
+    public interface EnzymeEnd {
+
+        MsmsPipelineAnalysis.MsmsRunSummary.SampleEnzyme endEnzyme();
     }
 
     public static class SampleEnzymeBuilder implements EnzymeEnd {
