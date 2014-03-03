@@ -15,7 +15,6 @@ import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.annot.PeakAnnotation;
-import org.expasy.jpl.io.MaxIterationCountAware;
 import org.expasy.jpl.io.ms.reader.xml.XMLEventUtils;
 
 import javax.xml.stream.XMLEventReader;
@@ -38,9 +37,9 @@ import static java.lang.StrictMath.abs;
 
 /**
  * @author fnikitin
- *         Date: 6/24/13
+ * Date: 6/24/13
  */
-public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, MsnSpectrum<A>> implements MaxIterationCountAware {
+public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, MsnSpectrum<A>> {
 
     private static final Log LOG = LogFactory.getLog(MzxmlReader.class);
 
@@ -226,8 +225,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
         }
     }
 
-    @Override
-    public int getNumOfMaximumIteration() {
+    public int getExpectedScanCount() {
 
         return expectedScanNumber;
     }

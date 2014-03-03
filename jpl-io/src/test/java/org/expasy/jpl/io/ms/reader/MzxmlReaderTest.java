@@ -180,9 +180,9 @@ public class MzxmlReaderTest {
     }
 
     @Test
-    public void testGetNumOfMaximumIteration() throws IOException {
+    public void testGetExpectedScanCount() throws IOException {
 
-        Assert.assertEquals(3, reader.getNumOfMaximumIteration());
+        Assert.assertEquals(3, reader.getExpectedScanCount());
     }
 
     @Test
