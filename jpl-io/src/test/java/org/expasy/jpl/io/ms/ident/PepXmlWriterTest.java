@@ -10,6 +10,7 @@ import org.expasy.jpl.core.ms.ident.PeptideMatchComparator;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.EngineType;
+import org.expasy.jpl.io.ms.ident.pepxml.v117.MassType;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis;
 import org.junit.Assert;
 import org.junit.Test;
@@ -33,10 +34,24 @@ import static java.nio.file.Files.newBufferedReader;
 public class PepXmlWriterTest {
 
     @Test
-    public void test() throws Exception {
+    public void testBuilder1() throws Exception {
 
         PepXmlWriter writer = PepXmlWriterBuilder.create(EngineType.X_TANDEM, "hyperscore")
                 .enzyme(PepXmlWriterBuilder.createEnzyme("trypsin").specificity("C", "KR").noCut("P").endEnzyme())
+                .parameter("output, maximum valid expectation value", "0.1")
+                .parameter("output, sequences", "yes")
+                .build();
+
+        Assert.assertNotNull(writer);
+    }
+
+    @Test
+    public void testBuilder2() throws Exception {
+
+        PepXmlWriter writer = PepXmlWriterBuilder.create(EngineType.X_TANDEM, "hyperscore")
+                .enzyme(PepXmlWriterBuilder.createEnzyme("trypsin").specificity("C", "KR").endEnzyme())
+                .msManufacturer("Thermo Scientific").msModel("LTQ Orbitrap XL").msIonization("NSI").msMassAnalyzer("FTMS").msDetector("unknown")
+                .precMassType(MassType.AVERAGE).fragMassType(MassType.MONOISOTOPIC).searchDatabase(new File("uniprot-human.fasta"))
                 .parameter("output, maximum valid expectation value", "0.1")
                 .parameter("output, sequences", "yes")
                 .build();
