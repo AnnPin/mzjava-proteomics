@@ -4,7 +4,6 @@ import com.google.common.base.Optional;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.expasy.jpl.commons.utils.BytesUtils;
 import org.expasy.jpl.commons.utils.PrimitiveArrayUtils;
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.ms.lc.RetentionTime;
