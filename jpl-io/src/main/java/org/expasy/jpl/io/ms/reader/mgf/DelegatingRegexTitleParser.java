@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
  * @author ohorlach
  * @version 1.0
  */
-@ServiceProvider(service = TitleParser.class) //review this duplicates the code in MgfReaderGeneric for handling titles
+@ServiceProvider(service = TitleParser.class)
 public class DelegatingRegexTitleParser implements TitleParser {
 
     private final List<TitleParser> titleParsers = new ArrayList<TitleParser>();

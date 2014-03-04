@@ -108,7 +108,7 @@ public class MsLibReader extends AbstractMsReader<LibPeakAnnotation, LibrarySpec
             }
         }
 
-        if (!readPeaks) return null; //review should we be returning null?
+        if (!readPeaks) return null;
 
         LibrarySpectrum librarySpectrum = spectrumBuilder.build(precision, modResolver, annotationResolver, acceptUnsortedSpectra);
         librarySpectrum.setSpectrumSource(context.getSource());
