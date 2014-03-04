@@ -32,17 +32,18 @@ import org.expasy.jpl.commons.utils.URIBuilder;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.IonType;
+import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
+import org.expasy.jpl.core.ms.spectrum.Peak;
+import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
-import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotationComparator;
 import org.junit.Assert;
 import org.junit.Test;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.Comparator;
 
 /**
  * @author ohorlach
@@ -61,33 +62,8 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
         LibrarySpectrum spectrum;
         double delta = 0.000001;
 
-        final Comparator<PepFragAnnotation> annotationComparator = PepFragAnnotationComparator.newInstance();
-        Comparator<LibPeakAnnotation> libAnnotationComparator = new Comparator<LibPeakAnnotation>() {
-            @Override
-            public int compare(LibPeakAnnotation a1, LibPeakAnnotation a2) {
-
-                Optional<PepFragAnnotation> opt1 = a1.getOptFragmentAnnotation();
-                Optional<PepFragAnnotation> opt2 = a2.getOptFragmentAnnotation();
-
-                if (opt1.isPresent() && opt2.isPresent()) {
-
-                    return annotationComparator.compare(opt1.get(), opt2.get());
-                } else if (opt1.isPresent()) {
-
-                    return -1;
-                } else if (opt2.isPresent()) {
-
-                    return 1;
-                } else {
-
-                    return 0;
-                }
-            }
-        };
-
         //Spectrum 0
         spectrum = reader.next();
-        spectrum.sortAnnotations(libAnnotationComparator);
         precursor = spectrum.getPrecursor();
         Assert.assertEquals("A(Acetyl)AAAAAGAGPEMVR", spectrum.getPeptide().toString());
         Assert.assertEquals(642.8224, precursor.getMz(), delta);
@@ -102,7 +78,6 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
 
         //Spectrum 1
         spectrum = reader.next();
-        spectrum.sortAnnotations(libAnnotationComparator);
         precursor = spectrum.getPrecursor();
         Assert.assertEquals("A(Acetyl)AAAAAGAGPEM(Oxidation)VR", spectrum.getPeptide().toString());
         Assert.assertEquals(650.8199, precursor.getMz(), delta);
@@ -132,7 +107,7 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
         checkPeak(243.1, 132.0, 15, spectrum, delta, nAnt(IonType.y, 2, 4, 0, new NumericMass(-64.0), spectrum));
         checkPeak(255.1, 59.0, 16, spectrum, delta);
         checkPeak(255.5, 60.0, 17, spectrum, delta);
-        checkPeak(256.1, 6855.0, 18, spectrum, delta, nAnt(IonType.y, 1, 2, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.b, 1, 3, 0, new NumericMass(0.0), spectrum));
+        checkPeak(256.1, 6855.0, 18, spectrum, delta, nAnt(IonType.b, 1, 3, 0, new NumericMass(0.0), spectrum), nAnt(IonType.y, 1, 2, 0, new NumericMass(-18.0), spectrum));
         checkPeak(257.1, 959.0, 19, spectrum, delta, nAnt(IonType.y, 1, 2, 0, new NumericMass(-17.0), spectrum));
         checkPeak(258.1, 146.0, 20, spectrum, delta, nAnt(IonType.y, 1, 2, 1, new NumericMass(-17.0), spectrum));
         checkPeak(258.7, 49.0, 21, spectrum, delta);
@@ -142,16 +117,16 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
         checkPeak(284.1, 96.0, 25, spectrum, delta, nAnt(IonType.b, 1, 4, 0, new NumericMass(-43.0), spectrum));
         checkPeak(285.2, 202.0, 26, spectrum, delta, nAnt(IonType.b, 1, 4, 1, new NumericMass(-43.0), spectrum));
         checkPeak(297.1, 82.0, 27, spectrum, delta);
-        checkPeak(299.2, 151.0, 28, spectrum, delta, nAnt(IonType.a, 1, 4, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 2, 8, 0, new NumericMass(0.0), spectrum));
+        checkPeak(299.2, 151.0, 28, spectrum, delta, nAnt(IonType.b, 2, 8, 0, new NumericMass(0.0), spectrum), nAnt(IonType.a, 1, 4, 0, new NumericMass(0.0), spectrum));
         checkPeak(300.1, 121.0, 29, spectrum, delta, nAnt(IonType.b, 2, 8, 1, new NumericMass(0.0), spectrum));
         checkPeak(310.1, 92.0, 30, spectrum, delta, nAnt(IonType.b, 1, 4, 0, new NumericMass(-17.0), spectrum));
         checkPeak(311.2, 67.0, 31, spectrum, delta, nAnt(IonType.y, 2, 6, 0, new NumericMass(-82.0), spectrum));
         checkPeak(314.2, 76.0, 32, spectrum, delta);
-        checkPeak(315.2, 66.0, 33, spectrum, delta, nAnt(IonType.y, 2, 5, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 2, 5, 0, new NumericMass(-18.0), spectrum));
+        checkPeak(315.2, 66.0, 33, spectrum, delta, nAnt(IonType.y, 2, 5, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.y, 2, 5, 0, new NumericMass(-17.0), spectrum));
         checkPeak(324.2, 65.0, 34, spectrum, delta, nAnt(IonType.y, 2, 5, 0, new NumericMass(0.0), spectrum));
         checkPeak(326.2, 87.0, 35, spectrum, delta);
         checkPeak(327.2, 10000.0, 36, spectrum, delta, nAnt(IonType.b, 1, 4, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 2, 9, 0, new NumericMass(0.0), spectrum));
-        checkPeak(327.7, 82.0, 37, spectrum, delta, nAnt(IonType.b, 1, 4, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 2, 9, 0, new NumericMass(0.0), spectrum));
+        checkPeak(327.7, 82.0, 37, spectrum, delta, nAnt(IonType.b, 2, 9, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 1, 4, 0, new NumericMass(0.0), spectrum));
         checkPeak(328.2, 1420.0, 38, spectrum, delta, nAnt(IonType.b, 2, 9, 0, new NumericMass(0.0), spectrum));
         checkPeak(328.6, 84.0, 39, spectrum, delta);
         checkPeak(329.2, 266.0, 40, spectrum, delta, nAnt(IonType.y, 2, 6, 0, new NumericMass(-46.0), spectrum));
@@ -178,7 +153,7 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
         checkPeak(422.2, 53.0, 61, spectrum, delta, nAnt(IonType.y, 1, 3, 1, new NumericMass(0.0), spectrum));
         checkPeak(431.2, 49.0, 62, spectrum, delta, nAnt(IonType.b, 2, 11, 0, new NumericMass(-18.0), spectrum));
         checkPeak(438.2, 75.0, 63, spectrum, delta);
-        checkPeak(452.2, 88.0, 64, spectrum, delta, nAnt(IonType.b, 1, 6, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 2, 9, 0, new NumericMass(0.0), spectrum));
+        checkPeak(452.2, 88.0, 64, spectrum, delta, nAnt(IonType.y, 2, 9, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 1, 6, 0, new NumericMass(-17.0), spectrum));
         checkPeak(466.2, 80.0, 65, spectrum, delta);
         checkPeak(469.2, 1896.0, 66, spectrum, delta, nAnt(IonType.b, 1, 6, 0, new NumericMass(0.0), spectrum));
         checkPeak(470.2, 397.0, 67, spectrum, delta, nAnt(IonType.b, 1, 6, 1, new NumericMass(0.0), spectrum));
@@ -191,14 +166,14 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
         checkPeak(541.3, 54.0, 74, spectrum, delta, nAnt(IonType.b, 2, 13, 0, new NumericMass(-44.0), spectrum), nAnt(IonType.b, 2, 13, 0, new NumericMass(-46.0), spectrum));
         checkPeak(550.3, 49.0, 75, spectrum, delta, nAnt(IonType.y, 1, 4, 0, new NumericMass(0.0), spectrum), nAnt(IonType.y, 2, 12, 0, new NumericMass(-17.0), spectrum));
         checkPeak(551.3, 40.0, 76, spectrum, delta, nAnt(IonType.y, 1, 4, 1, new NumericMass(0.0), spectrum));
-        checkPeak(554.3, 47.0, 77, spectrum, delta, nAnt(IonType.b, 1, 8, 0, new NumericMass(-43.0), spectrum), nAnt(IonType.b, 2, 13, 0, new NumericMass(-18.0), spectrum));
+        checkPeak(554.3, 47.0, 77, spectrum, delta, nAnt(IonType.b, 2, 13, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.b, 1, 8, 0, new NumericMass(-43.0), spectrum));
         checkPeak(555.3, 88.0, 78, spectrum, delta, nAnt(IonType.b, 2, 13, 0, new NumericMass(-18.0), spectrum));
         checkPeak(556.3, 68.0, 79, spectrum, delta, nAnt(IonType.b, 2, 13, 1, new NumericMass(-18.0), spectrum));
         checkPeak(559.2, 46.0, 80, spectrum, delta, nAnt(IonType.y, 2, 12, 0, new NumericMass(0.0), spectrum));
         checkPeak(566.3, 101.0, 81, spectrum, delta);
         checkPeak(583.3, 1079.0, 82, spectrum, delta, nAnt(IonType.y, 1, 5, 0, new NumericMass(-64.0), spectrum));
         checkPeak(584.3, 295.0, 83, spectrum, delta, nAnt(IonType.y, 1, 5, 1, new NumericMass(-64.0), spectrum));
-        checkPeak(585.3, 105.0, 84, spectrum, delta, nAnt(IonType.y, 2, 13, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 2, 13, 0, new NumericMass(-18.0), spectrum));
+        checkPeak(585.3, 105.0, 84, spectrum, delta, nAnt(IonType.y, 2, 13, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.y, 2, 13, 0, new NumericMass(-17.0), spectrum));
         checkPeak(586.3, 92.0, 85, spectrum, delta, nAnt(IonType.y, 2, 13, 0, new NumericMass(-17.0), spectrum));
         checkPeak(597.3, 199.0, 86, spectrum, delta, nAnt(IonType.b, 1, 8, 0, new NumericMass(0.0), spectrum));
         checkPeak(598.4, 83.0, 87, spectrum, delta, nAnt(IonType.b, 1, 8, 1, new NumericMass(0.0), spectrum));
@@ -302,30 +277,6 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
 		//Spectrum 0
 		LibrarySpectrum spectrum = reader.next();
 
-        final PepFragAnnotationComparator<PepFragAnnotation> annotationComparator = PepFragAnnotationComparator.newInstance();
-        spectrum.sortAnnotations(new Comparator<LibPeakAnnotation>() {
-            @Override
-            public int compare(LibPeakAnnotation a1, LibPeakAnnotation a2) {
-
-                Optional<PepFragAnnotation> opt1 = a1.getOptFragmentAnnotation();
-                Optional<PepFragAnnotation> opt2 = a2.getOptFragmentAnnotation();
-
-                if(opt1.isPresent() && opt2.isPresent()) {
-
-                    return annotationComparator.compare(opt1.get(), opt2.get());
-                } else if(opt1.isPresent()) {
-
-                    return -1;
-                } else if(opt2.isPresent()) {
-
-                    return 1;
-                } else {
-
-                    return 0;
-                }
-            }
-        });
-
 		checkPeaksSpectrum0(spectrum, 0.000001);
 	}
 
@@ -368,8 +319,8 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
 		checkPeak(243.1, 70.0, 22, spectrum, delta);
 		checkPeak(244.1, 61.0, 23, spectrum, delta, nAnt(IonType.y, 2, 4, 0, new NumericMass(-46.0), spectrum));
 		checkPeak(255.2, 74.0, 24, spectrum, delta);
-		checkPeak(256.1, 7426.0, 25, spectrum, delta, nAnt(IonType.y, 1, 2, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.b, 1, 3, 0, new NumericMass(0.0), spectrum));
-		checkPeak(256.5, 417.0, 26, spectrum, delta, nAnt(IonType.y, 1, 2, 1, new NumericMass(-18.0), spectrum), nAnt(IonType.b, 1, 3, 1, new NumericMass(0.0), spectrum));
+		checkPeak(256.1, 7426.0, 25, spectrum, delta, nAnt(IonType.b, 1, 3, 0, new NumericMass(0.0), spectrum), nAnt(IonType.y, 1, 2, 0, new NumericMass(-18.0), spectrum));
+		checkPeak(256.5, 417.0, 26, spectrum, delta, nAnt(IonType.b, 1, 3, 1, new NumericMass(0.0), spectrum), nAnt(IonType.y, 1, 2, 1, new NumericMass(-18.0), spectrum));
 		checkPeak(256.8, 62.0, 27, spectrum, delta, nAnt(IonType.y, 1, 2, 0, new NumericMass(-17.0), spectrum));
 		checkPeak(257.1, 1042.0, 28, spectrum, delta, nAnt(IonType.y, 1, 2, 0, new NumericMass(-17.0), spectrum));
 		checkPeak(257.5, 80.0, 29, spectrum, delta, nAnt(IonType.y, 1, 2, 1, new NumericMass(-17.0), spectrum));
@@ -383,7 +334,7 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
 		checkPeak(285.1, 240.0, 37, spectrum, delta, nAnt(IonType.b, 1, 4, 1, new NumericMass(-43.0), spectrum));
 		checkPeak(286.1, 51.0, 38, spectrum, delta, nAnt(IonType.b, 1, 4, 1, new NumericMass(-43.0), spectrum));
 		checkPeak(297.1, 73.0, 39, spectrum, delta);
-		checkPeak(299.2, 117.0, 40, spectrum, delta, nAnt(IonType.a, 1, 4, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 2, 8, 0, new NumericMass(0.0), spectrum));
+		checkPeak(299.2, 117.0, 40, spectrum, delta, nAnt(IonType.b, 2, 8, 0, new NumericMass(0.0), spectrum), nAnt(IonType.a, 1, 4, 0, new NumericMass(0.0), spectrum));
 		checkPeak(300.1, 51.0, 41, spectrum, delta, nAnt(IonType.b, 2, 8, 1, new NumericMass(0.0), spectrum));
 		checkPeak(301.1, 56.0, 42, spectrum, delta, nAnt(IonType.b, 2, 8, 1, new NumericMass(0.0), spectrum));
 		checkPeak(309.1, 64.0, 43, spectrum, delta, nAnt(IonType.b, 1, 4, 0, new NumericMass(-18.0), spectrum));
@@ -407,7 +358,7 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
 		checkPeak(368.2, 53.0, 61, spectrum, delta);
 		checkPeak(370.2, 52.0, 62, spectrum, delta, nAnt(IonType.a, 1, 5, 0, new NumericMass(0.0), spectrum));
 		checkPeak(377.1, 24.0, 63, spectrum, delta);
-		checkPeak(380.2, 71.0, 64, spectrum, delta, nAnt(IonType.b, 1, 5, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.y, 2, 7, 0, new NumericMass(0.0), spectrum));
+		checkPeak(380.2, 71.0, 64, spectrum, delta, nAnt(IonType.y, 2, 7, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 1, 5, 0, new NumericMass(-18.0), spectrum));
 		checkPeak(385.2, 54.0, 65, spectrum, delta, nAnt(IonType.y, 2, 8, 0, new NumericMass(-46.0), spectrum));
 		checkPeak(387.2, 59.0, 66, spectrum, delta, nAnt(IonType.y, 1, 3, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.y, 2, 8, 0, new NumericMass(-43.0), spectrum));
 		checkPeak(388.2, 165.0, 67, spectrum, delta, nAnt(IonType.y, 1, 3, 0, new NumericMass(-17.0), spectrum));
@@ -440,7 +391,7 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
 		checkPeak(469.2, 1544.0, 94, spectrum, delta, nAnt(IonType.b, 1, 6, 0, new NumericMass(0.0), spectrum));
 		checkPeak(470.2, 336.0, 95, spectrum, delta, nAnt(IonType.y, 2, 10, 0, new NumericMass(-18.0), spectrum));
 		checkPeak(471.2, 77.0, 96, spectrum, delta, nAnt(IonType.y, 2, 10, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 2, 10, 0, new NumericMass(-18.0), spectrum));
-		checkPeak(483.2, 56.0, 97, spectrum, delta, nAnt(IonType.b, 1, 7, 0, new NumericMass(-43.0), spectrum), nAnt(IonType.b, 2, 12, 0, new NumericMass(-46.0), spectrum));
+		checkPeak(483.2, 56.0, 97, spectrum, delta, nAnt(IonType.b, 2, 12, 0, new NumericMass(-46.0), spectrum), nAnt(IonType.b, 1, 7, 0, new NumericMass(-43.0), spectrum));
 		checkPeak(486.2, 133.0, 98, spectrum, delta);
 		checkPeak(487.2, 42.0, 99, spectrum, delta);
 		checkPeak(496.2, 47.0, 100, spectrum, delta);
@@ -473,7 +424,7 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
 		checkPeak(633.3, 124.0, 127, spectrum, delta, nAnt(IonType.p, 1, 14, 0, new NumericMass(-18.0), spectrum));
 		checkPeak(633.8, 88.0, 128, spectrum, delta, nAnt(IonType.p, 1, 14, 0, new NumericMass(-18.0), spectrum));
 		checkPeak(634.3, 84.0, 129, spectrum, delta, nAnt(IonType.p, 1, 14, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.p, 1, 14, 0, new NumericMass(-18.0), spectrum));
-		checkPeak(642.3, 126.0, 130, spectrum, delta, nAnt(IonType.y, 1, 6, 0, new NumericMass(-46.0), spectrum), nAnt(IonType.p, 1, 14, 0, new NumericMass(0.0), spectrum));
+		checkPeak(642.3, 126.0, 130, spectrum, delta, nAnt(IonType.p, 1, 14, 0, new NumericMass(0.0), spectrum), nAnt(IonType.y, 1, 6, 0, new NumericMass(-46.0), spectrum));
 		checkPeak(654.3, 67.0, 131, spectrum, delta, nAnt(IonType.b, 1, 9, 0, new NumericMass(0.0), spectrum));
 		checkPeak(670.3, 61.0, 132, spectrum, delta, nAnt(IonType.y, 1, 6, 0, new NumericMass(-18.0), spectrum));
 		checkPeak(671.3, 321.0, 133, spectrum, delta, nAnt(IonType.y, 1, 6, 0, new NumericMass(-17.0), spectrum));

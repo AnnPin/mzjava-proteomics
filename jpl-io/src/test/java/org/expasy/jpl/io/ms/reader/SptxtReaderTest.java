@@ -32,10 +32,12 @@ import org.expasy.jpl.commons.utils.URIBuilder;
 import org.expasy.jpl.core.mol.Mass;
 import org.expasy.jpl.core.mol.NumericMass;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.spectrum.*;
+import org.expasy.jpl.core.ms.spectrum.IonType;
+import org.expasy.jpl.core.ms.spectrum.LibrarySpectrum;
+import org.expasy.jpl.core.ms.spectrum.Peak;
+import org.expasy.jpl.core.ms.spectrum.PeakList;
 import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotation;
-import org.expasy.jpl.core.ms.spectrum.annot.PepFragAnnotationComparator;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -43,7 +45,6 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.StringReader;
-import java.util.Comparator;
 
 /**
  * @author ohorlach
@@ -59,32 +60,8 @@ public class SptxtReaderTest extends AbstractReaderTest<LibPeakAnnotation, Libra
         Peak precursor;
         double delta = 0.000001;
 
-        final Comparator<PepFragAnnotation> annotationComparator = PepFragAnnotationComparator.newInstance();
-
         //Spectrum 0
         LibrarySpectrum spectrum = reader.next();
-        spectrum.sortAnnotations(new Comparator<LibPeakAnnotation>() {
-            @Override
-            public int compare(LibPeakAnnotation a1, LibPeakAnnotation a2) {
-
-                Optional<PepFragAnnotation> opt1 = a1.getOptFragmentAnnotation();
-                Optional<PepFragAnnotation> opt2 = a2.getOptFragmentAnnotation();
-
-                if(opt1.isPresent() && opt2.isPresent()) {
-
-                    return annotationComparator.compare(opt1.get(), opt2.get());
-                } else if(opt1.isPresent()) {
-
-                    return -1;
-                } else if(opt2.isPresent()) {
-
-                    return 1;
-                } else {
-
-                    return 0;
-                }
-            }
-        });
         precursor = spectrum.getPrecursor();
         Assert.assertEquals(384.1813, precursor.getMz(), 0.01);
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
@@ -192,30 +169,6 @@ public class SptxtReaderTest extends AbstractReaderTest<LibPeakAnnotation, Libra
 		//Spectrum 0
 		LibrarySpectrum spectrum = reader.next();
 
-        final PepFragAnnotationComparator<PepFragAnnotation> annotationComparator = PepFragAnnotationComparator.newInstance();
-        spectrum.sortAnnotations(new Comparator<LibPeakAnnotation>() {
-            @Override
-            public int compare(LibPeakAnnotation a1, LibPeakAnnotation a2) {
-
-                Optional<PepFragAnnotation> opt1 = a1.getOptFragmentAnnotation();
-                Optional<PepFragAnnotation> opt2 = a2.getOptFragmentAnnotation();
-
-                if(opt1.isPresent() && opt2.isPresent()) {
-
-                    return annotationComparator.compare(opt1.get(), opt2.get());
-                } else if(opt1.isPresent()) {
-
-                    return -1;
-                } else if(opt2.isPresent()) {
-
-                    return 1;
-                } else {
-
-                    return 0;
-                }
-            }
-        });
-
 		checkPeaksSpectrum0(spectrum, 0.000001);
 	}
 
@@ -236,12 +189,12 @@ public class SptxtReaderTest extends AbstractReaderTest<LibPeakAnnotation, Libra
 		checkPeak(130.1072, 30.0, 0, spectrum, delta, nAnt(IonType.y, 3, 3, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 3, 3, 0, new NumericMass(-17.0), spectrum));
 		checkPeak(171.0304, 64.7, 1, spectrum, delta);
 		checkPeak(174.9999, 136.1, 2, spectrum, delta, nAnt(IonType.y, 1, 1, 0, new NumericMass(0.0), spectrum));
-		checkPeak(186.6766, 177.6, 3, spectrum, delta, nAnt(IonType.y, 2, 3, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 2, 3, 0, new NumericMass(-18.0), spectrum));
+		checkPeak(186.6766, 177.6, 3, spectrum, delta, nAnt(IonType.y, 2, 3, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.y, 2, 3, 0, new NumericMass(-17.0), spectrum));
 		checkPeak(191.0824, 45.3, 4, spectrum, delta, nAnt(IonType.b, 3, 4, 0, new NumericMass(-80.0), spectrum));
 		checkPeak(195.4363, 225.6, 5, spectrum, delta, nAnt(IonType.y, 2, 3, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 2, 3, 0, new NumericMass(-17.0), spectrum));
 		checkPeak(197.0844, 30.3, 6, spectrum, delta);
 		checkPeak(215.0593, 43.7, 7, spectrum, delta);
-		checkPeak(215.9981, 140.3, 8, spectrum, delta, nAnt(IonType.y, 3, 5, 0, new NumericMass(-98.0), spectrum), nAnt(IonType.b, 3, 4, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 3, 5, 0, new NumericMass(-116.0), spectrum));
+		checkPeak(215.9981, 140.3, 8, spectrum, delta, nAnt(IonType.b, 3, 4, 0, new NumericMass(0.0), spectrum), nAnt(IonType.y, 3, 5, 0, new NumericMass(-98.0), spectrum), nAnt(IonType.b, 3, 5, 0, new NumericMass(-116.0), spectrum));
 		checkPeak(226.8692, 14.9, 9, spectrum, delta, nAnt(IonType.b, 3, 5, 0, new NumericMass(-80.0), spectrum));
 		checkPeak(229.0984, 48.5, 10, spectrum, delta, nAnt(IonType.y, 2, 4, 0, new NumericMass(-45.0), spectrum));
 		checkPeak(231.0454, 10.0, 11, spectrum, delta);
@@ -251,14 +204,14 @@ public class SptxtReaderTest extends AbstractReaderTest<LibPeakAnnotation, Libra
 		checkPeak(245.106, 24.0, 15, spectrum, delta, nAnt(IonType.y, 1, 2, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.a, 3, 5, 0, new NumericMass(0.0), spectrum));
 		checkPeak(262.076, 2395.6, 16, spectrum, delta, nAnt(IonType.y, 1, 2, 0, new NumericMass(0.0), spectrum));
 		checkPeak(263.125, 189.8, 17, spectrum, delta, nAnt(IonType.y, 1, 2, 1, new NumericMass(0.0), spectrum));
-		checkPeak(276.6047, 35.8, 18, spectrum, delta, nAnt(IonType.b, 1, 2, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 2, 4, 0, new NumericMass(-98.0), spectrum), nAnt(IonType.y, 3, 6, 0, new NumericMass(-45.0), spectrum));
+		checkPeak(276.6047, 35.8, 18, spectrum, delta, nAnt(IonType.b, 1, 2, 0, new NumericMass(0.0), spectrum), nAnt(IonType.y, 3, 6, 0, new NumericMass(-45.0), spectrum), nAnt(IonType.b, 2, 4, 0, new NumericMass(-98.0), spectrum));
 		checkPeak(280.2172, 31.6, 19, spectrum, delta);
 		checkPeak(290.1435, 53.4, 20, spectrum, delta);
 		checkPeak(309.1732, 47.5, 21, spectrum, delta);
-		checkPeak(324.3744, 215.8, 22, spectrum, delta, nAnt(IonType.y, 2, 5, 0, new NumericMass(-98.0), spectrum), nAnt(IonType.b, 2, 4, 0, new NumericMass(0.0), spectrum));
+		checkPeak(324.3744, 215.8, 22, spectrum, delta, nAnt(IonType.b, 2, 4, 0, new NumericMass(0.0), spectrum), nAnt(IonType.y, 2, 5, 0, new NumericMass(-98.0), spectrum));
 		checkPeak(325.0726, 105.5, 23, spectrum, delta, nAnt(IonType.b, 2, 4, 1, new NumericMass(0.0), spectrum));
 		checkPeak(329.0662, 55.3, 24, spectrum, delta);
-		checkPeak(340.1576, 98.1, 25, spectrum, delta, nAnt(IonType.y, 3, 7, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 3, 7, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-134.0), spectrum));
+		checkPeak(340.1576, 98.1, 25, spectrum, delta, nAnt(IonType.p, 3, 8, 0, new NumericMass(-134.0), spectrum), nAnt(IonType.y, 3, 7, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 3, 7, 0, new NumericMass(-18.0), spectrum));
 		checkPeak(341.1334, 25.8, 26, spectrum, delta, nAnt(IonType.b, 2, 5, 0, new NumericMass(-80.0), spectrum));
 		checkPeak(342.8666, 916.5, 27, spectrum, delta);
 		checkPeak(355.0901, 96.0, 28, spectrum, delta);
@@ -266,22 +219,22 @@ public class SptxtReaderTest extends AbstractReaderTest<LibPeakAnnotation, Libra
 		checkPeak(360.1717, 110.6, 30, spectrum, delta, nAnt(IonType.b, 1, 3, 0, new NumericMass(-45.0), spectrum));
 		checkPeak(361.0927, 34.7, 31, spectrum, delta, nAnt(IonType.b, 1, 3, 1, new NumericMass(-45.0), spectrum));
 		checkPeak(362.9919, 43.1, 32, spectrum, delta);
-		checkPeak(364.9947, 213.8, 33, spectrum, delta, nAnt(IonType.y, 2, 5, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 2, 5, 0, new NumericMass(-18.0), spectrum));
+		checkPeak(364.9947, 213.8, 33, spectrum, delta, nAnt(IonType.y, 2, 5, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.y, 2, 5, 0, new NumericMass(-17.0), spectrum));
 		checkPeak(367.0821, 10000.0, 34, spectrum, delta, nAnt(IonType.a, 2, 5, 0, new NumericMass(0.0), spectrum));
 		checkPeak(368.4888, 205.7, 35, spectrum, delta);
 		checkPeak(369.41, 73.9, 36, spectrum, delta, nAnt(IonType.p, 3, 8, 0, new NumericMass(-45.0), spectrum));
-		checkPeak(372.2138, 1906.3, 37, spectrum, delta, nAnt(IonType.y, 1, 3, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.b, 2, 5, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-35.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-36.0), spectrum));
-		checkPeak(373.1972, 1194.2, 38, spectrum, delta, nAnt(IonType.y, 1, 3, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 2, 5, 0, new NumericMass(0.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-34.0), spectrum));
+		checkPeak(372.2138, 1906.3, 37, spectrum, delta, nAnt(IonType.y, 1, 3, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-36.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-35.0), spectrum), nAnt(IonType.b, 2, 5, 0, new NumericMass(-17.0), spectrum));
+		checkPeak(373.1972, 1194.2, 38, spectrum, delta, nAnt(IonType.y, 2, 5, 0, new NumericMass(0.0), spectrum), nAnt(IonType.y, 1, 3, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-34.0), spectrum));
 		checkPeak(374.2436, 242.0, 39, spectrum, delta, nAnt(IonType.y, 1, 3, 1, new NumericMass(-17.0), spectrum));
 		checkPeak(375.4273, 472.5, 40, spectrum, delta, nAnt(IonType.y, 1, 3, 1, new NumericMass(-17.0), spectrum));
-		checkPeak(378.103, 702.5, 41, spectrum, delta, nAnt(IonType.a, 1, 3, 0, new NumericMass(0.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-18.0), spectrum));
+		checkPeak(378.103, 702.5, 41, spectrum, delta, nAnt(IonType.p, 3, 8, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.p, 3, 8, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.a, 1, 3, 0, new NumericMass(0.0), spectrum));
 		checkPeak(378.9725, 64.3, 42, spectrum, delta, nAnt(IonType.y, 2, 6, 0, new NumericMass(-116.0), spectrum));
 		checkPeak(384.8119, 391.4, 43, spectrum, delta, nAnt(IonType.p, 3, 8, 0, new NumericMass(0.0), spectrum));
 		checkPeak(390.0674, 7462.9, 44, spectrum, delta, nAnt(IonType.y, 1, 3, 0, new NumericMass(0.0), spectrum));
 		checkPeak(391.0985, 814.1, 45, spectrum, delta, nAnt(IonType.y, 1, 3, 1, new NumericMass(0.0), spectrum));
 		checkPeak(402.8832, 26.0, 46, spectrum, delta);
 		checkPeak(404.9691, 301.2, 47, spectrum, delta, nAnt(IonType.b, 1, 3, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 2, 6, 0, new NumericMass(-80.0), spectrum));
-		checkPeak(428.8291, 257.8, 48, spectrum, delta, nAnt(IonType.y, 2, 6, 0, new NumericMass(-17.0), spectrum), nAnt(IonType.y, 2, 6, 0, new NumericMass(-18.0), spectrum));
+		checkPeak(428.8291, 257.8, 48, spectrum, delta, nAnt(IonType.y, 2, 6, 0, new NumericMass(-18.0), spectrum), nAnt(IonType.y, 2, 6, 0, new NumericMass(-17.0), spectrum));
 		checkPeak(437.5736, 191.5, 49, spectrum, delta, nAnt(IonType.y, 2, 6, 0, new NumericMass(0.0), spectrum), nAnt(IonType.b, 2, 6, 0, new NumericMass(-17.0), spectrum));
 		checkPeak(438.3828, 48.7, 50, spectrum, delta);
 		checkPeak(444.9526, 1408.1, 51, spectrum, delta, nAnt(IonType.b, 2, 6, 0, new NumericMass(0.0), spectrum));
@@ -293,7 +246,7 @@ public class SptxtReaderTest extends AbstractReaderTest<LibPeakAnnotation, Libra
 		checkPeak(503.1456, 99.5, 57, spectrum, delta, nAnt(IonType.y, 1, 4, 0, new NumericMass(0.0), spectrum));
 		checkPeak(525.0845, 59.0, 58, spectrum, delta);
 		checkPeak(536.204, 82.7, 59, spectrum, delta);
-		checkPeak(647.9426, 3016.5, 60, spectrum, delta, nAnt(IonType.y, 1, 5, 0, new NumericMass(-98.0), spectrum), nAnt(IonType.b, 1, 4, 0, new NumericMass(0.0), spectrum));
+		checkPeak(647.9426, 3016.5, 60, spectrum, delta, nAnt(IonType.b, 1, 4, 0, new NumericMass(0.0), spectrum), nAnt(IonType.y, 1, 5, 0, new NumericMass(-98.0), spectrum));
 		checkPeak(648.9694, 990.9, 61, spectrum, delta, nAnt(IonType.b, 1, 4, 1, new NumericMass(0.0), spectrum));
 		checkPeak(703.3777, 2213.1, 62, spectrum, delta, nAnt(IonType.z, 1, 6, 0, new NumericMass(0.0), spectrum), nAnt(IonType.y, 2, 7, 0, new NumericMass(0.0), spectrum));
 		checkPeak(704.3649, 590.2, 63, spectrum, delta, nAnt(IonType.z, 1, 6, 1, new NumericMass(0.0), spectrum));
