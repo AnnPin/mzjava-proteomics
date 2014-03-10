@@ -6,8 +6,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
 import gnu.trove.map.TObjectDoubleMap;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.expasy.jpl.core.mol.AAMassCalculator;
 import org.expasy.jpl.core.mol.AminoAcid;
 import org.expasy.jpl.core.mol.MassCalculator;
@@ -36,6 +34,7 @@ import java.io.OutputStream;
 import java.math.BigInteger;
 import java.net.URI;
 import java.util.*;
+import java.util.logging.Logger;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.expasy.jpl.io.ms.ident.PepXmlWriterBuilder.create;
@@ -52,7 +51,7 @@ import static org.expasy.jpl.io.ms.ident.PepXmlWriterBuilder.create;
  */
 public class PepXmlWriter {
 
-    private static final Log LOG = LogFactory.getLog(PepXmlWriter.class);
+    private final static Logger LOGGER = Logger.getLogger(PepXmlWriter.class.getName());
 
     private static final MassCalculator AA_MASS_CALCULATOR = AAMassCalculator.getInstance();
 
@@ -196,7 +195,7 @@ public class PepXmlWriter {
                 sq.setStartScan(spectrum.getSpectrumIndex());
                 sq.setEndScan(spectrum.getSpectrumIndex());
 
-                LOG.info("Warning: "+message+" - start_scan and end_scan assigned with spectrum index");
+                LOGGER.warning(message+" - start_scan and end_scan assigned with spectrum index");
             } else {
 
                 throw new IllegalStateException(message);

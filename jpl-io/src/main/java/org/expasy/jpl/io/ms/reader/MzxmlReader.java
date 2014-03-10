@@ -2,8 +2,6 @@ package org.expasy.jpl.io.ms.reader;
 
 import com.google.common.base.Optional;
 import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.expasy.jpl.commons.utils.PrimitiveArrayUtils;
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.ms.lc.RetentionTime;
@@ -27,6 +25,8 @@ import java.net.URI;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.DataFormatException;
@@ -40,7 +40,7 @@ import static java.lang.StrictMath.abs;
  */
 public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, MsnSpectrum<A>> {
 
-    private static final Log LOG = LogFactory.getLog(MzxmlReader.class);
+    private final static Logger LOGGER = Logger.getLogger(MzxmlReader.class.getName());
 
     private static final Pattern DURATION_PATTERN = Pattern.compile("PT(" + RegexConstants.REAL + ")([SM])");
 
@@ -326,7 +326,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
 
             if (!consistencyChecks.contains(e.getConsistencyCheck()))
 
-                LOG.info(e.getShortMessage(), e);
+                LOGGER.log(Level.INFO, e.getShortMessage(), e);
             else {
 
                 throw e;

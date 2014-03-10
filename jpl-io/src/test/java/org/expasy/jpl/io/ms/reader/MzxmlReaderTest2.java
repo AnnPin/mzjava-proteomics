@@ -1,9 +1,5 @@
 package org.expasy.jpl.io.ms.reader;
 
-import org.apache.log4j.Appender;
-import org.apache.log4j.Level;
-import org.apache.log4j.LogManager;
-import org.apache.log4j.spi.LoggingEvent;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.core.ms.spectrum.PeakList;
@@ -18,6 +14,10 @@ import org.mockito.Mockito;
 import java.io.File;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -32,16 +32,19 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnS
 
     File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 
-    Appender mockAppender = Mockito.mock(Appender.class);
+    Handler mockAppender = Mockito.mock(Handler.class);
 
     @Before
     public void setup() {
-        LogManager.getRootLogger().addAppender(mockAppender);
+
+        final Logger logger = Logger.getLogger(MzxmlReader.class.getName());
+
+        logger.addHandler(mockAppender);
     }
 
     @After
     public void teardown() {
-        LogManager.getRootLogger().removeAppender(mockAppender);
+        Logger.getLogger(MzxmlReader.class.getName()).removeHandler(mockAppender);
     }
 
     @Test
@@ -89,7 +92,7 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnS
     @Test
     public void testTolerantReaderReadInconsistencies() throws Exception {
 
-        ArgumentCaptor<LoggingEvent> captorLoggingEvent = ArgumentCaptor.forClass(LoggingEvent.class);
+        ArgumentCaptor<LogRecord> captorLoggingEvent = ArgumentCaptor.forClass(LogRecord.class);
 
         MzxmlReader reader = MzxmlReader.newTolerantReader(new File(getClass().getResource("mzxml_test-inconsistent.mzXML").getFile()), PeakList.Precision.DOUBLE);
 
@@ -97,20 +100,20 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnS
         reader.next();
         reader.next();
 
-        verify(mockAppender, times(2)).doAppend(captorLoggingEvent.capture());
+        verify(mockAppender, times(2)).publish(captorLoggingEvent.capture());
 
-        List<LoggingEvent> loggingEvents = captorLoggingEvent.getAllValues();
+        List<LogRecord> loggingEvents = captorLoggingEvent.getAllValues();
 
-        LoggingEvent loggingEvent = loggingEvents.get(0);
+        LogRecord loggingEvent = loggingEvents.get(0);
 
         assertThat(loggingEvent.getLevel(), is(Level.INFO));
-        assertThat(loggingEvent.getRenderedMessage(),
+        assertThat(loggingEvent.getMessage(),
                 is("The total ion current of scan 2 (246943.03729248047) is not equals to attribute 'totIonCurrent' (57661.4). To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.TOTAL_ION_CURRENT))"));
 
         loggingEvent = loggingEvents.get(1);
 
         assertThat(loggingEvent.getLevel(), is(Level.INFO));
-        assertThat(loggingEvent.getRenderedMessage(),
+        assertThat(loggingEvent.getMessage(),
                 is("The total ion current of scan 3 (3634.476331293583) is not equals to attribute 'totIonCurrent' (3634.48). To disable this consistency check call reader.removeConsistencyChecks(EnumSet.of(ConsistencyCheck.TOTAL_ION_CURRENT))"));
     }
 
