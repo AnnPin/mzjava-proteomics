@@ -40,11 +40,15 @@ public class MzxmlReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnS
         final Logger logger = Logger.getLogger(MzxmlReader.class.getName());
 
         logger.addHandler(mockAppender);
+        logger.setUseParentHandlers(false);
     }
 
     @After
     public void teardown() {
-        Logger.getLogger(MzxmlReader.class.getName()).removeHandler(mockAppender);
+
+        final Logger logger = Logger.getLogger(MzxmlReader.class.getName());
+        logger.removeHandler(mockAppender);
+        logger.setUseParentHandlers(true);
     }
 
     @Test

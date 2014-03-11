@@ -200,21 +200,12 @@ public class PepXmlWriter {
 
                 throw new IllegalStateException(message);
             }
-        }
-        else {
-            ScanNumber scanNumber = spectrum.getScanNumbers().getFirst();
+        } else {
 
-            if (scanNumber instanceof ScanNumberDiscrete) {
+            ScanNumberList scanNumbers = spectrum.getScanNumbers();
 
-                sq.setStartScan(scanNumber.getValue());
-                sq.setEndScan(scanNumber.getValue());
-            } else {
-
-                ScanNumberInterval sni = (ScanNumberInterval) scanNumber;
-
-                sq.setStartScan(sni.getMinScanNumber());
-                sq.setEndScan(sni.getMaxScanNumber());
-            }
+            sq.setStartScan(scanNumbers.getFirst().getMinScanNumber());
+            sq.setEndScan(scanNumbers.getLast().getMaxScanNumber());
         }
 
         Peak precursor = spectrum.getPrecursor();
