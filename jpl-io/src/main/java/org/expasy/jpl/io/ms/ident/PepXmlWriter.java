@@ -286,7 +286,7 @@ public class PepXmlWriter {
         Peptide peptide = peptideMatch.toPeptide();
 
         searchHit.setPeptide(peptide.toSymbolString());
-        searchHit.setCalcNeutralPepMass((float) peptide.calculateMass());
+        searchHit.setCalcNeutralPepMass((float) peptide.getMolecularMass());
         searchHit.setHitRank(peptideMatch.getRank());
         searchHit.setNumMatchedIons(BigInteger.valueOf(peptideMatch.getNumMatchedIons()));
         searchHit.setTotNumIons(BigInteger.valueOf(peptideMatch.getTotalNumIons()));

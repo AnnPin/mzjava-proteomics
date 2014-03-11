@@ -140,7 +140,7 @@ public abstract class AbstractSptxtWriter {
     protected void writeComment(PeakList peakList, Peptide peptide, Writer writer, List<String> proteinAccessionNumbers) throws IOException {
 
         writer.write("Comment: Mz_exact=");
-        writer.write(formatMz((peptide.calculateMass() + (peakList.getPrecursor().getCharge() * MassCalculator.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
+        writer.write(formatMz((peptide.getMolecularMass() + (peakList.getPrecursor().getCharge() * MassCalculator.PROTON_MASS)) / peakList.getPrecursor().getCharge()));
         writer.write(" Mz_diff=");
         writer.write(formatMz(peakList.getPrecursor().getMz() - peptide.calculateMz(peakList.getPrecursor().getCharge())));
         writer.write(" Parent=");
@@ -241,7 +241,7 @@ public abstract class AbstractSptxtWriter {
 
         // exact molecular mass of the peptide ion
         writer.write("MW: ");
-        writer.write(formatMz(peptide.calculateMass() + (peakList.getPrecursor().getCharge() * MassCalculator.PROTON_MASS)));
+        writer.write(formatMz(peptide.getMolecularMass() + (peakList.getPrecursor().getCharge() * MassCalculator.PROTON_MASS)));
         writer.write("\n");
     }
 
