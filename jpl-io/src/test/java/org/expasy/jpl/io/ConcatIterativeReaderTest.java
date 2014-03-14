@@ -34,7 +34,7 @@ import java.io.IOException;
 import java.util.*;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class ConcatIterativeReaderTest {

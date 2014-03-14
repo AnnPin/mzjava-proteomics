@@ -11,7 +11,7 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class MzxmlReaderTest3 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>>{

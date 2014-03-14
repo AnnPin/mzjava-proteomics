@@ -37,7 +37,7 @@ import java.text.NumberFormat;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
-* @author ohorlach
+* @author Oliver Horlacher
 * @version sqrt -1
 */
 public class MgfParameters implements AbstractMgfWriter.Parameters {

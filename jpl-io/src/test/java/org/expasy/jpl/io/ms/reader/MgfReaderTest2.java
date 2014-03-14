@@ -37,7 +37,7 @@ import java.io.File;
 import java.util.regex.Pattern;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 public class MgfReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>> {

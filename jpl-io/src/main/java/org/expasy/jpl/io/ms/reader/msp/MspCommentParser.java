@@ -31,7 +31,7 @@ import org.expasy.jpl.io.ms.reader.sptxt.SpectraStCommentParser;
 import org.expasy.jpl.io.ms.reader.sptxt.SptxtSpectrumBuilder;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class MspCommentParser extends SpectraStCommentParser {

@@ -25,7 +25,7 @@ import java.util.List;
  * Time: 5:14 PM
  *
  * @author fnikitin
- * @author ohorlach
+ * @author Oliver Horlacher
  */
 public class SptxtWriterTest {
 

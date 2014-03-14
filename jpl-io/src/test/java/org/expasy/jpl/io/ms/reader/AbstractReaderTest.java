@@ -36,7 +36,7 @@ import org.junit.Assert;
 import java.util.List;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 public class AbstractReaderTest<A extends PeakAnnotation, S extends Spectrum<A>> {

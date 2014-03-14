@@ -43,7 +43,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class SptxtSpectrumBuilderTest {

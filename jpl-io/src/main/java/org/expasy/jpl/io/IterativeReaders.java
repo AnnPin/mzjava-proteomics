@@ -32,7 +32,7 @@ import java.util.Collection;
 import java.util.Iterator;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class IterativeReaders {

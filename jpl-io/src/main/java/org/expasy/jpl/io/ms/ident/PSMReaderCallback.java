@@ -32,7 +32,7 @@ import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 public interface PSMReaderCallback {

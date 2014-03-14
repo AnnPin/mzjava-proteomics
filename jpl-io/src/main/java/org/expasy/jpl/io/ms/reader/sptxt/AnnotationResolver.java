@@ -33,7 +33,7 @@ import org.expasy.jpl.core.ms.spectrum.annot.LibPeakAnnotation;
 import java.util.List;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public interface AnnotationResolver {

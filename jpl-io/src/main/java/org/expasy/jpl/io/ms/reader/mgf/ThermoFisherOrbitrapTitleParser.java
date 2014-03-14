@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
  *
  * This may be a generic Mascot export
  *
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 @ServiceProvider(service=TitleParser.class, position = 10000)

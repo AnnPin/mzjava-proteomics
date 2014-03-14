@@ -31,7 +31,7 @@ import java.io.File;
 import java.io.InputStream;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public interface PsmReader {

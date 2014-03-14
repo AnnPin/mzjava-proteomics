@@ -28,7 +28,7 @@
 package org.expasy.jpl.io.ms.reader.sptxt;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public interface SpectraLibCommentParser {

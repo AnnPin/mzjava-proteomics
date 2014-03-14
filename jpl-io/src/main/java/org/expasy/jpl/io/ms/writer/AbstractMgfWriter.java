@@ -60,7 +60,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  *
  * To write a PeakList and associated meta data subclasses have to call writeMs2(PeakList peakList, M metaData).
  *
- * @author ohorlach
+ * @author Oliver Horlacher
  * @author nikitin
  * @version sqrt -1
  *

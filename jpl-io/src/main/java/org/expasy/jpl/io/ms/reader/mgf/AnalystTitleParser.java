@@ -38,7 +38,7 @@ import java.util.regex.Pattern;
 /**
  * Parser for the title in mgf files exported by the Analyst software
  *
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 @ServiceProvider(service=TitleParser.class, position = 1000)

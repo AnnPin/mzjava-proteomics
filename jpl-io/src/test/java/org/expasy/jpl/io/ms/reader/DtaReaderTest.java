@@ -42,7 +42,7 @@ import static org.junit.Assert.assertNotNull;
 
 /**
  * @author nikitin
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 public class DtaReaderTest {

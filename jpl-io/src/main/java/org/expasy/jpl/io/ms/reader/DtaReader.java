@@ -51,7 +51,7 @@ import java.util.regex.Pattern;
  * http://www.matrixscience.com/help/data_file_help.html#DTA
  *
  * @author nikitin
- * @author ohorlach
+ * @author Oliver Horlacher
  *
  * @version 1.0
  *

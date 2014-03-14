@@ -33,7 +33,7 @@ import org.junit.Test;
 import static org.mockito.Mockito.*;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class SpectraStCommentParserTest {

@@ -51,7 +51,7 @@ import java.util.*;
 import static org.mockito.Mockito.mock;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class MzIdentMlReaderTest {

@@ -46,7 +46,7 @@ import java.util.List;
  * MGF Writer
  *
  * @author nikitin
- * @author ohorlach
+ * @author Oliver Horlacher
  *
  * @version 1.0
  */

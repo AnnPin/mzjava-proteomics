@@ -57,7 +57,7 @@ import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRu
 import static org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 public class PepXmlReader implements PsmReader {

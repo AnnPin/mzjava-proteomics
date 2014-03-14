@@ -47,7 +47,7 @@ import java.io.IOException;
 import java.io.StringReader;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 public class SptxtReaderTest extends AbstractReaderTest<LibPeakAnnotation, LibrarySpectrum>{

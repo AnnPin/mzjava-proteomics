@@ -38,7 +38,7 @@ import java.io.File;
 import java.io.FileReader;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 public class DtaReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>> {

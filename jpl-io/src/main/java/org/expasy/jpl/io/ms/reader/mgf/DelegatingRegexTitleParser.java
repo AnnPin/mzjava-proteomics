@@ -41,7 +41,7 @@ import java.util.regex.Pattern;
 /**
  * A title parser that delegates
  *
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 @ServiceProvider(service = TitleParser.class)

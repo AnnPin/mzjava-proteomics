@@ -39,7 +39,7 @@ import org.junit.Test;
 import org.openide.util.Lookup;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class ThermoFisherOrbitrapTitleParserTest {

@@ -44,7 +44,7 @@ import static org.junit.Assert.assertEquals;
 /**
  * Tests that all the spectra in mgf_test2.mgf are read correctly
  *
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 public class MgfReaderTest3 {

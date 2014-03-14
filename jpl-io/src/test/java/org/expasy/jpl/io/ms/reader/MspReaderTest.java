@@ -46,7 +46,7 @@ import java.io.FileReader;
 import java.io.IOException;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, LibrarySpectrum>{

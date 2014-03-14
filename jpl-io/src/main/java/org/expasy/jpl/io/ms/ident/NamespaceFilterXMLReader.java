@@ -34,7 +34,7 @@ import org.xml.sax.helpers.XMLFilterImpl;
 /**
  * Used to add a default namespace for xml files that do not have a xmlns defined
  *
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class NamespaceFilterXMLReader extends XMLFilterImpl {

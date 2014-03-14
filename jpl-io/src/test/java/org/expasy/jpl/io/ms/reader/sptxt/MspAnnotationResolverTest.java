@@ -39,7 +39,7 @@ import org.junit.Test;
 import java.util.List;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class MspAnnotationResolverTest {

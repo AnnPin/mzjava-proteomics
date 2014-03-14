@@ -38,7 +38,7 @@ import static com.google.common.base.Preconditions.checkState;
 /**
  * Combines multiple IterativeReaders into a single IterativeReader.
  *
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class ConcatIterativeReader<T> implements IterativeReader<T> {

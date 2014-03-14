@@ -51,7 +51,7 @@ import java.util.Map;
 import static org.junit.Assert.assertEquals;
 
 /**
- * @author ohorlach
+ * @author Oliver Horlacher
  * @version 1.0
  */
 public class MgfReaderTest extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>> {
