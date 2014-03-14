@@ -172,7 +172,7 @@ public class SptxtSpectrumBuilder {
     public LibrarySpectrum build(PeakList.Precision precision, ModificationResolver modificationResolver, AnnotationResolver annotationResolver, boolean acceptUnsortedSpectra){
 
         peptideBuilder.clear();
-        peptideBuilder.parse(peptideSequence);
+        peptideBuilder.parseAndAdd(peptideSequence);
         addMods(peptideBuilder, ModAttachment.N_TERM, nTermModList, modificationResolver);
         for(Integer index : sideChainModMap.keySet()) {
 
