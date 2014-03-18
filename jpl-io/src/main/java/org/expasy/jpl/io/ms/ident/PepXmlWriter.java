@@ -364,7 +364,7 @@ public class PepXmlWriter {
 
             List<ModificationMatch> internalModMatchs = peptideMatch.getModifications(i, ModAttachment.sideChainSet);
 
-            AminoAcid aa = peptideMatch.getSymbolAt(i);
+            AminoAcid aa = peptideMatch.getSymbol(i);
 
             for (ModificationMatch internalModMatch : internalModMatchs) {
 

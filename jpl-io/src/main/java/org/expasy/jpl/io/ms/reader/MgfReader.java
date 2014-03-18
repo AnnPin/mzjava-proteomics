@@ -100,13 +100,13 @@ public class MgfReader<A extends PeakAnnotation> extends MgfReaderGeneric<A, Msn
     @Override
     protected void setRetentionTimes(MsnSpectrum spectrum, RetentionTimeList retentionTimeList) {
 
-        spectrum.setRetentionTimes(retentionTimeList);
+        spectrum.addRetentionTimes(retentionTimeList);
     }
 
     @Override
     protected void setScanNumbers(MsnSpectrum spectrum, ScanNumberList scanNumbers) {
 
-        spectrum.setScanNumbers(scanNumbers);
+        spectrum.addScanNumbers(scanNumbers);
     }
 
     public void addTitleParser(TitleParser parser) {

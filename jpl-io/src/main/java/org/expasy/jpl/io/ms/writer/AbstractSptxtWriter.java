@@ -179,7 +179,7 @@ public abstract class AbstractSptxtWriter {
                         writer.write("/");
                         writer.write(Integer.toString(-1));
                         writer.write(",");
-                        writer.write(peptide.getSymbolAt(index).toString());
+                        writer.write(peptide.getSymbol(index).toString());
                         writer.write(",");
 
                         writer.write(modification.getLabel());
@@ -194,7 +194,7 @@ public abstract class AbstractSptxtWriter {
                     writer.write("/");
                     writer.write(Integer.toString(index));
                     writer.write(",");
-                    writer.write(peptide.getSymbolAt(index).toString());
+                    writer.write(peptide.getSymbol(index).toString());
                     writer.write(",");
 
                     writer.write(modification.getLabel());
@@ -207,7 +207,7 @@ public abstract class AbstractSptxtWriter {
                         writer.write("/");
                         writer.write(Integer.toString(-2));
                         writer.write(",");
-                        writer.write(peptide.getSymbolAt(index).toString());
+                        writer.write(peptide.getSymbol(index).toString());
                         writer.write(",");
 
                         writer.write(modification.getLabel());

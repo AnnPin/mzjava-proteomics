@@ -58,7 +58,7 @@ public class ThermoFisherOrbitrapTitleParser implements TitleParser {
         Matcher matcher = pattern.matcher(title);
         if(matcher.matches()) {
 
-            spectrum.setScanNumbers(new ScanNumberList(new ScanNumberDiscrete(Integer.parseInt(matcher.group(5)))));
+            spectrum.addScanNumbers(new ScanNumberList(new ScanNumberDiscrete(Integer.parseInt(matcher.group(5)))));
             spectrum.setComment(title);
 //            spectrum.setBasePeakIntensity(Double.parseDouble(matcher.group(7)));
 //            spectrum.setBasePeakMz(Double.parseDouble(matcher.group(6)));
@@ -69,10 +69,10 @@ public class ThermoFisherOrbitrapTitleParser implements TitleParser {
 
             if (timeFrom == timeTo) {
 
-                spectrum.setRetentionTimes(new RetentionTimeList(new RetentionTimeDiscrete(timeFrom, TimeUnit.HOUR)));
+                spectrum.addRetentionTimes(new RetentionTimeList(new RetentionTimeDiscrete(timeFrom, TimeUnit.HOUR)));
             } else {
 
-                spectrum.setRetentionTimes(new RetentionTimeList(new RetentionTimeInterval(timeFrom, timeTo, TimeUnit.HOUR)));
+                spectrum.addRetentionTimes(new RetentionTimeList(new RetentionTimeInterval(timeFrom, timeTo, TimeUnit.HOUR)));
             }
             return true;
         } else {
