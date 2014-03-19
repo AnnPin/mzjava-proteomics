@@ -7,6 +7,7 @@ import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatchComparator;
+import org.expasy.jpl.core.ms.ident.PeptideProteinMatch;
 import org.expasy.jpl.core.ms.spectrum.MsnSpectrum;
 import org.expasy.jpl.core.ms.spectrum.Peak;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.EngineType;
@@ -77,7 +78,7 @@ public class PepXmlWriterTest {
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
         pm.setRank(1);
-        pm.addProteinAC("YLR196W");
+        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", "", ""));
         pm.setNumMatchedIons(33);
         pm.setTotalNumIons(44);
         pm.setNumMissedCleavages(0);
@@ -109,7 +110,7 @@ public class PepXmlWriterTest {
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
 
         pm.setRank(1);
-        pm.addProteinAC("YDL084W");
+        pm.addProteinMatch(new PeptideProteinMatch("YDL084W", "", ""));
         pm.setNumMatchedIons(37);
         pm.setTotalNumIons(52);
         pm.setNumMissedCleavages(0);
@@ -197,7 +198,7 @@ public class PepXmlWriterTest {
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
         pm.setRank(1);
-        pm.addProteinAC("YLR196W");
+        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", "", ""));
         pm.setNumMatchedIons(33);
         pm.setTotalNumIons(44);
         pm.setNumMissedCleavages(0);
@@ -229,7 +230,7 @@ public class PepXmlWriterTest {
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
 
         pm.setRank(1);
-        pm.addProteinAC("YDL084W");
+        pm.addProteinMatch(new PeptideProteinMatch("YDL084W", "", ""));
         pm.setNumMatchedIons(37);
         pm.setTotalNumIons(52);
         pm.setNumMissedCleavages(0);
@@ -259,7 +260,7 @@ public class PepXmlWriterTest {
         pm = new PeptideMatch("AAEAGETGAATSATEGDAGDK");
 
         pm.setRank(1);
-        pm.addProteinAC("XPS084W");
+        pm.addProteinMatch(new PeptideProteinMatch("XPS084W", "", ""));
         pm.setNumMatchedIons(27);
         pm.setTotalNumIons(32);
         pm.setNumMissedCleavages(0);
@@ -376,7 +377,7 @@ public class PepXmlWriterTest {
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
         pm.setRank(1);
-        pm.addProteinAC("YLR196W");
+        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", "", ""));
         pm.setNumMatchedIons(33);
         pm.setTotalNumIons(44);
         pm.setNumMissedCleavages(0);
@@ -400,7 +401,7 @@ public class PepXmlWriterTest {
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
 
         pm.setRank(1);
-        pm.addProteinAC("YDL084W");
+        pm.addProteinMatch(new PeptideProteinMatch("YDL084W", "", ""));
         pm.setNumMatchedIons(37);
         pm.setTotalNumIons(52);
         pm.setNumMissedCleavages(0);
@@ -423,7 +424,7 @@ public class PepXmlWriterTest {
         pm = new PeptideMatch("AAEAGETGAATSATEGDAGDK");
 
         pm.setRank(1);
-        pm.addProteinAC("XPS084W");
+        pm.addProteinMatch(new PeptideProteinMatch("XPS084W", "", ""));
         pm.setNumMatchedIons(27);
         pm.setTotalNumIons(32);
         pm.setNumMissedCleavages(0);
@@ -629,7 +630,7 @@ public class PepXmlWriterTest {
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
         pm.setRank(1);
-        pm.addProteinAC("YLR196W");
+        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", "", ""));
         pm.setNumMatchedIons(33);
         pm.setTotalNumIons(44);
         pm.setNumMissedCleavages(0);

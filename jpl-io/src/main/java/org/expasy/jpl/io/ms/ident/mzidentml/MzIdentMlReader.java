@@ -35,6 +35,7 @@ import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
+import org.expasy.jpl.core.ms.ident.PeptideProteinMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.lc.RetentionTimeList;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
@@ -292,16 +293,12 @@ public class MzIdentMlReader implements PsmReader {
                 }
             }
 
-            if (peptideIDPositionMap!=null && peptideIDPositionMap.containsKey(peptideRef)){
-                if ("-".equals(peptideIDPositionMap.get(peptideRef).getPre())) {
-                    peptideMatch.setProteinNterm(true);
-                } else {
-                    peptideMatch.setProteinNterm(false);
-                }
-            }
-
             if (peptideIDProteinMap!=null && peptideIDProteinMap.containsKey(peptideRef)) {
-                peptideMatch.addProteinACs(peptideIDProteinMap.get(peptideRef));
+
+                PeptideEvidenceType peptideEvidenceType = peptideIDPositionMap.get(peptideRef);
+                List<String> references = peptideIDProteinMap.get(peptideRef);
+                String accession = references.get(0);
+                peptideMatch.addProteinMatch(new PeptideProteinMatch(accession, peptideEvidenceType.getPre(), peptideEvidenceType.getPost()));
             }
 
             return peptideMatch;

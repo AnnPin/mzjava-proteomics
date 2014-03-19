@@ -1,8 +1,6 @@
 package org.expasy.jpl.io.mol.reader.fasta;
 
 import org.expasy.jpl.core.mol.polymer.prot.Protein;
-import org.expasy.jpl.io.mol.reader.fasta.HeaderParser;
-import org.expasy.jpl.io.mol.reader.fasta.PirPrfHeaderParser;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -15,7 +13,7 @@ public class PirPrfHeaderParserTest {
 	@Test
 	public void testPir() throws Exception {
 
-		HeaderParser headerParser = new PirPrfHeaderParser();
+		FastaHeaderParser headerParser = new PirPrfFastaHeaderParser();
 
         Protein.Builder builder = new Protein.Builder("PROTEIN");
 
@@ -29,7 +27,7 @@ public class PirPrfHeaderParserTest {
 	@Test
 	public void testPrf() throws Exception {
 
-		HeaderParser headerParser = new PirPrfHeaderParser();
+		FastaHeaderParser headerParser = new PirPrfFastaHeaderParser();
 
 		Protein.Builder sequence = new Protein.Builder("PROTEIN");
 

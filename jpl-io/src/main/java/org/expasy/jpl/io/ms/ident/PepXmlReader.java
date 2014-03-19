@@ -29,11 +29,7 @@ package org.expasy.jpl.io.ms.ident;
 
 import com.google.common.base.Optional;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
-import org.expasy.jpl.core.mol.polymer.pept.Peptide;
-import org.expasy.jpl.core.ms.ident.ModificationMatch;
-import org.expasy.jpl.core.ms.ident.PeptideMatch;
-import org.expasy.jpl.core.ms.ident.SearchResultMap;
-import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
+import org.expasy.jpl.core.ms.ident.*;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberInterval;
 import org.expasy.jpl.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis;
@@ -73,9 +69,6 @@ public class PepXmlReader implements PsmReader {
             public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
                 searchResultMap.put(identifier, searchResult);
             }
-
-            @Override
-            public void peptideProteinRead(Peptide peptide, String proteinAccession) {}
         });
     }
 
@@ -177,13 +170,11 @@ public class PepXmlReader implements PsmReader {
         peptideMatch.setMassDiff(parseDouble(searchHit.getMassdiff()));
         peptideMatch.setNumMissedCleavages(intValue(searchHit.getNumMissedCleavages()));
         peptideMatch.setRejected(parseBoolean(searchHit.getIsRejected()));
-        peptideMatch.addProteinAC(searchHit.getProtein());
+        peptideMatch.addProteinMatch(newProteinMatch(searchHit));
         for (SpectrumQuery.SearchResult.SearchHit.AlternativeProtein protein : searchHit.getAlternativeProtein()) {
-            peptideMatch.addProteinAC(protein.getProtein());
-        }
 
-        peptideMatch.setProteinNterm("-".equals(searchHit.getPeptidePrevAa()));
-        peptideMatch.setProteinCterm("-".equals(searchHit.getPeptideNextAa()));
+            peptideMatch.addProteinMatch(newProteinMatch(protein));
+        }
 
         SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo = searchHit.getModificationInfo();
         if(modInfo != null) copyModInfo(peptideMatch, modInfo,internalModifs,terminalModifs);
@@ -196,14 +187,19 @@ public class PepXmlReader implements PsmReader {
         }
 
         readAnalysisResult(searchHit, peptideMatch);
-
-//        callback.peptideProteinRead(peptideSequence, searchHit.getProtein()); todo
-//        for(SpectrumQuery.SearchResult.SearchHit.AlternativeProtein altProtein : searchHit.getAlternativeProtein()) {
-//
-//            callback.peptideProteinRead(peptideSequence, altProtein.getProtein());
-//        }
         callback.resultRead(identifier, peptideMatch);
     }
+
+    private PeptideProteinMatch newProteinMatch(SpectrumQuery.SearchResult.SearchHit.AlternativeProtein protein) {
+
+        return new PeptideProteinMatch(protein.getProtein(), protein.getPeptidePrevAa(), protein.getPeptideNextAa());
+    }
+
+    private PeptideProteinMatch newProteinMatch(SpectrumQuery.SearchResult.SearchHit searchHit) {
+
+        return new PeptideProteinMatch(searchHit.getProtein(), searchHit.getPeptidePrevAa(), searchHit.getPeptideNextAa());
+    }
+
 
     private void copyModInfo (
             PeptideMatch peptideMatch,

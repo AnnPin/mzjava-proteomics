@@ -14,7 +14,7 @@ public class UniprotHeaderParserTest {
 	@Test
 	public void testSwissprot() throws Exception {
 
-		HeaderParser headerParser = new UniprotHeaderParser();
+		FastaHeaderParser headerParser = new UniprotFastaHeaderParser();
 
 		Protein.Builder builder = new Protein.Builder("PROTEIN");
 
@@ -28,7 +28,7 @@ public class UniprotHeaderParserTest {
     @Test
     public void testSwissprot2() throws Exception {
 
-        HeaderParser headerParser = new UniprotHeaderParser();
+        FastaHeaderParser headerParser = new UniprotFastaHeaderParser();
 
         Protein.Builder builder = new Protein.Builder("PROTEIN");
 
@@ -42,7 +42,7 @@ public class UniprotHeaderParserTest {
 	@Test
 	public void testTrembl() throws Exception {
 
-		HeaderParser headerParser = new UniprotHeaderParser();
+		FastaHeaderParser headerParser = new UniprotFastaHeaderParser();
 
 		Protein.Builder builder = new Protein.Builder("PROTEIN");
 
@@ -56,7 +56,7 @@ public class UniprotHeaderParserTest {
     @Test
     public void testTrembl2() throws Exception {
 
-        HeaderParser headerParser = new UniprotHeaderParser();
+        FastaHeaderParser headerParser = new UniprotFastaHeaderParser();
 
         Protein.Builder builder = new Protein.Builder("PROTEIN");
 

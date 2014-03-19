@@ -27,7 +27,6 @@
  */
 package org.expasy.jpl.io.ms.ident;
 
-import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 
@@ -38,6 +37,4 @@ import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 public interface PSMReaderCallback {
 
     void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult);
-
-    void peptideProteinRead(Peptide peptide, String proteinAccession);
 }

@@ -28,9 +28,9 @@
 package org.expasy.jpl.io.ms.ident;
 
 import junit.framework.TestCase;
-import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
+import org.expasy.jpl.core.ms.ident.PeptideProteinMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.spectrum.ScanNumberDiscrete;
 import org.junit.Assert;
@@ -89,9 +89,7 @@ public class PepXmlReaderTest extends TestCase {
         expectedPeptideMatch.addScore("hyperscore", 123.4);
         expectedPeptideMatch.addScore("expect", 7.4E-12);
 
-        expectedPeptideMatch.addProteinAC("YLR196W");
-        expectedPeptideMatch.setProteinNterm(false);
-        expectedPeptideMatch.setProteinCterm(false);
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("YLR196W", "A", "K"));
 
 //        Mockito.verify(callback).peptideProteinRead(expectedPeptide, "YLR196W");
         Mockito.verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
@@ -155,11 +153,6 @@ public class PepXmlReaderTest extends TestCase {
 
             idList.add(identifier);
             resultList.add(searchResult);
-        }
-
-        @Override
-        public void peptideProteinRead(Peptide peptide, String proteinAccession) {
-
         }
     }
 }

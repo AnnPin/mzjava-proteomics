@@ -62,11 +62,6 @@ public abstract class AbstractPsmCsvReader implements PsmReader {
 
                     setValues(peptideMatch.get(), results);
 
-                    for (String accessionNumber : getAccessionNumbers(results)) {
-
-                        callback.peptideProteinRead(peptideMatch.get().toPeptide(), accessionNumber);
-                    }
-
                     callback.resultRead(getSpectrumId(results), peptideMatch.get());
                 }
 

@@ -6,8 +6,8 @@ import org.openide.util.lookup.ServiceProvider;
 
 import java.util.regex.Pattern;
 
-@ServiceProvider(service = HeaderParser.class)
-public class UniprotHeaderParser implements HeaderParser {
+@ServiceProvider(service = FastaHeaderParser.class)
+public class UniprotFastaHeaderParser implements FastaHeaderParser {
 
     private Pattern pattern = null;
 

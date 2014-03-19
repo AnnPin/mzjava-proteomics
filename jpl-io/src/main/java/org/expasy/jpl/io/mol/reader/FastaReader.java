@@ -3,7 +3,7 @@ package org.expasy.jpl.io.mol.reader;
 import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.mol.polymer.prot.Protein;
 import org.expasy.jpl.io.AbstractIterativeReader;
-import org.expasy.jpl.io.mol.reader.fasta.HeaderParser;
+import org.expasy.jpl.io.mol.reader.fasta.FastaHeaderParser;
 import org.openide.util.Lookup;
 
 import java.io.File;
@@ -25,8 +25,8 @@ public class FastaReader extends AbstractIterativeReader<Protein> {
 
 	private final Scanner scanner;
 
-    private final List<HeaderParser> headerParsers;
-	private HeaderParser currentHeaderParser;
+    private final List<FastaHeaderParser> headerParsers;
+	private FastaHeaderParser currentHeaderParser;
 
 	public FastaReader(File file) throws IOException {
 
@@ -37,11 +37,11 @@ public class FastaReader extends AbstractIterativeReader<Protein> {
 
 		super(reader, URI.create("fasta"));
 
-		headerParsers = new ArrayList<HeaderParser>();
+		headerParsers = new ArrayList<FastaHeaderParser>();
 
 		Lookup lookup = Lookup.getDefault();
 
-		for (HeaderParser headerParser : lookup.lookupAll(HeaderParser.class)) {
+		for (FastaHeaderParser headerParser : lookup.lookupAll(FastaHeaderParser.class)) {
 
 			addHeaderParser(headerParser);
 		}
@@ -59,7 +59,7 @@ public class FastaReader extends AbstractIterativeReader<Protein> {
 		scanner.useDelimiter(ENTRY_DELIMITOR);
 	}
 
-	public void addHeaderParser(HeaderParser parser) {
+	public void addHeaderParser(FastaHeaderParser parser) {
 
 		headerParsers.add(parser);
 	}
@@ -110,7 +110,7 @@ public class FastaReader extends AbstractIterativeReader<Protein> {
 
 		if (!parsed) {
 
-			for (HeaderParser parser : headerParsers) {
+			for (FastaHeaderParser parser : headerParsers) {
 
 				if (parser.parseHeader(header, builder)) {
 

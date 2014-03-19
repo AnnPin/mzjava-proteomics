@@ -28,6 +28,7 @@
 package org.expasy.jpl.io.mol.reader;
 
 import org.expasy.jpl.core.mol.polymer.prot.Protein;
+import org.expasy.jpl.io.mol.reader.fasta.FastaHeaderParser;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -36,6 +37,8 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.mockito.Mockito.*;
 
 /**
  * @author Oliver Horlacher
@@ -102,6 +105,46 @@ public class FastaReader2Test {
 
         Assert.assertEquals("MEKKSIAGLCFLFLVLFVAQEVVVQSEAKTCENLVDTYRGPCFTTGSCDDHCKNKEHLLS"+
                 "GRCRDDVRCWCTRN", proteins.get(2).toSymbolString());
+    }
+
+    @Test
+    public void testHeaderParser() throws Exception {
+
+        String content = ">header1\n"+
+                "MKFLILLFNILCLFPVLAADNHGVGPQGASGVDPITFDINSNQTGPAFLTAVEMAGVKYL\n"+
+                "QVQHGSNVNIHRLVEGNVVIWENASTPLYTGAIVTNNDGPYMAYVEVLGDPNLQFFIKSG\n"+
+                "DAWVTLSEHEYLAKLQEIRQAVHIESVFSLNMAFQLENNKYEVETHAKNGANMVTFIPRN\n"+
+                "GHICKMVYHKNVRIYKATGNDTVTSVVGFFRGLRLLLINVFSIDDNGMMSNRYFQHVDDK\n"+
+                "YVPISQKNYETGIVKLKDYKHAYHPVDLDIKDIDYTMFHLADATYHEPCFKIIPNTGFCI\n"+
+                "TKLFDGDQVLYESFNPLIHCINEVHIYDRNNGSIICLHLNYSPPSYKAYLVLKDTGWEAT\n"+
+                "THPLLEEKIEELQDQRACELDVNFISDKDLYVAALTNADLNYTMVTPRPHRDVIRVSDGS\n"+
+                "EVLWYYEGLDNFLVCAWIYVSDGVASLVHLRIKDRIPANNDIYVLKGDLYWTRITKIQFT\n"+
+                "QEIKRLVKKSKKKLAPITEEDSDKHDEPPEGPGASGLPPKAPGDKEGSEGHKGPSKGSDS\n"+
+                "SKEGKKPGSGKKPGPAREHKPSKIPTLSKKPSGPKDPKHPRDPKEPRKSKSPRTASPTRR\n"+
+                "PSPKLPQLSKLPKSTSPRSPPPPTRPSSPERPEGTKIIKTSKPPSPKPPFDPSFKEKFYD\n"+
+                "DYSKAASRSKETKTTVVLDESFESILKETLPETPGTPFTTPRPVPPKRPRTPESPFEPPK\n"+
+                "DPDSPSTSPSEFFTPPESKRTRFHETPADTPLPDVTAELFKEPDVTAETKSPDEAMKRPR\n"+
+                "SPSEYEDTSPGDYPSLPMKRHRLERLRLTTTEMETDPGRMAKDASGKPVKLKRSKSFDDL\n"+
+                "TTVELAPEPKASRIVVDDEGTEADDEETHPPEERQKTEVRRRRPPKKPSKSPRPSKPKKP\n"+
+                "KKPDSAYIPSILAILVVSLIVGIL\n"+
+                ">header2\n"+
+                "MASVKSSSSSSSSSFISLLLLILLVIVLQSQVIECQPQQSCTASLTGLNVCAPFLVPGSP\n"+
+                "TASTECCNAVQSINHDCMCNTMRIAAQIPAQCNLPPLSCSAN\n"+
+                ">header3\n"+
+                "MEKKSIAGLCFLFLVLFVAQEVVVQSEAKTCENLVDTYRGPCFTTGSCDDHCKNKEHLLS\n"+
+                "GRCRDDVRCWCTRN\n";
+
+        FastaReader2 reader = new FastaReader2(new StringReader(content));
+        FastaHeaderParser headerParser = mock(FastaHeaderParser.class);
+        reader.addHeaderParser(headerParser);
+
+        while (reader.hasNext()) {
+
+            reader.next();
+        }
+
+        verify(headerParser, times(3)).parseHeader(any(String.class), any(Protein.Builder.class));
+        verifyNoMoreInteractions(headerParser);
     }
 
     @Test

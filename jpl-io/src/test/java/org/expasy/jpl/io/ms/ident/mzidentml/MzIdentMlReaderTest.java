@@ -30,7 +30,6 @@ package org.expasy.jpl.io.ms.ident.mzidentml;
 import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.modification.Modification;
 import org.expasy.jpl.core.mol.modification.unimod.UnimodManager;
-import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
@@ -71,11 +70,6 @@ public class MzIdentMlReaderTest {
             }
 
             results.add(searchResult);
-        }
-
-        @Override
-        public void peptideProteinRead(Peptide peptide, String protein) {
-
         }
     };
 
@@ -303,17 +297,6 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(6.925269E-5, result.getScore("MS-GF:EValue"), 1.0e-10);
         Assert.assertEquals(0.0, result.getScore("MS-GF:QValue"), 0.00001);
         Assert.assertEquals(0.0, result.getScore("MS-GF:PepQValue"), 0.00001);
-    }
-
-    private PeptideMatch newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue) {
-
-        PeptideMatch matchBuilder = new PeptideMatch(seq);
-        matchBuilder.setRank(rank);
-        matchBuilder.setMassDiff(massDiff);
-        matchBuilder.addScore("Mascot:expectation value", expectationValue);
-        matchBuilder.addScore("Mascot:score", ionscore);
-
-        return matchBuilder;
     }
 
     private PeptideMatch newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue, ExpectedModMatch... modMatches) {

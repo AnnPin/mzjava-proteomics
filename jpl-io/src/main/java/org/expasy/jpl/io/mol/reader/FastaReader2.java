@@ -29,7 +29,7 @@ package org.expasy.jpl.io.mol.reader;
 
 import org.expasy.jpl.core.mol.polymer.prot.Protein;
 import org.expasy.jpl.io.IterativeReader;
-import org.expasy.jpl.io.mol.reader.fasta.HeaderParser;
+import org.expasy.jpl.io.mol.reader.fasta.FastaHeaderParser;
 import org.openide.util.Lookup;
 
 import java.io.*;
@@ -38,6 +38,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * A reader for FASTA formatted files.  Information from the FASTA header can be extracted
+ * by adding an implementation of FastaHeaderParser. To make the header parser available automatically
+ * register the FastaHeaderParser as a @ServiceProvider(service = FastaHeaderParser.class).  See
+ * {@link org.expasy.jpl.io.mol.reader.fasta.UniprotFastaHeaderParser} for an example.
+ *
  * @author Oliver Horlacher
  * @version sqrt -1
  */
@@ -45,26 +50,33 @@ public class FastaReader2 implements IterativeReader<Protein> {
 
     private final LineReader reader;
 
-    private final List<HeaderParser> headerParsers;
-    private HeaderParser currentHeaderParser;
+    private final List<FastaHeaderParser> headerParsers;
+    private FastaHeaderParser currentHeaderParser;
 
-    private final int initialProteinCapacity = 100;
-    private final SoftReference<Protein.Builder> builderRef = new SoftReference<Protein.Builder>(new Protein.Builder(initialProteinCapacity));
+    private final static int INITIAL_PROTEIN_CAPACITY = 100;
+    //Using a soft reference because the builder has an AminoAcid array that only grows. If there is a Protein with
+    //an exceptionally long sequence it is beneficial if the VM can garbage collect the builder if memory becomes scares.
+    private final SoftReference<Protein.Builder> builderRef = new SoftReference<Protein.Builder>(new Protein.Builder(INITIAL_PROTEIN_CAPACITY));
 
+    /**
+     * Construct a FastaReader2 that reads from a Reader
+     *
+     * @param reader the reader to read from
+     */
     public FastaReader2(Reader reader) {
 
         this.reader = new LineReader(reader);
 
-        headerParsers = new ArrayList<HeaderParser>();
+        headerParsers = new ArrayList<FastaHeaderParser>();
 
         Lookup lookup = Lookup.getDefault();
 
-        for (HeaderParser headerParser : lookup.lookupAll(HeaderParser.class)) {
+        for (FastaHeaderParser headerParser : lookup.lookupAll(FastaHeaderParser.class)) {
 
             headerParsers.add(headerParser);
         }
 
-        if (headerParsers.size() == 0) {
+        if (headerParsers.isEmpty()) {
 
             throw new IllegalStateException("No HeaderParser implementation class found: org.openide.util.Lookup was not able to work correctly " +
                     "(hint: check that Annotation Compiler Processing is enable)");
@@ -74,12 +86,23 @@ public class FastaReader2 implements IterativeReader<Protein> {
         }
     }
 
+    /**
+     * Constructs a FastaReader2 that reads from a file.
+     *
+     * @param file the file to read
+     * @throws FileNotFoundException
+     */
     public FastaReader2(File file) throws FileNotFoundException {
 
         this(new FileReader(file));
     }
 
-    public void addHeaderParser(HeaderParser parser) {
+    /**
+     * Add a header parser
+     *
+     * @param parser the parser to add
+     */
+    public void addHeaderParser(FastaHeaderParser parser) {
 
         headerParsers.add(parser);
     }
@@ -107,7 +130,7 @@ public class FastaReader2 implements IterativeReader<Protein> {
         Protein.Builder builder = builderRef.get();
 
         if(builder == null)
-            builder = new Protein.Builder(initialProteinCapacity);
+            builder = new Protein.Builder(INITIAL_PROTEIN_CAPACITY);
 
         parseHeader(header, builder);
         for(String line = reader.peek(); line != null && line.length() > 0 && line.charAt(0) != '>'; line = reader.peek()) {
@@ -143,7 +166,7 @@ public class FastaReader2 implements IterativeReader<Protein> {
 
         if (!parsed) {
 
-            for (HeaderParser parser : headerParsers) {
+            for (FastaHeaderParser parser : headerParsers) {
 
                 if (parser.parseHeader(header, builder)) {
 

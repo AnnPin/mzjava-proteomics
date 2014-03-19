@@ -39,6 +39,7 @@ import org.expasy.jpl.core.mol.modification.ModificationResolver;
 import org.expasy.jpl.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
+import org.expasy.jpl.core.ms.ident.PeptideProteinMatch;
 import org.expasy.jpl.core.ms.ident.SpectrumIdentifier;
 import org.expasy.jpl.core.ms.lc.TimeUnit;
 
@@ -46,6 +47,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -131,6 +133,10 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
                 }
             }
         }
+        for (String accessionNumber : getAccessionNumbers(results)) {
+
+            peptideMatch.addProteinMatch(new PeptideProteinMatch(accessionNumber, "", ""));
+        }
         return Optional.of(peptideMatch);
     }
 
@@ -154,9 +160,15 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
     @Override
     protected Collection<String> getAccessionNumbers(ResultSet results) throws SQLException {
 
-        String[] accessions = results.getString("Proteins").split(";");
+        String proteins = results.getString("Proteins");
+        if (proteins != null) {
 
-        return Lists.newArrayList(accessions);
+            String[] accessions = proteins.split(";");
+            return Lists.newArrayList(accessions);
+        } else {
+
+            return Collections.emptyList();
+        }
     }
 
     @Override

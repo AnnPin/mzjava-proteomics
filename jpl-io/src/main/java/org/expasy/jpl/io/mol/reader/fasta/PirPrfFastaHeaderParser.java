@@ -4,8 +4,8 @@ package org.expasy.jpl.io.mol.reader.fasta;
 import org.expasy.jpl.core.mol.polymer.prot.Protein;
 import org.openide.util.lookup.ServiceProvider;
 
-@ServiceProvider(service = HeaderParser.class)
-public class PirPrfHeaderParser implements HeaderParser {
+@ServiceProvider(service = FastaHeaderParser.class)
+public class PirPrfFastaHeaderParser implements FastaHeaderParser {
 
 	// pir|Q0TET7|Q0TET7_ECOL5 Putative uncharacterized protein OS=Escherichia coli O6:K15:H31 (strain 536 / UPEC) GN=ECP_2553 PE=4 SV=1
 	@Override

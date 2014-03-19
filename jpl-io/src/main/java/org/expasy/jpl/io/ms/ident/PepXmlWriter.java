@@ -13,6 +13,7 @@ import org.expasy.jpl.core.mol.modification.ModAttachment;
 import org.expasy.jpl.core.mol.polymer.pept.Peptide;
 import org.expasy.jpl.core.ms.ident.ModificationMatch;
 import org.expasy.jpl.core.ms.ident.PeptideMatch;
+import org.expasy.jpl.core.ms.ident.PeptideProteinMatch;
 import org.expasy.jpl.core.ms.spectrum.*;
 import org.expasy.jpl.io.ms.ident.pepxml.AminoacidModificationHashable;
 import org.expasy.jpl.io.ms.ident.pepxml.ModificationMap;
@@ -294,10 +295,10 @@ public class PepXmlWriter {
         searchHit.setNumMissedCleavages(BigInteger.valueOf(peptideMatch.getNumMissedCleavages()));
         searchHit.setIsRejected( (peptideMatch.isRejected()) ? BigInteger.ONE : BigInteger.ZERO);
 
-        List<String> proteins = peptideMatch.getProteinACs();
+        List<PeptideProteinMatch> proteins = peptideMatch.getProteinMatches();
 
         if (proteins.size()>0)
-            searchHit.setProtein(proteins.get(0));
+            searchHit.setProtein(proteins.get(0).getAccession());
 
         if (proteins.size()>1) {
 
@@ -305,18 +306,20 @@ public class PepXmlWriter {
 
                MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.AlternativeProtein alternativeProtein =
                        new MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery.SearchResult.SearchHit.AlternativeProtein();
-               alternativeProtein.setProtein(proteins.get(i));
+               alternativeProtein.setProtein(proteins.get(i).getAccession());
 
                searchHit.getAlternativeProtein().add(alternativeProtein);
             }
         }
         searchHit.setNumTotProteins(proteins.size());
 
-        if (peptideMatch.isProteinNterm())
-            searchHit.setPeptidePrevAa("-");
-
-        if (peptideMatch.isProteinCterm())
-            searchHit.setPeptideNextAa("-");
+        PeptideProteinMatch proteinMatch = peptideMatch.getProteinMatches().get(0);
+        String previousAA = proteinMatch.getPreviousAA();
+        if (previousAA != null && !previousAA.isEmpty())
+            searchHit.setPeptidePrevAa(previousAA);
+        String nextAA = proteinMatch.getNextAA();
+        if (nextAA != null && !nextAA.isEmpty())
+            searchHit.setPeptideNextAa(nextAA);
 
         // handle modifications
         if (peptideMatch.getModificationCount()>0) {
