@@ -1,7 +1,7 @@
 package org.expasy.mzjava.io.mol.reader;
 
 import org.expasy.mzjava.core.mol.polymer.prot.Protein;
-import org.expasy.mzjava.io.IterativeReader;
+import org.expasy.mzjava.core.io.IterativeReader;
 import org.expasy.mzjava.io.mol.reader.fasta.FastaHeaderParser;
 import org.openide.util.Lookup;
 

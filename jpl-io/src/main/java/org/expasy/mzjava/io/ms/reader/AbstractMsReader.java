@@ -6,7 +6,7 @@ import org.expasy.mzjava.core.ms.spectrum.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.Spectrum;
 import org.expasy.mzjava.core.ms.spectrum.UnsortedPeakListException;
 import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;
-import org.expasy.mzjava.io.AbstractIterativeReader;
+import org.expasy.mzjava.core.io.AbstractIterativeReader;
 
 import java.io.IOException;
 import java.io.Reader;
