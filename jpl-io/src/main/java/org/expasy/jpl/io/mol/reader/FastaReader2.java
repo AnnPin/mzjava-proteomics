@@ -53,7 +53,7 @@ public class FastaReader2 implements IterativeReader<Protein> {
     private final List<FastaHeaderParser> headerParsers;
     private FastaHeaderParser currentHeaderParser;
 
-    private final static int INITIAL_PROTEIN_CAPACITY = 100;
+    private static final int INITIAL_PROTEIN_CAPACITY = 100;
     //Using a soft reference because the builder has an AminoAcid array that only grows. If there is a Protein with
     //an exceptionally long sequence it is beneficial if the VM can garbage collect the builder if memory becomes scares.
     private final SoftReference<Protein.Builder> builderRef = new SoftReference<Protein.Builder>(new Protein.Builder(INITIAL_PROTEIN_CAPACITY));
