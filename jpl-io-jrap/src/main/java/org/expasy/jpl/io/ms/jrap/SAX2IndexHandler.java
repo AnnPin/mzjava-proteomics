@@ -24,7 +24,7 @@
  * 
  * 
  ******************************************************************************/
-package org.expasy.jpl.io.ms.jrap;
+package org.expasy.mzjava.io.ms.jrap;
 
 
 import java.util.ArrayList;

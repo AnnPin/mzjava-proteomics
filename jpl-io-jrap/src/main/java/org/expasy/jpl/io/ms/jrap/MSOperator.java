@@ -23,7 +23,7 @@
  * Created on May 21, 2004
  *  
  ******************************************************************************/
-package org.expasy.jpl.io.ms.jrap;
+package org.expasy.mzjava.io.ms.jrap;
 
 /**
  * MSOperator provides information on who operated the hardware used to acquire

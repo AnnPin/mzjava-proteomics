@@ -1,4 +1,4 @@
-package org.expasy.jpl.io.ms.jrap;
+package org.expasy.mzjava.io.ms.jrap;
 
 
 public class ExtScanHeader extends ScanHeader {

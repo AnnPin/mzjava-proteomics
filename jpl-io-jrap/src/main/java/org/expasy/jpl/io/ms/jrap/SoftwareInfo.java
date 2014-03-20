@@ -23,7 +23,7 @@
  * Created on May 21, 2004
  *  
  ******************************************************************************/
-package org.expasy.jpl.io.ms.jrap;
+package org.expasy.mzjava.io.ms.jrap;
 
 /**
  * SoftwareInfo represents data that is available on software that has processed
