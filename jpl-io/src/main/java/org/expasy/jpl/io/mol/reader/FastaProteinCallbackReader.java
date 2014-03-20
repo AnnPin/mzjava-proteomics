@@ -15,12 +15,12 @@ import java.io.Reader;
  */
 public class FastaProteinCallbackReader implements CallbackReader<Protein> {
 
-    private final FastaReader2 reader;
+    private final FastaReader reader;
 
     public FastaProteinCallbackReader(File file) {
 
         try {
-            reader = new FastaReader2(file);
+            reader = new FastaReader(file);
         } catch (IOException e) {
 
             throw new IllegalStateException(e);
@@ -29,7 +29,7 @@ public class FastaProteinCallbackReader implements CallbackReader<Protein> {
 
     public FastaProteinCallbackReader(Reader in) {
 
-        this.reader = new FastaReader2(in);
+        this.reader = new FastaReader(in);
     }
 
     @Override

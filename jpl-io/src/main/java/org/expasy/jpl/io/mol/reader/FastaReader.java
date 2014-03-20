@@ -1,138 +1,198 @@
 package org.expasy.jpl.io.mol.reader;
 
-import org.expasy.jpl.commons.utils.RegexConstants;
 import org.expasy.jpl.core.mol.polymer.prot.Protein;
-import org.expasy.jpl.io.AbstractIterativeReader;
+import org.expasy.jpl.io.IterativeReader;
 import org.expasy.jpl.io.mol.reader.fasta.FastaHeaderParser;
 import org.openide.util.Lookup;
 
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.Reader;
-import java.net.URI;
+import java.io.*;
+import java.lang.ref.SoftReference;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Scanner;
 
 /**
- * @author fnikitin
+ * A reader for FASTA formatted files.  Information from the FASTA header can be extracted
+ * by adding an implementation of FastaHeaderParser. To make the header parser available automatically
+ * register the FastaHeaderParser as a @ServiceProvider(service = FastaHeaderParser.class).  See
+ * {@link org.expasy.jpl.io.mol.reader.fasta.UniprotFastaHeaderParser} for an example.
+ *
+ * @author Oliver Horlacher
+ * @version sqrt -1
  */
-public class FastaReader extends AbstractIterativeReader<Protein> {
+public class FastaReader implements IterativeReader<Protein> {
 
-	private static final String ENTRY_DELIMITOR = "("+ RegexConstants.LINE_DELIMITOR + ")>";
-
-	private final Scanner scanner;
+    private final LineReader reader;
 
     private final List<FastaHeaderParser> headerParsers;
-	private FastaHeaderParser currentHeaderParser;
+    private FastaHeaderParser currentHeaderParser;
 
-	public FastaReader(File file) throws IOException {
+    private static final int INITIAL_PROTEIN_CAPACITY = 100;
+    //Using a soft reference because the builder has an AminoAcid array that only grows. If there is a Protein with
+    //an exceptionally long sequence it is beneficial if the VM can garbage collect the builder if memory becomes scares.
+    private final SoftReference<Protein.Builder> builderRef = new SoftReference<Protein.Builder>(new Protein.Builder(INITIAL_PROTEIN_CAPACITY));
 
-		this(new FileReader(file));
-	}
+    /**
+     * Construct a FastaReader that reads from a Reader
+     *
+     * @param reader the reader to read from
+     */
+    public FastaReader(Reader reader) {
 
-	public FastaReader(Reader reader) throws IOException {
+        this.reader = new LineReader(reader);
 
-		super(reader, URI.create("fasta"));
+        headerParsers = new ArrayList<FastaHeaderParser>();
 
-		headerParsers = new ArrayList<FastaHeaderParser>();
+        Lookup lookup = Lookup.getDefault();
 
-		Lookup lookup = Lookup.getDefault();
+        for (FastaHeaderParser headerParser : lookup.lookupAll(FastaHeaderParser.class)) {
 
-		for (FastaHeaderParser headerParser : lookup.lookupAll(FastaHeaderParser.class)) {
+            headerParsers.add(headerParser);
+        }
 
-			addHeaderParser(headerParser);
-		}
-
-        if (headerParsers.size() == 0) {
+        if (headerParsers.isEmpty()) {
 
             throw new IllegalStateException("No HeaderParser implementation class found: org.openide.util.Lookup was not able to work correctly " +
-		            "(hint: check that Annotation Compiler Processing is enable)");
+                    "(hint: check that Annotation Compiler Processing is enable)");
         } else {
 
             currentHeaderParser = headerParsers.get(0);
         }
+    }
 
-		scanner = new Scanner(context.getCurrentReader());
-		scanner.useDelimiter(ENTRY_DELIMITOR);
-	}
+    /**
+     * Constructs a FastaReader that reads from a file.
+     *
+     * @param file the file to read
+     * @throws java.io.FileNotFoundException
+     */
+    public FastaReader(File file) throws FileNotFoundException {
 
-	public void addHeaderParser(FastaHeaderParser parser) {
+        this(new FileReader(file));
+    }
 
-		headerParsers.add(parser);
-	}
+    /**
+     * Add a header parser
+     *
+     * @param parser the parser to add
+     */
+    public void addHeaderParser(FastaHeaderParser parser) {
 
-	@Override
-	protected Protein parseNextEntry(ParseContext context) throws IOException {
+        headerParsers.add(parser);
+    }
 
-		// loop while the next entry does not match the filter
-		while (scanner.hasNext()) {
-            String lastBlock = scanner.next();
+    @Override
+    public boolean hasNext() {
 
-			if (lastBlock.charAt(0) == '>') {
-				lastBlock = lastBlock.substring(1);
-			}
-			Protein entry = parseBlock(lastBlock);
+        try {
 
-			if (entry != null) {
-				return entry;
-			}
-		}
-		return null;
-	}
+            return reader.peek() != null;
+        } catch (IOException e) {
 
-	/**
-	 * Get header and sequence from the given param string depending on the
-	 * fasta header parsing mode and the fasta header formats set.
-	 *
-	 * @param fastaBlock the fasta entry string
-	 * @return an instance of ProteinSequence
-	 */
-	private Protein parseBlock(String fastaBlock) {
+            return false;
+        }
+    }
 
-		List<String> fastaLines = Arrays.asList(fastaBlock.split(RegexConstants.LINE_DELIMITOR));
+    @Override
+    public Protein next() throws IOException {
 
-		List<String> currentSequence = fastaLines.subList(1, fastaLines.size());
+        String header = reader.readLine();
 
-		Protein.Builder builder = new Protein.Builder(list2Line(currentSequence));
+        if(header.length() < 1 || header.charAt(0) != '>')
+            throw new IllegalStateException(header + " is not a valid fasta header");
 
-        if (currentHeaderParser != null)
-		    parseHeader(fastaLines.get(0), builder);
+        Protein.Builder builder = builderRef.get();
 
-		return builder.build();
-	}
+        if(builder == null)
+            builder = new Protein.Builder(INITIAL_PROTEIN_CAPACITY);
 
-	protected boolean parseHeader(String header, Protein.Builder builder) {
+        parseHeader(header, builder);
+        for(String line = reader.peek(); line != null && line.length() > 0 && line.charAt(0) != '>'; line = reader.peek()) {
 
-		boolean parsed = currentHeaderParser.parseHeader(header, builder);
+            builder.appendSequence(line);
+            reader.readLine();
+        }
 
-		if (!parsed) {
+        //Skip empty lines
+        for(String peek = reader.peek(); peek != null && peek.length() == 0; peek = reader.peek()) {
 
-			for (FastaHeaderParser parser : headerParsers) {
+            reader.readLine();
+        }
 
-				if (parser.parseHeader(header, builder)) {
+        Protein protein = builder.build();
+        builder.reset();
+        return protein;
+    }
 
-					currentHeaderParser = parser;
-					break;
-				}
-			}
-		}
+    @Override
+    public void close() throws IOException {
+
+        reader.close();
+    }
+
+    protected void parseHeader(String header, Protein.Builder builder) {
+
+        boolean parsed = false;
+        if (currentHeaderParser != null) {
+
+            parsed = currentHeaderParser.parseHeader(header, builder);
+        }
+
+        if (!parsed) {
+
+            for (FastaHeaderParser parser : headerParsers) {
+
+                if (parser.parseHeader(header, builder)) {
+
+                    currentHeaderParser = parser;
+                    break;
+                }
+            }
+        }
 
         if(builder.getAccessionId() == null)
             builder.setAccessionId(header);
+    }
 
-		return parsed;
-	}
+    private static class LineReader {
 
-	private static String list2Line(List<String> list) {
+        private final BufferedReader reader;
+        private String last = null;
 
-		StringBuilder sb = new StringBuilder();
+        private LineReader(Reader reader) {
 
-		for (String line : list) {
-			sb.append(line);
-		}
-		return sb.toString();
-	}
+            if (reader instanceof BufferedReader) {
+
+                this.reader = (BufferedReader)reader;
+            } else {
+
+                this.reader = new BufferedReader(reader);
+            }
+        }
+
+        public String readLine() throws IOException {
+
+            String line;
+            if (last == null) {
+
+                line = reader.readLine();
+            } else {
+
+                line = last;
+                last = null;
+            }
+
+            return line;
+        }
+
+        public String peek() throws IOException {
+
+            last = readLine();
+            return last;
+        }
+
+        public void close() throws IOException {
+
+            reader.close();
+        }
+    }
 }

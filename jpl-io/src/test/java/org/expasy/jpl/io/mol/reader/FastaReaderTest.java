@@ -1,25 +1,23 @@
 package org.expasy.jpl.io.mol.reader;
 
-import org.biojava3.core.sequence.ProteinSequence;
-import org.biojava3.core.sequence.compound.AminoAcidCompound;
-import org.biojava3.core.sequence.compound.AminoAcidCompoundSet;
-import org.biojava3.core.sequence.io.GenericFastaHeaderParser;
-import org.biojava3.core.sequence.io.ProteinSequenceCreator;
 import org.expasy.jpl.core.mol.polymer.prot.Protein;
+import org.expasy.jpl.io.mol.reader.fasta.FastaHeaderParser;
 import org.junit.Assert;
 import org.junit.Test;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.*;
 
 /**
  * @author fnikitin
- * Date: 10/5/12
+ * @author Oliver Horlacher
+ * @version sqrt -1
  */
 public class FastaReaderTest {
 
@@ -82,40 +80,61 @@ public class FastaReaderTest {
 
         Assert.assertEquals("MEKKSIAGLCFLFLVLFVAQEVVVQSEAKTCENLVDTYRGPCFTTGSCDDHCKNKEHLLS"+
                 "GRCRDDVRCWCTRN", proteins.get(2).toSymbolString());
+    }
 
-		Assert.assertEquals(24, reader.getContext().getLineNumber());
+    @Test
+    public void testHeaderParser() throws Exception {
 
-		Assert.assertEquals(3, reader.getContext().getNumberOfParsedEntry());
-	}
+        String content = ">header1\n"+
+                "MKFLILLFNILCLFPVLAADNHGVGPQGASGVDPITFDINSNQTGPAFLTAVEMAGVKYL\n"+
+                "QVQHGSNVNIHRLVEGNVVIWENASTPLYTGAIVTNNDGPYMAYVEVLGDPNLQFFIKSG\n"+
+                "DAWVTLSEHEYLAKLQEIRQAVHIESVFSLNMAFQLENNKYEVETHAKNGANMVTFIPRN\n"+
+                "GHICKMVYHKNVRIYKATGNDTVTSVVGFFRGLRLLLINVFSIDDNGMMSNRYFQHVDDK\n"+
+                "YVPISQKNYETGIVKLKDYKHAYHPVDLDIKDIDYTMFHLADATYHEPCFKIIPNTGFCI\n"+
+                "TKLFDGDQVLYESFNPLIHCINEVHIYDRNNGSIICLHLNYSPPSYKAYLVLKDTGWEAT\n"+
+                "THPLLEEKIEELQDQRACELDVNFISDKDLYVAALTNADLNYTMVTPRPHRDVIRVSDGS\n"+
+                "EVLWYYEGLDNFLVCAWIYVSDGVASLVHLRIKDRIPANNDIYVLKGDLYWTRITKIQFT\n"+
+                "QEIKRLVKKSKKKLAPITEEDSDKHDEPPEGPGASGLPPKAPGDKEGSEGHKGPSKGSDS\n"+
+                "SKEGKKPGSGKKPGPAREHKPSKIPTLSKKPSGPKDPKHPRDPKEPRKSKSPRTASPTRR\n"+
+                "PSPKLPQLSKLPKSTSPRSPPPPTRPSSPERPEGTKIIKTSKPPSPKPPFDPSFKEKFYD\n"+
+                "DYSKAASRSKETKTTVVLDESFESILKETLPETPGTPFTTPRPVPPKRPRTPESPFEPPK\n"+
+                "DPDSPSTSPSEFFTPPESKRTRFHETPADTPLPDVTAELFKEPDVTAETKSPDEAMKRPR\n"+
+                "SPSEYEDTSPGDYPSLPMKRHRLERLRLTTTEMETDPGRMAKDASGKPVKLKRSKSFDDL\n"+
+                "TTVELAPEPKASRIVVDDEGTEADDEETHPPEERQKTEVRRRRPPKKPSKSPRPSKPKKP\n"+
+                "KKPDSAYIPSILAILVVSLIVGIL\n"+
+                ">header2\n"+
+                "MASVKSSSSSSSSSFISLLLLILLVIVLQSQVIECQPQQSCTASLTGLNVCAPFLVPGSP\n"+
+                "TASTECCNAVQSINHDCMCNTMRIAAQIPAQCNLPPLSCSAN\n"+
+                ">header3\n"+
+                "MEKKSIAGLCFLFLVLFVAQEVVVQSEAKTCENLVDTYRGPCFTTGSCDDHCKNKEHLLS\n"+
+                "GRCRDDVRCWCTRN\n";
 
-	@Test
-	public void testParsingWindowsFasta() throws IOException {
+        FastaReader reader = new FastaReader(new StringReader(content));
+        FastaHeaderParser headerParser = mock(FastaHeaderParser.class);
+        reader.addHeaderParser(headerParser);
 
-		String filename = getClass().getResource("dummy.fasta").getFile();
+        while (reader.hasNext()) {
 
-		FastaReader reader = new FastaReader(new File(filename));
+            reader.next();
+        }
 
-		Protein protein = reader.next();
-		Assert.assertEquals("VCNQIEFLNTEFK", protein.toSymbolString());
+        verify(headerParser, times(3)).parseHeader(any(String.class), any(Protein.Builder.class));
+        verifyNoMoreInteractions(headerParser);
+    }
 
-		protein = reader.next();
-		Assert.assertEquals("QAEELIQQEHADQAEIR", protein.toSymbolString());
+    @Test
+    public void testParsingWindowsFasta() throws IOException {
 
-		reader.close();
-	}
+        String filename = getClass().getResource("dummy.fasta").getFile();
 
-	@Test
-	public void testParsingWindowsFastaBJ() throws Exception {
+        FastaReader reader = new FastaReader(new File(filename));
 
-		String filename = getClass().getResource("dummy.fasta").getFile();
+        Protein protein = reader.next();
+        Assert.assertEquals("VCNQIEFLNTEFK", protein.toSymbolString());
 
-		org.biojava3.core.sequence.io.FastaReader<ProteinSequence, AminoAcidCompound> fastaReader = new org.biojava3.core.sequence.io.FastaReader<ProteinSequence, AminoAcidCompound>(
-			new FileInputStream(filename),
-			new GenericFastaHeaderParser<ProteinSequence, AminoAcidCompound>(),
-			new ProteinSequenceCreator(AminoAcidCompoundSet.getAminoAcidCompoundSet()));
+        protein = reader.next();
+        Assert.assertEquals("QAEELIQQEHADQAEIR", protein.toSymbolString());
 
-		Map<String, ProteinSequence> proteins = fastaReader.process();
-
-        Assert.assertEquals("{sasas=VCNQIEFLNTEFK, asasas=QAEELIQQEHADQAEIR}", proteins.toString());
-	}
+        reader.close();
+    }
 }

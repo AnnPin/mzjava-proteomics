@@ -10,6 +10,6 @@ import org.expasy.jpl.core.mol.polymer.prot.Protein;
  */
 public interface FastaHeaderParser {
 
-    boolean parseHeader(String header, Protein.Builder protein);
 
+    boolean parseHeader(String header, Protein.Builder protein);
 }
