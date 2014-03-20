@@ -13,16 +13,18 @@ public class PirPrfFastaHeaderParser implements FastaHeaderParser {
 
         if (header != null && protein != null) {
 
-            String[] data = header.split("\\|");
+            String[] data = header.split(">\\s?|\\|");
 
-            if ("pir".equalsIgnoreCase(data[0]) && data.length > 2) {
+            int offset = data[0].length() == 0 ? 1 : 0;
 
-                protein.setAccessionId(data[2]);
+            if ("pir".equalsIgnoreCase(data[offset]) && data.length > 2) {
+
+                protein.setAccessionId(data[offset + 2]);
 
                 return true;
-            } else if ("prf".equalsIgnoreCase(data[0]) && data.length > 2) {
+            } else if ("prf".equalsIgnoreCase(data[offset]) && data.length > 2) {
 
-                protein.setAccessionId(data[2]);
+                protein.setAccessionId(data[offset + 2]);
 
                 return true;
             }

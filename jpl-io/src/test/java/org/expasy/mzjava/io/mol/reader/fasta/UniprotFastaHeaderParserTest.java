@@ -9,7 +9,7 @@ import org.junit.Test;
  * @author fnikitin
  * Date: 10/5/12
  */
-public class UniprotHeaderParserTest {
+public class UniprotFastaHeaderParserTest {
 
 	@Test
 	public void testSwissprot() throws Exception {
