@@ -1,21 +1,31 @@
 package org.expasy.mzjava.io.ms.reader;
 
 
+import org.expasy.mzjava.commons.utils.URIBuilder;
+import org.expasy.mzjava.core.io.IterativeReader;
 import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.Spectrum;
 import org.expasy.mzjava.core.ms.spectrum.UnsortedPeakListException;
 import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;
-import org.expasy.mzjava.core.io.AbstractIterativeReader;
 
 import java.io.IOException;
+import java.io.LineNumberReader;
 import java.io.Reader;
 import java.net.URI;
 import java.util.List;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spectrum<A>> extends AbstractIterativeReader<S> {
+public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spectrum<A>> implements IterativeReader<S> {
+
+    // a parsed object waiting for a call to T next())
+    private S waitingForDelivery;
+
+    // potential next parsing thrown exception goes there
+    private IOException exception;
+
+    private ParseContext context;
 
 	protected final PeakList.Precision precision;
     protected boolean acceptUnsortedSpectra;
@@ -24,7 +34,8 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
 
 	protected AbstractMsReader(Reader reader, URI source, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
-		super(reader, source);
+        context = new ParseContext(reader, source);
+		init(context);
 
         this.precision = precision;
         header = parseHeader(context);
@@ -32,14 +43,104 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
         this.processorChain = processorChain;
     }
 
+    protected void init(ParseContext parseContext) throws IOException{
+    }
+
+    /**
+     * @return the next T-object or null if no more object to read.
+     */
+    protected abstract S parseNextEntry(ParseContext context) throws IOException;
+
+    /**
+     * @return the context
+     */
+    public ParseContext getContext() {
+        return context;
+    }
+
+    @Override
+    public boolean hasNext() {
+
+        if (context.isEndOfParsing()) {
+
+            return false;
+        }
+
+        // if no object awaiting -> parse next entry
+        if (waitingForDelivery == null) {
+
+            exception = parseNextEntryAndWaitForDelivery();
+        }
+
+        // if no object yet awaiting -> nothing more to parse
+        if (waitingForDelivery == null && exception == null) {
+
+            context.setEndOfParsing(true);
+
+            return false;
+        }
+
+        return true;
+    }
+
     @Override
     public S next() throws IOException {
 
-        S spectrum = super.next();
+        // parse the next entry if not yet done
+        if (exception == null && waitingForDelivery == null) {
 
-        if (!processorChain.isEmpty()) spectrum.apply(processorChain);
+            exception = parseNextEntryAndWaitForDelivery();
+        }
+
+        if (exception != null) {
+
+            // cannot make a new T
+            waitingForDelivery = null;
+
+            throw exception;
+        }
+
+        // store the next entry
+        S spectrum = waitingForDelivery;
+
+        // ready for next parsing
+        waitingForDelivery = null;
+
+        if (!processorChain.isEmpty())
+            spectrum.apply(processorChain);
 
         return spectrum;
+    }
+
+    @Override
+    public void close() throws IOException {
+
+        context.getCurrentReader().close();
+    }
+
+    /**
+     * Get the next entry and store it before next() is called.
+     */
+    private IOException parseNextEntryAndWaitForDelivery() {
+
+        try {
+
+            waitingForDelivery = parseNextEntry(context);
+
+            if (waitingForDelivery != null) {
+
+                context.incrementParsedEntryNumber();
+            }
+        } catch (Exception e) {
+
+            // no need to continue the parsing
+            waitingForDelivery = null;
+
+            return new IOException(e.getMessage() +
+                    ": cannot parse entry, context=[" + context + "]", e);
+        }
+
+        return null;
     }
 
 	public void acceptUnsortedSpectra() {
@@ -71,7 +172,7 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
 	 * @param intensities              the peak's intensities.
 	 * @throws org.expasy.mzjava.core.ms.spectrum.UnsortedPeakListException if reader is not allowed to add unsorted peaklists.
 	 */
-	protected void addPeaksToSpectrum(Spectrum<A> spectrum, double[] mzs, double[] intensities) {
+	protected void addPeaksToSpectrum(S spectrum, double[] mzs, double[] intensities) {
 
 		checkNotNull(spectrum);
 
@@ -98,13 +199,15 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
 	/**
 	 * Potentially non-order add peak to spectrum.
 	 *
-	 * @param spectrum    the spectrum to add peak into.
-	 * @param mz          the peak's m/z.
-	 * @param intensity   the peak's intensity.
-	 * @return the index at which the peak was added
+	 *
+     * @param spectrum    the spectrum to add peak into.
+     * @param mz          the peak's m/z.
+     * @param intensity   the peak's intensity.
+     * @param context     the parse context
+     * @return the index at which the peak was added
 	 * @throws org.expasy.mzjava.core.ms.spectrum.UnsortedPeakListException if reader is not allowed to add unsorted peaklists.
 	 */
-	protected int addPeakToSpectrum(Spectrum<A> spectrum, double mz, double intensity) {
+	protected int addPeakToSpectrum(Spectrum<A> spectrum, double mz, double intensity, ParseContext context) {
 
 		checkNotNull(spectrum);
 
@@ -154,4 +257,110 @@ public abstract class AbstractMsReader<A extends PeakAnnotation, S extends Spect
 
 	}
 
+    public static final class ParseContext {
+
+        private LineNumberReader currentReader;
+
+        private int numberOfEntryParsed;
+        private boolean isEOPReached;
+        private int columnNumber=-1;
+
+        private final URI source;
+
+        public ParseContext(URI source) {
+
+            checkNotNull(source);
+
+            if (source != null) {
+
+                this.source = source;
+            } else {
+
+                this.source = URIBuilder.UNDEFINED_URI;
+            }
+
+            isEOPReached = false;
+        }
+
+        public ParseContext(Reader reader, URI source) {
+
+            this(source);
+
+            if (reader != null) {
+
+                if (reader instanceof LineNumberReader) {
+
+                    currentReader = (LineNumberReader)reader;
+                } else {
+
+                    currentReader = new LineNumberReader(reader);
+                }
+            }
+        }
+
+        public LineNumberReader getCurrentReader() {
+            return currentReader;
+        }
+
+        public URI getSource() {
+
+            return source;
+        }
+
+        // @return the lineNumber or -1 if unavailable
+        public final int getLineNumber() {
+
+            if (currentReader == null) {
+
+                return -1;
+            }
+
+            return currentReader.getLineNumber()+1;
+        }
+
+        public final int getColumnNumber() {
+
+            return columnNumber;
+        }
+
+        public void setColumnNumber(int columnNumber) {
+
+            this.columnNumber = columnNumber;
+        }
+
+        public int getNumberOfParsedEntry() {
+            return numberOfEntryParsed;
+        }
+
+        private void incrementParsedEntryNumber() {
+            this.numberOfEntryParsed++;
+        }
+
+        public boolean isEndOfParsing() {
+            return isEOPReached;
+        }
+
+        public void setEndOfParsing(boolean bool) {
+            isEOPReached = bool;
+        }
+
+        public String toString() {
+            StringBuilder sb = new StringBuilder();
+
+            sb.append("source=");
+            sb.append(source);
+
+            if (getLineNumber() != -1) {
+                sb.append(", line=");
+                sb.append(getLineNumber());
+            }
+            if (getColumnNumber() != -1) {
+
+                sb.append(", column=");
+                sb.append(getColumnNumber());
+            }
+
+            return sb.toString();
+        }
+    }
 }

@@ -42,7 +42,7 @@ import java.net.URI;
 import java.util.regex.Pattern;
 
 /**
- * @author ohorlache
+ * @author Oliver Horlacher
  *
  *  @version sqrt -1
  */

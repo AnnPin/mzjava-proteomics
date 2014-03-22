@@ -40,8 +40,8 @@ import java.net.URI;
 import java.util.regex.Pattern;
 
 /**
- * @author ohorlache
- *  @version sqrt -1
+ * @author Oliver Horlacher
+ * @version sqrt -1
  */
 public class MspReader extends MsLibReader {
 

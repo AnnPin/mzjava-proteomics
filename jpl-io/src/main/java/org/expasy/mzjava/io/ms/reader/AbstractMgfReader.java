@@ -34,30 +34,30 @@ import org.expasy.mzjava.core.ms.lc.RetentionTimeInterval;
 import org.expasy.mzjava.core.ms.lc.RetentionTimeList;
 import org.expasy.mzjava.core.ms.lc.TimeUnit;
 import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
-import org.expasy.mzjava.core.ms.spectrum.Peak;
-import org.expasy.mzjava.core.ms.spectrum.PeakList;
-import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
-import org.expasy.mzjava.core.ms.spectrum.Spectrum;
+import org.expasy.mzjava.core.ms.spectrum.*;
 import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;
+import org.expasy.mzjava.io.ms.reader.mgf.TitleParser;
+import org.openide.util.Lookup;
 
 import java.io.IOException;
 import java.io.LineNumberReader;
 import java.io.Reader;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 /**
- * Default Generic MGF reader.
- *
  * To extend how the TITLE line is handled add more TitleParser instances using addTitleParser
  *
- * @author ohorlache
+ * @author Oliver Horlacher
  * @author fnikitin
- *
  * @version 1.0
  */
-public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spectrum<A>> extends AbstractMsReader<A, S> {
+public abstract class AbstractMgfReader<A extends PeakAnnotation, S extends MsnSpectrum<A>> extends AbstractMsReader<A, S> {
 
     private static final int READ_AHEAD_LIMIT = 4096; //Half of the default buffer size
 
@@ -75,9 +75,37 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
     //Set to a non null value by parseHeader
     private int[] defaultCharge;
 
-    public MgfReaderGeneric(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
+    private final List<TitleParser> titleParsers;
+    private TitleParser currentTitleParser;
+
+    public AbstractMgfReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
+
+        titleParsers = new ArrayList<TitleParser>();
+
+        Lookup lookup = Lookup.getDefault();
+
+        for (TitleParser titleParser : lookup.lookupAll(TitleParser.class)) {
+
+            titleParsers.add(titleParser);
+        }
+
+        if (titleParsers.size() == 0) {
+
+            throw new IllegalStateException("No TitleParser implementation class found: org.openide.util.Lookup has not" +
+                    " properly worked (hint: check that Annotation Compiler Processing is enable)");
+
+        } else {
+
+            currentTitleParser = titleParsers.get(0);
+        }
+    }
+
+    public void addTitleParser(TitleParser parser) {
+
+        checkNotNull(parser);
+        titleParsers.add(parser);
     }
 
     public String getExtension() {
@@ -132,7 +160,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
 
             if (line.length() > 0 && Character.isDigit(line.charAt(0))) {
 
-                handlePeakLine(spectrum, line);
+                handlePeakLine(spectrum, line, context);
             } else if (line.startsWith("BEGIN IONS")) {
 
                 // reset to the previous mark (for next call of parseNextEntry() that need a valid entry)
@@ -146,7 +174,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
 
                 endTag = true;
                 break;
-            } else if(matches(line, PAT_COMMENT)){
+            } else if (matches(line, PAT_COMMENT)) {
 
                 handleComment(spectrum, line);
             } else {
@@ -170,7 +198,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
 
             if (line.length() > 0 && Character.isDigit(line.charAt(0))) {
 
-                handlePeakLine(spectrum, line);
+                handlePeakLine(spectrum, line, context);
             } else if (line.startsWith("BEGIN IONS")) {
 
                 // begin tag has already been met! -> missing END IONS
@@ -183,11 +211,11 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
 
                 endTag = true;
                 break;
-            } else if(line.contains("=")){
+            } else if (line.contains("=")) {
 
                 final int index = line.indexOf('=');
                 handleTagLine(line.substring(0, index), line.substring(index + 1, line.length()), spectrum);
-            } else if(matches(line, PAT_COMMENT)){
+            } else if (matches(line, PAT_COMMENT)) {
 
                 handleComment(spectrum, line);
             } else {
@@ -201,11 +229,17 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
         if (!endTag) throw new IOException("mandatory 'END IONS' tag is missing!");
     }
 
-    protected void handleIntermediaryComment(String line) {}
+    protected void handleIntermediaryComment(String line) {
 
-    protected void handleIntermediaryEmptyLine(String line) {}
+    }
 
-    protected void handleIntermediaryUnknownLine(String line) {}
+    protected void handleIntermediaryEmptyLine(String line) {
+
+    }
+
+    protected void handleIntermediaryUnknownLine(String line) {
+
+    }
 
     /**
      * Handle intermediary lines between BEGIN IONS and END IONS.
@@ -218,8 +252,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
         if (line.isEmpty()) {
             handleIntermediaryEmptyLine(line);
             return true;
-        }
-        else if (matches(line, PAT_COMMENT)) {
+        } else if (matches(line, PAT_COMMENT)) {
             handleIntermediaryComment(line);
             return true;
         }
@@ -230,8 +263,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
         // next MSn entry: stop skipping!
         else if (line.startsWith("BEGIN IONS")) {
             return false;
-        }
-        else {
+        } else {
             handleIntermediaryUnknownLine(line);
             return true;
         }
@@ -264,8 +296,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
 
             handleBeginIonLine(spectrum, line);
             parseNextMs2Entry(spectrum, context);
-        }
-        else if (context.getNumberOfParsedEntry() == 0) {
+        } else if (context.getNumberOfParsedEntry() == 0) {
 
             reader.reset();
             parseNextMs1Entry(spectrum, context);
@@ -279,7 +310,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
     /**
      * Convenience method to check if a string matches a pattern
      *
-     * @param string the string
+     * @param string  the string
      * @param pattern the patter
      * @return true if the string matches the patter, false otherwise
      */
@@ -293,7 +324,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
      * Handle comment line.  Comment lies start with #, ;, ! or /
      *
      * @param spectrum the spectrum currently being read
-     * @param line the line
+     * @param line     the line
      * @return true if the information in the line was processed, false otherwise
      */
     protected boolean handleComment(S spectrum, String line) {
@@ -305,7 +336,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
      * Handle Begin Ion line
      *
      * @param spectrum the spectrum currently being read
-     * @param line the line
+     * @param line     the line
      * @return true if the information in the line was processed, false otherwise
      */
     protected boolean handleBeginIonLine(S spectrum, String line) {
@@ -318,8 +349,8 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
      * Handle tag value line.  The tag and value is separated by =
      *
      * @param spectrum the spectrum currently being read
-     * @param tag the string from the start of the lien to the = character
-     * @param value the string from the character after the = to the end of the line
+     * @param tag      the string from the start of the lien to the = character
+     * @param value    the string from the character after the = to the end of the line
      * @return true if the information in the line was processed, false otherwise
      */
     protected boolean handleTagLine(String tag, String value, S spectrum) {
@@ -349,10 +380,10 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
      * Handle peak line, which is any line that starts with a digit
      *
      * @param spectrum the spectrum currently being read
-     * @param line the line
+     * @param line     the line
      * @return true if the information in the line was processed, false otherwise
      */
-    protected boolean handlePeakLine(S spectrum, String line) {
+    protected boolean handlePeakLine(S spectrum, String line, ParseContext context) {
 
         Matcher peakMatcher = PAT_PEAK.matcher(line);
         if (peakMatcher.matches()) {
@@ -360,7 +391,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
             double mz = Double.parseDouble(peakMatcher.group(1));
             double intensity = Double.parseDouble(peakMatcher.group(2));
 
-            addPeakToSpectrum(spectrum, mz, intensity);
+            addPeakToSpectrum(spectrum, mz, intensity, context);
             return true;
         } else {
 
@@ -372,7 +403,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
      * Handle end ion line, which is a line that starts with "BEGIN IONS"
      *
      * @param spectrum the spectrum currently being read
-     * @param line the line
+     * @param line     the line
      * @return true if the information in the line was processed, false otherwise
      */
     protected boolean handleEndIonLine(S spectrum, String line) {
@@ -384,7 +415,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
      * Handle line that is not a comment, begin ion, tag, peak or end ion
      *
      * @param spectrum the spectrum currently being read
-     * @param line the line
+     * @param line     the line
      * @return true if the information in the line was processed, false otherwise
      */
     protected boolean handleUnknownLine(S spectrum, String line) {
@@ -426,24 +457,44 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
      * to find a parser that can parse the title. Note that the title parsed value is assign to
      * the spectrum metadata comment by default.
      *
-     * @param value the title value
+     * @param value    the title value
      * @param spectrum the spectrum being parsed
      * @return true if any of the registered title parses extracted information from the title
      */
-    protected abstract boolean parseTitleTag(String value, S spectrum);
+    protected boolean parseTitleTag(String value, S spectrum) {
+
+        boolean parsed = currentTitleParser.parseTitle(value, spectrum);
+
+        if (!parsed) {
+
+            for (TitleParser titleParser : titleParsers) {
+
+                if (titleParser.parseTitle(value, spectrum)) {
+
+                    currentTitleParser = titleParser;
+                    break;
+                }
+            }
+        }
+
+        spectrum.setComment(value);
+
+        return parsed;
+    }
 
     /**
      * Called if there are any tags that are not handled by MgfReader
-     *
+     * <p/>
      * This is meant to be over ridden by subclasses that want to
      * parse tags that the MgfReader does not know about
      *
-     * @param tag the characters in the line before the first =
-     * @param value the characters in the line after the first =
+     * @param tag      the characters in the line before the first =
+     * @param value    the characters in the line after the first =
      * @param spectrum the spectrum that is being read
      * @return true of this handled the tag, false otherwise
      */
-    @SuppressWarnings("UnusedParameters") //This is meant to be over ridden by subclasses that want to parse tags that the MgfReader does not know about
+    @SuppressWarnings("UnusedParameters")
+    //This is meant to be over ridden by subclasses that want to parse tags that the MgfReader does not know about
     protected boolean parseUnknownTag(String tag, String value, S spectrum) {
 
         return false;
@@ -452,7 +503,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
     /**
      * Parse the line that starts with RTINSECONDS
      *
-     * @param value the value
+     * @param value    the value
      * @param spectrum the spectrum being parsed
      * @return true if the tag was handled, false otherwise
      */
@@ -466,7 +517,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
             String rt = matcher.group(1);
 
             final int index = rt.indexOf("-");
-            if(index != -1) {
+            if (index != -1) {
 
                 retentionTimeList.add(new RetentionTimeInterval(
                         Double.parseDouble(rt.substring(0, index)),
@@ -494,7 +545,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
     /**
      * Parse the line that starts with CHARGE
      *
-     * @param value the value
+     * @param value    the value
      * @param spectrum the spectrum being parsed
      * @return true if the tag was handled, false otherwise
      */
@@ -508,7 +559,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
             String scanNumber = matcher.group(1);
 
             final int index = scanNumber.indexOf("-");
-            if(index != -1) {
+            if (index != -1) {
 
                 scanNumbers.add(
                         Integer.parseInt(scanNumber.substring(0, index)), Integer.parseInt(scanNumber.substring(index + 1))
@@ -534,7 +585,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
     /**
      * Parse the line that starts with CHARGE
      *
-     * @param value the value
+     * @param value    the value
      * @param spectrum the spectrum being parsed
      * @return true if the tag was handled, false otherwise
      */
@@ -552,7 +603,7 @@ public abstract class MgfReaderGeneric<A extends PeakAnnotation, S extends Spect
     /**
      * Parse the line that starts with PEPMASS
      *
-     * @param value the value
+     * @param value    the value
      * @param spectrum the spectrum being parsed
      * @return true if the tag was handled, false otherwise
      */

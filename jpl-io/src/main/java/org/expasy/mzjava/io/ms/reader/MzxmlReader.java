@@ -156,18 +156,16 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
     }
 
     @Override
-    protected void init(Reader reader, URI source) throws IOException {
+    protected void init(ParseContext context) throws IOException {
 
         XMLInputFactory xmlif = XMLInputFactory.newInstance();
         xmlif.setProperty("javax.xml.stream.isCoalescing", Boolean.TRUE);
 
         try {
 
-            LineNumberReader lnr = new LineNumberReader(reader);
+            LineNumberReader lnr = new LineNumberReader(context.getCurrentReader());
 
             this.xmlEventReader = xmlif.createXMLEventReader(lnr);
-            this.reader = lnr;
-            context = new ParseContext(lnr, source);
         } catch (XMLStreamException e) {
 
             throw new IOException(e);
@@ -258,7 +256,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
             startScan = optionalStartScan.get();
 
             // create new spectrum + set infos from scan attributes
-            MsnSpectrum<A> spectrum = newSpectrum(startScan);
+            MsnSpectrum<A> spectrum = newSpectrum(startScan, context);
 
             // parse <precursorMz>
             Optional<StartElement> optPrecMzStartElement = XMLEventUtils.nextStartElementIf(xmlEventReader, "precursorMz");
@@ -276,7 +274,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
             // decode, [decompress] and add peaks to spectrum
             int peaksCount = Integer.parseInt(XMLEventUtils.getMandatoryAttribute(startScan, PEAKS_COUNT));
             if (peaksCount > 0) {
-                handlePeaks(spectrum, peaksCount, startPeaks);
+                handlePeaks(spectrum, peaksCount, startPeaks, context);
             }
 
             // if previous spectrum is the precursor of the current one
@@ -464,7 +462,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
      * @param scanElement the container providing data to spectrum
      * @return a new instance of MsnSpectrum<M>
      */
-    protected MsnSpectrum<A> newSpectrum(StartElement scanElement) throws XMLStreamException {
+    protected MsnSpectrum<A> newSpectrum(StartElement scanElement, ParseContext context) throws XMLStreamException {
 
         MsnSpectrum<A> spectrum = new MsnSpectrum<A>(precision);
         spectrum.setSpectrumIndex(context.getNumberOfParsedEntry());
@@ -519,13 +517,13 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
         spectrum.setPrecursor(precursor);
     }
 
-    private void handlePeaks(MsnSpectrum spectrum, int expectedPeakCount, StartElement startPeaks) throws XMLStreamException, DataFormatException {
+    private void handlePeaks(MsnSpectrum spectrum, int expectedPeakCount, StartElement startPeaks, ParseContext context) throws XMLStreamException, DataFormatException {
 
         // parse precision for mzs and intensities primitives
         int bitPrecision = Integer.parseInt(XMLEventUtils.getMandatoryAttribute(startPeaks, "precision"));
 
         if (bitPrecision != 32 && bitPrecision != 64)
-            throw newXMLStreamException(startPeaks, bitPrecision + ": illegal peaks precision!");
+            throw newXMLStreamException(startPeaks, bitPrecision + ": illegal peaks precision!", context);
 
         // parse metadata about peak pair order
         String pairOrder = XMLEventUtils.getMandatoryAttribute(startPeaks, "pairOrder", "contentType");
@@ -540,7 +538,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
             int bytePrecision = bitPrecision / 8;
 
             // decode [and uncompress] Base64 string peaks to bytes
-            byte[] peaksBytes = decodePeaksCharacters(startPeaks, peaksCharacters, bytePrecision, expectedPeakCount);
+            byte[] peaksBytes = decodePeaksCharacters(startPeaks, peaksCharacters, bytePrecision, expectedPeakCount, context);
 
             // 1st grow if needed (instanciate a bigger array)
             if (mzInts.length < expectedPeakCount * 2)
@@ -557,7 +555,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
 
             // add peaks to spectrum
             addPeaksToSpectrum(spectrum, mzInts, expectedPeakCount);
-        } else throw newXMLStreamException(startPeaks, pairOrder + ": cannot decode peaks pair order (only m/z-int)!");
+        } else throw newXMLStreamException(startPeaks, pairOrder + ": cannot decode peaks pair order (only m/z-int)!", context);
     }
 
     private void addPeaksToSpectrum(MsnSpectrum spectrum, double[] mzIntensities, int peakCount) {
@@ -571,7 +569,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
     }
 
     private byte[] decodePeaksCharacters(StartElement startPeaks, Characters peaksCharacters,
-                                         int bytePrecision, int expectedPeakCount) throws XMLStreamException, DataFormatException {
+                                         int bytePrecision, int expectedPeakCount, ParseContext context) throws XMLStreamException, DataFormatException {
 
         Optional<String> optCompressedLen = XMLEventUtils.getOptionalAttribute(startPeaks, "compressedLen");
 
@@ -597,7 +595,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
         if (peaksBytes.length != expectedByteCount) {
 
             throw newXMLStreamException(peaksCharacters, "peak bytes expected=" + expectedByteCount + ", actual=" + peaksBytes.length
-                    + ", actual base64 peaks=" + peaksBase64Data + ": error while parsing <peaks> characters!");
+                    + ", actual base64 peaks=" + peaksBase64Data + ": error while parsing <peaks> characters!", context);
         }
 
         return peaksBytes;
@@ -618,7 +616,7 @@ public class MzxmlReader<A extends PeakAnnotation> extends AbstractMsReader<A, M
         return new RetentionTimeDiscrete(retentionTime, (retentionTimeUnit == 'S') ? TimeUnit.SECOND : TimeUnit.MINUTE);
     }
 
-    private XMLStreamException newXMLStreamException(XMLEvent event, String message) {
+    private XMLStreamException newXMLStreamException(XMLEvent event, String message, ParseContext context) {
 
         context.setColumnNumber(event.getLocation().getColumnNumber());
 
