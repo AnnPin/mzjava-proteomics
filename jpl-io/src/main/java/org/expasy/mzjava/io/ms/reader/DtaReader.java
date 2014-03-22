@@ -29,6 +29,7 @@ package org.expasy.mzjava.io.ms.reader;
 
 
 import org.expasy.mzjava.commons.utils.RegexConstants;
+import org.expasy.mzjava.core.io.ms.AbstractMsReader;
 import org.expasy.mzjava.core.mol.AAMassCalculator;
 import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.core.ms.spectrum.IonType;

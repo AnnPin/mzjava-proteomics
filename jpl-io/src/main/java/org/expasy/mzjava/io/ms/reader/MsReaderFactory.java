@@ -2,6 +2,8 @@ package org.expasy.mzjava.io.ms.reader;
 
 
 import com.google.common.io.Files;
+import org.expasy.mzjava.core.io.ms.MgfReader;
+import org.expasy.mzjava.core.io.ms.MzxmlReader;
 import org.expasy.mzjava.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;

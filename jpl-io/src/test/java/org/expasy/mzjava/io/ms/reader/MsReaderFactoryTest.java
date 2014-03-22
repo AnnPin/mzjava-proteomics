@@ -1,8 +1,10 @@
 package org.expasy.mzjava.io.ms.reader;
 
+import org.expasy.mzjava.core.io.IterativeReader;
+import org.expasy.mzjava.core.io.ms.MgfReader;
+import org.expasy.mzjava.core.io.ms.MzxmlReader;
 import org.expasy.mzjava.core.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
-import org.expasy.mzjava.core.io.IterativeReader;
 import org.junit.Assert;
 import org.junit.Test;
 

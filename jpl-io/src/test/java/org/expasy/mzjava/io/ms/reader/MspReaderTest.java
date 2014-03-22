@@ -44,12 +44,13 @@ import org.junit.Test;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * @author Oliver Horlacher
  * @version 1.0
  */
-public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, LibrarySpectrum>{
+public class MspReaderTest {//extends AbstractReaderTest<LibPeakAnnotation, LibrarySpectrum> {
 
     @Test
     public void test() throws Exception {
@@ -476,6 +477,31 @@ public class MspReaderTest extends AbstractReaderTest<LibPeakAnnotation, Library
 		checkPeak(1031.4, 143.0, 179, spectrum, delta, nAnt(IonType.y, 1, 11, 1, new NumericMass(0.0), spectrum));
 		checkPeak(1031.9, 66.0, 180, spectrum, delta);
 		checkPeak(1100.5, 80.0, 181, spectrum, delta, nAnt(IonType.y, 1, 12, 0, new NumericMass(0.0), spectrum));
-
 	}
+
+    protected void checkPeak(double expectedMz, double expectedIntensity, int index, LibrarySpectrum spectrum, double delta, LibPeakAnnotation... expectedAnnotations) {
+
+        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
+        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
+
+        List<LibPeakAnnotation> actualAnnotations = spectrum.getAnnotations(index);
+
+        Assert.assertEquals("Checking annotations at " + index, expectedAnnotations.length, actualAnnotations.size());
+        for (int i = 0; i < expectedAnnotations.length; i++) {
+
+            LibPeakAnnotation expectedAnnotation = expectedAnnotations[i];
+            LibPeakAnnotation actualAnnotation = actualAnnotations.get(i);
+
+            Assert.assertEquals(expectedAnnotation, actualAnnotation);
+        }
+    }
+
+    protected void checkPeak(double expectedMz, double expectedIntensity, int index, LibrarySpectrum spectrum, double delta) {
+
+        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
+        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
+
+        List<LibPeakAnnotation> actualAnnotations = spectrum.getAnnotations(index);
+        Assert.assertEquals(0, actualAnnotations.size());
+    }
 }

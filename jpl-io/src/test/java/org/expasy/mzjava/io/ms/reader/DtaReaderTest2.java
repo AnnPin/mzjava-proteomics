@@ -27,6 +27,7 @@
  */
 package org.expasy.mzjava.io.ms.reader;
 
+import org.expasy.mzjava.core.ms.lc.RetentionTimeList;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.spectrum.Peak;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
@@ -36,12 +37,13 @@ import org.junit.Test;
 
 import java.io.File;
 import java.io.FileReader;
+import java.util.List;
 
 /**
  * @author Oliver Horlacher
  * @version 1.0
  */
-public class DtaReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>> {
+public class DtaReaderTest2 {//extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>> {
 
     @Test
     public void test() throws Exception {
@@ -753,5 +755,23 @@ public class DtaReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpe
         checkPeak(746.399, 4.2857, 323, spectrum, delta);
         checkPeak(806.535, 2.1905, 324, spectrum, delta);
         checkPeak(824.5662, 2.1905, 325, spectrum, delta);
+    }
+
+    protected void checkRetentionTime(RetentionTimeList retentionTimeList, double... expectedTimes) {
+
+        Assert.assertEquals(expectedTimes.length, retentionTimeList.size());
+        for (int i = 0; i < expectedTimes.length; i++) {
+
+            Assert.assertEquals(expectedTimes[i], retentionTimeList.get(i).getTime(), 0.000001);
+        }
+    }
+
+    protected void checkPeak(double expectedMz, double expectedIntensity, int index, MsnSpectrum spectrum, double delta) {
+
+        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
+        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
+
+        List actualAnnotations = spectrum.getAnnotations(index);
+        Assert.assertEquals(0, actualAnnotations.size());
     }
 }

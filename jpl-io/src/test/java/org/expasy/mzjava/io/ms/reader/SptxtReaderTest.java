@@ -45,12 +45,13 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.List;
 
 /**
  * @author Oliver Horlacher
  * @version 1.0
  */
-public class SptxtReaderTest extends AbstractReaderTest<LibPeakAnnotation, LibrarySpectrum>{
+public class SptxtReaderTest { //extends AbstractReaderTest<LibPeakAnnotation, LibrarySpectrum>{
 
     @Test
     public void test() throws Exception {
@@ -337,5 +338,22 @@ public class SptxtReaderTest extends AbstractReaderTest<LibPeakAnnotation, Libra
         }
 
         Assert.assertTrue(errorStr.isEmpty());
+    }
+
+    protected void checkPeak(double expectedMz, double expectedIntensity, int index, LibrarySpectrum spectrum, double delta, LibPeakAnnotation... expectedAnnotations) {
+
+        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
+        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
+
+        List<LibPeakAnnotation> actualAnnotations = spectrum.getAnnotations(index);
+
+        Assert.assertEquals("Checking annotations at " + index, expectedAnnotations.length, actualAnnotations.size());
+        for (int i = 0; i < expectedAnnotations.length; i++) {
+
+            LibPeakAnnotation expectedAnnotation = expectedAnnotations[i];
+            LibPeakAnnotation actualAnnotation = actualAnnotations.get(i);
+
+            Assert.assertEquals(expectedAnnotation, actualAnnotation);
+        }
     }
 }
