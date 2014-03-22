@@ -23,7 +23,7 @@
  * Created on May 21, 2004
  *  
  ******************************************************************************/
-package org.expasy.mzjava.io.ms.jrap;
+package org.expasy.mzjava.proteomics.io.ms.jrap;
 
 /**
  * SoftwareInfo represents data that is available on software that has processed

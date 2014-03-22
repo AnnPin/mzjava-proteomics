@@ -28,7 +28,7 @@
  * out to prevent need of log4j library)
  * 
  ******************************************************************************/
-package org.expasy.mzjava.io.ms.jrap;
+package org.expasy.mzjava.proteomics.io.ms.jrap;
 
 
 // import org.apache.log4j.Logger;

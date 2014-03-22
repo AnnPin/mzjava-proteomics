@@ -24,7 +24,7 @@
  *  
  ******************************************************************************/
 
-package org.expasy.mzjava.io.ms.jrap;
+package org.expasy.mzjava.proteomics.io.ms.jrap;
 
 /**
  * MZXMLFileInfo is a class that contains all information from the header of an

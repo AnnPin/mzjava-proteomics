@@ -1,0 +1,377 @@
+/**
+ * Copyright (c) 2010, SIB. All rights reserved.
+ *
+ * SIB (Swiss Institute of Bioinformatics) - http://www.isb-sib.ch Host -
+ * https://sourceforge.net/projects/javaprotlib/
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ * Redistributions of source code must retain the above copyright notice, this
+ * list of conditions and the following disclaimer. Redistributions in binary
+ * form must reproduce the above copyright notice, this list of conditions and
+ * the following disclaimer in the documentation and/or other materials provided
+ * with the distribution. Neither the name of the SIB/GENEBIO nor the names of
+ * its contributors may be used to endorse or promote products derived from this
+ * software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED. IN NO EVENT SHALL SIB/GENEBIO BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+package org.expasy.mzjava.proteomics.io.ms.ident.mzidentml;
+
+import org.expasy.mzjava.core.mol.modification.ModAttachment;
+import org.expasy.mzjava.core.mol.modification.Modification;
+import org.expasy.mzjava.core.mol.modification.unimod.UnimodManager;
+import org.expasy.mzjava.core.ms.ident.ModificationMatch;
+import org.expasy.mzjava.core.ms.ident.PeptideMatch;
+import org.expasy.mzjava.core.ms.ident.SpectrumIdentifier;
+import org.expasy.mzjava.core.ms.lc.TimeUnit;
+import org.expasy.mzjava.proteomics.io.ms.ident.PSMReaderCallback;
+import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.ModificationType;
+import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.PeptideType;
+import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.SequenceCollectionType;
+import org.junit.Assert;
+import org.junit.Test;
+import org.mockito.Mockito;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.util.*;
+
+import static org.mockito.Mockito.mock;
+
+/**
+ * @author Oliver Horlacher
+ * @version sqrt -1
+ */
+public class MzIdentMlReaderTest {
+
+    private final Map<SpectrumIdentifier, List<PeptideMatch>> searchResultMap = new HashMap<SpectrumIdentifier, List<PeptideMatch>>();
+
+    PSMReaderCallback insertIdResultCB = new PSMReaderCallback() {
+        @Override
+        public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
+
+            List<PeptideMatch> results;
+            if (searchResultMap.containsKey(identifier)) {
+                results = searchResultMap.get(identifier);
+            } else {
+                results = new ArrayList<PeptideMatch>();
+                searchResultMap.put(identifier, results);
+            }
+
+            results.add(searchResult);
+        }
+    };
+
+    @Test
+    public void testParse() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("mz_ident_ml.mzid").getFile()));
+
+        PSMReaderCallback callback = mock(PSMReaderCallback.class);
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        reader.parse(fr, callback);
+
+        SpectrumIdentifier identifier1 = newIdentifier("348: Scan 881 (rt=13.2621) [\\\\wzw.tum.de\\ipag\\Data\\MS_Data\\PIPELINE\\Thermo_LTQ_ORBITRAP_XL\\raw\\290709_Pepmix4_HCD.RAW]",
+                881, 795.7248, 1562.6445077846, 2, 347);
+        SpectrumIdentifier identifier2 = newIdentifier("518: Scan 1085 (rt=16.1531) [\\\\wzw.tum.de\\ipag\\Data\\MS_Data\\PIPELINE\\Thermo_LTQ_ORBITRAP_XL\\raw\\290709_Pepmix4_HCD.RAW]",
+                1085, 969.1855, 1737.8237077846, 2, 517);
+
+        Modification oxidation = UnimodManager.getModification("Oxidation").get();
+        Modification phospho = UnimodManager.getModification("Phospho").get();
+        Mockito.verify(callback).resultRead(identifier1,
+                newSearchResult(1, "TGMGSGSAGKEGGPFK",
+                        4.384999999729189E-4, 110.12, 1.63907907206418E-10, 98.52,
+                        new ExpectedModMatch(2, 15.994915, oxidation),
+                        new ExpectedModMatch(4, 79.966331, phospho)
+                )
+        );
+        Mockito.verify(callback).resultRead(identifier1,
+                newSearchResult(2, "TGMGSGSAGKEGGPFK",
+                        4.384999999729189E-4, 91.67, 1.14709636939896E-8, 1.41,
+                        new ExpectedModMatch(2, 15.994915, oxidation),
+                        new ExpectedModMatch(6, 79.966331, phospho)
+                ));
+        Mockito.verify(callback).resultRead(identifier1,
+                newSearchResult(3, "TGMGSGSAGKEGGPFK",
+                        4.384999999729189E-4, 78.49, 2.38561251922769E-7, 0.07,
+                        new ExpectedModMatch(0, 79.966331, phospho),
+                        new ExpectedModMatch(2, 15.994915, oxidation)
+                )
+        );
+        Mockito.verify(callback).resultRead(identifier2,
+                newSearchResult(1, "ETTTSPKKYYLAEK",
+                        5.609999999478532E-4, 82.79, 1.44128730991053E-7, 48.88,
+                        new ExpectedModMatch(2, 79.966331, phospho)
+                )
+        );
+        Mockito.verify(callback).resultRead(identifier2,
+                newSearchResult(2, "ETTTSPKKYYLAEK",
+                        5.609999999478532E-4, 82.79, 1.44128730991053E-7, 48.88,
+                        new ExpectedModMatch(1, 79.966331, phospho)
+                )
+        );
+        Mockito.verify(callback).resultRead(identifier2,
+                newSearchResult(3, "ETTTSPKKYYLAEK",
+                        5.609999999478532E-4, 69.24, 3.26400310199501E-6, 2.16,
+                        new ExpectedModMatch(3, 79.966331, phospho)
+                )
+        );
+        Mockito.verify(callback).resultRead(identifier2,
+                newSearchResult(4, "ETTTSPKKYYLAEK",
+                        5.609999999478532E-4, 55.0, 8.66464078886136E-5, 0.08,
+                        new ExpectedModMatch(4, 79.966331, phospho)
+                )
+        );
+        Mockito.verify(callback).resultRead(identifier2,
+                newSearchResult(5, "ETTTSPKKYYLAEK",
+                        5.609999999478532E-4, 5.43, 7.84784763754403, 0.0,
+                        new ExpectedModMatch(8, 79.966331, phospho)
+                )
+        );
+        Mockito.verify(callback).resultRead(identifier2,
+                newSearchResult(6, "NVTNNLKSLEAQAEK",
+                        -0.003040000000055443, 1.92, 17.6096434544863,
+                        new ExpectedModMatch(7, 79.966331, phospho)
+                )
+        );
+        Mockito.verify(callback).resultRead(identifier2,
+                newSearchResult(7, "NVTNNLKSLEAQAEK",
+                        -0.003040000000055443, 1.92, 17.6096434544863,
+                        new ExpectedModMatch(2, 79.966331, phospho)
+                )
+        );
+        Mockito.verify(callback).resultRead(identifier2,
+                newSearchResult(8, "IYVWKGKGATKAEK",
+                        -9.344999999711945E-4, 1.27, 20.4526959804358,
+                        new ExpectedModMatch(1, 79.966331, phospho),
+                        new ExpectedModMatch(9, 79.966331, phospho)
+                )
+        );
+
+    }
+
+    @Test
+    public void testGetPeptide() throws Exception {
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        ModificationType mod0 = new ModificationType();
+        mod0.setMonoisotopicMassDelta(42.0);
+        mod0.setLocation(0);
+
+        ModificationType mod1 = new ModificationType();
+        mod1.setMonoisotopicMassDelta(50.0);
+        mod1.setLocation(1);
+
+        ModificationType mod8 = new ModificationType();
+        mod8.setMonoisotopicMassDelta(80.0);
+        mod8.setLocation(8);
+
+        ModificationType mod9 = new ModificationType();
+        mod9.setMonoisotopicMassDelta(12.0);
+        mod9.setLocation(9);
+
+        PeptideType peptideType = new PeptideType();
+        peptideType.setId("peptide_3_5");
+        peptideType.setPeptideSequence("CERVILAS");
+        List<ModificationType> modifications = peptideType.getModification();
+        modifications.add(mod0);
+        modifications.add(mod1);
+        modifications.add(mod8);
+        modifications.add(mod9);
+
+        SequenceCollectionType sequenceCollection = new SequenceCollectionType();
+        List<PeptideType> peptides = sequenceCollection.getPeptide();
+        peptides.add(peptideType);
+
+
+        PeptideMatch peptideMatch = reader.readPeptide("peptide_3_5", sequenceCollection);
+
+
+        Assert.assertEquals(4, peptideMatch.getModificationCount());
+        Assert.assertEquals(42.0, peptideMatch.getModifications(EnumSet.of(ModAttachment.N_TERM)).get(0).getMassShift(), 0.00001);
+        Assert.assertEquals(50.0, peptideMatch.getModifications(0, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00001);
+        Assert.assertEquals(80.0, peptideMatch.getModifications(7, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00001);
+        Assert.assertEquals(12.0, peptideMatch.getModifications(EnumSet.of(ModAttachment.C_TERM)).get(0).getMassShift(), 0.00001);
+    }
+
+    @Test
+    public void testOMSSA() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("OMSSA_chludwig_B1103_079.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        Assert.assertEquals(searchResultMap.size(), 286);
+
+        SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
+        Assert.assertEquals(541, sp1.getIndex());
+        Assert.assertEquals(3, sp1.getAssumedCharge());
+        Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass(), 0.0001);
+
+        List<PeptideMatch> results = searchResultMap.get(sp1);
+        Assert.assertEquals(6, results.size());
+        PeptideMatch result = results.get(0);
+        Assert.assertEquals(1, result.getRank());
+        Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
+        Assert.assertEquals(1, result.getModificationCount());
+        Assert.assertEquals(79.966331, result.getModifications(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
+        Assert.assertEquals(3.66372467650576e-5, result.getScore("OMSSA:evalue"), 1.0e-10);
+        Assert.assertEquals(2.33283965393554e-9, result.getScore("OMSSA:pvalue"), 1.0e-15);
+        Assert.assertTrue(result.containsProtein("YFL021W"));
+
+    }
+
+    @Test
+    public void testTandem() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("Tandem_chludwig_B1103_079.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        Assert.assertEquals(196, searchResultMap.size());
+
+        SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
+        Assert.assertEquals(541, sp1.getIndex());
+        Assert.assertEquals(3, sp1.getAssumedCharge());
+        Assert.assertEquals(2512.1758646769, sp1.getPrecursorNeutralMass(), 0.0000001);
+
+
+        List<PeptideMatch> results = searchResultMap.get(sp1);
+        Assert.assertEquals(results.size(), 2);
+        PeptideMatch result = results.get(0);
+        Assert.assertEquals(result.getRank(), 1);
+        Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
+        Assert.assertEquals(1, result.getModificationCount());
+        Assert.assertEquals(79.966, result.getModifications(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
+        Assert.assertEquals(0.024, result.getScore("X\\!Tandem:expect"), 0.0001);
+        Assert.assertEquals(91.3, result.getScore("X\\!Tandem:hyperscore"), 0.00001);
+    }
+
+    @Test
+    public void testMSGFPlus() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("MSGF_chludwig_B1103_079.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        Assert.assertEquals(1415, searchResultMap.size());
+
+        SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
+        Assert.assertEquals(541, sp1.getIndex());
+        Assert.assertEquals(3, sp1.getAssumedCharge());
+        Assert.assertEquals(2512.1758645479936, sp1.getPrecursorNeutralMass(), 0.000000000001);
+
+        List<PeptideMatch> results = searchResultMap.get(sp1);
+        Assert.assertEquals(2, results.size());
+        PeptideMatch result = results.get(0);
+        Assert.assertEquals(1, result.getRank());
+        Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
+        Assert.assertEquals(1, result.getModificationCount());
+        Assert.assertEquals(79.96633092500001, result.getModifications(3, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
+        Assert.assertEquals((double) 53, result.getScore("MS-GF:RawScore"), 0.0001);
+        Assert.assertEquals((double) 93, result.getScore("MS-GF:DeNovoScore"), 0.00001);
+        Assert.assertEquals(1.2524725E-11, result.getScore("MS-GF:SpecEValue"), 1.0e-15);
+        Assert.assertEquals(6.925269E-5, result.getScore("MS-GF:EValue"), 1.0e-10);
+        Assert.assertEquals(0.0, result.getScore("MS-GF:QValue"), 0.00001);
+        Assert.assertEquals(0.0, result.getScore("MS-GF:PepQValue"), 0.00001);
+    }
+
+    private PeptideMatch newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue, ExpectedModMatch... modMatches) {
+
+        PeptideMatch matchBuilder = new PeptideMatch(seq);
+        matchBuilder.setRank(rank);
+        matchBuilder.setMassDiff(massDiff);
+        matchBuilder.addScore("Mascot:expectation value", expectationValue);
+        matchBuilder.addScore("Mascot:score", ionscore);
+
+        for (ExpectedModMatch expectedModMatch : modMatches) {
+
+            matchBuilder.addModificationMatch(expectedModMatch.getIndex(), expectedModMatch.getModMatch());
+        }
+
+        return matchBuilder;
+    }
+
+    private PeptideMatch newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue, double mdScore, ExpectedModMatch... expectedModMatches) {
+
+        PeptideMatch searchResult = newSearchResult(rank, seq, massDiff, ionscore, expectationValue, expectedModMatches);
+        searchResult.addScore("Mascot:delta score", mdScore);
+
+        return searchResult;
+    }
+
+    private SpectrumIdentifier newIdentifier(String spectrum, int scanNumber, double retentionTimeSeconds, double precursorNeutralMass, int assumedCharge, int index) {
+
+        SpectrumIdentifier identifier = new SpectrumIdentifier();
+        identifier.setSpectrum(spectrum);
+        identifier.addScanNumber(scanNumber);
+        identifier.addRetentionTime(retentionTimeSeconds, TimeUnit.SECOND);
+        identifier.setPrecursorNeutralMass(precursorNeutralMass);
+        identifier.setAssumedCharge(assumedCharge);
+        identifier.setIndex(index);
+
+        return identifier;
+    }
+
+    SpectrumIdentifier getSpectrumIdentifier(String name) {
+
+        SpectrumIdentifier matchSp = null;
+        Set<SpectrumIdentifier> keys = searchResultMap.keySet();
+        for (SpectrumIdentifier sp : keys) {
+            if (sp.getSpectrum().equals(name)) {
+                matchSp = sp;
+            }
+        }
+        return matchSp;
+    }
+
+    private class ExpectedModMatch {
+
+        private final int index;
+        private final double mass;
+        private final Modification mod;
+
+        private ExpectedModMatch(int index, double mass, Modification mod) {
+
+            this.index = index;
+            this.mass = mass;
+            this.mod = mod;
+        }
+
+        public int getIndex() {
+
+            return index;
+        }
+
+        public ModificationMatch getModMatch() {
+
+            ModificationMatch modMatch = new ModificationMatch(mass);
+            modMatch.addPotentialModification(mod);
+
+            return modMatch;
+        }
+    }
+}

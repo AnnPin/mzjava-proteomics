@@ -1,4 +1,4 @@
-package org.expasy.mzjava.io.ms.jrap;
+package org.expasy.mzjava.proteomics.io.ms.jrap;
 
 import org.junit.Assert;
 import org.junit.Test;

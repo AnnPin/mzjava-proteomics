@@ -20,7 +20,7 @@
  * 
  * 1-12-2004 Initial import...
  ******************************************************************************/
-package org.expasy.mzjava.io.ms.jrap;
+package org.expasy.mzjava.proteomics.io.ms.jrap;
 //import org.apache.log4j.Logger;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;

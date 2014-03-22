@@ -1,0 +1,140 @@
+package org.expasy.mzjava.proteomics.io.mol;
+
+import org.expasy.mzjava.core.mol.polymer.prot.Protein;
+import org.expasy.mzjava.proteomics.io.mol.fasta.FastaHeaderParser;
+import org.junit.Assert;
+import org.junit.Test;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.StringReader;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.*;
+
+/**
+ * @author fnikitin
+ * @author Oliver Horlacher
+ * @version sqrt -1
+ */
+public class FastaReaderTest {
+
+    @Test
+    public void testParsing() throws IOException {
+
+        String content = ">sp|P15711|104 K_THEPA 104 kDa microneme/rhoptry antigen OS = Theileria parva GN = TP04_0437 PE = 2 SV = 1\n"+
+                "MKFLILLFNILCLFPVLAADNHGVGPQGASGVDPITFDINSNQTGPAFLTAVEMAGVKYL\n"+
+                "QVQHGSNVNIHRLVEGNVVIWENASTPLYTGAIVTNNDGPYMAYVEVLGDPNLQFFIKSG\n"+
+                "DAWVTLSEHEYLAKLQEIRQAVHIESVFSLNMAFQLENNKYEVETHAKNGANMVTFIPRN\n"+
+                "GHICKMVYHKNVRIYKATGNDTVTSVVGFFRGLRLLLINVFSIDDNGMMSNRYFQHVDDK\n"+
+                "YVPISQKNYETGIVKLKDYKHAYHPVDLDIKDIDYTMFHLADATYHEPCFKIIPNTGFCI\n"+
+                "TKLFDGDQVLYESFNPLIHCINEVHIYDRNNGSIICLHLNYSPPSYKAYLVLKDTGWEAT\n"+
+                "THPLLEEKIEELQDQRACELDVNFISDKDLYVAALTNADLNYTMVTPRPHRDVIRVSDGS\n"+
+                "EVLWYYEGLDNFLVCAWIYVSDGVASLVHLRIKDRIPANNDIYVLKGDLYWTRITKIQFT\n"+
+                "QEIKRLVKKSKKKLAPITEEDSDKHDEPPEGPGASGLPPKAPGDKEGSEGHKGPSKGSDS\n"+
+                "SKEGKKPGSGKKPGPAREHKPSKIPTLSKKPSGPKDPKHPRDPKEPRKSKSPRTASPTRR\n"+
+                "PSPKLPQLSKLPKSTSPRSPPPPTRPSSPERPEGTKIIKTSKPPSPKPPFDPSFKEKFYD\n"+
+                "DYSKAASRSKETKTTVVLDESFESILKETLPETPGTPFTTPRPVPPKRPRTPESPFEPPK\n"+
+                "DPDSPSTSPSEFFTPPESKRTRFHETPADTPLPDVTAELFKEPDVTAETKSPDEAMKRPR\n"+
+                "SPSEYEDTSPGDYPSLPMKRHRLERLRLTTTEMETDPGRMAKDASGKPVKLKRSKSFDDL\n"+
+                "TTVELAPEPKASRIVVDDEGTEADDEETHPPEERQKTEVRRRRPPKKPSKSPRPSKPKKP\n"+
+                "KKPDSAYIPSILAILVVSLIVGIL\n"+
+                ">sp|Q43495|108 _SOLLC Protein 108 OS=Solanum lycopersicum PE=2 SV=1\n"+
+                "MASVKSSSSSSSSSFISLLLLILLVIVLQSQVIECQPQQSCTASLTGLNVCAPFLVPGSP\n"+
+                "TASTECCNAVQSINHDCMCNTMRIAAQIPAQCNLPPLSCSAN\n"+
+                ">sp|P18646|10 KD_VIGUN 10 kDa protein OS=Vigna unguiculata PE=3 SV=1\n"+
+                "MEKKSIAGLCFLFLVLFVAQEVVVQSEAKTCENLVDTYRGPCFTTGSCDDHCKNKEHLLS\n"+
+                "GRCRDDVRCWCTRN\n";
+
+        FastaReader reader = new FastaReader(new StringReader(content));
+
+        List<Protein> proteins = new ArrayList<Protein>();
+        while (reader.hasNext()) {
+
+            proteins.add(reader.next());
+        }
+        reader.close();
+
+        Assert.assertEquals(3, proteins.size());
+        Assert.assertEquals("MKFLILLFNILCLFPVLAADNHGVGPQGASGVDPITFDINSNQTGPAFLTAVEMAGVKYL"+
+                "QVQHGSNVNIHRLVEGNVVIWENASTPLYTGAIVTNNDGPYMAYVEVLGDPNLQFFIKSG"+
+                "DAWVTLSEHEYLAKLQEIRQAVHIESVFSLNMAFQLENNKYEVETHAKNGANMVTFIPRN"+
+                "GHICKMVYHKNVRIYKATGNDTVTSVVGFFRGLRLLLINVFSIDDNGMMSNRYFQHVDDK"+
+                "YVPISQKNYETGIVKLKDYKHAYHPVDLDIKDIDYTMFHLADATYHEPCFKIIPNTGFCI"+
+                "TKLFDGDQVLYESFNPLIHCINEVHIYDRNNGSIICLHLNYSPPSYKAYLVLKDTGWEAT"+
+                "THPLLEEKIEELQDQRACELDVNFISDKDLYVAALTNADLNYTMVTPRPHRDVIRVSDGS"+
+                "EVLWYYEGLDNFLVCAWIYVSDGVASLVHLRIKDRIPANNDIYVLKGDLYWTRITKIQFT"+
+                "QEIKRLVKKSKKKLAPITEEDSDKHDEPPEGPGASGLPPKAPGDKEGSEGHKGPSKGSDS"+
+                "SKEGKKPGSGKKPGPAREHKPSKIPTLSKKPSGPKDPKHPRDPKEPRKSKSPRTASPTRR"+
+                "PSPKLPQLSKLPKSTSPRSPPPPTRPSSPERPEGTKIIKTSKPPSPKPPFDPSFKEKFYD"+
+                "DYSKAASRSKETKTTVVLDESFESILKETLPETPGTPFTTPRPVPPKRPRTPESPFEPPK"+
+                "DPDSPSTSPSEFFTPPESKRTRFHETPADTPLPDVTAELFKEPDVTAETKSPDEAMKRPR"+
+                "SPSEYEDTSPGDYPSLPMKRHRLERLRLTTTEMETDPGRMAKDASGKPVKLKRSKSFDDL"+
+                "TTVELAPEPKASRIVVDDEGTEADDEETHPPEERQKTEVRRRRPPKKPSKSPRPSKPKKP"+
+                "KKPDSAYIPSILAILVVSLIVGIL", proteins.get(0).toSymbolString());
+
+        Assert.assertEquals("MASVKSSSSSSSSSFISLLLLILLVIVLQSQVIECQPQQSCTASLTGLNVCAPFLVPGSP"+
+                "TASTECCNAVQSINHDCMCNTMRIAAQIPAQCNLPPLSCSAN", proteins.get(1).toSymbolString());
+
+        Assert.assertEquals("MEKKSIAGLCFLFLVLFVAQEVVVQSEAKTCENLVDTYRGPCFTTGSCDDHCKNKEHLLS"+
+                "GRCRDDVRCWCTRN", proteins.get(2).toSymbolString());
+    }
+
+    @Test
+    public void testHeaderParser() throws Exception {
+
+        String content = ">header1\n"+
+                "MKFLILLFNILCLFPVLAADNHGVGPQGASGVDPITFDINSNQTGPAFLTAVEMAGVKYL\n"+
+                "QVQHGSNVNIHRLVEGNVVIWENASTPLYTGAIVTNNDGPYMAYVEVLGDPNLQFFIKSG\n"+
+                "DAWVTLSEHEYLAKLQEIRQAVHIESVFSLNMAFQLENNKYEVETHAKNGANMVTFIPRN\n"+
+                "GHICKMVYHKNVRIYKATGNDTVTSVVGFFRGLRLLLINVFSIDDNGMMSNRYFQHVDDK\n"+
+                "YVPISQKNYETGIVKLKDYKHAYHPVDLDIKDIDYTMFHLADATYHEPCFKIIPNTGFCI\n"+
+                "TKLFDGDQVLYESFNPLIHCINEVHIYDRNNGSIICLHLNYSPPSYKAYLVLKDTGWEAT\n"+
+                "THPLLEEKIEELQDQRACELDVNFISDKDLYVAALTNADLNYTMVTPRPHRDVIRVSDGS\n"+
+                "EVLWYYEGLDNFLVCAWIYVSDGVASLVHLRIKDRIPANNDIYVLKGDLYWTRITKIQFT\n"+
+                "QEIKRLVKKSKKKLAPITEEDSDKHDEPPEGPGASGLPPKAPGDKEGSEGHKGPSKGSDS\n"+
+                "SKEGKKPGSGKKPGPAREHKPSKIPTLSKKPSGPKDPKHPRDPKEPRKSKSPRTASPTRR\n"+
+                "PSPKLPQLSKLPKSTSPRSPPPPTRPSSPERPEGTKIIKTSKPPSPKPPFDPSFKEKFYD\n"+
+                "DYSKAASRSKETKTTVVLDESFESILKETLPETPGTPFTTPRPVPPKRPRTPESPFEPPK\n"+
+                "DPDSPSTSPSEFFTPPESKRTRFHETPADTPLPDVTAELFKEPDVTAETKSPDEAMKRPR\n"+
+                "SPSEYEDTSPGDYPSLPMKRHRLERLRLTTTEMETDPGRMAKDASGKPVKLKRSKSFDDL\n"+
+                "TTVELAPEPKASRIVVDDEGTEADDEETHPPEERQKTEVRRRRPPKKPSKSPRPSKPKKP\n"+
+                "KKPDSAYIPSILAILVVSLIVGIL\n"+
+                ">header2\n"+
+                "MASVKSSSSSSSSSFISLLLLILLVIVLQSQVIECQPQQSCTASLTGLNVCAPFLVPGSP\n"+
+                "TASTECCNAVQSINHDCMCNTMRIAAQIPAQCNLPPLSCSAN\n"+
+                ">header3\n"+
+                "MEKKSIAGLCFLFLVLFVAQEVVVQSEAKTCENLVDTYRGPCFTTGSCDDHCKNKEHLLS\n"+
+                "GRCRDDVRCWCTRN\n";
+
+        FastaReader reader = new FastaReader(new StringReader(content));
+        FastaHeaderParser headerParser = mock(FastaHeaderParser.class);
+        reader.addHeaderParser(headerParser);
+
+        while (reader.hasNext()) {
+
+            reader.next();
+        }
+
+        verify(headerParser, times(3)).parseHeader(any(String.class), any(Protein.Builder.class));
+        verifyNoMoreInteractions(headerParser);
+    }
+
+    @Test
+    public void testParsingWindowsFasta() throws IOException {
+
+        String filename = getClass().getResource("dummy.fasta").getFile();
+
+        FastaReader reader = new FastaReader(new File(filename));
+
+        Protein protein = reader.next();
+        Assert.assertEquals("VCNQIEFLNTEFK", protein.toSymbolString());
+
+        protein = reader.next();
+        Assert.assertEquals("QAEELIQQEHADQAEIR", protein.toSymbolString());
+
+        reader.close();
+    }
+}

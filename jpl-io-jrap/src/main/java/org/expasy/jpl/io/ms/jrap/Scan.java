@@ -28,7 +28,7 @@
  * 
  * 
  ******************************************************************************/
-package org.expasy.mzjava.io.ms.jrap;
+package org.expasy.mzjava.proteomics.io.ms.jrap;
 
 
 

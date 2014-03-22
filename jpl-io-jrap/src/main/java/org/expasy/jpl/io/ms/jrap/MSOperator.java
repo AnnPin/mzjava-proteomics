@@ -23,7 +23,7 @@
  * Created on May 21, 2004
  *  
  ******************************************************************************/
-package org.expasy.mzjava.io.ms.jrap;
+package org.expasy.mzjava.proteomics.io.ms.jrap;
 
 /**
  * MSOperator provides information on who operated the hardware used to acquire

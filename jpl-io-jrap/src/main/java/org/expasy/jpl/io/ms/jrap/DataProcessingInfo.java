@@ -23,7 +23,7 @@
  * Created on May 21, 2004
  *  
  ******************************************************************************/
-package org.expasy.mzjava.io.ms.jrap;
+package org.expasy.mzjava.proteomics.io.ms.jrap;
 
 /**
  * DataProcessingInfo contains information about what settings and software were
