@@ -28,7 +28,7 @@
 package org.expasy.mzjava.io.ms.spectrum;
 
 import com.google.common.base.Preconditions;
-import org.expasy.mzjava.core.io.ms.PeakListPrecisionFormat;
+import org.expasy.mzjava.core.io.ms.spectrum.PeakListPrecisionFormat;
 import org.expasy.mzjava.core.mol.MassCalculator;
 import org.expasy.mzjava.core.mol.modification.ModAttachment;
 import org.expasy.mzjava.core.mol.modification.Modification;
