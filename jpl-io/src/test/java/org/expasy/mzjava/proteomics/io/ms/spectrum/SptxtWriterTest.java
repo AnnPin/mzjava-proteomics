@@ -8,6 +8,7 @@ import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.*;
 import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.mzjava.core.ms.spectrum.annot.PepFragAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 import org.junit.Assert;
 import org.junit.Test;
 import org.mockito.Mockito;
