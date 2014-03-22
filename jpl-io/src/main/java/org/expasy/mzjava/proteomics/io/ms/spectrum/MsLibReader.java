@@ -31,7 +31,7 @@ import org.expasy.mzjava.core.io.ms.spectrum.AbstractMsReader;
 import org.expasy.mzjava.core.mol.modification.ModificationResolver;
 import org.expasy.mzjava.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
-import org.expasy.mzjava.core.ms.spectrum.LibrarySpectrum;
+import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.*;

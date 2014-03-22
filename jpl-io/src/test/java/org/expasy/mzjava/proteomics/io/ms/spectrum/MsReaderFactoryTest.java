@@ -3,7 +3,7 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 import org.expasy.mzjava.core.io.IterativeReader;
 import org.expasy.mzjava.core.io.ms.spectrum.MgfReader;
 import org.expasy.mzjava.core.io.ms.spectrum.MzxmlReader;
-import org.expasy.mzjava.core.ms.spectrum.LibrarySpectrum;
+import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
 import org.junit.Assert;
 import org.junit.Test;

@@ -28,7 +28,7 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
 import org.expasy.mzjava.commons.utils.URIBuilder;
-import org.expasy.mzjava.core.ms.spectrum.LibrarySpectrum;
+import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SptxtSpectrumBuilder;
 import org.junit.Assert;
