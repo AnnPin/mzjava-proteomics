@@ -43,7 +43,7 @@ import org.expasy.mzjava.core.ms.Tolerance;
 import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.core.ms.spectrum.Peak;
-import org.expasy.mzjava.core.ms.spectrum.PeakList;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.expasy.mzjava.proteomics.ms.fragment.BackbonePeakGenerator;

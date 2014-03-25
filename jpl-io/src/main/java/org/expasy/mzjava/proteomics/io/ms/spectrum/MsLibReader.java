@@ -33,7 +33,7 @@ import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodModificationRe
 import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
-import org.expasy.mzjava.core.ms.spectrum.PeakList;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.*;
 
 import java.io.IOException;

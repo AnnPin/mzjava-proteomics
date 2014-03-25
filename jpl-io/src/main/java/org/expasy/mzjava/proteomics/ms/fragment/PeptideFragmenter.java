@@ -27,6 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.ms.fragment;
 
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.mol.PeptideFragment;

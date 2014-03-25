@@ -28,7 +28,7 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
-import org.expasy.mzjava.core.ms.spectrum.PeakList;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.Spectrum;
 import org.junit.Test;
 

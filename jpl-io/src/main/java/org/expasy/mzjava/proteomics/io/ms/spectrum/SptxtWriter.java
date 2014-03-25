@@ -33,10 +33,10 @@ import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
-import org.expasy.mzjava.core.ms.spectrum.PeakList;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
-import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;
+import org.expasy.mzjava.core.ms.spectrum.PeakAnnotation;
 
 import java.io.File;
 import java.io.FileWriter;

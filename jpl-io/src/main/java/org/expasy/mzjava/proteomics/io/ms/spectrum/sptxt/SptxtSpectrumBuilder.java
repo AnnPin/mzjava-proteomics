@@ -37,8 +37,8 @@ import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
 import org.expasy.mzjava.proteomics.mol.PeptideBuilder;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
-import org.expasy.mzjava.core.ms.spectrum.PeakList;
-import org.expasy.mzjava.core.ms.spectrum.UnsortedPeakListException;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.core.ms.peaklist.UnsortedPeakListException;
 
 import java.util.ArrayList;
 import java.util.HashSet;

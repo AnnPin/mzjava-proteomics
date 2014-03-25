@@ -1,7 +1,7 @@
 package org.expasy.mzjava.proteomics.ms.spectrum;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
+import org.expasy.mzjava.core.ms.spectrum.LibPeakAnnotation;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 

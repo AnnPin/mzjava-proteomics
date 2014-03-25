@@ -28,7 +28,7 @@
 package org.expasy.mzjava.proteomics.ms.spectrum;
 
 import org.expasy.mzjava.proteomics.mol.Peptide;
-import org.expasy.mzjava.core.ms.spectrum.PeakList;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

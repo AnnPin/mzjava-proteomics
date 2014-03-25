@@ -5,7 +5,7 @@ import org.expasy.mzjava.core.ms.Tolerance;
 import org.expasy.mzjava.core.ms.spectrasim.peakpairprocessor.DefaultPeakListAligner;
 import org.expasy.mzjava.core.ms.spectrasim.peakpairprocessor.PeakListAligner;
 import org.expasy.mzjava.core.ms.spectrasim.peakpairprocessor.PeakPairSink;
-import org.expasy.mzjava.core.ms.spectrum.PeakList;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.ms.fragment.PeptideFragmenter;
 
 import java.util.List;

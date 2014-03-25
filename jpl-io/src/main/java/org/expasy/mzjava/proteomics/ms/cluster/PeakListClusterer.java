@@ -1,6 +1,6 @@
 package org.expasy.mzjava.proteomics.ms.cluster;
 
-import org.expasy.mzjava.core.ms.spectrum.PeakList;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
 import java.util.List;
