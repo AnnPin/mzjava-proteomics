@@ -29,11 +29,9 @@ package org.expasy.mzjava.proteomics.mol;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Multimap;
-import org.expasy.mzjava.commons.Copyable;
-import org.expasy.mzjava.core.mol.AAMassCalculator;
-import org.expasy.mzjava.core.mol.AminoAcid;
+import org.expasy.mzjava.utils.Copyable;
 import org.expasy.mzjava.core.mol.Weighable;
-import org.expasy.mzjava.core.mol.chem.PeriodicTable;
+import org.expasy.mzjava.core.mol.PeriodicTable;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;

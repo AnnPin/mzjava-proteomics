@@ -1,6 +1,6 @@
 package org.expasy.mzjava.proteomics.ms.ident;
 
-import org.expasy.mzjava.core.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.junit.Assert;
 import org.junit.Test;
 import org.mockito.Mockito;

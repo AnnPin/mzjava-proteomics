@@ -33,9 +33,9 @@ import gnu.trove.map.TIntObjectMap;
 import gnu.trove.map.TObjectIntMap;
 import gnu.trove.map.hash.TIntObjectHashMap;
 import gnu.trove.map.hash.TObjectIntHashMap;
-import org.expasy.mzjava.core.mol.chem.Atom;
-import org.expasy.mzjava.core.mol.chem.AtomicSymbol;
-import org.expasy.mzjava.core.mol.chem.PeriodicTable;
+import org.expasy.mzjava.core.mol.Atom;
+import org.expasy.mzjava.core.mol.AtomicSymbol;
+import org.expasy.mzjava.core.mol.PeriodicTable;
 import org.expasy.mzjava.proteomics.mol.modification.NeutralLoss;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodMod;
 

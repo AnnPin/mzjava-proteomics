@@ -28,7 +28,7 @@
 package org.expasy.mzjava.proteomics.ms.dbsearch;
 
 import org.expasy.mzjava.core.io.IterativeReader;
-import org.expasy.mzjava.core.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.core.mol.Weighable;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.mol.Protein;

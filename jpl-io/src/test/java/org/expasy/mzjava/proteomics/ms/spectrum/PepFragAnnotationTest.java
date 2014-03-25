@@ -29,9 +29,9 @@ package org.expasy.mzjava.proteomics.ms.spectrum;
 
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.mol.NumericMass;
-import org.expasy.mzjava.core.mol.chem.Atom;
-import org.expasy.mzjava.core.mol.chem.AtomicSymbol;
-import org.expasy.mzjava.core.mol.chem.PeriodicTable;
+import org.expasy.mzjava.core.mol.Atom;
+import org.expasy.mzjava.core.mol.AtomicSymbol;
+import org.expasy.mzjava.core.mol.PeriodicTable;
 import org.expasy.mzjava.core.ms.spectrum.FragmentType;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.proteomics.mol.Peptide;

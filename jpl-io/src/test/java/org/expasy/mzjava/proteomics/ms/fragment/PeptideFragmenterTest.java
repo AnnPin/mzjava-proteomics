@@ -28,9 +28,9 @@
 package org.expasy.mzjava.proteomics.ms.fragment;
 
 import com.google.common.collect.Lists;
-import org.expasy.mzjava.core.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.core.mol.Mass;
-import org.expasy.mzjava.core.mol.chem.Composition;
+import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.Peptide;

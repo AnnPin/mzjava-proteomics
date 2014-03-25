@@ -27,7 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.ms.dbsearch;
 
-import org.expasy.mzjava.core.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.junit.Assert;
 import org.junit.Test;

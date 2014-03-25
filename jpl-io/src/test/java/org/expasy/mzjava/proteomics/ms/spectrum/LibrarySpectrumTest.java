@@ -28,7 +28,7 @@
 package org.expasy.mzjava.proteomics.ms.spectrum;
 
 import com.google.common.collect.Sets;
-import org.expasy.mzjava.commons.utils.URIBuilder;
+import org.expasy.mzjava.utils.URIBuilder;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.*;
 import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;

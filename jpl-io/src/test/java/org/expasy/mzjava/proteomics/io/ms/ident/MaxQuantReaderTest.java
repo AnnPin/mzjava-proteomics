@@ -28,8 +28,8 @@
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.core.mol.chem.AtomicSymbol;
-import org.expasy.mzjava.core.mol.chem.Composition;
+import org.expasy.mzjava.core.mol.AtomicSymbol;
+import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;

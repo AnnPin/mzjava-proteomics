@@ -27,9 +27,9 @@
  */
 package org.expasy.mzjava.proteomics.mol.modification;
 
-import org.expasy.mzjava.core.mol.chem.AtomicSymbol;
-import org.expasy.mzjava.core.mol.chem.Composition;
-import org.expasy.mzjava.core.mol.chem.PeriodicTable;
+import org.expasy.mzjava.core.mol.AtomicSymbol;
+import org.expasy.mzjava.core.mol.Composition;
+import org.expasy.mzjava.core.mol.PeriodicTable;
 import org.junit.Assert;
 import org.junit.Test;
 

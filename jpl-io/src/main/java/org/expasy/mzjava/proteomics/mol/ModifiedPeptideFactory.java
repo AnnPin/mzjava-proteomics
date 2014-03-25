@@ -3,8 +3,7 @@ package org.expasy.mzjava.proteomics.mol;
 import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import com.google.common.collect.*;
-import org.expasy.mzjava.commons.utils.MixedRadixNtupleGenerator;
-import org.expasy.mzjava.core.mol.AminoAcid;
+import org.expasy.mzjava.utils.MixedRadixNtupleGenerator;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 

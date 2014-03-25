@@ -1,7 +1,7 @@
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import com.google.common.collect.Lists;
-import org.expasy.mzjava.core.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.core.mol.NumericMass;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;

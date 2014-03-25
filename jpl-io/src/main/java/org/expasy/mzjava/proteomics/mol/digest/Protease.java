@@ -3,8 +3,8 @@ package org.expasy.mzjava.proteomics.mol.digest;
 import com.google.common.base.Optional;
 import com.google.common.base.Preconditions;
 import gnu.trove.list.TIntList;
-import org.expasy.mzjava.commons.collection.symbol.seq.SymbolSequence;
-import org.expasy.mzjava.core.mol.AminoAcid;
+import org.expasy.mzjava.core.mol.SymbolSequence;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 
 /**

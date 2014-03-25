@@ -28,7 +28,7 @@
 package org.expasy.mzjava.proteomics.io.ms.ident.mzidentml;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.core.mol.AAMassCalculator;
+import org.expasy.mzjava.proteomics.mol.AAMassCalculator;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;

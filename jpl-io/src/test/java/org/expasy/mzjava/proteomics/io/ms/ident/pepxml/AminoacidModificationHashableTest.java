@@ -1,6 +1,6 @@
 package org.expasy.mzjava.proteomics.io.ms.ident.pepxml;
 
-import org.expasy.mzjava.core.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis;
 import org.junit.Assert;
 import org.junit.Test;

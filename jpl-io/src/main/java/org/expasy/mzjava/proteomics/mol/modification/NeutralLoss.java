@@ -31,8 +31,8 @@ import com.google.common.base.Preconditions;
 import gnu.trove.impl.unmodifiable.TUnmodifiableObjectIntMap;
 import gnu.trove.map.TObjectIntMap;
 import gnu.trove.map.hash.TObjectIntHashMap;
-import org.expasy.mzjava.core.mol.chem.Atom;
-import org.expasy.mzjava.core.mol.chem.Composition;
+import org.expasy.mzjava.core.mol.Atom;
+import org.expasy.mzjava.core.mol.Composition;
 
 import java.util.Collections;
 import java.util.Set;

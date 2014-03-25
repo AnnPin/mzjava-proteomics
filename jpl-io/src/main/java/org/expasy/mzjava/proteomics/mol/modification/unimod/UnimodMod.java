@@ -28,8 +28,8 @@
 package org.expasy.mzjava.proteomics.mol.modification.unimod;
 
 import gnu.trove.map.TObjectIntMap;
-import org.expasy.mzjava.core.mol.chem.Atom;
-import org.expasy.mzjava.core.mol.chem.Composition;
+import org.expasy.mzjava.core.mol.Atom;
+import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.NeutralLoss;
 

@@ -27,13 +27,13 @@
  */
 package org.expasy.mzjava.proteomics.ms.spectrum;
 
-import org.expasy.mzjava.core.mol.AAMassCalculator;
+import org.expasy.mzjava.proteomics.mol.AAMassCalculator;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.mol.MassCalculator;
-import org.expasy.mzjava.core.mol.chem.Atom;
-import org.expasy.mzjava.core.mol.chem.AtomicSymbol;
-import org.expasy.mzjava.core.mol.chem.Composition;
-import org.expasy.mzjava.core.mol.chem.PeriodicTable;
+import org.expasy.mzjava.core.mol.Atom;
+import org.expasy.mzjava.core.mol.AtomicSymbol;
+import org.expasy.mzjava.core.mol.Composition;
+import org.expasy.mzjava.core.mol.PeriodicTable;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;
 import org.expasy.mzjava.proteomics.mol.AminoAcidSequence;

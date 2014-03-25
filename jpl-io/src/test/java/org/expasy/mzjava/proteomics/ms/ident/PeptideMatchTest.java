@@ -29,11 +29,11 @@ package org.expasy.mzjava.proteomics.ms.ident;
 
 import gnu.trove.map.TObjectDoubleMap;
 import gnu.trove.map.hash.TObjectDoubleHashMap;
-import org.expasy.mzjava.commons.collection.symbol.seq.SymbolSequence;
-import org.expasy.mzjava.core.mol.AminoAcid;
-import org.expasy.mzjava.core.mol.chem.AtomicSymbol;
-import org.expasy.mzjava.core.mol.chem.Composition;
-import org.expasy.mzjava.core.mol.chem.PeriodicTable;
+import org.expasy.mzjava.core.mol.SymbolSequence;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.core.mol.AtomicSymbol;
+import org.expasy.mzjava.core.mol.Composition;
+import org.expasy.mzjava.core.mol.PeriodicTable;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.Peptide;

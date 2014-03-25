@@ -28,9 +28,9 @@
 package org.expasy.mzjava.proteomics.mol.modification.unimod.jaxb;
 
 import gnu.trove.map.TObjectIntMap;
-import org.expasy.mzjava.core.mol.chem.Atom;
-import org.expasy.mzjava.core.mol.chem.Composition;
-import org.expasy.mzjava.core.mol.chem.PeriodicTable;
+import org.expasy.mzjava.core.mol.Atom;
+import org.expasy.mzjava.core.mol.Composition;
+import org.expasy.mzjava.core.mol.PeriodicTable;
 import org.expasy.mzjava.proteomics.mol.modification.NeutralLoss;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodMod;
 import org.junit.Assert;

@@ -27,10 +27,10 @@
  */
 package org.expasy.mzjava.proteomics.mol.modification;
 
-import org.expasy.mzjava.commons.Copyable;
+import org.expasy.mzjava.utils.Copyable;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.mol.Weighable;
-import org.expasy.mzjava.core.mol.chem.Composition;
+import org.expasy.mzjava.core.mol.Composition;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

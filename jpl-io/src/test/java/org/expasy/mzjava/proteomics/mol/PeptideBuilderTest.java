@@ -27,7 +27,6 @@
  */
 package org.expasy.mzjava.proteomics.mol;
 
-import org.expasy.mzjava.core.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.junit.Assert;

@@ -29,7 +29,6 @@ package org.expasy.mzjava.proteomics.mol;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
-import org.expasy.mzjava.core.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.core.ms.spectrum.FragmentType;

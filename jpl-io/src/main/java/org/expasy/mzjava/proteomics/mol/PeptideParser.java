@@ -32,7 +32,6 @@ import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import gnu.trove.set.TCharSet;
 import gnu.trove.set.hash.TCharHashSet;
-import org.expasy.mzjava.core.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.*;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodModificationResolver;
 

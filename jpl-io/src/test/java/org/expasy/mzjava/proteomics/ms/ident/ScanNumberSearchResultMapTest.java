@@ -27,7 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.ms.ident;
 
-import org.expasy.mzjava.commons.utils.URIBuilder;
+import org.expasy.mzjava.utils.URIBuilder;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
