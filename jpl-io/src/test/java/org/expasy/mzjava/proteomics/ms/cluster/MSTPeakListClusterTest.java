@@ -7,7 +7,7 @@ import cern.jet.random.sampling.RandomSampler;
 import org.expasy.mzjava.core.ms.spectrum.DoublePeakList;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;
-import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 

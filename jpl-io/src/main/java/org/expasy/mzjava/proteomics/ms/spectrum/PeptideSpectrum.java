@@ -27,9 +27,8 @@
  */
 package org.expasy.mzjava.proteomics.ms.spectrum;
 
-import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
+import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.Spectrum;
-import org.expasy.mzjava.core.ms.spectrum.annot.PepFragAnnotation;
 
 import java.util.*;
 

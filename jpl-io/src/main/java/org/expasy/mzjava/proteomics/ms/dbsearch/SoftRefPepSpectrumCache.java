@@ -30,7 +30,7 @@ package org.expasy.mzjava.proteomics.ms.dbsearch;
 import com.google.common.base.Optional;
 import gnu.trove.map.TIntObjectMap;
 import gnu.trove.map.hash.TIntObjectHashMap;
-import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
+import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 
 import java.lang.ref.SoftReference;

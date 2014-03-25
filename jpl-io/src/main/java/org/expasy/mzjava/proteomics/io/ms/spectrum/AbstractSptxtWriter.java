@@ -30,9 +30,9 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 import com.google.common.base.Preconditions;
 import org.expasy.mzjava.core.io.ms.spectrum.PeakListPrecisionFormat;
 import org.expasy.mzjava.core.mol.MassCalculator;
-import org.expasy.mzjava.core.mol.modification.ModAttachment;
-import org.expasy.mzjava.core.mol.modification.Modification;
-import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
+import org.expasy.mzjava.proteomics.mol.modification.Modification;
+import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;
 

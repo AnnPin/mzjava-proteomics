@@ -27,7 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt;
 
-import org.expasy.mzjava.core.mol.modification.ModAttachment;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.junit.Test;
 
 import static org.mockito.Mockito.*;

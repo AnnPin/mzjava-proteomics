@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<proteases xmlns="http://javaprotlib.sourceforge.net/XMLSchema"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema"
+           xsi:schemaLocation="http://javaprotlib.sourceforge.net/XMLSchema proteases.xsd">
+
+    <!--  http://www.expasy.org/tools/peptidecutter/
+
+      P4 P3 P2 P1 | P1' P2'
+
+      According to this model, amino acid residues in a substrate undergoing
+      cleavage are designated P1,P2, P3, P4 etc. in the N-terminal direction
+      from the cleaved bond. Likewise, the residues in C-terminal direction
+      are designated P1', P2', P3', P4'. etc.
+      -->
+
+    <!--
+      Note concerning the <![CDATA[ ... ]]>
+      + Data is not well parsed from characters() method when finish by ']'
+      leading to a truncated string !
+      + we add spaces around strings and that solve our problem !
+       -->
+    <protease id="Trypsin">
+        <cleavage_site>
+            <pattern><![CDATA[ [KR]|[^P] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Caspase-1">
+        <cleavage_site>
+            <pattern><![CDATA[ [FWYL]X[HAT]D|[^PEDQKR] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Caspase-2">
+        <cleavage_site>
+            <pattern><![CDATA[ DVAD|[^PEDQKR] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Caspase-3">
+        <cleavage_site>
+            <pattern><![CDATA[ DMQD|[^PEDQKR] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Caspase-4">
+        <cleavage_site>
+            <pattern><![CDATA[ LEVD|[^PEDQKR] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Caspase-5">
+        <cleavage_site>
+            <pattern><![CDATA[ [LW]EHD|X ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Caspase-6">
+        <cleavage_site>
+            <pattern><![CDATA[ VE[HI]D|[^PEDQKR] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Caspase-7">
+        <cleavage_site>
+            <pattern><![CDATA[ DEVD|[^PEDQKR] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Caspase-8">
+        <cleavage_site>
+            <pattern><![CDATA[ [IL]ETD|[^PEDQKR] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Caspase-9">
+        <cleavage_site>
+            <pattern><![CDATA[ LEHD|X ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Caspase-10">
+        <cleavage_site>
+            <pattern><![CDATA[ IEAD|X ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="ChymoTrypsin_FYLW">
+        <cleavage_site>
+            <pattern><![CDATA[ [FYLW]|[^P] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="ChymoTrypsin_FYL">
+        <cleavage_site>
+            <pattern><![CDATA[ [FYL]|[^P] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <!--  High specificity -->
+    <protease id="ChymoTrypsin_highspec">
+        <cleavage_site>
+            <pattern><![CDATA[ [FY]|[^P] ]]></pattern>
+            <pattern><![CDATA[ W|[^MP] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <!--  Low specific -->
+    <protease id="ChymoTrypsin_lowspec">
+        <cleavage_site>
+            <pattern><![CDATA[ [FLY]|[^P] ]]></pattern>
+            <pattern><![CDATA[ W|[^MP] ]]></pattern>
+            <pattern><![CDATA[ M|[^PY] ]]></pattern>
+            <pattern><![CDATA[ H|[^DMPW] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Enterokinase">
+        <cleavage_site>
+            <pattern><![CDATA[ [DN][DN][DN]K|X ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Lys-C">
+        <cleavage_site>
+            <pattern><![CDATA[ K|X ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Arg-C">
+        <cleavage_site>
+            <pattern><![CDATA[ R|[^P] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="CNBr">
+        <!--
+              Cyanogen bromide hydrolyzes peptide bonds at the C-terminus
+              of methionine residues (http://en.wikipedia.org/wiki/Cyanogen_bromide).
+              [Protein + CNBr -> H-PeptA-M(homoserine lactone) + H-PeptB-OH].
+           -->
+        <cleavage_site>
+            <pattern><![CDATA[ M|X ]]></pattern>
+        </cleavage_site>
+
+        <term_modif type="C">C-1H-4S-1(+)</term_modif>
+        <!--  <term_modif type="N">H(+)</term_modif> -->
+    </protease>
+
+    <protease id="Asp-N">
+        <cleavage_site>
+            <pattern><![CDATA[ X|D ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="BNPS-Skatole">
+        <cleavage_site>
+            <pattern><![CDATA[ W|X ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <!-- bicarbonate -->
+    <protease id="Glu-C_bicarbonate">
+        <cleavage_site>
+            <pattern><![CDATA[ E|[^PE] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <!-- phosphate -->
+    <protease id="Glu-C_phosphate">
+        <cleavage_site>
+            <pattern><![CDATA[ [DE]|[^PE] ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Pepsin_pH1.3">
+        <cleavage_site>
+            <pattern><![CDATA[ [FL]|X ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Pepsin_pHgt2">
+        <cleavage_site>
+            <pattern><![CDATA[ [FLWYAEQ]|X ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Proteinase-K">
+        <cleavage_site>
+            <pattern><![CDATA[ [AEFILTVWY]|X ]]></pattern>
+        </cleavage_site>
+    </protease>
+
+    <protease id="Thermolysine">
+        <cleavage_site>
+            <pattern><![CDATA[ [^DE]|[AFILMV] ]]></pattern>
+        </cleavage_site>
+    </protease>
+</proteases>

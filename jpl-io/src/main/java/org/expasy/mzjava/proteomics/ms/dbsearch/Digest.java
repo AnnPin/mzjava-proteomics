@@ -29,7 +29,7 @@ package org.expasy.mzjava.proteomics.ms.dbsearch;
 
 import com.google.common.collect.Iterators;
 import org.expasy.mzjava.core.mol.Weighable;
-import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
+import org.expasy.mzjava.proteomics.mol.Peptide;
 
 import java.util.*;
 

@@ -31,7 +31,7 @@ import org.expasy.mzjava.core.ms.spectrum.RetentionTimeList;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.spectrum.Peak;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
-import org.expasy.mzjava.core.ms.spectrum.annot.PepFragAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 

@@ -1,6 +1,6 @@
 package org.expasy.mzjava.proteomics.io.mol.fasta;
 
-import org.expasy.mzjava.core.mol.polymer.prot.Protein;
+import org.expasy.mzjava.proteomics.mol.Protein;
 
 /**
  * This interface has to be implemented by parsers that can extract information from

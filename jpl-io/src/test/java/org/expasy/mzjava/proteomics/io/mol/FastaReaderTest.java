@@ -1,6 +1,6 @@
 package org.expasy.mzjava.proteomics.io.mol;
 
-import org.expasy.mzjava.core.mol.polymer.prot.Protein;
+import org.expasy.mzjava.proteomics.mol.Protein;
 import org.expasy.mzjava.proteomics.io.mol.fasta.FastaHeaderParser;
 import org.junit.Assert;
 import org.junit.Test;

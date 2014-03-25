@@ -27,8 +27,8 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
-import org.expasy.mzjava.core.ms.ident.PeptideMatch;
-import org.expasy.mzjava.core.ms.ident.SpectrumIdentifier;
+import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
+import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
 
 /**
  * @author Oliver Horlacher

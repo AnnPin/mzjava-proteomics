@@ -27,7 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt;
 
-import org.expasy.mzjava.core.mol.modification.ModAttachment;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

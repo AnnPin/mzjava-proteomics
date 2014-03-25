@@ -28,10 +28,10 @@
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import junit.framework.TestCase;
-import org.expasy.mzjava.core.ms.ident.ModificationMatch;
-import org.expasy.mzjava.core.ms.ident.PeptideMatch;
-import org.expasy.mzjava.core.ms.ident.PeptideProteinMatch;
-import org.expasy.mzjava.core.ms.ident.SpectrumIdentifier;
+import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
+import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
+import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
+import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.junit.Assert;
 import org.mockito.Mockito;

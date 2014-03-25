@@ -30,12 +30,12 @@ package org.expasy.mzjava.proteomics.ms.fragment;
 import org.expasy.mzjava.core.mol.AminoAcid;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.mol.chem.Composition;
-import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
-import org.expasy.mzjava.core.mol.polymer.pept.PeptideFragment;
+import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.mol.PeptideFragment;
 import org.expasy.mzjava.core.ms.spectrum.AnnotatedPeak;
 import org.expasy.mzjava.core.ms.spectrum.FragmentType;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
-import org.expasy.mzjava.core.ms.spectrum.annot.PepFragAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 

@@ -30,11 +30,11 @@ package org.expasy.mzjava.proteomics.ms.dbsearch;
 import org.expasy.mzjava.core.io.IterativeReader;
 import org.expasy.mzjava.core.mol.AminoAcid;
 import org.expasy.mzjava.core.mol.Weighable;
-import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
-import org.expasy.mzjava.core.mol.polymer.prot.Protein;
-import org.expasy.mzjava.core.mol.polymer.prot.digester.DigestionController;
-import org.expasy.mzjava.core.mol.polymer.prot.digester.Protease;
-import org.expasy.mzjava.core.mol.polymer.prot.digester.ProteinDigester;
+import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.mol.Protein;
+import org.expasy.mzjava.proteomics.mol.digest.DigestionController;
+import org.expasy.mzjava.proteomics.mol.digest.Protease;
+import org.expasy.mzjava.proteomics.mol.digest.ProteinDigester;
 import org.expasy.mzjava.core.ms.Tolerance;
 
 import java.io.IOException;

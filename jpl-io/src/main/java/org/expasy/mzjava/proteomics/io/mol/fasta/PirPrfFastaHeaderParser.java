@@ -1,7 +1,7 @@
 package org.expasy.mzjava.proteomics.io.mol.fasta;
 
 
-import org.expasy.mzjava.core.mol.polymer.prot.Protein;
+import org.expasy.mzjava.proteomics.mol.Protein;
 import org.openide.util.lookup.ServiceProvider;
 
 @ServiceProvider(service = FastaHeaderParser.class)

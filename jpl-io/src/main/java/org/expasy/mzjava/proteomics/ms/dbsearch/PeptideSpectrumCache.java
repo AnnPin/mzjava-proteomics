@@ -28,7 +28,7 @@
 package org.expasy.mzjava.proteomics.ms.dbsearch;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
+import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 
 /**

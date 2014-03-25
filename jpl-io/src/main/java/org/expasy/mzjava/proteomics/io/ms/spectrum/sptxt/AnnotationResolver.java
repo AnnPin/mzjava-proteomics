@@ -27,8 +27,8 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt;
 
-import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
-import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
+import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
 import java.util.List;
 

@@ -28,8 +28,8 @@
 package org.expasy.mzjava.proteomics.ms.dbsearch;
 
 import org.expasy.mzjava.core.io.IterativeReaders;
-import org.expasy.mzjava.core.mol.polymer.prot.Protein;
-import org.expasy.mzjava.core.mol.polymer.prot.digester.Protease;
+import org.expasy.mzjava.proteomics.mol.Protein;
+import org.expasy.mzjava.proteomics.mol.digest.Protease;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.junit.Assert;
 import org.junit.Test;

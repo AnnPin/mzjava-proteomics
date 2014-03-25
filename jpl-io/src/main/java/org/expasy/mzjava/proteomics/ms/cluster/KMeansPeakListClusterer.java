@@ -5,7 +5,7 @@ import org.expasy.mzjava.core.ms.spectrasim.simfunc.NdpSimFunc;
 import org.expasy.mzjava.core.ms.spectrasim.simfunc.SimFunc;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;
-import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
 import java.util.Iterator;
 

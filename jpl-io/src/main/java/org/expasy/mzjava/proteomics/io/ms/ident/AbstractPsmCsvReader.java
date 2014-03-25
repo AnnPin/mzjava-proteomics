@@ -3,8 +3,8 @@ package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import com.google.common.base.Optional;
 import org.apache.commons.io.FilenameUtils;
-import org.expasy.mzjava.core.ms.ident.PeptideMatch;
-import org.expasy.mzjava.core.ms.ident.SpectrumIdentifier;
+import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
+import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
 
 import java.io.File;
 import java.io.InputStream;

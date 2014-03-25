@@ -1,9 +1,8 @@
 package org.expasy.mzjava.proteomics.ms.spectrum;
 
 import org.expasy.mzjava.commons.utils.URIBuilder;
-import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
+import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.Spectrum;
-import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 
 import java.net.URI;
 import java.util.*;

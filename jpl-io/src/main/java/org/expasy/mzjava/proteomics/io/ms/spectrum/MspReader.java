@@ -28,7 +28,7 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
-import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.msp.MspCommentParser;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.MspAnnotationResolver;
 

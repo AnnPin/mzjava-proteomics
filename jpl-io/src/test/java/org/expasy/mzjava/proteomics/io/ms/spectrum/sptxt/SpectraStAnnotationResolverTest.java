@@ -28,10 +28,10 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
+import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
-import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
-import org.expasy.mzjava.core.ms.spectrum.annot.PepFragAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 

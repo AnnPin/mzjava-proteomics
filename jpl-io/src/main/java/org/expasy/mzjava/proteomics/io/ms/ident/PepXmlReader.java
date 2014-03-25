@@ -28,13 +28,13 @@
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.core.mol.modification.ModAttachment;
-import org.expasy.mzjava.core.ms.ident.*;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberInterval;
 import org.expasy.mzjava.proteomics.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis;
 import org.expasy.mzjava.proteomics.io.ms.ident.pepxml.v117.NameValueType;
 import org.expasy.mzjava.proteomics.io.ms.ident.pepxml.v117.PeptideprophetResult;
+import org.expasy.mzjava.proteomics.ms.ident.*;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;

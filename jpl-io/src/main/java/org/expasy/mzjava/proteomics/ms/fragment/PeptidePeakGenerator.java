@@ -27,8 +27,8 @@
  */
 package org.expasy.mzjava.proteomics.ms.fragment;
 
-import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
-import org.expasy.mzjava.core.mol.polymer.pept.PeptideFragment;
+import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.mol.PeptideFragment;
 import org.expasy.mzjava.core.ms.spectrum.AnnotatedPeak;
 import org.expasy.mzjava.core.ms.spectrum.FragmentType;
 import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;
