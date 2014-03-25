@@ -27,7 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
-import org.expasy.mzjava.core.ms.lc.RetentionTimeList;
+import org.expasy.mzjava.core.ms.spectrum.RetentionTimeList;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.spectrum.Peak;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;

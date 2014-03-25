@@ -33,7 +33,7 @@ import org.expasy.mzjava.core.mol.modification.unimod.UnimodManager;
 import org.expasy.mzjava.core.ms.ident.ModificationMatch;
 import org.expasy.mzjava.core.ms.ident.PeptideMatch;
 import org.expasy.mzjava.core.ms.ident.SpectrumIdentifier;
-import org.expasy.mzjava.core.ms.lc.TimeUnit;
+import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 import org.expasy.mzjava.proteomics.io.ms.ident.PSMReaderCallback;
 import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.ModificationType;
 import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.PeptideType;

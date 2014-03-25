@@ -35,7 +35,7 @@ import org.expasy.mzjava.core.mol.modification.Modification;
 import org.expasy.mzjava.core.ms.ident.ModificationMatch;
 import org.expasy.mzjava.core.ms.ident.PeptideMatch;
 import org.expasy.mzjava.core.ms.ident.SpectrumIdentifier;
-import org.expasy.mzjava.core.ms.lc.TimeUnit;
+import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 import org.junit.Assert;
 import org.junit.Test;
 import org.mockito.Mockito;

@@ -41,7 +41,7 @@ import org.expasy.mzjava.core.ms.ident.ModificationMatch;
 import org.expasy.mzjava.core.ms.ident.PeptideMatch;
 import org.expasy.mzjava.core.ms.ident.PeptideProteinMatch;
 import org.expasy.mzjava.core.ms.ident.SpectrumIdentifier;
-import org.expasy.mzjava.core.ms.lc.TimeUnit;
+import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
