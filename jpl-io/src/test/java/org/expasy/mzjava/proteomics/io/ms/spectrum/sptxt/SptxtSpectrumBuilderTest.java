@@ -35,9 +35,9 @@ import org.expasy.mzjava.core.mol.modification.unimod.UnimodManager;
 import org.expasy.mzjava.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
+import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.mzjava.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
@@ -84,7 +84,7 @@ public class SptxtSpectrumBuilderTest {
         Assert.assertEquals(spectrum.size(),2);
         Peptide peptide = Peptide.parse("(Acetyl)_CAMY(Phospho)EL");
         PepFragAnnotation fragAnnot1 = new PepFragAnnotation.Builder(IonType.b,2,peptide).setNeutralLoss(new NumericMass(-46.0)).build();
-        Assert.assertEquals(spectrum.getAnnotations(0).get(0),new LibPeakAnnotation(0,0.0,0.0, Optional.of(fragAnnot1)));
+        Assert.assertEquals(spectrum.getAnnotations(0).get(0),new PepLibPeakAnnotation(0,0.0,0.0, Optional.of(fragAnnot1)));
 
         Assert.assertEquals(spectrum.getMz(0),416.1667,0.00001);
         Assert.assertEquals(spectrum.getIntensity(1),949.5,0.00001);

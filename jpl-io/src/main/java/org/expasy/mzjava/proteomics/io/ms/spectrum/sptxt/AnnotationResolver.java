@@ -28,7 +28,7 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt;
 
 import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
+import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 
 import java.util.List;
 
@@ -38,5 +38,5 @@ import java.util.List;
  */
 public interface AnnotationResolver {
 
-    List<LibPeakAnnotation> resolveAnnotations(String annotations, Peptide peptide);
+    List<PepLibPeakAnnotation> resolveAnnotations(String annotations, Peptide peptide);
 }

@@ -33,10 +33,10 @@ import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.mol.NumericMass;
 import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
+import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.spectrum.Peak;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.mzjava.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
@@ -50,7 +50,7 @@ import java.util.List;
  * @author Oliver Horlacher
  * @version 1.0
  */
-public class MspReaderTest {//extends AbstractReaderTest<LibPeakAnnotation, LibrarySpectrum> {
+public class MspReaderTest {//extends AbstractReaderTest<PepLibPeakAnnotation, LibrarySpectrum> {
 
     @Test
     public void test() throws Exception {
@@ -254,7 +254,7 @@ public class MspReaderTest {//extends AbstractReaderTest<LibPeakAnnotation, Libr
         Assert.assertFalse(reader.hasNext());
     }
 
-    private LibPeakAnnotation nAnt(IonType ionType, int charge, int residueNumber, int isotopeCount, Mass massShift, LibrarySpectrum spectrum) {
+    private PepLibPeakAnnotation nAnt(IonType ionType, int charge, int residueNumber, int isotopeCount, Mass massShift, LibrarySpectrum spectrum) {
 
         Peptide peptideFragment;
         if (ionType == IonType.p) {
@@ -264,7 +264,7 @@ public class MspReaderTest {//extends AbstractReaderTest<LibPeakAnnotation, Libr
 
             peptideFragment = spectrum.getPeptide().subSequence(ionType, residueNumber);
         }
-        return new LibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(ionType, charge, peptideFragment).addC13(isotopeCount).setNeutralLoss(massShift).build()));
+        return new PepLibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(ionType, charge, peptideFragment).addC13(isotopeCount).setNeutralLoss(massShift).build()));
     }
 
 	@Test
@@ -479,18 +479,18 @@ public class MspReaderTest {//extends AbstractReaderTest<LibPeakAnnotation, Libr
 		checkPeak(1100.5, 80.0, 181, spectrum, delta, nAnt(IonType.y, 1, 12, 0, new NumericMass(0.0), spectrum));
 	}
 
-    protected void checkPeak(double expectedMz, double expectedIntensity, int index, LibrarySpectrum spectrum, double delta, LibPeakAnnotation... expectedAnnotations) {
+    protected void checkPeak(double expectedMz, double expectedIntensity, int index, LibrarySpectrum spectrum, double delta, PepLibPeakAnnotation... expectedAnnotations) {
 
         Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
         Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
 
-        List<LibPeakAnnotation> actualAnnotations = spectrum.getAnnotations(index);
+        List<PepLibPeakAnnotation> actualAnnotations = spectrum.getAnnotations(index);
 
         Assert.assertEquals("Checking annotations at " + index, expectedAnnotations.length, actualAnnotations.size());
         for (int i = 0; i < expectedAnnotations.length; i++) {
 
-            LibPeakAnnotation expectedAnnotation = expectedAnnotations[i];
-            LibPeakAnnotation actualAnnotation = actualAnnotations.get(i);
+            PepLibPeakAnnotation expectedAnnotation = expectedAnnotations[i];
+            PepLibPeakAnnotation actualAnnotation = actualAnnotations.get(i);
 
             Assert.assertEquals(expectedAnnotation, actualAnnotation);
         }
@@ -501,7 +501,7 @@ public class MspReaderTest {//extends AbstractReaderTest<LibPeakAnnotation, Libr
         Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
         Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
 
-        List<LibPeakAnnotation> actualAnnotations = spectrum.getAnnotations(index);
+        List<PepLibPeakAnnotation> actualAnnotations = spectrum.getAnnotations(index);
         Assert.assertEquals(0, actualAnnotations.size());
     }
 }

@@ -30,7 +30,7 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
 import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
+import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraStAnnotationResolver;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraStCommentParser;
 
@@ -50,20 +50,20 @@ public class SptxtReader extends MsLibReader {
 
     public SptxtReader(File file, PeakList.Precision precision) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<LibPeakAnnotation>());
+        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<PepLibPeakAnnotation>());
     }
 
-    public SptxtReader(File file, PeakList.Precision precision, PeakProcessorChain<LibPeakAnnotation> processorChain) throws IOException {
+    public SptxtReader(File file, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
 
         this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
     public SptxtReader(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(reader, spectraSource, precision, new PeakProcessorChain<LibPeakAnnotation>());
+        this(reader, spectraSource, precision, new PeakProcessorChain<PepLibPeakAnnotation>());
     }
 
-    public SptxtReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<LibPeakAnnotation> processorChain) throws IOException {
+    public SptxtReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
 
         super(reader, spectraSource, precision,
                 new SpectraStCommentParser(), new SpectraStAnnotationResolver(),

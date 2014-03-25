@@ -31,9 +31,9 @@ import org.expasy.mzjava.core.io.ms.spectrum.AbstractMsReader;
 import org.expasy.mzjava.core.mol.modification.ModificationResolver;
 import org.expasy.mzjava.core.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
+import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.*;
 
 import java.io.IOException;
@@ -49,7 +49,7 @@ import java.util.regex.Pattern;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class MsLibReader extends AbstractMsReader<LibPeakAnnotation, LibrarySpectrum> {
+public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibrarySpectrum> {
 
     private final Map<String, LibrarySpectrum.Status> statusMap;
     private final SpectraLibCommentParser commentParser;
@@ -61,7 +61,7 @@ public class MsLibReader extends AbstractMsReader<LibPeakAnnotation, LibrarySpec
     public MsLibReader(Reader reader, final URI spectraSource, PeakList.Precision precision,
                        SpectraLibCommentParser commentParser,
                        AnnotationResolver annotationResolver, Pattern peakPattern,
-                       PeakProcessorChain<LibPeakAnnotation> processorChain) throws IOException {
+                       PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
         this.commentParser = commentParser;

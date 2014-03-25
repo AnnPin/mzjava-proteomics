@@ -31,10 +31,10 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 import com.google.common.base.Optional;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
+import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
 import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
 import org.expasy.mzjava.core.ms.spectrum.annot.PepFragAnnotation;
 import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;
 
@@ -102,9 +102,9 @@ public class SptxtWriter extends AbstractSptxtWriter {
                 if(annotation instanceof PepFragAnnotation)
 
                     annot = (PepFragAnnotation)annotation;
-                else if(annotation instanceof LibPeakAnnotation){
+                else if(annotation instanceof PepLibPeakAnnotation){
 
-                    Optional<PepFragAnnotation> optFragmentAnnotation = ((LibPeakAnnotation) annotation).getOptFragmentAnnotation();
+                    Optional<PepFragAnnotation> optFragmentAnnotation = ((PepLibPeakAnnotation) annotation).getOptFragmentAnnotation();
                     if (optFragmentAnnotation.isPresent()) {
                         annot = optFragmentAnnotation.get();
                     } else {

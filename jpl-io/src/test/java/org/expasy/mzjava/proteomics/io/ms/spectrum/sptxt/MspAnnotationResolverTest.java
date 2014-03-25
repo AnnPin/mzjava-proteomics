@@ -31,7 +31,7 @@ import com.google.common.base.Optional;
 import org.expasy.mzjava.core.mol.NumericMass;
 import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
+import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 import org.expasy.mzjava.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
@@ -50,8 +50,8 @@ public class MspAnnotationResolverTest {
         MspAnnotationResolver annotationResolver = new MspAnnotationResolver();
 
         Peptide peptide = Peptide.parse("AAAAAAGAGPEMVR");
-        List<LibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("\"b6-43^2/0.48 20/20 0.9\"", peptide);
-        Assert.assertEquals(new LibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(IonType.b, 2, Peptide.parse("AAAAAA")).setNeutralLoss(new NumericMass(-43)).build())), annotations.get(0));
+        List<PepLibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("\"b6-43^2/0.48 20/20 0.9\"", peptide);
+        Assert.assertEquals(new PepLibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(IonType.b, 2, Peptide.parse("AAAAAA")).setNeutralLoss(new NumericMass(-43)).build())), annotations.get(0));
     }
 
     @Test
@@ -60,7 +60,7 @@ public class MspAnnotationResolverTest {
         MspAnnotationResolver annotationResolver = new MspAnnotationResolver();
 
         Peptide peptide = Peptide.parse("AAAAAAGAGPEMVR");
-        List<LibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("\"b6-43i^2/1.48 17/18 0.3\"", peptide);
-        Assert.assertEquals(new LibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(IonType.b, 2, Peptide.parse("AAAAAA")).addC13(1).setNeutralLoss(new NumericMass(-43)).build())), annotations.get(0));
+        List<PepLibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("\"b6-43i^2/1.48 17/18 0.3\"", peptide);
+        Assert.assertEquals(new PepLibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(IonType.b, 2, Peptide.parse("AAAAAA")).addC13(1).setNeutralLoss(new NumericMass(-43)).build())), annotations.get(0));
     }
 }

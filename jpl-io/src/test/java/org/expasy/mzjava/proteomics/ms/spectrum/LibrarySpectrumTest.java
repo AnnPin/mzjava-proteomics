@@ -31,7 +31,7 @@ import com.google.common.collect.Sets;
 import org.expasy.mzjava.commons.utils.URIBuilder;
 import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.*;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
+import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 import org.expasy.mzjava.core.ms.spectrum.annot.PeakAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
@@ -454,7 +454,7 @@ public class LibrarySpectrumTest extends BasePeakListTest {
     @Test
     public void testAddDuplicateWithAnnotation() throws Exception {
 
-        runTestAddDuplicateWithAnnotation(newPeakList(), LibPeakAnnotation.class);
+        runTestAddDuplicateWithAnnotation(newPeakList(), PepLibPeakAnnotation.class);
     }
 
     @Test

@@ -28,7 +28,7 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.core.ms.spectrum.PeakList;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
+import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.msp.MspCommentParser;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.MspAnnotationResolver;
 
@@ -47,20 +47,20 @@ public class MspReader extends MsLibReader {
 
     public MspReader(File file, PeakList.Precision precision) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<LibPeakAnnotation>());
+        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<PepLibPeakAnnotation>());
     }
 
-    public MspReader(File file, PeakList.Precision precision, PeakProcessorChain<LibPeakAnnotation> processorChain) throws IOException {
+    public MspReader(File file, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
 
         this(new FileReader(file), file.toURI(), precision, processorChain);
     }
 
     public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(reader, spectraSource, precision, new PeakProcessorChain<LibPeakAnnotation>());
+        this(reader, spectraSource, precision, new PeakProcessorChain<PepLibPeakAnnotation>());
     }
 
-    public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<LibPeakAnnotation> processorChain) throws IOException {
+    public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, new MspCommentParser(), new MspAnnotationResolver(),
                 Pattern.compile("^([+-]?\\d+\\.?\\d*(?:[eE][-+]?\\d+)?)\\s+([+-]?\\d+)\\s+\"([^\"]+)\"$"),

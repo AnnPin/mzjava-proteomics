@@ -3,7 +3,7 @@ package org.expasy.mzjava.proteomics.ms.spectrum;
 import org.expasy.mzjava.commons.utils.URIBuilder;
 import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.Spectrum;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
+import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 
 import java.net.URI;
 import java.util.*;
@@ -14,7 +14,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * @author Oliver Horlacher
  * @version 1.0
  */
-public class LibrarySpectrum extends Spectrum<LibPeakAnnotation> {
+public class LibrarySpectrum extends Spectrum<PepLibPeakAnnotation> {
 
     public enum Status {UNKNOWN, SINGLETON, NORMAL, INQUORATE_UNCONFIRMED, CONFLICTING_ID, IMPURE, DECOY}
 

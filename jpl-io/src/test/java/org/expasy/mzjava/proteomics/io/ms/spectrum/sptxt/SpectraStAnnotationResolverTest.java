@@ -30,7 +30,7 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt;
 import com.google.common.base.Optional;
 import org.expasy.mzjava.core.mol.polymer.pept.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
-import org.expasy.mzjava.core.ms.spectrum.annot.LibPeakAnnotation;
+import org.expasy.mzjava.core.ms.spectrum.annot.PepLibPeakAnnotation;
 import org.expasy.mzjava.core.ms.spectrum.annot.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
@@ -49,9 +49,9 @@ public class SpectraStAnnotationResolverTest {
         SpectraStAnnotationResolver annotationResolver = new SpectraStAnnotationResolver();
 
         Peptide peptide = Peptide.parse("Q(Gln->pyro-Glu)KINELNDYLDGK");
-        List<LibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("b3i/0.00,b6^2/-0.90\t2/1 3.6", peptide);
-        Assert.assertEquals(new LibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(IonType.b, 1, Peptide.parse("Q(Gln->pyro-Glu)KI")).addC13(1).build())), annotations.get(0));
-        Assert.assertEquals(new LibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation(IonType.b, 2, Peptide.parse("Q(Gln->pyro-Glu)KINEL")))), annotations.get(1));
+        List<PepLibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("b3i/0.00,b6^2/-0.90\t2/1 3.6", peptide);
+        Assert.assertEquals(new PepLibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(IonType.b, 1, Peptide.parse("Q(Gln->pyro-Glu)KI")).addC13(1).build())), annotations.get(0));
+        Assert.assertEquals(new PepLibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation(IonType.b, 2, Peptide.parse("Q(Gln->pyro-Glu)KINEL")))), annotations.get(1));
     }
 
     @Test
@@ -60,7 +60,7 @@ public class SpectraStAnnotationResolverTest {
         SpectraStAnnotationResolver annotationResolver = new SpectraStAnnotationResolver();
 
         Peptide peptide = Peptide.parse("Q(Gln->pyro-Glu)KINELNDYLDGK");
-        List<LibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("?\t2/1 1.9", peptide);
+        List<PepLibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("?\t2/1 1.9", peptide);
 
         Assert.assertEquals(true, annotations.isEmpty());
     }
