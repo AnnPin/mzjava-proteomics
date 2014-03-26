@@ -6,7 +6,7 @@ import cern.jet.random.engine.MersenneTwister;
 import cern.jet.random.sampling.RandomSampler;
 import junit.framework.TestCase;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
-import org.expasy.mzjava.core.ms.spectrasim.simfunc.NdpSimFunc;
+import org.expasy.mzjava.core.ms.spectrasim.NdpSimFunc;
 import org.expasy.mzjava.core.ms.peaklist.DoublePeakList;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;

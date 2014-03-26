@@ -9,7 +9,7 @@ import org.expasy.mzjava.proteomics.mol.Protein;
 import org.expasy.mzjava.proteomics.mol.digest.Protease;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.expasy.mzjava.core.ms.Tolerance;
-import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.PeakProcessorChain;
+import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.core.ms.spectrum.Peak;
 import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;

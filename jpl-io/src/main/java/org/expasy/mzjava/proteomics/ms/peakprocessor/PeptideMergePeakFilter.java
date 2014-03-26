@@ -1,6 +1,6 @@
 package org.expasy.mzjava.proteomics.ms.peakprocessor;
 
-import org.expasy.mzjava.core.ms.spectrasim.peakprocessor.filter.AbstractMergePeakFilter;
+import org.expasy.mzjava.core.ms.peakprocessor.filter.AbstractMergePeakFilter;
 import org.expasy.mzjava.core.ms.spectrum.PeakAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
