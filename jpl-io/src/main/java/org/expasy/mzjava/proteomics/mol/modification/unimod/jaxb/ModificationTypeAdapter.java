@@ -194,7 +194,9 @@ public class ModificationTypeAdapter extends XmlAdapter<ModT, UnimodMod> {
 
     private void parseUnimodTables() throws XMLStreamException, IOException {
 
-        InputStream in = getClass().getResourceAsStream(System.getProperty("org.expasy.mzjava.proteomics.mol.modification.unimod.unimod_tables_data", "../unimod_tables.xml"));
+        InputStream in = getClass().getResourceAsStream(
+                System.getProperty("org.expasy.mzjava.proteomics.mol.modification.unimod.unimod_tables_data",
+                        "/org/expasy/mzjava/proteomics/mol/modification/unimod/unimod_tables.xml"));
 
         XMLInputFactory factory = XMLInputFactory.newInstance();
         XMLEventReader reader = factory.createXMLEventReader(in);
