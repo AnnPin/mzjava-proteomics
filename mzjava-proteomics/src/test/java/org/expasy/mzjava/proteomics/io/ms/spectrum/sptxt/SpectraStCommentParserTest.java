@@ -2,7 +2,7 @@
  * Copyright (c) 2010, SIB. All rights reserved.
  *
  * SIB (Swiss Institute of Bioinformatics) - http://www.isb-sib.ch Host -
- * https://sourceforge.net/projects/javaprotlib/
+ * http://mzjava.expasy.org
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
