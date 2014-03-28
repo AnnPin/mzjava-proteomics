@@ -30,28 +30,30 @@ package org.expasy.mzjava.proteomics.ms.dbsearch;
 import com.google.common.base.Optional;
 import com.google.common.collect.Lists;
 import org.expasy.mzjava.core.io.IterativeReader;
-import org.expasy.mzjava.core.mol.Composition;
-import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.mol.MassCalculator;
 import org.expasy.mzjava.core.ms.Tolerance;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
+import org.expasy.mzjava.core.ms.peakprocessor.filter.BinnedSpectrumFilter;
+import org.expasy.mzjava.core.ms.peakprocessor.transformer.AddFlankingPeaksTransformer;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.core.ms.spectrum.Peak;
+import org.expasy.mzjava.proteomics.io.mol.FastaProteinReader;
 import org.expasy.mzjava.proteomics.mol.AAMassCalculator;
-import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.Protein;
 import org.expasy.mzjava.proteomics.mol.digest.DigestionController;
 import org.expasy.mzjava.proteomics.mol.digest.LengthDigestionController;
 import org.expasy.mzjava.proteomics.mol.digest.Protease;
-import org.expasy.mzjava.proteomics.ms.fragment.BackbonePeakGenerator;
 import org.expasy.mzjava.proteomics.ms.fragment.PeptideFragmenter;
-import org.expasy.mzjava.proteomics.ms.fragment.PeptideNeutralLossPeakGenerator;
-import org.expasy.mzjava.proteomics.ms.fragment.PeptidePeakGenerator;
+import org.expasy.mzjava.proteomics.ms.fragment.PeptideFragmenterFactory;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 
-import java.util.*;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.List;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -62,7 +64,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * spectra and a PeptideSpectrumCache to allow the generated spectra to be cached.
  * <p>
  * PeptideSpectrumDB can be built by using the constructor and by using the Builder class for configuring
- * an in memory database by calling PeptideSpectrumDB.newInMemoryDBBuilder()
+ * a database by calling PeptideSpectrumDB.newBuilder()
  *
  * @author Oliver Horlacher
  * @version sqrt -1
@@ -161,7 +163,7 @@ public class PeptideSpectrumDB {
      *
      * @return the new builder.
      */
-    public static StartDSL newInMemoryDBBuilder(){
+    public static StartDSL newBuilder(){
 
         return new Builder();
     }
@@ -191,7 +193,7 @@ public class PeptideSpectrumDB {
          * @param fastaFile the file contining the protins
          * @return dsl with methods to configure digesting and fragmenting
          */
-//        FragmentDSL setProteinSource(File fastaFile);    //review re enable when PeptideSpectrumDB is in proteomics module
+        DigestDSL setProteinSource(File fastaFile);
 
         /**
          * Set the IterativeReader <code>reader</code> as the protein source.
@@ -344,14 +346,20 @@ public class PeptideSpectrumDB {
             return this;
         }
 
-//        @Override
-//        public FragmentDSL setProteinSource(File fastaFile) {
-//
-//            checkNotNull(fastaFile);
-//            proteinReader = new FastaReader(fastaFile); //review re enable when PeptideSpectrumDB is in proteomics module
-//
-//            return this;
-//        }
+        @Override
+        public DigestDSL setProteinSource(File fastaFile) {
+
+            checkNotNull(fastaFile);
+            try {
+
+                proteinReader = new FastaProteinReader(fastaFile);
+            } catch (FileNotFoundException e) {
+
+                throw new IllegalStateException(e);
+            }
+
+            return this;
+        }
 
         @Override
         public DigestDSL setProteinSource(IterativeReader<Protein> reader) {
@@ -466,21 +474,11 @@ public class PeptideSpectrumDB {
         @Override
         public EndDSL generateSequestCidSpectra() {
 
-            Set<IonType> mainIonTypes = EnumSet.of(IonType.b, IonType.y);
-            Set<IonType> bIonTypes = EnumSet.of(IonType.b);
-            Mass waterLoss = Composition.parseComposition("H-2O-1");
-            Mass ammoniumLoss = Composition.parseComposition("H-3N-1");
-            Mass carbonMonoxideLoss = Composition.parseComposition("C-1O-1");
-            List<PeptidePeakGenerator<PepFragAnnotation>> peakGenerators = new ArrayList<PeptidePeakGenerator<PepFragAnnotation>>(4);
-            peakGenerators.add(new BackbonePeakGenerator(mainIonTypes, 50));
-            peakGenerators.add(new PeptideNeutralLossPeakGenerator(waterLoss,
-                    EnumSet.of(AminoAcid.S, AminoAcid.T, AminoAcid.D, AminoAcid.E), mainIonTypes, 10.0));
-            peakGenerators.add(new PeptideNeutralLossPeakGenerator(ammoniumLoss,
-                    EnumSet.of(AminoAcid.Q, AminoAcid.K, AminoAcid.R, AminoAcid.N), mainIonTypes, 10.0));
-            peakGenerators.add(new PeptideNeutralLossPeakGenerator(carbonMonoxideLoss,
-                    EnumSet.allOf(AminoAcid.class), bIonTypes, 10.0));
+            peptideFragmenter = PeptideFragmenterFactory.newSequestPeptideFragmenter();
 
-            peptideFragmenter = new PeptideFragmenter(peakGenerators, PeakList.Precision.DOUBLE);
+            processorChain = new PeakProcessorChain<PepFragAnnotation>(
+                    new BinnedSpectrumFilter<PepFragAnnotation>(100.5, 2000.5, 1.0005, BinnedSpectrumFilter.IntensityMode.HIGHEST))
+                    .add(new AddFlankingPeaksTransformer<PepFragAnnotation>(0.5, 30.0));
 
             return this;
         }

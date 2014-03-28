@@ -28,16 +28,17 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.utils.URIBuilder;
+import org.expasy.mzjava.core.io.ms.spectrum.AbstractReaderTest;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.mol.NumericMass;
-import org.expasy.mzjava.proteomics.mol.Peptide;
-import org.expasy.mzjava.core.ms.spectrum.IonType;
-import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
-import org.expasy.mzjava.core.ms.spectrum.Peak;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.core.ms.spectrum.IonType;
+import org.expasy.mzjava.core.ms.spectrum.Peak;
+import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
+import org.expasy.mzjava.utils.URIBuilder;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -45,13 +46,12 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.StringReader;
-import java.util.List;
 
 /**
  * @author Oliver Horlacher
  * @version 1.0
  */
-public class SptxtReaderTest { //extends AbstractReaderTest<PepLibPeakAnnotation, LibrarySpectrum>{
+public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, LibrarySpectrum> {
 
     @Test
     public void test() throws Exception {
@@ -338,22 +338,5 @@ public class SptxtReaderTest { //extends AbstractReaderTest<PepLibPeakAnnotation
         }
 
         Assert.assertTrue(errorStr.isEmpty());
-    }
-
-    protected void checkPeak(double expectedMz, double expectedIntensity, int index, LibrarySpectrum spectrum, double delta, PepLibPeakAnnotation... expectedAnnotations) {
-
-        Assert.assertEquals("Checking mz at " + index, expectedMz, spectrum.getMz(index), delta);
-        Assert.assertEquals("Checking intensity at " + index, expectedIntensity, spectrum.getIntensity(index), delta);
-
-        List<PepLibPeakAnnotation> actualAnnotations = spectrum.getAnnotations(index);
-
-        Assert.assertEquals("Checking annotations at " + index, expectedAnnotations.length, actualAnnotations.size());
-        for (int i = 0; i < expectedAnnotations.length; i++) {
-
-            PepLibPeakAnnotation expectedAnnotation = expectedAnnotations[i];
-            PepLibPeakAnnotation actualAnnotation = actualAnnotations.get(i);
-
-            Assert.assertEquals(expectedAnnotation, actualAnnotation);
-        }
     }
 }

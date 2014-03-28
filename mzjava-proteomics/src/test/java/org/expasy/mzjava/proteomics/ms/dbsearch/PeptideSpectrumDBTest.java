@@ -48,7 +48,7 @@ public class PeptideSpectrumDBTest {
                 peptide2
         ));
 
-        PeptideSpectrumDB peptideSpectrumDB = PeptideSpectrumDB.newInMemoryDBBuilder()
+        PeptideSpectrumDB peptideSpectrumDB = PeptideSpectrumDB.newBuilder()
                 .setPrecursorTolerance(tolerance)
                 .setDigestDB(digestDB)
                 .cachePeptideSpectrumWith(cache)
@@ -96,7 +96,7 @@ public class PeptideSpectrumDBTest {
                 new Protein("ID4", "NL")
         )));
 
-        PeptideSpectrumDB peptideSpectrumDB = PeptideSpectrumDB.newInMemoryDBBuilder()
+        PeptideSpectrumDB peptideSpectrumDB = PeptideSpectrumDB.newBuilder()
                 .setPrecursorTolerance(tolerance)
                 .setProteinSource(proteinReader)
                 .digestWith(Protease.TRYPSIN)
@@ -150,7 +150,7 @@ public class PeptideSpectrumDBTest {
         PeptideSpectrumCache cache = mock(PeptideSpectrumCache.class);
         when(cache.get(any(Peptide.class), anyInt())).thenReturn(Optional.<PeptideSpectrum>absent());
 
-        PeptideSpectrumDB peptideSpectrumDB = PeptideSpectrumDB.newInMemoryDBBuilder()
+        PeptideSpectrumDB peptideSpectrumDB = PeptideSpectrumDB.newBuilder()
                 .setPrecursorTolerance(tolerance)
                 .setDigestDB(digestDb)
                 .cachePeptideSpectrumWith(cache)

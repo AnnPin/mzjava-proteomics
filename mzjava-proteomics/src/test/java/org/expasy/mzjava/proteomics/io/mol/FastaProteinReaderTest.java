@@ -19,7 +19,7 @@ import static org.mockito.Mockito.*;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class FastaReaderTest {
+public class FastaProteinReaderTest {
 
     @Test
     public void testParsing() throws IOException {
@@ -48,7 +48,7 @@ public class FastaReaderTest {
                 "MEKKSIAGLCFLFLVLFVAQEVVVQSEAKTCENLVDTYRGPCFTTGSCDDHCKNKEHLLS\n"+
                 "GRCRDDVRCWCTRN\n";
 
-        FastaReader reader = new FastaReader(new StringReader(content));
+        FastaProteinReader reader = new FastaProteinReader(new StringReader(content));
 
         List<Protein> proteins = new ArrayList<Protein>();
         while (reader.hasNext()) {
@@ -109,7 +109,7 @@ public class FastaReaderTest {
                 "MEKKSIAGLCFLFLVLFVAQEVVVQSEAKTCENLVDTYRGPCFTTGSCDDHCKNKEHLLS\n"+
                 "GRCRDDVRCWCTRN\n";
 
-        FastaReader reader = new FastaReader(new StringReader(content));
+        FastaProteinReader reader = new FastaProteinReader(new StringReader(content));
         FastaHeaderParser headerParser = mock(FastaHeaderParser.class);
         reader.addHeaderParser(headerParser);
 
@@ -127,7 +127,7 @@ public class FastaReaderTest {
 
         String filename = getClass().getResource("dummy.fasta").getFile();
 
-        FastaReader reader = new FastaReader(new File(filename));
+        FastaProteinReader reader = new FastaProteinReader(new File(filename));
 
         Protein protein = reader.next();
         Assert.assertEquals("VCNQIEFLNTEFK", protein.toSymbolString());

@@ -19,7 +19,7 @@ import java.util.List;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class FastaReader implements IterativeReader<Protein> {
+public class FastaProteinReader implements IterativeReader<Protein> {
 
     private final LineReader reader;
 
@@ -36,7 +36,7 @@ public class FastaReader implements IterativeReader<Protein> {
      *
      * @param reader the reader to read from
      */
-    public FastaReader(Reader reader) {
+    public FastaProteinReader(Reader reader) {
 
         this.reader = new LineReader(reader);
 
@@ -65,7 +65,7 @@ public class FastaReader implements IterativeReader<Protein> {
      * @param file the file to read
      * @throws java.io.FileNotFoundException
      */
-    public FastaReader(File file) throws FileNotFoundException {
+    public FastaProteinReader(File file) throws FileNotFoundException {
 
         this(new FileReader(file));
     }

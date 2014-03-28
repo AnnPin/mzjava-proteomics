@@ -39,6 +39,7 @@ import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -128,6 +129,33 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
         for (int i = 0; i < sequence.size(); i++) {
 
             this.sequence.add(sequence.getSymbol(i));
+        }
+    }
+
+    /**
+     * Construct a PeptideMatch from a peptide spectrum and score.
+     * <p>
+     * This constructor sets the score and copies the peptide and protein information.
+     *
+     * @param peptideSpectrum the peptideSequence for which the PeptideMatch is to be created
+     * @param scoreName the name of the score
+     * @param score the score
+     */
+    public PeptideMatch(PeptideSpectrum peptideSpectrum, String scoreName, double score) {
+
+        this(peptideSpectrum.getPeptide());
+
+        scoreMap.put(scoreName, score);
+
+        List<String> proteinIds = peptideSpectrum.getProteinAccessionNumbers();
+        if (!proteinIds.isEmpty()) {
+
+            proteinMatches = new ArrayList<PeptideProteinMatch>();
+
+            for (String proteinId : proteinIds) {
+
+                this.proteinMatches.add(new PeptideProteinMatch(proteinId, "", ""));
+            }
         }
     }
 
