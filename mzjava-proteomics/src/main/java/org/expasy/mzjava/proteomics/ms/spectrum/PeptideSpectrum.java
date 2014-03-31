@@ -48,8 +48,6 @@ public class PeptideSpectrum extends Spectrum<PepFragAnnotation> {
     public PeptideSpectrum(Peptide peptide, int charge) {
 
         this(peptide, charge, 0, Precision.DOUBLE);
-
-        setMsLevel(2);
     }
 
     public PeptideSpectrum(Peptide peptide, int charge, Precision precision) {
@@ -66,6 +64,8 @@ public class PeptideSpectrum extends Spectrum<PepFragAnnotation> {
 
         this.peptide = peptide;
         this.charge = charge;
+
+        setMsLevel(2);
     }
 
     public PeptideSpectrum(Peptide peptide, int charge, int initialCapacity, double constantIntensity, Precision precision) {
@@ -75,6 +75,8 @@ public class PeptideSpectrum extends Spectrum<PepFragAnnotation> {
         checkNotNull(peptide);
         this.peptide = peptide;
         this.charge = charge;
+
+        setMsLevel(2);
     }
 
     public PeptideSpectrum(PeptideSpectrum src) {
@@ -90,6 +92,8 @@ public class PeptideSpectrum extends Spectrum<PepFragAnnotation> {
         super(src);
         this.peptide = peptide;
         this.charge = charge;
+
+        setMsLevel(2);
     }
 
     @Override
