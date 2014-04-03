@@ -83,7 +83,7 @@ public abstract class AbstractSptxtWriter {
 
     protected void writePeaks(PeakList<? extends PeakAnnotation> peakList, Writer writer) throws IOException {
 
-        if (peakList.size() == 0) return;
+        if (peakList.isEmpty()) return;
 
         double intensityScale = 10000 / peakList.getIntensity(peakList.getMostIntenseIndex());
 

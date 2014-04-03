@@ -103,6 +103,7 @@ public class BackbonePeakGeneratorTest {
         Peptide precursor = Peptide.parse("GGYDSPR");
         PeptideFragment empty = mock(PeptideFragment.class);
         when(empty.size()).thenReturn(0);
+        when(empty.isEmpty()).thenReturn(true);
 
         BackbonePeakGenerator peakGenerator = new BackbonePeakGenerator(EnumSet.of(IonType.b), 1);
 

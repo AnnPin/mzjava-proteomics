@@ -705,6 +705,16 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         return count;
     }
 
+    /**
+     * Returns <tt>true</tt> if this AminoAcidSequence contains no residues.
+     *
+     * @return <tt>true</tt> if this AminoAcidSequence contains no residues
+     */
+    public boolean isEmpty(){
+
+        return aminoAcids.length == 0;
+    }
+
     private static class ModificationListImpl implements List<Modification>, ModificationList, RandomAccess {
 
         private final double weight;

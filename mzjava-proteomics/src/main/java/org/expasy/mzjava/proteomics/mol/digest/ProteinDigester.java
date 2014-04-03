@@ -330,7 +330,7 @@ public class ProteinDigester {
 
     private Multimap<Integer, Modification> addModificationsToAll(Protein protein, int start, int end, Multimap<AminoAcid, Modification> fixedModifications) {
 
-        if (fixedMods.size() == 0)
+        if (fixedMods.isEmpty())
             return ImmutableListMultimap.of();
 
         Multimap<Integer, Modification> sideChainModMap = ArrayListMultimap.create(4, 1);

@@ -347,7 +347,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      * @param matchCollection collection containing the accessions to add
      */
     public void addProteinMatches(Collection<PeptideProteinMatch> matchCollection) {
-        if (matchCollection==null || matchCollection.size()==0) return;
+        if (matchCollection==null || matchCollection.isEmpty()) return;
 
         if (this.proteinMatches ==null) this.proteinMatches = new ArrayList<PeptideProteinMatch>();
         this.proteinMatches.addAll(matchCollection);

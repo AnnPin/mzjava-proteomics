@@ -215,7 +215,7 @@ public class PepXmlWriter {
         sq.setPrecursorNeutralMass((float) AA_MASS_CALCULATOR.calculateNeutralMolecularMass(precursor));
         sq.setAssumedCharge(BigInteger.valueOf(spectrum.getPrecursor().getCharge()));
         sq.setIndex(spectrum.getSpectrumIndex());
-        if (spectrum.getRetentionTimes().size()>0)
+        if (!spectrum.getRetentionTimes().isEmpty())
             sq.setRetentionTimeSec((float)spectrum.getRetentionTimes().getFirst().getTime());
         if (precursor.getIntensity()>0)
             sq.setPrecursorIntensity((float)precursor.getIntensity());

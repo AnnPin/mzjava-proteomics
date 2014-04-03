@@ -125,7 +125,7 @@ public class ModifiedPeptideFactory {
         List<ModSite> modSites = Lists.newArrayList(varModifiedSites.keySet());
 
         // 2. generate all C(n,2) combinations of modified sites
-        if (varModifiedSites.size() > 0) {
+        if (!varModifiedSites.isEmpty()) {
 
             generator.generate(varModifiedSites.size(), 2);
 
@@ -239,7 +239,7 @@ public class ModifiedPeptideFactory {
 
         public boolean hasAATarget() {
 
-            return aas.size()>0;
+            return !aas.isEmpty();
         }
 
         public boolean isAttachmentTarget() {

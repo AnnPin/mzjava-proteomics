@@ -71,7 +71,7 @@ public class BackbonePeakGenerator implements PeptidePeakGenerator<PepFragAnnota
         checkNotNull(precursor);
         checkNotNull(fragment);
         checkNotNull(charges);
-        checkArgument(fragment.size() > 0, "fragment has to have a size that is > 0");
+        checkArgument(!fragment.isEmpty() , "fragment has to have a size that is > 0");
         checkArgument(charges.length > 0, "to generate peaks the charges array has to have at least one element");
 
         if(peaks == null) peaks = new ArrayList<AnnotatedPeak<PepFragAnnotation>>();

@@ -65,7 +65,7 @@ public class PeptideFragmentAnnotator {
         // fragment peptide and get theoretical annotated spectrum
         PeptideSpectrum peptideSpectrum = fragment(peptide, charge);
 
-        if (peptideSpectrum.size() == 0)
+        if (peptideSpectrum.isEmpty())
             throw new IllegalStateException("cannot generate fragments from peptide precursor "+peptide.toString()+" at given charge "+charge);
 
         // make alignment and report matched peak annots to peaklist
