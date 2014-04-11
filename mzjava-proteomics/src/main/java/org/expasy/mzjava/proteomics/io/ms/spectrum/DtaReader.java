@@ -72,11 +72,6 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
         this(new FileReader(file), file.toURI(), precision);
     }
 
-    public DtaReader(File file, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
-
-        this(new FileReader(file), file.toURI(), precision, processorChain);
-    }
-
     public DtaReader(Reader reader, PeakList.Precision precision) throws IOException {
 
         this(reader, URI.create("unknown"), precision, new PeakProcessorChain<A>());
@@ -163,7 +158,7 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
             }
         }
 
-	    addPeaksToSpectrum(spectrum, masses, intensities);
+	    addPeaksToSpectrum(spectrum, masses, intensities, masses.length);
 
         return spectrum;
     }
