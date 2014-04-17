@@ -145,7 +145,7 @@ public abstract class AbstractSptxtWriter {
         writer.write(" Mz_diff=");
         writer.write(formatMz(peakList.getPrecursor().getMz() - peptide.calculateMz(peakList.getPrecursor().getCharge())));
         writer.write(" Parent=");
-        writer.write(formatMz((peakList.getPrecursor().getMz())));
+        writer.write(formatMz(peakList.getPrecursor().getMz()));
         writer.write(" PrecursorIntensity=");
         writer.write(formatIntensity(peakList.getPrecursor().getIntensity()));
         writer.write(" TotalIonCurrent=");
@@ -234,7 +234,7 @@ public abstract class AbstractSptxtWriter {
 
         writer.write("PrecursorMZ: ");
         // exact mz of the peptide ion
-        writer.write(formatMz((peptide.calculateMz(peakList.getPrecursor().getCharge()))));
+        writer.write(formatMz(peptide.calculateMz(peakList.getPrecursor().getCharge())));
         writer.write("\n");
     }
 
