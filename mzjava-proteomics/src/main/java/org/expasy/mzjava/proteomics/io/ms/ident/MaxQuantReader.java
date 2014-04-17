@@ -176,7 +176,7 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
 
         peptideMatch.setRank(0);
 
-//        peptideMatch.setMassDiff(results.getDouble("Mass Error [ppm]"));
+        peptideMatch.setMassDiff(results.getDouble("Mass Error [ppm]"));
         peptideMatch.setNumMissedCleavages(results.getInt("Missed cleavages"));
         peptideMatch.setTotalNumIons(results.getInt("Number of Matches"));
         peptideMatch.addScore("score", results.getDouble("Score"));

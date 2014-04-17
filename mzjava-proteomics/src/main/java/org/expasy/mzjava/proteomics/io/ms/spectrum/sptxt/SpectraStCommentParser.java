@@ -49,10 +49,7 @@ public class SpectraStCommentParser implements SpectraLibCommentParser {
 
             String tag = matcher.group(1);
             String value = matcher.group(2);
-            /*if (tag.equals("Fullname")) {
-
-                handled = parseFullNameComment(value, builder);
-            } else*/ if(tag.equals("Mods")) {
+            if(tag.equals("Mods")) {
 
                 handled = parseModsComment(value, builder);
             } else if(tag.equals("Protein")) {
@@ -65,17 +62,6 @@ public class SpectraStCommentParser implements SpectraLibCommentParser {
         }
 
         return handled;
-    }
-
-    boolean parseFullNameComment(String value, SptxtSpectrumBuilder builder) {
-
-        int index1 = value.indexOf('.');
-        int index2 = value.lastIndexOf('.');
-
-        builder.setPeptideSequence(value.substring(index1 + 1, index2));
-        int charge = Integer.parseInt(value.substring(value.lastIndexOf('/') + 1));
-        builder.setPrecursorCharge(charge);
-        return true;
     }
 
     protected boolean parseModsComment(String value, SptxtSpectrumBuilder builder) {

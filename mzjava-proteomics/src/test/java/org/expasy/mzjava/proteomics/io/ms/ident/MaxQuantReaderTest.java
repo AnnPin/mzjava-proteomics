@@ -75,6 +75,7 @@ public class MaxQuantReaderTest {
         expectedPeptideMatch.setTotalNumIons(25);
         expectedPeptideMatch.addScore("score", 96.848);
         expectedPeptideMatch.addScore("delta-score", 68.299);
+        expectedPeptideMatch.setMassDiff(0.046076);
 
         Mockito.verify(callback, times(1)).resultRead(expectedIdentifier, expectedPeptideMatch);
     }

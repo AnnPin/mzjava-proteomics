@@ -100,7 +100,6 @@ public class PeptideFragmenter {
         }
         if (fragmentTypes.contains(FragmentType.INTERNAL)) {
             throw new IllegalStateException("Creating internal ion fragments is not supported yet");
-//            generateReverse(peptide, fragmentList);
         }
         if (fragmentTypes.contains(FragmentType.MONOMER)) {
             generateImmonium(peptide, fragmentList);

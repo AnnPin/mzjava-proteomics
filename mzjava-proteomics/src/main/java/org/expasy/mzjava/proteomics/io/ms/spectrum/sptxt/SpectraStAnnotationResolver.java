@@ -106,7 +106,6 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
             if (typeChar == 'I') {
                 final char residueChar = matcher.group(1).charAt(1);
 
-                // ionType = JPLImmoniumPeakType.getInstance(residueChar);
                 ionType = IonType.i;
                 residueNumber = 1;
             } else {

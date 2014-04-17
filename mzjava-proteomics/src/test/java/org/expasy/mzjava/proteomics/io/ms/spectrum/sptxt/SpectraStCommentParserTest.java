@@ -39,19 +39,6 @@ import static org.mockito.Mockito.*;
 public class SpectraStCommentParserTest {
 
     @Test
-    public void testParseFullnameComment() throws Exception {
-
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
-
-        SpectraStCommentParser parser = new SpectraStCommentParser();
-
-        parser.parseFullNameComment("K.QWVNTVAGEK.L/2", builder);
-        verify(builder).setPeptideSequence("QWVNTVAGEK");
-        verify(builder).setPrecursorCharge(2);
-        verifyNoMoreInteractions(builder);
-    }
-
-    @Test
     public void testParseModsComment1() throws Exception {
 
         SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
