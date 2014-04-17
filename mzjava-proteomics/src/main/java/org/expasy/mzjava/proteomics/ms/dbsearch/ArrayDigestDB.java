@@ -38,6 +38,7 @@ import org.expasy.mzjava.proteomics.mol.digest.ProteinDigester;
 import org.expasy.mzjava.core.ms.Tolerance;
 
 import java.io.IOException;
+import java.io.Serializable;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -206,7 +207,7 @@ public class ArrayDigestDB implements DigestDB {
         }
     }
 
-    private static class MassComparator implements Comparator<Weighable> {
+    private static class MassComparator implements Comparator<Weighable>, Serializable {
         @Override
         public int compare(Weighable p1, Weighable p2) {
 

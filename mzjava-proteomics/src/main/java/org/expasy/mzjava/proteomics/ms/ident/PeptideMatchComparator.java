@@ -9,9 +9,10 @@ package org.expasy.mzjava.proteomics.ms.ident;
 
 import com.google.common.base.Preconditions;
 
+import java.io.Serializable;
 import java.util.Comparator;
 
-public class PeptideMatchComparator implements Comparator<PeptideMatch> {
+public class PeptideMatchComparator implements Comparator<PeptideMatch>, Serializable {
 
     private final String scoreName;
 

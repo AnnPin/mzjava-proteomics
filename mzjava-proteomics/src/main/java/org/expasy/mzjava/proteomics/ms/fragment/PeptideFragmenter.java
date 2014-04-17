@@ -35,6 +35,7 @@ import org.expasy.mzjava.core.ms.spectrum.*;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 
+import java.io.Serializable;
 import java.util.*;
 
 /**
@@ -181,7 +182,7 @@ public class PeptideFragmenter {
         }
     }
 
-    private static class PeakComparator implements Comparator<AnnotatedPeak> {
+    private static class PeakComparator implements Comparator<AnnotatedPeak>, Serializable {
 
         @Override
         public int compare(AnnotatedPeak p1, AnnotatedPeak p2) {
