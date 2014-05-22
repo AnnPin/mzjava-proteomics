@@ -58,15 +58,34 @@ public class PeptideFragmentAnnotator {
      *
      * @param peaklist the peaklist to annotate
      * @param peptide the peptide to fragment and to annotate peaklist with
-     * @param charge the peptide charge
+     * @param precursorCharge the precursor charge (all fragments will be generated from +1 to precursorCharge)
      */
-    public <S extends PeakList<PepFragAnnotation>> S annotate(S peaklist, Peptide peptide, int charge) {
+    public <S extends PeakList<PepFragAnnotation>> S annotate(S peaklist, Peptide peptide, int precursorCharge) {
+
+        int[] charges = new int[precursorCharge];
+        for (int i = 0; i < charges.length; i++) {
+
+            charges[i] = i + 1;
+        }
+
+        return annotate(peaklist, peptide, precursorCharge, charges);
+    }
+
+    /**
+     * Annotate peaklist from peptide at specific charge
+     *
+     * @param peaklist the peaklist to annotate
+     * @param peptide the peptide to fragment and to annotate peaklist with
+     * @param precursorCharge the precursor charge
+     * @param fragmentCharges the fragment charges
+     */
+    public <S extends PeakList<PepFragAnnotation>> S annotate(S peaklist, Peptide peptide, int precursorCharge, int... fragmentCharges) {
 
         // fragment peptide and get theoretical annotated spectrum
-        PeptideSpectrum peptideSpectrum = fragment(peptide, charge);
+        PeptideSpectrum peptideSpectrum = fragment(peptide, precursorCharge, fragmentCharges);
 
         if (peptideSpectrum.isEmpty())
-            throw new IllegalStateException("cannot generate fragments from peptide precursor "+peptide.toString()+" at given charge "+charge);
+            throw new IllegalStateException("cannot generate fragments from peptide precursor "+peptide.toString()+" at given charge "+precursorCharge);
 
         // make alignment and report matched peak annots to peaklist
         aligner.align(peaklist, peptideSpectrum);
@@ -74,9 +93,17 @@ public class PeptideFragmentAnnotator {
         return peaklist;
     }
 
-    protected PeptideSpectrum fragment(Peptide peptidePrecursor, int charge) {
+    protected PeptideSpectrum fragment(Peptide peptidePrecursor, int precursorCharge) {
 
-        PeptideSpectrum peptideSpectrum = fragmenter.fragment(peptidePrecursor, charge);
+        PeptideSpectrum peptideSpectrum = fragmenter.fragment(peptidePrecursor, precursorCharge);
+        peptideSpectrum.setMsLevel(2);
+
+        return peptideSpectrum;
+    }
+
+    protected PeptideSpectrum fragment(Peptide peptidePrecursor, int precursorCharge, int... fragmentCharges) {
+
+        PeptideSpectrum peptideSpectrum = fragmenter.fragment(peptidePrecursor, precursorCharge, fragmentCharges);
         peptideSpectrum.setMsLevel(2);
 
         return peptideSpectrum;
