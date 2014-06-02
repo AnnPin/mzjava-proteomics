@@ -29,7 +29,7 @@ public class PeptideFragmentAnnotatorTest {
 
         PeptideFragmenter fragmenter = mock(PeptideFragmenter.class);
 
-        when(fragmenter.fragment(Mockito.any(Peptide.class), anyInt())).thenReturn(newPeptideSpectrum());
+        when(fragmenter.fragment(Mockito.any(Peptide.class), anyInt(), Mockito.any(int[].class))).thenReturn(newPeptideSpectrum());
 
         PeptideFragmentAnnotator annotator = new PeptideFragmentAnnotator(fragmenter, new AbsoluteTolerance(0.1));
 
@@ -44,7 +44,7 @@ public class PeptideFragmentAnnotatorTest {
 
         PeptideFragmenter fragmenter = mock(PeptideFragmenter.class);
 
-        when(fragmenter.fragment(Mockito.any(Peptide.class), anyInt())).thenReturn(newPeptideSpectrum());
+        when(fragmenter.fragment(Mockito.any(Peptide.class), anyInt(), Mockito.any(int[].class))).thenReturn(newPeptideSpectrum());
 
         PeptideFragmentAnnotator annotator = new PeptideFragmentAnnotator(fragmenter, new AbsoluteTolerance(0.1));
 

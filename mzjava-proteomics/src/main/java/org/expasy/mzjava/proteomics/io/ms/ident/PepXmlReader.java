@@ -172,7 +172,8 @@ public class PepXmlReader implements PsmReader {
         peptideMatch.setRejected(parseBoolean(searchHit.getIsRejected()));
         peptideMatch.addProteinMatch(newProteinMatch(searchHit));
         for (SpectrumQuery.SearchResult.SearchHit.AlternativeProtein protein : searchHit.getAlternativeProtein()) {
-
+            protein.setPeptideNextAa("?");
+            protein.setPeptidePrevAa("?");
             peptideMatch.addProteinMatch(newProteinMatch(protein));
         }
 
