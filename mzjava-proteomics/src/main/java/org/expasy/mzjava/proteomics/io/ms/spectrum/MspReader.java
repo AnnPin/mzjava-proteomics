@@ -50,21 +50,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
  */
 public class MspReader extends MsLibReader {
 
-//    public MspReader(File file, PeakList.Precision precision) throws IOException {
-//
-//        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<PepLibPeakAnnotation>(), new MspAnnotationResolver());
-//    }
-//
-//    public MspReader(File file, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
-//
-//        this(new FileReader(file), file.toURI(), precision, processorChain, new MspAnnotationResolver());
-//    }
-//
-//    public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
-//
-//        this(reader, spectraSource, precision, new PeakProcessorChain<PepLibPeakAnnotation>(), new MspAnnotationResolver());
-//    }
-
     private MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain, AnnotationResolver annotationResolver) throws IOException {
 
         super(reader, spectraSource, precision, new MspCommentParser(), annotationResolver,
@@ -81,7 +66,7 @@ public class MspReader extends MsLibReader {
         return new Builder(reader, source);
     }
 
-    public static interface SourceBuilder {
+    public interface SourceBuilder {
 
         SourceBuilder setPrecision(PeakList.Precision precision);
 
@@ -96,7 +81,7 @@ public class MspReader extends MsLibReader {
         SourceBuilder acceptUnsortedSpectra();
     }
 
-    public static interface PeakProcessorBuilder {
+    public interface PeakProcessorBuilder {
 
         PeakProcessorBuilder addPeakProcessor(PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation> peakProcessor);
 
@@ -107,7 +92,7 @@ public class MspReader extends MsLibReader {
         EndBuilder ignoreAnnotations();
     }
 
-    public static interface AnnotationResolverBuilder {
+    public interface AnnotationResolverBuilder {
 
         EndBuilder ignoreAnnotations();
 
@@ -116,7 +101,7 @@ public class MspReader extends MsLibReader {
         EndBuilder useDefaultAnnotationResolver();
     }
 
-    public static interface EndBuilder {
+    public interface EndBuilder {
 
         MspReader build() throws IOException;
     }

@@ -127,26 +127,18 @@ public class MspAnnotationResolver implements AnnotationResolver {
         if (secondSpace == -1)
             throw new IllegalStateException("The annotation '" + value + "' cannot be recognised as a msp annotation");
 
-        int length = value.length();
         int beginIndex = value.charAt(0) == '"' ? 1 : 0;
-        int endIndex = value.charAt(length - 1) == '"' ? length - 1 : length;
 
         List<String> pepAnnotationSplits = commaSplitter.splitToList(value.substring(beginIndex, firstSpace));
         int mergedPeakCount = parsePeakStatistics(value.substring(firstSpace + 1, secondSpace));
-        double mzStd = 0;//parseMzStandardDeviation(value.substring(secondSpace + 1, endIndex));
 
         List<PepLibPeakAnnotation> annotations = new ArrayList<PepLibPeakAnnotation>(pepAnnotationSplits.size());
         for (String pepAnnotationValue : pepAnnotationSplits) {
 
             Optional<PepFragAnnotation> optPepFragAnnotation = parsePepFragAnnotation(pepAnnotationValue, peptide);
-            annotations.add(new PepLibPeakAnnotation(mergedPeakCount, mzStd, 0, optPepFragAnnotation));
+            annotations.add(new PepLibPeakAnnotation(mergedPeakCount, 0, 0, optPepFragAnnotation));
         }
         return annotations;
-    }
-
-    private double parseMzStandardDeviation(String value) {
-
-        return Double.parseDouble(value);
     }
 
     private int parsePeakStatistics(String value) {

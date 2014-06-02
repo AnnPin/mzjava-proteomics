@@ -229,7 +229,7 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
                     line.substring(index));
         } catch (NumberFormatException e) {
 
-            throw new IllegalStateException(line + " is not a valid peak line");
+            throw new IllegalStateException(line + " is not a valid peak line", e);
         }
 
         return true;
