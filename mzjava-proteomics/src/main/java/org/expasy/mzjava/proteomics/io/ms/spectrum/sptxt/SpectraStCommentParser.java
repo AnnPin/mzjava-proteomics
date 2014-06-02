@@ -29,9 +29,6 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt;
 
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 /**
  * @author Oliver Horlacher
  * @version sqrt -1
@@ -39,32 +36,60 @@ import java.util.regex.Pattern;
 public class SpectraStCommentParser implements SpectraLibCommentParser {
 
     @Override
-    public boolean parseComment(String comment, SptxtSpectrumBuilder builder) {
+    public boolean parseComment(String comment, LibrarySpectrumBuilder builder) {
 
-        Pattern pattern = Pattern.compile("(\\w*?)=((?:\".*?\")|(?:[^\\s]*))");
-
-        Matcher matcher = pattern.matcher(comment);
         boolean handled = false;
-        while (matcher.find()) {
 
-            String tag = matcher.group(1);
-            String value = matcher.group(2);
-            if(tag.equals("Mods")) {
+        int length = comment.length();
+        boolean inQuotes = false;
+        int last = 0;
+        for(int i = 0; i < length; i++){
 
-                handled = parseModsComment(value, builder);
-            } else if(tag.equals("Protein")) {
+            char current = comment.charAt(i);
 
-                handled = parseProteinComment(value, builder);
-            } else {
+            if(!inQuotes && current == ' ') {
 
-                handled = parseUnknownCommentTag(tag, value, builder);
+                try {
+                    handled = handle(comment.substring(last, i), builder);
+                } catch (Exception e) {
+
+                    throw new IllegalStateException("Comment [" + comment + "] is not a valid comment.", e);
+                }
+                last = i + 1;
+            } else if(current == '"') {
+
+                inQuotes = !inQuotes;
             }
         }
 
         return handled;
     }
 
-    protected boolean parseModsComment(String value, SptxtSpectrumBuilder builder) {
+    private boolean handle(String split, LibrarySpectrumBuilder builder) {
+
+        int index = split.indexOf('=');
+        if(index == -1) {
+            throw new IllegalStateException("Split [" + split + "] does not contain =");
+        }
+
+        boolean handled;
+        String tag = split.substring(0, index);
+        String value = split.substring(index + 1);
+        if(tag.equals("Mods")) {
+
+            handled = parseModsComment(value, builder);
+        } else if(tag.equals("Protein")) {
+
+            handled = parseProteinComment(value, builder);
+        } else {
+
+            handled = parseUnknownCommentTag(tag, value, builder);
+        }
+
+        return handled;
+    }
+
+    protected boolean parseModsComment(String value, LibrarySpectrumBuilder builder) {
 
         String[] split = value.split("/");
 
@@ -85,13 +110,13 @@ public class SpectraStCommentParser implements SpectraLibCommentParser {
         return false;
     }
 
-    protected boolean parseProteinComment(String value, SptxtSpectrumBuilder builder) {
+    protected boolean parseProteinComment(String value, LibrarySpectrumBuilder builder) {
         value = value.replaceAll("\"","");
         builder.addProteinAccessionNumber(value);
         return false;
     }
 
-    protected boolean parseUnknownCommentTag(String tag, String value, SptxtSpectrumBuilder builder) {
+    protected boolean parseUnknownCommentTag(String tag, String value, LibrarySpectrumBuilder builder) {
 
         return false;
     }

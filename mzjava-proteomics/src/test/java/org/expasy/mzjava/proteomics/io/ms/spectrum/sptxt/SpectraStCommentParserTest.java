@@ -41,7 +41,7 @@ public class SpectraStCommentParserTest {
     @Test
     public void testParseModsComment1() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SpectraStCommentParser parser = new SpectraStCommentParser();
 
@@ -59,7 +59,7 @@ public class SpectraStCommentParserTest {
     @Test
     public void testParseModsComment2() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SpectraStCommentParser parser = new SpectraStCommentParser();
 
@@ -71,7 +71,7 @@ public class SpectraStCommentParserTest {
     @Test
     public void testParseModsComment3() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SpectraStCommentParser parser = new SpectraStCommentParser();
 
@@ -85,7 +85,7 @@ public class SpectraStCommentParserTest {
     @Test
     public void testParseProteinComment() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SpectraStCommentParser parser = new SpectraStCommentParser();
 
@@ -98,7 +98,7 @@ public class SpectraStCommentParserTest {
     @Test
     public void testParseComment() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SpectraStCommentParser parser = new SpectraStCommentParser();
 
@@ -107,6 +107,20 @@ public class SpectraStCommentParserTest {
 
         verify(builder).addMod(0, "Acetyl");
         verify(builder).addProteinAccessionNumber("Q3UBS3");
+        verifyNoMoreInteractions(builder);
+    }
+
+    @Test
+    public void testParseComment2() throws Exception {
+
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
+
+        SpectraStCommentParser parser = new SpectraStCommentParser();
+
+        String comment = "Spec=Consensus Pep=Tryptic Fullname=R.AAAAAAAAAAAAAAAGAGAGAK.Q/2 Mods=0 Parent=798.927 Inst=it Mz_diff=0.482 Mz_exact=798.9268 Mz_av=799.390 Protein=\"sp|P55011|S12A2_HUMAN Solute carrier family 12 member 2 [Homo sapiens]\" Pseq=36/1 Organism=\"human\" Se=4^X27:ex=1e-008/8.405e-005,td=8.57e+008/7.496e+012,sd=0/0,hs=68.1/9.537,bs=3e-013,b2=1.6e-012,bd=1.67e+014^O26:ex=1.201e-009/0.0001124,td=2.53e+008/4.237e+013,pr=5.815e-015/1.886e-010,bs=3.12e-017,b2=4.51e-015,bd=1.08e+015^P10:sc=35.2/3.81,dc=23.2/2.91,ps=3.4/0.704,bs=26.8,b2=27.6,bd=16^C1:ex=0.0098/0,td=5100/0,sd=0/0,hs=455/0,bs=0.0098,bd=5100 Sample=37/fcrf_anon_00040_none,3,3/fcrf_anon_00041_none,4,4/hlpp_e035_cam,0,1/micro2_01_02_cam,0,1/micro2_04_19_cam,0,1/micro_07_34_cam,0,1/ncta_gastric_mucosa_cam,1,2/pnnl_wqian_hsplasma_none,0,1/resing_hserythroleukq_r_cam,0,1/sri_jurkat_staurosporine_treated_cam,1,2/uchc_jurkat_depletion_none,0,1/ucsd_06_h293cocl2_total_try_2ul_std_a_200ug_2d34_ltq2_cam,0,2/ucsd_h293_total_try_a_200ug_2d34_081905_ltq1_cam,0,2/ucsd_h293b_total_try_2nd_digest_e_200ug_2d34_new_122305_ltq2_cam,0,1/ucsd_h293b_total_try_2nd_digest_g_200ug_2d34_123005_ltq1_cam,1,1/ucsd_h293b_total_try_b_200ug_2d34_091305_ltq1_cam,0,1/ucsd_h293cocl2_b2_alice_total_try_200ug_a_2d34_120805_ltq2_cam,1,1/ucsd_h293cocl2_total_try_a_200ug_2d34_100605_ltq1_cam,1,3/ucsd_h293cocl2_total_try_b_200ug_2d34_100605_ltq2_cam,1,1/ucsd_hek293_1stbatch_total_trypsin_c_200ug_2umbeads_f17tip_2d34_111105_ltq2_cam,1,1/ut_hek_mudpitvsofgel_cam,0,2/ut_lung_cancer_xenograft_cam,1,4/ut_placenta_hs_villous_cam,0,2/ut_prostate_cancer_t3_cam,1,2/ut_prostate_cancer_t3m_cam,0,3/ut_prostate_cancer_t7_cam,1,4/uta_hek293t_cam,1,2/vu_anon_00169_cam,0,1/vu_anon_00152_cam,3,3/vu_gastric_parietal_cam,1,3/vu_anon_00005_cam,0,2/vu_anon_00035_cam,1,1/vu_anon_00194_cam,0,1/vu_anon_00177_cam,0,2/vu_anon_00021_cam,0,1/vu_anon_00024_cam,2,2/vumca_colorectal_cancer_cam,3,4 Nreps=28/70 Missing=0.3852/0.0962 Parent_med=798.9340/0.49 Max2med_orig=100.0/0.0 Dotfull=0.600/0.052 Dot_cons=0.700/0.081 Dotbest=0.79 Flags=0,0,17 Unassign_all=0.053 Unassigned=0 Naa=22 DUScorr=0.79/3.8/2.9 Dottheory=0.79 Pfin=3.5e+011 Probcorr=20 Tfratio=1.9e+004 Pfract=0.16";
+        parser.parseComment(comment, builder);
+
+        verify(builder).addProteinAccessionNumber("sp|P55011|S12A2_HUMAN Solute carrier family 12 member 2 [Homo sapiens]");
         verifyNoMoreInteractions(builder);
     }
 }

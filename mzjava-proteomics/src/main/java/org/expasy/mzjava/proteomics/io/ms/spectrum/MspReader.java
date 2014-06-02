@@ -26,18 +26,23 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
-import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
+
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
+import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessor;
+import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.msp.MspAnnotationResolver;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.msp.MspCommentParser;
-import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.MspAnnotationResolver;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.AnnotationResolver;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SkipAnnotationResolver;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
-import java.util.regex.Pattern;
+
+import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
  * @author Oliver Horlacher
@@ -45,26 +50,168 @@ import java.util.regex.Pattern;
  */
 public class MspReader extends MsLibReader {
 
-    public MspReader(File file, PeakList.Precision precision) throws IOException {
+//    public MspReader(File file, PeakList.Precision precision) throws IOException {
+//
+//        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<PepLibPeakAnnotation>(), new MspAnnotationResolver());
+//    }
+//
+//    public MspReader(File file, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
+//
+//        this(new FileReader(file), file.toURI(), precision, processorChain, new MspAnnotationResolver());
+//    }
+//
+//    public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
+//
+//        this(reader, spectraSource, precision, new PeakProcessorChain<PepLibPeakAnnotation>(), new MspAnnotationResolver());
+//    }
 
-        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<PepLibPeakAnnotation>());
-    }
+    private MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain, AnnotationResolver annotationResolver) throws IOException {
 
-    public MspReader(File file, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
-
-        this(new FileReader(file), file.toURI(), precision, processorChain);
-    }
-
-    public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
-
-        this(reader, spectraSource, precision, new PeakProcessorChain<PepLibPeakAnnotation>());
-    }
-
-    public MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
-
-        super(reader, spectraSource, precision, new MspCommentParser(), new MspAnnotationResolver(),
-                Pattern.compile("^([+-]?\\d+\\.?\\d*(?:[eE][-+]?\\d+)?)\\s+([+-]?\\d+)\\s+\"([^\"]+)\"$"),
+        super(reader, spectraSource, precision, new MspCommentParser(), annotationResolver,
                 processorChain);
     }
 
+    public static SourceBuilder newBuilder(File file) throws IOException {
+
+        return new Builder(new FileReader(file), file.toURI());
+    }
+
+    public static SourceBuilder newBuilder(Reader reader, URI source){
+
+        return new Builder(reader, source);
+    }
+
+    public static interface SourceBuilder {
+
+        SourceBuilder setPrecision(PeakList.Precision precision);
+
+        EndBuilder ignoreAnnotations();
+
+        AnnotationResolverBuilder configureAnnotations();
+
+        EndBuilder useDefaultAnnotationResolver();
+
+        PeakProcessorBuilder configurePeakProcessors();
+
+        SourceBuilder acceptUnsortedSpectra();
+    }
+
+    public static interface PeakProcessorBuilder {
+
+        PeakProcessorBuilder addPeakProcessor(PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation> peakProcessor);
+
+        AnnotationResolverBuilder configureAnnotations();
+
+        AnnotationResolverBuilder setPeakProcessorChain(PeakProcessorChain<PepLibPeakAnnotation> processorChain);
+
+        EndBuilder ignoreAnnotations();
+    }
+
+    public static interface AnnotationResolverBuilder {
+
+        EndBuilder ignoreAnnotations();
+
+        EndBuilder setAnnotationResolver(AnnotationResolver annotationResolver);
+
+        EndBuilder useDefaultAnnotationResolver();
+    }
+
+    public static interface EndBuilder {
+
+        MspReader build() throws IOException;
+    }
+
+    private static class Builder implements SourceBuilder, PeakProcessorBuilder, AnnotationResolverBuilder, EndBuilder {
+
+        private final Reader reader;
+        private final URI source;
+        private PeakList.Precision precision = PeakList.Precision.DOUBLE;
+        private PeakProcessorChain<PepLibPeakAnnotation> processorChain;
+        private AnnotationResolver annotationResolver = new SkipAnnotationResolver();
+        private boolean acceptUnsortedSpectra = false;
+
+        private Builder(Reader reader, URI source) {
+
+            this.reader = reader;
+            this.source = source;
+        }
+
+        @Override
+        public SourceBuilder acceptUnsortedSpectra() {
+
+            acceptUnsortedSpectra = true;
+            return this;
+        }
+
+        @Override
+        public SourceBuilder setPrecision(PeakList.Precision precision) {
+
+            this.precision = precision;
+            return this;
+        }
+
+        @Override
+        public AnnotationResolverBuilder setPeakProcessorChain(PeakProcessorChain<PepLibPeakAnnotation> processorChain) {
+
+            checkNotNull(processorChain);
+            this.processorChain = processorChain;
+            return this;
+        }
+
+        @Override
+        public EndBuilder ignoreAnnotations() {
+
+            return this;
+        }
+
+        @Override
+        public PeakProcessorBuilder configurePeakProcessors() {
+
+            return this;
+        }
+
+        @Override
+        public PeakProcessorBuilder addPeakProcessor(PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation> peakProcessor) {
+
+            if(processorChain == null)
+                processorChain = new PeakProcessorChain<PepLibPeakAnnotation>();
+
+            processorChain.add(peakProcessor);
+            return this;
+        }
+
+        @Override
+        public AnnotationResolverBuilder configureAnnotations() {
+
+            return this;
+        }
+
+        @Override
+        public EndBuilder setAnnotationResolver(AnnotationResolver annotationResolver) {
+
+            checkNotNull(annotationResolver);
+            this.annotationResolver = annotationResolver;
+            return this;
+        }
+
+        @Override
+        public EndBuilder useDefaultAnnotationResolver() {
+
+            annotationResolver = new MspAnnotationResolver();
+            return this;
+        }
+
+        @Override
+        public MspReader build() throws IOException {
+
+            if(processorChain == null)
+                processorChain = new PeakProcessorChain<PepLibPeakAnnotation>();
+
+            MspReader mspReader = new MspReader(reader, source, precision, processorChain, annotationResolver);
+            if(acceptUnsortedSpectra)
+                mspReader.acceptUnsortedSpectra();
+
+            return mspReader;
+        }
+    }
 }

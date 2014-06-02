@@ -33,5 +33,5 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt;
  */
 public interface SpectraLibCommentParser {
 
-    boolean parseComment(String comment, SptxtSpectrumBuilder builder);
+    boolean parseComment(String comment, LibrarySpectrumBuilder builder);
 }

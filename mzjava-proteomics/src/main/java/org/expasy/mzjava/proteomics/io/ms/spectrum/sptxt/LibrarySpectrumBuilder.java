@@ -49,7 +49,7 @@ import java.util.Set;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class SptxtSpectrumBuilder {
+public class LibrarySpectrumBuilder {
 
     private double precursorMz;
     private int precursorCharge;

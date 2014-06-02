@@ -111,4 +111,15 @@ public class AAMassCalculator extends MassCalculator {
             throw new IllegalStateException("Requesting an ion for which there is no data in this calculator.  The requested ion type was " + ionType);
         }
     }
+
+    public final Composition getDeltaComposition(IonType ionType) {
+
+        if (ionTypeCompositionMassMap.containsKey(ionType)) {
+
+            return ionTypeCompositionMassMap.get(ionType);
+        } else {
+
+            throw new IllegalStateException("Requesting an ion for which there is no data in this calculator.  The requested ion type was " + ionType);
+        }
+    }
 }

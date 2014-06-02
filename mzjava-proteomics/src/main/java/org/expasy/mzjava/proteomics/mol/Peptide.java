@@ -255,7 +255,7 @@ public class Peptide extends AminoAcidSequence implements Weighable, Copyable<Pe
 
         Preconditions.checkNotNull(ionType);
         Preconditions.checkArgument(residueNumber > 0);
-        Preconditions.checkArgument(residueNumber <= size(), ionType.toString() + residueNumber + " from " + toString());
+        if(residueNumber > size()) throw new IllegalStateException(ionType.toString() + residueNumber + " from " + toString());
 
         FragmentType fragmentType = ionType.getFragmentType();
         switch (fragmentType) {
@@ -287,7 +287,7 @@ public class Peptide extends AminoAcidSequence implements Weighable, Copyable<Pe
     public Peptide subSequence(IonType ionType, int residueNumber) {
 
         Preconditions.checkNotNull(ionType);
-        Preconditions.checkArgument(residueNumber > 0);
+        Preconditions.checkArgument(residueNumber > 0, "Residue number has to be > 0, was " + residueNumber);
         Preconditions.checkArgument(residueNumber <= size(), ionType.toString() + residueNumber + " from " + toString());
 
         switch (ionType.getFragmentType()) {

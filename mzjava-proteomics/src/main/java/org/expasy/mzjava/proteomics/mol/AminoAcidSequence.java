@@ -686,6 +686,33 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         return mass;
     }
 
+    protected double calculateMonomerMassDefect() {
+
+        double massDefect = 0;
+        for (int i = 0; i < size(); i++) {
+
+            massDefect += aminoAcids[i].getCompositionOfMonomer().getMassDefect();
+        }
+
+        if (sideChainModMap != null) {
+
+            for (Modification mods : sideChainModMap.values()) {
+
+                massDefect += mods.getMass().getMassDefect();
+            }
+        }
+
+        if (termModMap != null) {
+
+            for (Modification mods : termModMap.values()) {
+
+                massDefect += mods.getMass().getMassDefect();
+            }
+        }
+
+        return massDefect;
+    }
+
     /**
      * Counts sums the number of times each of the amino acid in <code>aminoAcidSet</code> is contained in this Peptide.
      * <p/>

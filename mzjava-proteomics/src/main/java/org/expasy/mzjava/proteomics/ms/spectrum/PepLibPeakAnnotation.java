@@ -44,7 +44,7 @@ public class PepLibPeakAnnotation extends LibPeakAnnotation {
         super(mergedPeakCount, mzStd, intensityStd);
 
         checkNotNull(optFragmentAnnotation);
-        fragmentAnnotation = optFragmentAnnotation.isPresent() ? optFragmentAnnotation.get() : null;
+        fragmentAnnotation = optFragmentAnnotation.orNull();
     }
 
     public Optional<PepFragAnnotation> getOptFragmentAnnotation() {
@@ -54,12 +54,44 @@ public class PepLibPeakAnnotation extends LibPeakAnnotation {
 
     public void setOptFragmentAnnotation(Optional<PepFragAnnotation> optFragmentAnnotation) {
 
-        fragmentAnnotation = optFragmentAnnotation.isPresent() ? optFragmentAnnotation.get() : null;
+        fragmentAnnotation = optFragmentAnnotation.orNull();
     }
 
     @Override
     public PepLibPeakAnnotation copy() {
 
         return new PepLibPeakAnnotation(this);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+
+        if (this == o) return true;
+        if (!(o instanceof PepLibPeakAnnotation)) return false;
+        if (!super.equals(o)) return false;
+
+        PepLibPeakAnnotation that = (PepLibPeakAnnotation) o;
+
+        return !(fragmentAnnotation != null ? !fragmentAnnotation.equals(that.fragmentAnnotation) : that.fragmentAnnotation != null);
+
+    }
+
+    @Override
+    public int hashCode() {
+
+        int result = super.hashCode();
+        result = 31 * result + (fragmentAnnotation != null ? fragmentAnnotation.hashCode() : 0);
+        return result;
+    }
+
+    @Override
+    public String toString() {
+
+        return "PepLibPeakAnnotation{" +
+                "mergedPeakCount=" + getMergedPeakCount() +
+                ", mzStd=" + getMzStd() +
+                ", intensityStd=" + getIntensityStd() +
+                ", fragmentAnnotation=" + fragmentAnnotation +
+                '}';
     }
 }

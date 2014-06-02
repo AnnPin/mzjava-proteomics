@@ -27,10 +27,10 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.LibrarySpectrumBuilder;
 import org.expasy.mzjava.utils.URIBuilder;
 import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SptxtSpectrumBuilder;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -50,7 +50,7 @@ public class SptxtReaderTest2 {
     @Test
     public void testParsePrecursorMZLine() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
@@ -63,7 +63,7 @@ public class SptxtReaderTest2 {
     @Test
     public void testHandlePrecursorMZTag() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
         SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
         boolean handled = reader.handleTagLine("PrecursorMZ", "587.64", builder);
@@ -75,7 +75,7 @@ public class SptxtReaderTest2 {
     @Test
     public void testParseStatusLine() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
@@ -88,7 +88,7 @@ public class SptxtReaderTest2 {
     @Test
     public void testHandleStatusTag() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
@@ -101,7 +101,7 @@ public class SptxtReaderTest2 {
     @Test
     public void testParseNumPeaksLine() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
@@ -114,7 +114,7 @@ public class SptxtReaderTest2 {
     @Test
     public void testHandelNumPeaksLine() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
@@ -127,7 +127,7 @@ public class SptxtReaderTest2 {
     @Test
     public void testParseCommentLine() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
@@ -141,7 +141,7 @@ public class SptxtReaderTest2 {
     @Test
     public void testParseNameLine() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
@@ -155,7 +155,7 @@ public class SptxtReaderTest2 {
     @Test
     public void testHandlePeakLine() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 
@@ -165,10 +165,10 @@ public class SptxtReaderTest2 {
         verify(builder).addPeak(351.3000, 706.0, "y3/0.10,y6^2/-0.40\t4/5 3.1");
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = IllegalStateException.class)
     public void testHandleInvalidPeakLine() throws Exception {
 
-        SptxtSpectrumBuilder builder = mock(SptxtSpectrumBuilder.class);
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
         SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
 

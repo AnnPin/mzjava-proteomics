@@ -27,8 +27,8 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.spectrum.msp;
 
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.LibrarySpectrumBuilder;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraStCommentParser;
-import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SptxtSpectrumBuilder;
 
 /**
  * @author Oliver Horlacher
@@ -37,13 +37,13 @@ import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SptxtSpectrumBuilder;
 public class MspCommentParser extends SpectraStCommentParser {
 
     @Override
-    protected boolean parseUnknownCommentTag(String tag, String value, SptxtSpectrumBuilder builder) {
+    protected boolean parseUnknownCommentTag(String tag, String value, LibrarySpectrumBuilder builder) {
 
         if("Mz_exact".equals(tag)) parseMzExact(value, builder);
         return false;
     }
 
-    private void parseMzExact(String value, SptxtSpectrumBuilder builder) {
+    private void parseMzExact(String value, LibrarySpectrumBuilder builder) {
 
         builder.setPrecursorMz(Double.parseDouble(value.trim()));
     }

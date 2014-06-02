@@ -46,10 +46,10 @@ import org.junit.Test;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class SptxtSpectrumBuilderTest {
+public class LibrarySpectrumBuilderTest {
     @Test
     public void testSetPeptideSequence() throws Exception {
-        SptxtSpectrumBuilder spectrumBuilder = new SptxtSpectrumBuilder();
+        LibrarySpectrumBuilder spectrumBuilder = new LibrarySpectrumBuilder();
 
         spectrumBuilder.setPeptideSequence("PEPTIDE");
         spectrumBuilder.setPeptideSequence("PEPTIDE");
@@ -67,7 +67,7 @@ public class SptxtSpectrumBuilderTest {
 
     @Test
     public void testBuild() throws Exception {
-        SptxtSpectrumBuilder spectrumBuilder = new SptxtSpectrumBuilder();
+        LibrarySpectrumBuilder spectrumBuilder = new LibrarySpectrumBuilder();
 
         spectrumBuilder.setPeptideSequence("CAMYELVKVGHNLVGEVIR");
         spectrumBuilder.addMod(ModAttachment.N_TERM, "Acetyl");

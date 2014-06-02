@@ -52,7 +52,7 @@ public class MsReaderFactory {
 
         if ("msp".equals(extension)) {
 
-            return new MspReader(file, precision);
+            return MspReader.newBuilder(file).setPrecision(precision).ignoreAnnotations().build();
         } else if ("sptxt".equals(extension)){
 
             return new SptxtReader(file, precision);

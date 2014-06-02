@@ -28,13 +28,15 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
 import org.expasy.mzjava.core.io.ms.spectrum.AbstractMsReader;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.AnnotationResolver;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.LibrarySpectrumBuilder;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraLibCommentParser;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodModificationResolver;
-import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
-import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
-import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.*;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
 import java.io.IOException;
 import java.io.LineNumberReader;
@@ -42,8 +44,6 @@ import java.io.Reader;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * @author Oliver Horlacher
@@ -54,19 +54,17 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
     private final Map<String, LibrarySpectrum.Status> statusMap;
     private final SpectraLibCommentParser commentParser;
     private final AnnotationResolver annotationResolver;
-    private final Pattern peakPattern;
-    private final SptxtSpectrumBuilder spectrumBuilder = new SptxtSpectrumBuilder();
+    private final LibrarySpectrumBuilder spectrumBuilder = new LibrarySpectrumBuilder();
     private final ModificationResolver modResolver = new UnimodModificationResolver();
 
     public MsLibReader(Reader reader, final URI spectraSource, PeakList.Precision precision,
                        SpectraLibCommentParser commentParser,
-                       AnnotationResolver annotationResolver, Pattern peakPattern,
+                       AnnotationResolver annotationResolver,
                        PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
         this.commentParser = commentParser;
         this.annotationResolver = annotationResolver;
-        this.peakPattern = peakPattern;
 
         LibrarySpectrum.Status[] values = LibrarySpectrum.Status.values();
         statusMap = new HashMap<String, LibrarySpectrum.Status>(values.length);
@@ -124,7 +122,7 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
      * @param value the string from the character after the = to the end of the line
      * @return true if the information in the line was processed, false otherwise
      */
-    protected boolean handleTagLine(String tag, String value, SptxtSpectrumBuilder spectrumBuilder) {
+    protected boolean handleTagLine(String tag, String value, LibrarySpectrumBuilder spectrumBuilder) {
 
         if("PrecursorMZ".equals(tag)) {
 
@@ -145,7 +143,7 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
         return parseUnknownTag(tag, value, spectrumBuilder);
     }
 
-    boolean parseNameLine(String value, SptxtSpectrumBuilder spectrumBuilder) {
+    boolean parseNameLine(String value, LibrarySpectrumBuilder spectrumBuilder) {
 
         StringBuilder buff = new StringBuilder();
 
@@ -168,19 +166,19 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
         return true;
     }
 
-    boolean parseCommentLine(String value, SptxtSpectrumBuilder spectrumBuilder) {
+    boolean parseCommentLine(String value, LibrarySpectrumBuilder spectrumBuilder) {
 
         spectrumBuilder.setComment(value);
         return commentParser.parseComment(value, spectrumBuilder);
     }
 
-    boolean parseNumPeaksLine(String value, SptxtSpectrumBuilder spectrumBuilder) {
+    boolean parseNumPeaksLine(String value, LibrarySpectrumBuilder spectrumBuilder) {
 
         spectrumBuilder.ensureCapacity(Integer.parseInt(value));
         return true;
     }
 
-    boolean parseStatusLine(String value, SptxtSpectrumBuilder spectrumBuilder) {
+    boolean parseStatusLine(String value, LibrarySpectrumBuilder spectrumBuilder) {
 
         LibrarySpectrum.Status status = statusMap.get(value.toLowerCase());
         if(status == null) status = LibrarySpectrum.Status.UNKNOWN;
@@ -188,7 +186,7 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
         return true;
     }
 
-    boolean parsePrecursorMZLine(String value, SptxtSpectrumBuilder spectrum) {
+    boolean parsePrecursorMZLine(String value, LibrarySpectrumBuilder spectrum) {
 
         spectrum.setPrecursorMz(Double.parseDouble(value));
         return true;
@@ -197,23 +195,80 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
     /**
      * Handle peak line, which is any line that starts with a digit
      *
-     *
      * @param builder the builder currently being read
      * @param line the line
      * @return true if the information in the line was processed, false otherwise
      */
-    protected boolean handlePeakLine(SptxtSpectrumBuilder builder, String line) {
+    protected boolean handlePeakLine(LibrarySpectrumBuilder builder, String line) {
 
-        Matcher matcher = peakPattern.matcher(line);
+        int length = line.length();
+        int index = 0;
 
-        if (matcher.matches()) {
+        //get mz column
+        String mzColumn = extractColumn(index, line, length);
+        if(mzColumn == null)
+            throw new IllegalStateException(line + " is not a valid peak line");
+        index += mzColumn.length();
 
-            builder.addPeak(Double.parseDouble(matcher.group(1)), Double.parseDouble(matcher.group(2)), matcher.group(3));
-        } else {
+        //Consume whitespaces between columns
+        index = consumeWhitespace(index, line, length);
 
-            throw new IllegalArgumentException(line + " is not a valid peak line");
+        //get intensity column
+        String intensityColumn = extractColumn(index, line, length);
+        if(intensityColumn == null)
+            throw new IllegalStateException(line + " is not a valid peak line");
+        index += intensityColumn.length();
+
+        //Consume whitespaces between columns
+        index = consumeWhitespace(index, line, length);
+
+        try {
+            builder.addPeak(
+                    Double.parseDouble(mzColumn),
+                    Double.parseDouble(intensityColumn),
+                    line.substring(index));
+        } catch (NumberFormatException e) {
+
+            throw new IllegalStateException(line + " is not a valid peak line");
         }
+
         return true;
+    }
+
+    private String extractColumn(int beginIndex, String line, int length){
+
+        String column = null;
+        int index = beginIndex;
+        while(index < length) {
+
+            char current = line.charAt(index++);
+            if (Character.isWhitespace(current)) {
+
+                column = line.substring(beginIndex, index - 1);
+                break;
+            }
+        }
+        return column;
+    }
+
+    /**
+     * Return the index of the first non whitespace character starting from startIndex
+     *
+     * @param startIndex the start index
+     * @param line the String
+     * @param length the length of the string
+     * @return the index of the first non whitespace character
+     */
+    private int consumeWhitespace(int startIndex, String line, int length) {
+
+        while (startIndex < length){
+
+            if(!Character.isWhitespace(line.charAt(startIndex++))) {
+                startIndex--;
+                break;
+            }
+        }
+        return startIndex;
     }
 
     /**
@@ -224,7 +279,7 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
      * @return true if the information in the line was processed, false otherwise
      */
     @SuppressWarnings("UnusedParameters") //This is meant to be over ridden by subclasses that want to parse tags that the SptxtReader2 does not know about
-    protected boolean handleUnknownLine(SptxtSpectrumBuilder spectrum, String line) {
+    protected boolean handleUnknownLine(LibrarySpectrumBuilder spectrum, String line) {
 
         return false;
     }
@@ -242,7 +297,7 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
      * @return true of this handled the tag, false otherwise
      */
     @SuppressWarnings("UnusedParameters") //This is meant to be over ridden by subclasses that want to parse tags that the SptxtReader2 does not know about
-    protected boolean parseUnknownTag(String tag, String value, SptxtSpectrumBuilder spectrum) {
+    protected boolean parseUnknownTag(String tag, String value, LibrarySpectrumBuilder spectrum) {
 
         return false;
     }

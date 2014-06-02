@@ -39,7 +39,6 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
-import java.util.regex.Pattern;
 
 /**
  * @author Oliver Horlacher
@@ -67,7 +66,6 @@ public class SptxtReader extends MsLibReader {
 
         super(reader, spectraSource, precision,
                 new SpectraStCommentParser(), new SpectraStAnnotationResolver(),
-                Pattern.compile("(\\d+\\.?\\d*)\\t(\\d+\\.?\\d*)\\t(.*)"),
                 processorChain);
     }
 

@@ -30,12 +30,12 @@ package org.expasy.mzjava.proteomics.mol;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ListMultimap;
 import com.google.common.collect.Multimap;
-import org.expasy.mzjava.utils.Copyable;
+import org.expasy.mzjava.core.ms.spectrum.FragmentType;
+import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
-import org.expasy.mzjava.core.ms.spectrum.FragmentType;
-import org.expasy.mzjava.core.ms.spectrum.IonType;
+import org.expasy.mzjava.utils.Copyable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -224,6 +224,7 @@ public class PeptideFragment extends AminoAcidSequence implements Copyable<Pepti
     public double calculateMass(IonType ionType) {
 
         checkNotNull(ionType);
+        checkArgument(fragmentType.equals(ionType.getFragmentType()));
 
         double mass = calculateMonomerMassSum();
 

@@ -16,10 +16,8 @@ public class PeptideMergePeakFilter<A extends PeakAnnotation> extends AbstractMe
     }
 
     @Override
-    protected PepLibPeakAnnotation createPeakAnnotation(int peakCount, double mzStd, double intensityStd, int spectrumCount) {
+    protected PepLibPeakAnnotation createPeakAnnotation(int peakCount, double mzStd, double intensityStd) {
 
-        PepLibPeakAnnotation annotation = new PepLibPeakAnnotation(peakCount, mzStd, intensityStd);
-        annotation.setTotSpectrumCount(spectrumCount);
-        return annotation;
+        return new PepLibPeakAnnotation(peakCount, mzStd, intensityStd);
     }
 }

@@ -276,7 +276,7 @@ public class PepFragAnnotation implements PeakAnnotation {
         private static final PeriodicTable periodicTable = PeriodicTable.getInstance();
 
         private final IonType ionType;
-        private final int charge;
+        private int charge;
         private AminoAcidSequence fragment;
         private Mass neutralLoss = Mass.ZERO;
 
@@ -392,6 +392,16 @@ public class PepFragAnnotation implements PeakAnnotation {
             Composition isotopeComposition = compositionBuilder.isEmpty() ? PepFragAnnotation.EMPTY_COMPOSITION : compositionBuilder.build();
 
             return new PepFragAnnotation(ionType, charge, fragment, isotopeComposition, neutralLoss);
+        }
+
+        public void setCharge(int charge) {
+
+            this.charge = charge;
+        }
+
+        public int getCharge() {
+
+            return charge;
         }
     }
 }
