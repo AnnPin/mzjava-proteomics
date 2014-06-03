@@ -75,7 +75,7 @@ public class SpectrumIdentifier {
 
     public void addScanNumbers(ScanNumberList scanNumbers) {
 
-        this.scanNumbers.add(scanNumbers);
+        this.scanNumbers.addAll(scanNumbers);
     }
 
     public void addScanNumber(ScanNumber scanNumber) {
