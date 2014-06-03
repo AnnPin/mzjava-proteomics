@@ -28,10 +28,10 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
-import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
+import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -50,8 +50,8 @@ public class SpectraStAnnotationResolverTest {
 
         Peptide peptide = Peptide.parse("Q(Gln->pyro-Glu)KINELNDYLDGK");
         List<PepLibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("b3i/0.00,b6^2/-0.90\t2/1 3.6", peptide);
-        Assert.assertEquals(new PepLibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation.Builder(IonType.b, 1, Peptide.parse("Q(Gln->pyro-Glu)KI")).addC13(1).build())), annotations.get(0));
-        Assert.assertEquals(new PepLibPeakAnnotation(0, 0, 0, Optional.of(new PepFragAnnotation(IonType.b, 2, Peptide.parse("Q(Gln->pyro-Glu)KINEL")))), annotations.get(1));
+        Assert.assertEquals(new PepLibPeakAnnotation(2, 0, 0, Optional.of(new PepFragAnnotation.Builder(IonType.b, 1, Peptide.parse("Q(Gln->pyro-Glu)KI")).addC13(1).build())), annotations.get(0));
+        Assert.assertEquals(new PepLibPeakAnnotation(2, 0, 0, Optional.of(new PepFragAnnotation(IonType.b, 2, Peptide.parse("Q(Gln->pyro-Glu)KINEL")))), annotations.get(1));
     }
 
     @Test
@@ -62,6 +62,27 @@ public class SpectraStAnnotationResolverTest {
         Peptide peptide = Peptide.parse("Q(Gln->pyro-Glu)KINELNDYLDGK");
         List<PepLibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("?\t2/1 1.9", peptide);
 
-        Assert.assertEquals(true, annotations.isEmpty());
+        Assert.assertEquals(1, annotations.size());
+        Assert.assertEquals(new PepLibPeakAnnotation(2, 0, 0), annotations.get(0));
+    }
+
+    @Test
+    public void testResolveAnnotations3() throws Exception {
+
+        SpectraStAnnotationResolver annotationResolver = new SpectraStAnnotationResolver();
+
+        Peptide peptide = Peptide.parse("Q(Gln->pyro-Glu)KINELNDYLDGK");
+        List<PepLibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("b4^2i/0.20\t2/2 0.0632|0.22", peptide);
+        Assert.assertEquals(new PepLibPeakAnnotation(2, 0, 0, Optional.of(new PepFragAnnotation.Builder(IonType.b, 2, peptide.createFragment(IonType.b, 4)).addC13(1).build())), annotations.get(0));
+    }
+
+    @Test
+    public void testResolveAnnotation4() throws Exception {
+
+        SpectraStAnnotationResolver annotationResolver = new SpectraStAnnotationResolver();
+
+        Peptide peptide = Peptide.parse("Q(Gln->pyro-Glu)KINELNDYLDGK");
+        List<PepLibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("b5i+/-0.01\t2/2 0.0309|0.35", peptide);
+        Assert.assertEquals(new PepLibPeakAnnotation(2, 0, 0), annotations.get(0));
     }
 }

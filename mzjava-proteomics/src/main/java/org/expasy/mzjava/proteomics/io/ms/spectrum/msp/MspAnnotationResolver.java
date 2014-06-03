@@ -122,8 +122,12 @@ public class MspAnnotationResolver implements AnnotationResolver {
 
         int firstSpace = value.indexOf(' ');
         if (firstSpace == -1)
+            firstSpace = value.indexOf('\t');
+        if (firstSpace == -1)
             throw new IllegalStateException("The annotation '" + value + "' cannot be recognised as a msp annotation");
         int secondSpace = value.indexOf(' ', firstSpace + 1);
+        if (secondSpace == -1)
+            secondSpace = value.indexOf('\t', firstSpace + 1);
         if (secondSpace == -1)
             throw new IllegalStateException("The annotation '" + value + "' cannot be recognised as a msp annotation");
 

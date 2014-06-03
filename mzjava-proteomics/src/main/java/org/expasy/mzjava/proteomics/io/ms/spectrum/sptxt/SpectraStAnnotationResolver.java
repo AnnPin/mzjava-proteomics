@@ -28,6 +28,12 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt;
 
 import com.google.common.base.Optional;
+import com.google.common.base.Splitter;
+import org.expasy.mzjava.core.mol.Composition;
+import org.expasy.mzjava.core.mol.PeriodicTable;
+import org.expasy.mzjava.core.ms.spectrum.FragmentType;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.PeptideFragment;
 import org.expasy.mzjava.utils.RegexConstants;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.mol.NumericMass;
@@ -36,9 +42,7 @@ import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -48,167 +52,204 @@ import java.util.regex.Pattern;
  */
 public class SpectraStAnnotationResolver implements AnnotationResolver {
 
-    // 1: type, 2: res#, 3: nl, 4: charge,
-    // 5: isotope, 6: isotope#, 7: mz diff
-    private final String regex =
-            "([abcxyzp?]|I[A-Z]{1,2})((?!-)" + RegexConstants.INTEGER
-                    + ")?((?=[-+])" + RegexConstants.INTEGER + ")?\\*?(?:\\^("
-                    + RegexConstants.INTEGER + "))?(i)?(" + RegexConstants.INTEGER
-                    + "|\\+)?/(" + RegexConstants.REAL + ")";
+    private final Pattern backboneAnnotationPattern =
+            //              (ion type)(residue#)(neutral loss) (charge)  (isotope)         (mass difference)
+            Pattern.compile("([abcxyz])(\\d+)((?:[+-]\\d+)?)((?:\\^\\d+)?)([ix]?)/(" + RegexConstants.REAL + ")");
+    private final Pattern precursorAnnotationPattern =
+            //                  (neutral loss) (charge)  (isotope)         (mass difference)
+            Pattern.compile("p((?:[+-]\\d+)?)((?:\\^\\d+)?)([ix]?)/(" + RegexConstants.REAL + ")");
+    private final Pattern internalAnnotationPattern =
+            //(neutral loss)(isotope)         (mass difference)
+            Pattern.compile("I([A-Z])[A-Z]([ix]?)/([+-]?\\d+\\.?\\d+)");
 
-    private final Pattern annotPattern = Pattern.compile(regex);
+    private final Splitter commaSplitter = Splitter.on(',');
+
+    private final Map<String, Composition> compositionMap = new HashMap<String, Composition>();
+
+    public SpectraStAnnotationResolver() {
+
+        compositionMap.put("-17", Composition.parseComposition("(NH3)-1"));
+        compositionMap.put("-18", Composition.parseComposition("(H2O)-1"));
+        compositionMap.put("-80", Composition.parseComposition("(HPO3)-1"));
+    }
 
     @Override
     public List<PepLibPeakAnnotation> resolveAnnotations(String value, Peptide peptide) {
 
-        if(value.startsWith("?")) return Collections.emptyList();
+        if("?".equals(value))
+            return Collections.emptyList();
+        boolean hasPeakStats = true;
 
-        final String[] split = value.split("\\s+")[0].split(",");
-        List<PepLibPeakAnnotation> annotationList = new ArrayList<PepLibPeakAnnotation>(split.length);
+        int firstSpace = value.indexOf('\t');
+        if(firstSpace == -1)
+            firstSpace = value.indexOf(' ');
+        if(firstSpace == -1) {
 
-        for (final String annotation : split) {
-            PepLibPeakAnnotation peakAnnotation;
+            firstSpace = value.length();
+            hasPeakStats = false;
+        }
+//        if (firstSpace == -1)
+//            throw new IllegalStateException("The annotation '" + value + "' cannot be recognised as a SpectraST annotation");
+        int secondSpace = value.indexOf('\t', firstSpace + 1);
+        if (secondSpace == -1)
+            secondSpace = value.indexOf(' ', firstSpace + 1);
+//        if (secondSpace == -1)
+//            throw new IllegalStateException("The annotation '" + value + "' cannot be recognised as a SpectraST annotation");
 
-            // do not parse unknown annots and internals
-            if (annotation.charAt(0) != '?'
-                    && !annotation.substring(0, 3).equals("Int")) {
+        int beginIndex = 0;
 
-                peakAnnotation = new PepLibPeakAnnotation(0, 0, 0, Optional.fromNullable(parseAnnotation(annotation, peptide)));
-
-                annotationList.add(peakAnnotation);
-            }
+        List<String> pepAnnotationSplits = commaSplitter.splitToList(value.substring(beginIndex, firstSpace));
+        int mergedPeakCount = 0;
+        if (hasPeakStats) {
+            mergedPeakCount = parsePeakStatistics(value.substring(firstSpace + 1, secondSpace));
         }
 
-        return annotationList;
+        List<PepLibPeakAnnotation> annotations = new ArrayList<PepLibPeakAnnotation>(pepAnnotationSplits.size());
+        for (String pepAnnotationValue : pepAnnotationSplits) {
+
+            Optional<PepFragAnnotation> optPepFragAnnotation = parsePepFragAnnotation(pepAnnotationValue, peptide);
+            annotations.add(new PepLibPeakAnnotation(mergedPeakCount, 0, 0, optPepFragAnnotation));
+        }
+        return annotations;
+    }
+
+    private int parsePeakStatistics(String value) {
+
+        int index = value.indexOf('/');
+
+        return Integer.parseInt(value.substring(0, index));
+    }
+
+    private Optional<PepFragAnnotation> parsePepFragAnnotation(String value, Peptide peptide) {
+
+        char type = value.charAt(0);
+
+        switch (type) {
+
+            case 'I':
+                return parseInternalAnnotation(value);
+            case 'a':
+            case 'b':
+            case 'c':
+            case 'x':
+            case 'y':
+            case 'z':
+                return parseBackboneAnnotation(value, peptide);
+            case 'p':
+                return parsePrecursorAnnotation(value, peptide);
+            default:
+                return Optional.absent();
+        }
     }
 
     /**
-     * Parse annotation from the given string.
-     *
-     * @param annot the annotation to parse.
-     * @return an annotation.
-     */ //todo this should read the stats and return a LibraryPeakAnnotations
-    public PepFragAnnotation parseAnnotation(final String annot, final Peptide peptide) {
+     * @param value the string to parse
+     * @return an Optional containing the annotation if the value can be parsec or Optional.absent() if not
+     */
+    protected Optional<PepFragAnnotation> parseInternalAnnotation(String value) {
 
-        IonType ionType = null;
-        int residueNumber = 0;
-        double neutralLossMass = 0;
-        int charge = 1;
-        int c13Number = 0;
+        Matcher matcher = internalAnnotationPattern.matcher(value);
+        if (!matcher.matches())
+            return Optional.absent();
 
-        final Matcher matcher = annotPattern.matcher(annot);
-
-        if (matcher.find()) {
-            /** 1. Get fragment type */
-            final char typeChar = matcher.group(1).charAt(0);
-
-            // Immonium
-            if (typeChar == 'I') {
-                final char residueChar = matcher.group(1).charAt(1);
-
-                ionType = IonType.i;
-                residueNumber = 1;
-            } else {
-                switch (typeChar) {
-                    case 'a':
-                        ionType = IonType.a;
-                        break;
-                    case 'b':
-                        ionType = IonType.b;
-                        break;
-                    case 'c':
-                        ionType = IonType.c;
-                        break;
-                    case 'x':
-                        ionType = IonType.x;
-                        break;
-                    case 'y':
-                        ionType = IonType.y;
-                        break;
-                    case 'z':
-                        ionType = IonType.z;
-                        break;
-                    case 'p':
-                        // parental
-                        ionType = IonType.p;
-                        residueNumber = peptide.size();
-                        break;
-                    case '?':
-                        // no annotation for this peak
-                        return null;
-                    default:
-                        throw new IllegalStateException(typeChar + " : bad ion type ");
-                }
-
-                /** 2. Get number of residues */
-                if (matcher.group(2) != null) {
-                    residueNumber = Integer.parseInt(matcher.group(2));
-                }
-            }
-
-            /** 3. Get neutral loss (da) */
-            if (matcher.group(3) != null) {
-                neutralLossMass = Double.parseDouble(matcher.group(3));
-            }
-
-            /** 4. charge number */
-            if (matcher.group(4) != null) {
-                charge = Integer.parseInt(matcher.group(4));
-            }
-
-            /** 5. C13 inside */
-            if (matcher.group(5) != null) {
-
-                c13Number = 1;
-                /**
-                 * 6. number of C13 (with optional number of c13 (int) or '+' if
-                 * unknown)
-                 */
-
-                if (matcher.group(6) != null) {
-                    if (matcher.group(6).length() != 0) {
-                        // if c13Number not known, use 1 for the moment
-                        // better to set it to the closest c13Number
-                        if (!matcher.group(6).equals("+")) {
-                            c13Number = Integer.parseInt(matcher.group(6));
-                        }
-                    }
-                }
-            }
-
-
-            /** 7. exp-theo peak mz */
-        }
-        if (ionType == null) {
-            return null;
-        }
-
-        Peptide peptideFragment;
-        switch (ionType.getFragmentType()) {
-
-            case FORWARD:
-            case REVERSE:
-                peptideFragment = peptide.subSequence(ionType, residueNumber);
-                break;
-            case MONOMER:
-                peptideFragment = peptide.subSequence(residueNumber-1,residueNumber);
-                break;
-            case INTACT:
-
-                peptideFragment = peptide.copy();
-                break;
-            case INTERNAL:
-            default:
-                throw new IllegalArgumentException("Cannot create annotation for ions of type " + ionType);
-        }
+        String sequence = matcher.group(1);
+        String isotopeGroup = matcher.group(2);
+        String massDiffGroup = matcher.group(3);
 
         Mass neutralLoss = Mass.ZERO;
-        if (neutralLossMass < 0) {
+        Composition isotopeComposition = isotopeGroup.isEmpty() ? PepFragAnnotation.EMPTY_COMPOSITION : resolveIsotope(massDiffGroup);
 
-            neutralLoss = new NumericMass(neutralLossMass);
-        }
-
-        return new PepFragAnnotation.Builder(ionType, charge, peptideFragment).addC13(c13Number).setNeutralLoss(neutralLoss).build();
+        PepFragAnnotation.Builder builder = new PepFragAnnotation.Builder(IonType.i, 1, new PeptideFragment(FragmentType.INTERNAL, AminoAcid.valueOf(sequence)))
+                .addIsotopeComposition(isotopeComposition)
+                .setNeutralLoss(neutralLoss);
+        return Optional.of(builder.build());
     }
 
+    /**
+     * Parses annotations like
+     * <p/>
+     * <pre>
+     *     p/0.13
+     *     p-18/-0.06
+     * </pre>
+     *
+     * @param value   the string to parse
+     * @param peptide precursor peptide
+     * @return an Optional containing the annotation if the value can be parsec or Optional.absent() if not
+     */
+    protected Optional<PepFragAnnotation> parsePrecursorAnnotation(String value, Peptide peptide) {
+
+        Matcher matcher = precursorAnnotationPattern.matcher(value);
+        if (!matcher.matches())
+            return Optional.absent();
+
+        String neutralLossGroup = matcher.group(1);
+        String chargeGroup = matcher.group(2);
+        String isotopeGroup = matcher.group(3);
+        String massDiffGroup = matcher.group(4);
+
+        int charge = chargeGroup.isEmpty() ? 1 : Integer.parseInt(chargeGroup.substring(1));
+        Mass neutralLoss = neutralLossGroup.isEmpty() ? Mass.ZERO : resolveComposition(neutralLossGroup);
+        Composition isotopeComposition = isotopeGroup.isEmpty() ? PepFragAnnotation.EMPTY_COMPOSITION : resolveIsotope(massDiffGroup);
+
+        PepFragAnnotation.Builder builder = new PepFragAnnotation.Builder(IonType.p, charge, peptide)
+                .addIsotopeComposition(isotopeComposition)
+                .setNeutralLoss(neutralLoss);
+        return Optional.of(builder.build());
+    }
+
+    /**
+     * Parses annotations like
+     * <p/>
+     * <pre>
+     *     b6-43i^2/1.48
+     *     b3i/0.38
+     *     z33/0.38
+     * </pre>
+     *
+     * @param value   the string to parse
+     * @param peptide precursor peptide
+     * @return an Optional containing the annotation if the value can be parsec or Optional.absent() if not
+     */
+    protected Optional<PepFragAnnotation> parseBackboneAnnotation(String value, Peptide peptide) {
+
+        Matcher matcher = backboneAnnotationPattern.matcher(value);
+        if (!matcher.matches())
+            return Optional.absent();
+
+        IonType ionType = IonType.valueOf(matcher.group(1));
+        int residueNumber = Integer.parseInt(matcher.group(2));
+
+        String neutralLossGroup = matcher.group(3);
+        String chargeGroup = matcher.group(4);
+        String isotopeGroup = matcher.group(5);
+        String massDiffGroup = matcher.group(6);
+
+        int charge = chargeGroup.isEmpty() ? 1 : Integer.parseInt(chargeGroup.substring(1));
+        Mass neutralLoss = neutralLossGroup.isEmpty() ? Mass.ZERO : resolveComposition(neutralLossGroup);
+        PeptideFragment fragment = peptide.createFragment(ionType, residueNumber);
+        Composition isotopeComposition = isotopeGroup.isEmpty() ? PepFragAnnotation.EMPTY_COMPOSITION : resolveIsotope(massDiffGroup);
+
+        PepFragAnnotation.Builder builder = new PepFragAnnotation.Builder(ionType, charge, fragment)
+                .addIsotopeComposition(isotopeComposition)
+                .setNeutralLoss(neutralLoss);
+        return Optional.of(builder.build());
+    }
+
+    private Composition resolveIsotope(String massDiffGroup) {
+
+        double mzDiff = Double.parseDouble(massDiffGroup);
+
+        int c13Count = Math.max(1, (int) Math.round(Math.abs(mzDiff)));
+        return new Composition.Builder().add(PeriodicTable.C13, c13Count).build();
+    }
+
+    protected Mass resolveComposition(String neutralLossGroup) {
+
+        Composition comp = compositionMap.get(neutralLossGroup);
+        if (comp != null)
+            return comp;
+        else
+            return new NumericMass(Double.parseDouble(neutralLossGroup));
+    }
 }
