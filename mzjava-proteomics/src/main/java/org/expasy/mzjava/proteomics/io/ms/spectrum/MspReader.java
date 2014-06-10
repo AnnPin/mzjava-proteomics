@@ -28,12 +28,14 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessor;
 import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.msp.MspAnnotationResolver;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.msp.MspCommentParser;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.AnnotationResolver;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SkipAnnotationResolver;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraLibCommentParser;
+import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
+import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
 import java.io.File;
@@ -52,10 +54,14 @@ import static com.google.common.base.Preconditions.checkNotNull;
  */
 public class MspReader extends MsLibReader {
 
-    private MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain, AnnotationResolver annotationResolver) throws IOException {
+    private MspReader(Reader reader, final URI spectraSource, PeakList.Precision precision,
+                      PeakProcessorChain<PepLibPeakAnnotation> processorChain,
+                      AnnotationResolver annotationResolver,
+                      ModificationResolver modResolver,
+                      SpectraLibCommentParser commentParser) throws IOException {
 
-        super(reader, spectraSource, precision, new MspCommentParser(), annotationResolver,
-                processorChain);
+        super(reader, spectraSource, precision, commentParser, annotationResolver,
+                processorChain, modResolver);
     }
 
     /**
@@ -65,9 +71,9 @@ public class MspReader extends MsLibReader {
      * @return the new Builder
      * @throws IOException
      */
-    public static SourceBuilder newBuilder(File file) throws IOException {
+    public static Builder newBuilder(File file, PeakList.Precision precision) throws IOException {
 
-        return new Builder(new FileReader(file), file.toURI());
+        return new Builder(new FileReader(file), file.toURI(), precision);
     }
 
     /**
@@ -77,232 +83,92 @@ public class MspReader extends MsLibReader {
      * @param source the source of the spectra
      * @return the new Builder
      */
-    public static SourceBuilder newBuilder(Reader reader, URI source) {
+    public static Builder newBuilder(Reader reader, URI source, PeakList.Precision precision) {
 
-        return new Builder(reader, source);
+        return new Builder(reader, source, precision);
     }
 
     /**
-     * Fluent interface for configuring the MspReader,
+     *
      */
-    public interface SourceBuilder {
-
-        /**
-         * Set the precision of the Spectra that the MspReader will read
-         *
-         * @param precision the precision
-         * @return this builder
-         */
-        SourceBuilder setPrecision(PeakList.Precision precision);
-
-        /**
-         * Configure the MspReader to accept msp files that contain unsorted peaks
-         *
-         * @return this builder
-         */
-        SourceBuilder acceptUnsortedSpectra();
-
-        /**
-         * Configure the MspReader to not read annotations
-         *
-         * @return this builder
-         */
-        EndBuilder ignoreAnnotations();
-
-        /**
-         * Return the fluent interface that allows the annotation reading to be configured
-         *
-         * @return this builder
-         */
-        AnnotationResolverBuilder configureAnnotations();
-
-        /**
-         * Configure the MspReader to read annotations using the default MspAnnotationResolver
-         *
-         * @return this builder
-         */
-        EndBuilder useDefaultAnnotationResolver();
-
-        /**
-         * Return the fluent interface that allows the peak processing that the MspReader performs to
-         * be configured.
-         *
-         * @return this builder
-         */
-        PeakProcessorBuilder configurePeakProcessors();
-    }
-
-    /**
-     * Fluent interface to configure the peak processing the the MspReader performs
-     */
-    public interface PeakProcessorBuilder {
-
-        /**
-         * Add a peak processor
-         *
-         * @param peakProcessor the peak processor to add
-         * @return this builder
-         */
-        PeakProcessorBuilder addPeakProcessor(PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation> peakProcessor);
-
-        /**
-         * Finish with configuring the peak processing and configure the annotation reading
-         * @return this builder
-         */
-        AnnotationResolverBuilder configureAnnotations();
-
-        /**
-         * Configure the MspReader to read annotations using the default MspAnnotationResolver
-         *
-         * @return this builder
-         */
-        EndBuilder useDefaultAnnotationResolver();
-
-        /**
-         * Set the processor chain that the MspReader will use to process the read peaks
-         *
-         * @param processorChain the processor chain
-         * @return this builder
-         */
-        AnnotationResolverBuilder setPeakProcessorChain(PeakProcessorChain<PepLibPeakAnnotation> processorChain);
-
-        /**
-         * Configure the MspReader to not read annotations
-         *
-         * @return this builder
-         */
-        EndBuilder ignoreAnnotations();
-    }
-
-    /**
-     * Fluent interface to configure the how the annotations are read
-     */
-    public interface AnnotationResolverBuilder {
-
-
-        /**
-         * Configure the MspReader to not read annotations
-         *
-         * @return this builder
-         */
-        EndBuilder ignoreAnnotations();
-
-        /**
-         * Set the AnnotationResolver that is used to parse the peak annotations
-         *
-         * @param annotationResolver the annotation resolver
-         * @return this builder
-         */
-        EndBuilder setAnnotationResolver(AnnotationResolver annotationResolver);
-
-        /**
-         * Configure the MspReader to read annotations using the default MspAnnotationResolver
-         *
-         * @return this builder
-         */
-        EndBuilder useDefaultAnnotationResolver();
-    }
-
-    /**
-     * Fluent interface that ends the configuration of the MspReader
-     */
-    public interface EndBuilder {
-
-        /**
-         * Build the MspReader
-         * @return the new MspReader
-         * @throws IOException
-         */
-        MspReader build() throws IOException;
-    }
-
-    private static class Builder implements SourceBuilder, PeakProcessorBuilder, AnnotationResolverBuilder, EndBuilder {
+    public static class Builder {
 
         private final Reader reader;
         private final URI source;
-        private PeakList.Precision precision = PeakList.Precision.DOUBLE;
+        private final PeakList.Precision precision;
         private PeakProcessorChain<PepLibPeakAnnotation> processorChain;
-        private AnnotationResolver annotationResolver = new SkipAnnotationResolver();
+        private AnnotationResolver annotationResolver = null;
         private boolean acceptUnsortedSpectra = false;
+        private ModificationResolver modResolver;
+        private SpectraLibCommentParser commentParser = null;
 
-        private Builder(Reader reader, URI source) {
+        public Builder(Reader reader, URI source, PeakList.Precision precision) {
 
             this.reader = reader;
             this.source = source;
+            this.precision = precision;
         }
 
-        @Override
-        public SourceBuilder acceptUnsortedSpectra() {
+        public Builder acceptUnsortedSpectra() {
 
             acceptUnsortedSpectra = true;
             return this;
         }
 
-        @Override
-        public SourceBuilder setPrecision(PeakList.Precision precision) {
+        public Builder useModificationResolver(ModificationResolver modResolver) {
 
-            this.precision = precision;
+            this.modResolver = modResolver;
+
             return this;
         }
 
-        @Override
-        public AnnotationResolverBuilder setPeakProcessorChain(PeakProcessorChain<PepLibPeakAnnotation> processorChain) {
+        public Builder usePeakProcessorChain(PeakProcessorChain<PepLibPeakAnnotation> processorChain) {
 
             checkNotNull(processorChain);
             this.processorChain = processorChain;
             return this;
         }
 
-        @Override
-        public EndBuilder ignoreAnnotations() {
+        public Builder useSkipAnnotationResolver() {
 
+            annotationResolver = new SkipAnnotationResolver();
             return this;
         }
 
-        @Override
-        public PeakProcessorBuilder configurePeakProcessors() {
-
-            return this;
-        }
-
-        @Override
-        public PeakProcessorBuilder addPeakProcessor(PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation> peakProcessor) {
-
-            if (processorChain == null)
-                processorChain = new PeakProcessorChain<PepLibPeakAnnotation>();
-
-            processorChain.add(peakProcessor);
-            return this;
-        }
-
-        @Override
-        public AnnotationResolverBuilder configureAnnotations() {
-
-            return this;
-        }
-
-        @Override
-        public EndBuilder setAnnotationResolver(AnnotationResolver annotationResolver) {
+        public Builder useAnnotationResolver(AnnotationResolver annotationResolver) {
 
             checkNotNull(annotationResolver);
             this.annotationResolver = annotationResolver;
             return this;
         }
 
-        @Override
-        public EndBuilder useDefaultAnnotationResolver() {
+        public Builder useMspAnnotationResolver() {
 
             annotationResolver = new MspAnnotationResolver();
             return this;
         }
 
-        @Override
+        public Builder useSpectraLibCommentParser(SpectraLibCommentParser commentParser) {
+
+            this.commentParser = commentParser;
+            return this;
+        }
+
         public MspReader build() throws IOException {
 
             if (processorChain == null)
                 processorChain = new PeakProcessorChain<PepLibPeakAnnotation>();
 
-            MspReader mspReader = new MspReader(reader, source, precision, processorChain, annotationResolver);
+            if(modResolver == null)
+                modResolver = new UnimodModificationResolver();
+
+            if(annotationResolver == null)
+                annotationResolver = new SkipAnnotationResolver();
+
+            if (commentParser == null)
+                commentParser = new MspCommentParser();
+
+            MspReader mspReader = new MspReader(reader, source, precision, processorChain, annotationResolver, modResolver, commentParser);
             if (acceptUnsortedSpectra)
                 mspReader.acceptUnsortedSpectra();
 

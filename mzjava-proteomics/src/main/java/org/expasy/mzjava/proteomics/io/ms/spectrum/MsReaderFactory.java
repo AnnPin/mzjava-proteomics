@@ -52,10 +52,10 @@ public class MsReaderFactory {
 
         if ("msp".equals(extension)) {
 
-            return MspReader.newBuilder(file).setPrecision(precision).ignoreAnnotations().build();
+            return MspReader.newBuilder(file, precision).useSkipAnnotationResolver().build();
         } else if ("sptxt".equals(extension)){
 
-            return new SptxtReader(file, precision);
+            return SptxtReader.newBuilder(file, precision).useSkipAnnotationResolver().build();
         } else {
 
             throw new IllegalStateException("Do not have a reader that can read " + extension + " files");

@@ -76,7 +76,7 @@ public class SpectraStAnnotationResolver implements AnnotationResolver {
     @Override
     public List<PepLibPeakAnnotation> resolveAnnotations(String value, Peptide peptide) {
 
-        if("?".equals(value))
+        if("?".startsWith(value))
             return Collections.emptyList();
         boolean hasPeakStats = true;
 

@@ -3,8 +3,8 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 import org.expasy.mzjava.core.io.IterativeReader;
 import org.expasy.mzjava.core.io.ms.spectrum.MgfReader;
 import org.expasy.mzjava.core.io.ms.spectrum.MzxmlReader;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -17,12 +17,10 @@ import java.io.File;
  */
 public class MsReaderFactoryTest {
 
-	File file;
-
 	@Test
 	public void testDta() throws Exception {
 
-		file = new File(getClass().getResource("dta_test.dta").getFile());
+        File file = new File(getClass().getResource("dta_test.dta").getFile());
 
         IterativeReader reader = MsReaderFactory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE);
 
@@ -32,7 +30,7 @@ public class MsReaderFactoryTest {
 	@Test
 	public void testMgf() throws Exception {
 
-		file = new File(getClass().getResource("mgf_test.mgf").getFile());
+        File file = new File(getClass().getResource("mgf_test.mgf").getFile());
 
         IterativeReader reader = MsReaderFactory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE);
 
@@ -42,7 +40,7 @@ public class MsReaderFactoryTest {
 	@Test
 	public void testMzxml() throws Exception {
 
-		file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
+        File file = new File(getClass().getResource("mzxml_test.mzXML").getFile());
 
         IterativeReader reader = MsReaderFactory.newMsnSpectraReader(file, PeakList.Precision.DOUBLE);
 
@@ -52,7 +50,7 @@ public class MsReaderFactoryTest {
 	@Test
 	public void testMsp() throws Exception {
 
-		file = new File(getClass().getResource("msp_test.msp").getFile());
+        File file = new File(getClass().getResource("msp_test.msp").getFile());
 
         IterativeReader<LibrarySpectrum> reader =
                 MsReaderFactory.newLibrarySpectraReader(file, PeakList.Precision.DOUBLE);
@@ -63,11 +61,23 @@ public class MsReaderFactoryTest {
 	@Test
 	public void testSptxt() throws Exception {
 
-		file = new File(getClass().getResource("sptxt_test.sptxt").getFile());
+        File file = new File(getClass().getResource("sptxt_test.sptxt").getFile());
 
         IterativeReader<LibrarySpectrum> reader =
                 MsReaderFactory.newLibrarySpectraReader(file, PeakList.Precision.DOUBLE);
 
 		Assert.assertTrue(reader instanceof SptxtReader);
 	}
+
+    @Test(expected = IllegalStateException.class)
+    public void testUnknownMsnFile() throws Exception {
+
+        MsReaderFactory.newMsnSpectraReader(new File("/user/file.abc"), PeakList.Precision.DOUBLE);
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testUnknownLibFile() throws Exception {
+
+        MsReaderFactory.newLibrarySpectraReader(new File("/user/file.abc"), PeakList.Precision.DOUBLE);
+    }
 }

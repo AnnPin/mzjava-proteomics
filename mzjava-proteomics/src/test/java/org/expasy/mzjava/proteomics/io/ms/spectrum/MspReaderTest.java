@@ -32,19 +32,38 @@ import org.expasy.mzjava.core.io.ms.spectrum.AbstractReaderTest;
 import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.mol.NumericMass;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
+import org.expasy.mzjava.core.ms.peakprocessor.transformer.SqrtTransformer;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.core.ms.spectrum.Peak;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.msp.MspCommentParser;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.AnnotationResolver;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.LibrarySpectrumBuilder;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraLibCommentParser;
 import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.mol.modification.Modification;
+import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
 import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.utils.URIBuilder;
 import org.junit.Assert;
 import org.junit.Test;
+import org.mockito.Mockito;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.StringReader;
+import java.util.Collections;
+
+import static org.mockito.Matchers.any;
+import static org.mockito.Matchers.anyString;
+import static org.mockito.Matchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * @author Oliver Horlacher
@@ -60,9 +79,8 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Libr
 
         FileReader fr = new FileReader(new File(getClass().getResource("msp_test.msp").getFile()));
 
-        MspReader reader = MspReader.newBuilder(fr, new URIBuilder("www.expasy.ch", "test").build())
-                .configureAnnotations()
-                .useDefaultAnnotationResolver()
+        MspReader reader = MspReader.newBuilder(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useMspAnnotationResolver()
                 .build();
 
         Peak precursor;
@@ -122,10 +140,9 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Libr
 
         FileReader fr = new FileReader(new File(getClass().getResource("msp-unsorted_test.msp").getFile()));
 
-        MspReader reader = MspReader.newBuilder(fr, new URIBuilder("www.expasy.ch", "test").build())
+        MspReader reader = MspReader.newBuilder(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
                 .acceptUnsortedSpectra()
-                .configureAnnotations()
-                .useDefaultAnnotationResolver()
+                .useMspAnnotationResolver()
                 .build();
 
         //Spectrum 0
@@ -139,8 +156,7 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Libr
 
         FileReader fr = new FileReader(new File(getClass().getResource("msp-unsorted_test.msp").getFile()));
 
-        MspReader reader = MspReader.newBuilder(fr, new URIBuilder("www.expasy.ch", "test").build())
-                .ignoreAnnotations().build();
+        MspReader reader = MspReader.newBuilder(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE).build();
 
         //Spectrum 0
         reader.next();
@@ -497,5 +513,61 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Libr
         checkPeak(983.5, 64.0, 158, spectrum, delta, fragAnt(4, IonType.b, 1, 12, 0, new NumericMass(-44.0), peptide));
         checkPeak(1045.5, 283.0, 159, spectrum, delta, fragAnt(7, IonType.y, 1, 11, 0, new NumericMass(0.0), peptide));
         checkPeak(1046.6, 155.0, 160, spectrum, delta, fragAnt(5, IonType.y, 1, 11, 1, new NumericMass(0.0), peptide));
+    }
+
+    @Test
+    public void testBuilder() throws Exception {
+
+        StringReader stringReader = new StringReader("Name: AAAAAAGAGPEMVR/2\n" +
+                "MW: 1285.645\n" +
+                "Comment: Spec=Consensus Pep=Tryptic Fullname=-.AAAAAAGAGPEMVR.G/2 Mods=1/0,A,MyMod Parent=642.822 Inst=qtof Mz_diff=-0.012 Mz_exact=642.8224 Mz_av=643.234 Protein=\"IPI00003479.1|SWISS-PROT:P28482|TREMBL:Q499G7|REFSEQ_NP:NP_620407;NP_002736|ENSEMBL:ENSP00000215832|H-INV:HIT000038155|VEGA:OTTHUMP00000028754 Tax_Id=9606 Mitogen-activated protein kinase 1\" Pseq=40 Organism=\"human\" Se=3^X19:ex=1.5e-006/1.796e-006,td=0/3.292e+006,sd=0/0,hs=48/1.942,bs=3.9e-008,b2=7e-008,bd=3.08e+007^O20:ex=6.74e-013/9.778e-011,td=415/3.73e+008,pr=5.125e-016/7.496e-014,bs=3.14e-014,b2=4.39e-014,bd=3740^P17:sc=32/1.147,dc=21.7/1.076,ps=3.59/0.1929,bs=0 Sample=6/ca_hela2_bentscheff_cam,2,2/ca_k562_2_bantscheff_cam,4,5/gu_platelets_cofradic_none,0,1/mpi_a459_cam,6,6/mpi_hct116_cam,3,3/mpi_jurkat_cam,5,5 Nreps=20/28 Missing=0.0702/0.0402 Parent_med=642.82/0.02 Max2med_orig=227.9/103.0 Dotfull=0.903/0.028 Dot_cons=0.945/0.032 Unassign_all=0.109 Unassigned=0.052 Dotbest=0.95 Flags=0,0,0 Naa=14 DUScorr=3.3/1.4/2.9 Dottheory=0.88 Pfin=1.1e+015 Probcorr=1 Tfratio=3e+009 Pfract=0\n" +
+                "Num peaks: 3\n" +
+                "70.1    88      one\n" +
+                "112.1   45      two\n" +
+                "114.1   47      three\n" +
+                "");
+
+
+        ModificationResolver modResolver = mock(ModificationResolver.class);
+        Modification modification = Modification.parseModification("O");
+        when(modResolver.resolve("MyMod")).thenReturn(Optional.of(modification));
+
+        PepLibPeakAnnotation peakAnnotation1 = new PepLibPeakAnnotation(1, 0.1, 0.01);
+        PepLibPeakAnnotation peakAnnotation2 = new PepLibPeakAnnotation(2, 0.2, 0.02);
+        PepLibPeakAnnotation peakAnnotation3 = new PepLibPeakAnnotation(3, 0.3, 0.03);
+
+        AnnotationResolver annotationResolver = mock(AnnotationResolver.class);
+        when(annotationResolver.resolveAnnotations(eq("one"), any(Peptide.class))).thenReturn(Collections.singletonList(peakAnnotation1));
+        when(annotationResolver.resolveAnnotations(eq("two"), any(Peptide.class))).thenReturn(Collections.singletonList(peakAnnotation2));
+        when(annotationResolver.resolveAnnotations(eq("three"), any(Peptide.class))).thenReturn(Collections.singletonList(peakAnnotation3));
+
+        PeakProcessorChain<PepLibPeakAnnotation> processorChain = new PeakProcessorChain<PepLibPeakAnnotation>()
+                .add(new SqrtTransformer<PepLibPeakAnnotation>());
+
+        SpectraLibCommentParser commentParser = Mockito.spy(new MspCommentParser());
+
+        MspReader reader = MspReader.newBuilder(stringReader, URIBuilder.UNDEFINED_URI, PeakList.Precision.FLOAT)
+                .useModificationResolver(modResolver)
+                .usePeakProcessorChain(processorChain)
+                .useAnnotationResolver(annotationResolver)
+                .useSpectraLibCommentParser(commentParser)
+                .build();
+
+        Assert.assertEquals(true, reader.hasNext());
+        LibrarySpectrum spectrum = reader.next();
+
+        Assert.assertEquals(PeakList.Precision.FLOAT, spectrum.getPrecision());
+        Assert.assertEquals(Peptide.parse("A(O)AAAAAGAGPEMVR"), spectrum.getPeptide());
+
+        Assert.assertEquals(Collections.singletonList(peakAnnotation1), spectrum.getAnnotations(0));
+        Assert.assertEquals(Collections.singletonList(peakAnnotation2), spectrum.getAnnotations(1));
+        Assert.assertEquals(Collections.singletonList(peakAnnotation3), spectrum.getAnnotations(2));
+
+        double mzDelta = 0.00001;
+        Assert.assertEquals(Math.sqrt(88), spectrum.getIntensity(0), mzDelta);
+        Assert.assertEquals(Math.sqrt(45), spectrum.getIntensity(1), mzDelta);
+        Assert.assertEquals(Math.sqrt(47), spectrum.getIntensity(2), mzDelta);
+
+        verify(commentParser).parseComment(anyString(), any(LibrarySpectrumBuilder.class));
     }
 }

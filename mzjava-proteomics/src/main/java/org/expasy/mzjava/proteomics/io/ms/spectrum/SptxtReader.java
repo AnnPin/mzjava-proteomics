@@ -28,17 +28,20 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
 
-import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.*;
+import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
+import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
-import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraStAnnotationResolver;
-import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraStCommentParser;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.net.URI;
+
+import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
  * @author Oliver Horlacher
@@ -47,26 +50,125 @@ import java.net.URI;
  */
 public class SptxtReader extends MsLibReader {
 
-    public SptxtReader(File file, PeakList.Precision precision) throws IOException {
+    private SptxtReader(Reader reader, final URI spectraSource, PeakList.Precision precision,
+                        PeakProcessorChain<PepLibPeakAnnotation> processorChain,
+                        AnnotationResolver annotationResolver,
+                        ModificationResolver modResolver,
+                        SpectraLibCommentParser commentParser) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, new PeakProcessorChain<PepLibPeakAnnotation>());
+        super(reader, spectraSource, precision, commentParser, annotationResolver,
+                processorChain, modResolver);
     }
 
-    public SptxtReader(File file, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
+    /**
+     * Factory method to create a Builder for creating a SptxtReader to read an sptxt file from <code>file</code>
+     *
+     * @param file the file that is to be read
+     * @return the new Builder
+     * @throws IOException
+     */
+    public static Builder newBuilder(File file, PeakList.Precision precision) throws IOException {
 
-        this(new FileReader(file), file.toURI(), precision, processorChain);
+        return new Builder(new FileReader(file), file.toURI(), precision);
     }
 
-    public SptxtReader(Reader reader, final URI spectraSource, PeakList.Precision precision) throws IOException {
+    /**
+     * Factory method to create a Builder for creating a SptxtReader to read an sptxt file from the <code>reader</code>
+     *
+     * @param reader the reader that is to be read
+     * @param source the source of the spectra
+     * @return the new Builder
+     */
+    public static Builder newBuilder(Reader reader, URI source, PeakList.Precision precision) {
 
-        this(reader, spectraSource, precision, new PeakProcessorChain<PepLibPeakAnnotation>());
+        return new Builder(reader, source, precision);
     }
 
-    public SptxtReader(Reader reader, final URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
+    /**
+     *
+     */
+    public static class Builder {
 
-        super(reader, spectraSource, precision,
-                new SpectraStCommentParser(), new SpectraStAnnotationResolver(),
-                processorChain);
+        private final Reader reader;
+        private final URI source;
+        private final PeakList.Precision precision;
+        private PeakProcessorChain<PepLibPeakAnnotation> processorChain;
+        private AnnotationResolver annotationResolver = null;
+        private boolean acceptUnsortedSpectra = false;
+        private ModificationResolver modResolver = null;
+        private SpectraLibCommentParser commentParser = null;
+
+        public Builder(Reader reader, URI source, PeakList.Precision precision) {
+
+            this.reader = reader;
+            this.source = source;
+            this.precision = precision;
+        }
+
+        public Builder acceptUnsortedSpectra() {
+
+            acceptUnsortedSpectra = true;
+            return this;
+        }
+
+        public Builder useModificationResolver(ModificationResolver modResolver) {
+
+            this.modResolver = modResolver;
+
+            return this;
+        }
+
+        public Builder usePeakProcessorChain(PeakProcessorChain<PepLibPeakAnnotation> processorChain) {
+
+            checkNotNull(processorChain);
+            this.processorChain = processorChain;
+            return this;
+        }
+
+        public Builder useSkipAnnotationResolver() {
+
+            annotationResolver = new SkipAnnotationResolver();
+            return this;
+        }
+
+        public Builder useAnnotationResolver(AnnotationResolver annotationResolver) {
+
+            checkNotNull(annotationResolver);
+            this.annotationResolver = annotationResolver;
+            return this;
+        }
+
+        public Builder useSpectraStAnnotationResolver() {
+
+            annotationResolver = new SpectraStAnnotationResolver();
+            return this;
+        }
+
+        public Builder useSpectraLibCommentParser(SpectraLibCommentParser commentParser) {
+
+            this.commentParser = commentParser;
+            return this;
+        }
+
+        public SptxtReader build() throws IOException {
+
+            if (processorChain == null)
+                processorChain = new PeakProcessorChain<PepLibPeakAnnotation>();
+
+            if(modResolver == null)
+                modResolver = new UnimodModificationResolver();
+
+            if(annotationResolver == null)
+                annotationResolver = new SkipAnnotationResolver();
+
+            if(commentParser == null)
+                commentParser = new SpectraStCommentParser();
+
+            SptxtReader mspReader = new SptxtReader(reader, source, precision, processorChain, annotationResolver, modResolver, commentParser);
+            if (acceptUnsortedSpectra)
+                mspReader.acceptUnsortedSpectra();
+
+            return mspReader;
+        }
     }
-
 }

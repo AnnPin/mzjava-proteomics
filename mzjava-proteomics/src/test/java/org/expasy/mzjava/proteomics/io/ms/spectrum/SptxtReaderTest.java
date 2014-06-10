@@ -61,7 +61,9 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
     @Test
     public void test() throws Exception {
 
-        SptxtReader reader = new SptxtReader(new File(getClass().getResource("sptxt_test.sptxt").getFile()), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(new File(getClass().getResource("sptxt_test.sptxt").getFile()), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         Peak precursor;
         double delta = 0.000001;
@@ -129,7 +131,9 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
                 "247.32\t76.9717943561\t?\n" +
                 "248.11\t1062.9090318199\ty2/-0.05");
 
-        SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         Assert.assertEquals(true, reader.hasNext());
 
@@ -158,7 +162,9 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
                 "247.32\t76.9717943561\t?\n" +
                 "248.11\t1062.9090318199\ty2/-0.05");
 
-        SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         Assert.assertEquals(true, reader.hasNext());
 
@@ -174,8 +180,10 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
 
 		FileReader fr = new FileReader(new File(getClass().getResource("sptxt-unsorted_test.sptxt").getFile()));
 
-		SptxtReader reader = new SptxtReader(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
-		reader.acceptUnsortedSpectra();
+		SptxtReader reader = SptxtReader.newBuilder(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .acceptUnsortedSpectra()
+                .build();
 
 		//Spectrum 0
 		LibrarySpectrum spectrum = reader.next();
@@ -188,7 +196,9 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
 
 		FileReader fr = new FileReader(new File(getClass().getResource("sptxt-unsorted_test.sptxt").getFile()));
 
-		SptxtReader reader = new SptxtReader(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+		SptxtReader reader = SptxtReader.newBuilder(fr, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
 		//Spectrum 0
 		reader.next();
@@ -296,7 +306,9 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
                 "547.0833\t929.6\t?\n" +
                 "580.2500\t1435.2\tb9-46^2/0.49\n");
 
-        SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         Assert.assertEquals(true, reader.hasNext());
 
@@ -336,7 +348,9 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
                         "547.0833\t929.6\t?\n" +
                         "580.2500\t1435.2\tb9-46^2/0.49\n");
 
-        SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         Assert.assertEquals(true, reader.hasNext());
 

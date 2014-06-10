@@ -7,6 +7,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * Annotation resolver that ignores annotations
+ *
  * @author Oliver Horlacher
  * @version sqrt -1
  */

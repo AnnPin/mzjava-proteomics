@@ -34,7 +34,6 @@ import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.AnnotationResolver;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.LibrarySpectrumBuilder;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraLibCommentParser;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
-import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
@@ -55,16 +54,18 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
     private final SpectraLibCommentParser commentParser;
     private final AnnotationResolver annotationResolver;
     private final LibrarySpectrumBuilder spectrumBuilder = new LibrarySpectrumBuilder();
-    private final ModificationResolver modResolver = new UnimodModificationResolver();
+    private final ModificationResolver modResolver;
 
     public MsLibReader(Reader reader, final URI spectraSource, PeakList.Precision precision,
                        SpectraLibCommentParser commentParser,
                        AnnotationResolver annotationResolver,
-                       PeakProcessorChain<PepLibPeakAnnotation> processorChain) throws IOException {
+                       PeakProcessorChain<PepLibPeakAnnotation> processorChain,
+                       ModificationResolver modResolver) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
         this.commentParser = commentParser;
         this.annotationResolver = annotationResolver;
+        this.modResolver = modResolver;
 
         LibrarySpectrum.Status[] values = LibrarySpectrum.Status.values();
         statusMap = new HashMap<String, LibrarySpectrum.Status>(values.length);

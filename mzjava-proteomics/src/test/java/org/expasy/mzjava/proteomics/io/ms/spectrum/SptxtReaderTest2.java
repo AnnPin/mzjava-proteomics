@@ -27,15 +27,27 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
-import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.LibrarySpectrumBuilder;
-import org.expasy.mzjava.utils.URIBuilder;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
+import com.google.common.base.Optional;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
+import org.expasy.mzjava.core.ms.peakprocessor.transformer.SqrtTransformer;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.AnnotationResolver;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.LibrarySpectrumBuilder;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraLibCommentParser;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraStCommentParser;
+import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.mol.modification.Modification;
+import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
+import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
+import org.expasy.mzjava.utils.URIBuilder;
 import org.junit.Assert;
 import org.junit.Test;
+import org.mockito.Mockito;
 
 import java.io.Reader;
 import java.io.StringReader;
+import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -52,7 +64,9 @@ public class SptxtReaderTest2 {
 
         LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
-        SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         boolean handled = reader.parsePrecursorMZLine("587.64", builder);
         Assert.assertEquals(true, handled);
@@ -64,7 +78,9 @@ public class SptxtReaderTest2 {
     public void testHandlePrecursorMZTag() throws Exception {
 
         LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
-        SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         boolean handled = reader.handleTagLine("PrecursorMZ", "587.64", builder);
         assertEquals(true, handled);
@@ -77,7 +93,9 @@ public class SptxtReaderTest2 {
 
         LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
-        SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         reader.parseStatusLine("Normal", builder);
 
@@ -90,7 +108,9 @@ public class SptxtReaderTest2 {
 
         LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
-        SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         reader.handleTagLine("Status", "Normal", builder);
 
@@ -103,7 +123,9 @@ public class SptxtReaderTest2 {
 
         LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
-        SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         reader.parseNumPeaksLine("137", builder);
 
@@ -116,7 +138,9 @@ public class SptxtReaderTest2 {
 
         LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
-        SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         reader.handleTagLine("NumPeaks", "137", builder);
 
@@ -129,7 +153,9 @@ public class SptxtReaderTest2 {
 
         LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
-        SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         reader.parseCommentLine("BinaryFileOffset=636655938 DUScorr=2.3/0.44/0.94 Dot_cons=0.937/0.043 Dotbest=0.92 Dotfull=0.882/0.038 Dottheory=0.87 Flags=0,0,0 Fullname=K.QWVNTVAGEK.L/2 Inst=it Max2med_orig=243.4/90.9 Missing=0.0687/0.0655 Mods=1/0,Q,Acetyl Mz_av=587.653 Mz_diff=0.582 Mz_exact=587.2991 Naa=10 Nreps=21/27 Organism=mouse Parent=587.299 Parent_med=587.8010/0.08 Pep=Tryptic Pfin=1.1e+005 Pfract=0 Prob=0.9978 Probcorr=1 Protein=\"Q3UBS3\" Pseq=90 Sample=4/bi_m2_control_cam,15,16/bi_m2_kras_p53_cam,4,5/hms_colon_apcd580_8585847_7_krastins_ltqft_prop,1,1/hms_colon_apcmin_122804_nanospray_3cutscx_cam,1,1 Se=1^O21:ex=0.0408/0.1907,td=260/1206,pr=2.91e-006/1.514e-005,bs=0.00899,b2=0.00993,bd=5560 Spec=Consensus Tfratio=4.6e+002 Unassign_all=0.148 Unassigned=0.128",
                 builder);
@@ -143,7 +169,9 @@ public class SptxtReaderTest2 {
 
         LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
-        SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         boolean handled = reader.parseNameLine("n[43]QWVNTVAGEK/2", builder);
         assertEquals(true, handled);
@@ -157,7 +185,9 @@ public class SptxtReaderTest2 {
 
         LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
-        SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         boolean handled = reader.handlePeakLine(builder, "351.3000\t706.0\ty3/0.10,y6^2/-0.40\t4/5 3.1");
         assertEquals(true, handled);
@@ -170,7 +200,9 @@ public class SptxtReaderTest2 {
 
         LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
 
-        SptxtReader reader = new SptxtReader(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(mock(Reader.class), new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         reader.handlePeakLine(builder, "peaks");
     }
@@ -200,7 +232,9 @@ public class SptxtReaderTest2 {
                         "351.3000\t706.0\ty3/0.10,y6^2/-0.40\t4/5 3.1\n"
         );
 
-        SptxtReader reader = new SptxtReader(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE);
+        SptxtReader reader = SptxtReader.newBuilder(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
 
         assertEquals(true, reader.hasNext());
         LibrarySpectrum spectrum = reader.next();
@@ -221,5 +255,65 @@ public class SptxtReaderTest2 {
         assertEquals(1, spectrum.size());
         assertEquals(351.3000, spectrum.getMz(0), 0.00001);
         assertEquals(706.0, spectrum.getIntensity(0), 0.00001);
+    }
+
+    @Test
+    public void testBuilder() throws Exception {
+
+        StringReader stringReader = new StringReader("Name: IYQY[243]IQSR/3\n" +
+                "LibID: 0\n" +
+                "MW: 1152.5438\n" +
+                "PrecursorMZ: 384.1813\n" +
+                "Status: Normal\n" +
+                "FullName: R.IYQY[243]IQSR.F/3\n" +
+                "Comment: AvePrecursorMz=384.4051 BinaryFileOffset=378 ConsFracAssignedPeaks=0.708 DeltaCn=0.1070 DotConsensus=0.85,0.02;0/2 FracUnassigned=0.00,0/5;0.02,2/20;0.06,19/65 Inst=0 MaxRepSN=47.9 Mods=1/3,Y,MyMod NAA=8 NMC=0 NTT=2 Nreps=2/2 OrigMaxIntensity=4.1e+03 Parent=384.181 Pep=Tryptic Prob=0.9332 ProbRange=0.989579,0.9332,0.8886,0.844 Protein=8/IPI00182717/IPI00000352/IPI00014344/IPI00215873/IPI00219250/IPI00219251/IPI00219252/IPI00332215 RepFracAssignedPeaks=0.492 RepNumPeaks=216.5/56.5 RetentionTime=0.0,0.0,0.0 SN=200.0 Sample=1/TiO2,2,2 Se=1^S2:dc=0.1320/0.0250,fv=2.0476/0.1727,pb=0.8886/0.0446,xc=2.4030/0.0450 Spec=Consensus XCorr=2.4480\n" +
+                "NumPeaks: 3\n" +
+                "70.1\t88\tone\n" +
+                "112.1\t45\ttwo\n" +
+                "114.1\t47\tthree\n" +
+                "");
+
+
+        ModificationResolver modResolver = mock(ModificationResolver.class);
+        Modification modification = Modification.parseModification("O");
+        when(modResolver.resolve("MyMod")).thenReturn(Optional.of(modification));
+
+        PepLibPeakAnnotation peakAnnotation1 = new PepLibPeakAnnotation(1, 0.1, 0.01);
+        PepLibPeakAnnotation peakAnnotation2 = new PepLibPeakAnnotation(2, 0.2, 0.02);
+        PepLibPeakAnnotation peakAnnotation3 = new PepLibPeakAnnotation(3, 0.3, 0.03);
+
+        AnnotationResolver annotationResolver = mock(AnnotationResolver.class);
+        when(annotationResolver.resolveAnnotations(eq("one"), any(Peptide.class))).thenReturn(Collections.singletonList(peakAnnotation1));
+        when(annotationResolver.resolveAnnotations(eq("two"), any(Peptide.class))).thenReturn(Collections.singletonList(peakAnnotation2));
+        when(annotationResolver.resolveAnnotations(eq("three"), any(Peptide.class))).thenReturn(Collections.singletonList(peakAnnotation3));
+
+        PeakProcessorChain<PepLibPeakAnnotation> processorChain = new PeakProcessorChain<PepLibPeakAnnotation>()
+                .add(new SqrtTransformer<PepLibPeakAnnotation>());
+
+        SpectraLibCommentParser commentParser = Mockito.spy(new SpectraStCommentParser());
+
+        SptxtReader reader = SptxtReader.newBuilder(stringReader, URIBuilder.UNDEFINED_URI, PeakList.Precision.FLOAT)
+                .useModificationResolver(modResolver)
+                .usePeakProcessorChain(processorChain)
+                .useAnnotationResolver(annotationResolver)
+                .useSpectraLibCommentParser(commentParser)
+                .build();
+
+        Assert.assertEquals(true, reader.hasNext());
+        LibrarySpectrum spectrum = reader.next();
+
+        Assert.assertEquals(PeakList.Precision.FLOAT, spectrum.getPrecision());
+        Assert.assertEquals(Peptide.parse("IYQY(O)IQSR"), spectrum.getPeptide());
+
+        Assert.assertEquals(Collections.singletonList(peakAnnotation1), spectrum.getAnnotations(0));
+        Assert.assertEquals(Collections.singletonList(peakAnnotation2), spectrum.getAnnotations(1));
+        Assert.assertEquals(Collections.singletonList(peakAnnotation3), spectrum.getAnnotations(2));
+
+        double mzDelta = 0.00001;
+        Assert.assertEquals(Math.sqrt(88), spectrum.getIntensity(0), mzDelta);
+        Assert.assertEquals(Math.sqrt(45), spectrum.getIntensity(1), mzDelta);
+        Assert.assertEquals(Math.sqrt(47), spectrum.getIntensity(2), mzDelta);
+
+        verify(commentParser).parseComment(anyString(), any(LibrarySpectrumBuilder.class));
     }
 }

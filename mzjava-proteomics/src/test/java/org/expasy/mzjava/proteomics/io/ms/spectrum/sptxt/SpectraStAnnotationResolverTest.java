@@ -85,4 +85,14 @@ public class SpectraStAnnotationResolverTest {
         List<PepLibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("b5i+/-0.01\t2/2 0.0309|0.35", peptide);
         Assert.assertEquals(new PepLibPeakAnnotation(2, 0, 0), annotations.get(0));
     }
+
+    @Test
+    public void testResolveAnnotation5() throws Exception {
+
+        SpectraStAnnotationResolver annotationResolver = new SpectraStAnnotationResolver();
+
+        Peptide peptide = Peptide.parse("Q(Gln->pyro-Glu)KINELNDYLDGK");
+        List<PepLibPeakAnnotation> annotations = annotationResolver.resolveAnnotations("?", peptide);
+        Assert.assertEquals(0, annotations.size());
+    }
 }

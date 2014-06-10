@@ -199,7 +199,11 @@ public class LibrarySpectrumBuilder {
             if(!acceptUnsortedSpectra && mz < lastMz)
                 throw new UnsortedPeakListException("Cannot read unsorted spectrum!", spectrum.size() - 1);
 
-            spectrum.add(mz, intensityList.get(i), annotationResolver.resolveAnnotations(annotationList.get(i), peptide));
+            String annotations = annotationList.get(i);
+            if(Character.isWhitespace(annotations.charAt(annotations.length() - 1)))
+                annotations = annotations.trim();
+
+            spectrum.add(mz, intensityList.get(i), annotationResolver.resolveAnnotations(annotations, peptide));
             lastMz = mz;
         }
 
