@@ -117,6 +117,7 @@ public class MspReader extends MsLibReader {
 
         public Builder useModificationResolver(ModificationResolver modResolver) {
 
+            checkNotNull(modResolver);
             this.modResolver = modResolver;
 
             return this;
@@ -150,6 +151,7 @@ public class MspReader extends MsLibReader {
 
         public Builder useSpectraLibCommentParser(SpectraLibCommentParser commentParser) {
 
+            checkNotNull(commentParser);
             this.commentParser = commentParser;
             return this;
         }
