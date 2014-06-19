@@ -64,6 +64,7 @@ public class PepFragAnnotation implements PeakAnnotation {
     private final int charge;
     private final PeptideFragment fragment;
     private final Mass neutralLoss;
+    private double theoreticalMz;
 
     /**
      * Copy constructor
@@ -77,6 +78,7 @@ public class PepFragAnnotation implements PeakAnnotation {
         charge = src.charge;
         fragment = src.fragment;
         neutralLoss = src.neutralLoss;
+        theoreticalMz = src.theoreticalMz;
     }
 
     /**
@@ -108,6 +110,7 @@ public class PepFragAnnotation implements PeakAnnotation {
         this.ionType = ionType;
         this.neutralLoss = neutralLoss;
         this.charge = charge;
+        this.theoreticalMz = -1;
     }
 
     /**
@@ -213,6 +216,14 @@ public class PepFragAnnotation implements PeakAnnotation {
      * @return the theoretical m/z for this annotation
      */
     public double getTheoreticalMz() {
+
+        if (theoreticalMz < 0)
+            theoreticalMz = calcTheoreticalMz();
+
+        return theoreticalMz;
+    }
+
+    private double calcTheoreticalMz() {
 
         double isotopeDelta;
         if(isotopeComposition.isEmpty()) {
