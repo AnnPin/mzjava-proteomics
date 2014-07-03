@@ -622,7 +622,6 @@ public class PeptideFragmenterTest {
                 }
                 buff.append(")");
             }
-            System.out.println("peakList.add(" + peptideSpectrum.getMz(i) + ", " + peptideSpectrum.getIntensity(i) + buff.toString() + ");");                      //sout
         }
     }
 }
