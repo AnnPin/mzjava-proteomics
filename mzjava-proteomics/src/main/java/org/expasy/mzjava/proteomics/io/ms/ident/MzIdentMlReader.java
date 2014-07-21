@@ -25,7 +25,7 @@
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-package org.expasy.mzjava.proteomics.io.ms.ident.mzidentml;
+package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import com.google.common.base.Optional;
 import org.expasy.mzjava.proteomics.mol.AAMassCalculator;
@@ -40,9 +40,6 @@ import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
 import org.expasy.mzjava.core.ms.spectrum.RetentionTimeList;
 import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
-import org.expasy.mzjava.proteomics.io.ms.ident.NamespaceFilterXMLReader;
-import org.expasy.mzjava.proteomics.io.ms.ident.PSMReaderCallback;
-import org.expasy.mzjava.proteomics.io.ms.ident.PsmReader;
 import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.*;
 import org.xml.sax.*;
 import org.xml.sax.helpers.XMLReaderFactory;
