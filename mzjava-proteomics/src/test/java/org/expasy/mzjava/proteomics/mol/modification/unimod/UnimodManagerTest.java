@@ -91,4 +91,13 @@ public class UnimodManagerTest {
             Assert.assertEquals(mod, fromString);
         }
     }
+
+    @Test(expected = UnsupportedOperationException.class)
+    public void testGetModificationList() throws Exception {
+
+        UnimodManager manager = UnimodManager.getInstance();
+
+        List<UnimodMod> mods = manager.getModificationList();
+        mods.clear();
+    }
 }

@@ -109,7 +109,7 @@ public class UnimodManager {
         });
     }
 
-    static UnimodManager getInstance() {
+    public static UnimodManager getInstance() {
 
         if(INSTANCE == null) {
 
@@ -209,7 +209,13 @@ public class UnimodManager {
         return getInstance().modificationList.size();
     }
 
-    List<UnimodMod> getModificationList() {
-        return modificationList;
+    /**
+     * Return an unmodifiable list containing all the modifications that are managed by this
+     *
+     * @return an unmodifiable list containing all the modifications that are managed by this
+     */
+    public List<UnimodMod> getModificationList() {
+
+        return Collections.unmodifiableList(modificationList);
     }
 }
