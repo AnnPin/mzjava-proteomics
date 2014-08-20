@@ -58,10 +58,6 @@ import static org.expasy.mzjava.proteomics.io.ms.ident.pepxml.v117.MsmsPipelineA
  */
 public class PepXmlReader implements PsmReader {
 
-    public PepXmlReader() {
-
-    }
-
     public void parse(InputStream inputStream, final SearchResultMap searchResultMap) {
 
         parse(inputStream, new PSMReaderCallback() {

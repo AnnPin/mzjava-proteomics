@@ -31,12 +31,26 @@ import java.io.File;
 import java.io.InputStream;
 
 /**
+ * A Peptide spectrum match (PSM) reader.
+ * The user of this interface has precise control over read PSMs
+ * with a {@code PSMReaderCallback} implementation.
+ *
  * @author Oliver Horlacher
  * @version sqrt -1
  */
 public interface PsmReader {
 
+    /**
+     * Parse file and call back PSMReaderCallback on each found PSM
+     * @param file input file
+     * @param callback a PSMReaderCallback implementation
+     */
     void parse(File file, PSMReaderCallback callback);
 
+    /**
+     * Parse inputStream and call back PSMReaderCallback on each found PSM
+     * @param inputStream input stream
+     * @param callback a PSMReaderCallback implementation
+     */
     void parse(InputStream inputStream, PSMReaderCallback callback);
 }

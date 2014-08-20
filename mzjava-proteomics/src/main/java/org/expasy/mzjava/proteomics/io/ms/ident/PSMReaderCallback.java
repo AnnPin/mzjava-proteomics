@@ -31,10 +31,18 @@ import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
 import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
 
 /**
+ * This object method is callback when a PSM is read by a {@code PsmReader}.
+ *
  * @author Oliver Horlacher
  * @version 1.0
  */
 public interface PSMReaderCallback {
 
+    /**
+     * Handle a peptide spectrum match
+     *
+     * @param identifier a reference object to identified spectrum
+     * @param searchResult a peptide match result
+     */
     void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult);
 }

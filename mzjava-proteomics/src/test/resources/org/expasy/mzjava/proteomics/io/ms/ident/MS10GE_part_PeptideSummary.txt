@@ -1,0 +1,2 @@
+N	Unused	Total	%Cov	%Cov(50)	%Cov(95)	Accessions	Names	Used	Annotation	Contrib	Conf	Sequence	Modifications	Cleavages	dMass	Prec MW	Prec m/z	Theor MW	Theor m/z	Theor z	Sc	Spectrum	Time	PrecursorSignal	PrecursorElution
+1	289.35	289.35	64.70000148	56.73999786	53.33999991	sp|Q09666|AHNK_HUMAN	Neuroblast differentiation-associated protein AHNAK OS=Homo sapiens GN=AHNAK PE=1 SV=2			2	99.00000095	ADIDVSGPK			0.00235074	900.4577026	451.2361	900.4552612	451.2348938	2	14	1.1.1.4285.2	21.1751	3545.276	21.0886

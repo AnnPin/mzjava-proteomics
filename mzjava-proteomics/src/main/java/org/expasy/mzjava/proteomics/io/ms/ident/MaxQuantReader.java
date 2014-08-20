@@ -39,7 +39,6 @@ import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
-import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
 import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
 import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 
@@ -64,7 +63,7 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
 
     public MaxQuantReader() {
 
-        this.modResolver = makeDefaultModResolver();
+        this(makeDefaultModResolver());
     }
 
     public MaxQuantReader(ModificationResolver modResolver) {
@@ -72,7 +71,7 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
         this.modResolver = new CompositeModResolver(modResolver, makeDefaultModResolver(), modResolver);
     }
 
-    private UnimodModificationResolver makeDefaultModResolver() {
+    private static UnimodModificationResolver makeDefaultModResolver() {
 
         UnimodModificationResolver modResolver = new UnimodModificationResolver();
         modResolver.putTranslate("de", "Deamidated");
@@ -133,10 +132,7 @@ public class MaxQuantReader extends AbstractPsmCsvReader {
                 }
             }
         }
-        for (String accessionNumber : getAccessionNumbers(results)) {
 
-            peptideMatch.addProteinMatch(new PeptideProteinMatch(accessionNumber, "", ""));
-        }
         return Optional.of(peptideMatch);
     }
 
