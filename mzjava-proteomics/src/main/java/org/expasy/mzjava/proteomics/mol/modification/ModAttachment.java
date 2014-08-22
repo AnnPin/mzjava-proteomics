@@ -36,11 +36,11 @@ import java.util.Set;
  */
 public enum ModAttachment {
 
-    SIDE_CHAIN, N_TERM, C_TERM, PROTEIN_N_TERM, PROTEIN_C_TERM;
+    SIDE_CHAIN, N_TERM, C_TERM;
 
     public static final Set<ModAttachment> all = EnumSet.allOf(ModAttachment.class);
-    public static final Set<ModAttachment> nTermSet = EnumSet.of(N_TERM, PROTEIN_N_TERM);
-    public static final Set<ModAttachment> cTermSet = EnumSet.of(C_TERM, PROTEIN_C_TERM);
+    public static final Set<ModAttachment> nTermSet = EnumSet.of(N_TERM);
+    public static final Set<ModAttachment> cTermSet = EnumSet.of(C_TERM);
     public static final Set<ModAttachment> sideChainSet = EnumSet.of(SIDE_CHAIN);
-    public static final Set<ModAttachment> termSet = EnumSet.of(N_TERM, PROTEIN_N_TERM, C_TERM, PROTEIN_C_TERM);
+    public static final Set<ModAttachment> termSet = EnumSet.of(N_TERM, C_TERM);
 }

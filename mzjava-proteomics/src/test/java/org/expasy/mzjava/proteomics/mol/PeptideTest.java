@@ -409,11 +409,11 @@ public class PeptideTest {
     public void testToString2() throws Exception {
 
         Peptide peptide = new PeptideBuilder("CERVILAS")
-                .addModification(ModAttachment.PROTEIN_N_TERM, new Modification("H", new Composition.Builder(AtomicSymbol.H).build()))
+                .addModification(ModAttachment.N_TERM, new Modification("H", new Composition.Builder(AtomicSymbol.H).build()))
                 .addModification(0, new Modification("O", new Composition.Builder(AtomicSymbol.O).build()))
                 .addModification(0, new Modification("CH3", new Composition.Builder(AtomicSymbol.C).add(AtomicSymbol.H, 3).build()))
                 .addModification(7, new Modification("CH3", new Composition.Builder(AtomicSymbol.C).add(AtomicSymbol.H, 3).build()))
-                .addModification(ModAttachment.PROTEIN_C_TERM, new Modification("F", new Composition.Builder(AtomicSymbol.F).build()))
+                .addModification(ModAttachment.C_TERM, new Modification("F", new Composition.Builder(AtomicSymbol.F).build()))
                 .build();
 
         Assert.assertEquals("(H)_C(O, CH3)ERVILAS(CH3)_(F)", peptide.toString());
@@ -716,11 +716,11 @@ public class PeptideTest {
     public void testGetModificationCount() throws Exception {
 
         Peptide peptide = new PeptideBuilder("CERVILAS")
-                .addModification(ModAttachment.PROTEIN_N_TERM, new Modification("H", new Composition.Builder(AtomicSymbol.H).build()))
+                .addModification(ModAttachment.N_TERM, new Modification("H", new Composition.Builder(AtomicSymbol.H).build()))
                 .addModification(0, new Modification("O", new Composition.Builder(AtomicSymbol.O).build()))
                 .addModification(0, new Modification("CH3", new Composition.Builder(AtomicSymbol.C).add(AtomicSymbol.H, 3).build()))
                 .addModification(7, new Modification("CH3", new Composition.Builder(AtomicSymbol.C).add(AtomicSymbol.H, 3).build()))
-                .addModification(ModAttachment.PROTEIN_C_TERM, new Modification("F", new Composition.Builder(AtomicSymbol.F).build()))
+                .addModification(ModAttachment.C_TERM, new Modification("F", new Composition.Builder(AtomicSymbol.F).build()))
                 .build();
 
         Assert.assertEquals(5, peptide.getModificationCount());
@@ -1136,22 +1136,20 @@ public class PeptideTest {
 
         Multimap<ModAttachment, Modification> termModMap = ArrayListMultimap.create();
         termModMap.put(ModAttachment.N_TERM, mock(Modification.class));
-        termModMap.put(ModAttachment.PROTEIN_N_TERM, mock(Modification.class));
-        termModMap.put(ModAttachment.PROTEIN_N_TERM, mock(Modification.class));
+        termModMap.put(ModAttachment.N_TERM, mock(Modification.class));
+        termModMap.put(ModAttachment.N_TERM, mock(Modification.class));
         termModMap.put(ModAttachment.C_TERM, mock(Modification.class));
         termModMap.put(ModAttachment.C_TERM, mock(Modification.class));
         termModMap.put(ModAttachment.C_TERM, mock(Modification.class));
-        termModMap.put(ModAttachment.PROTEIN_C_TERM, mock(Modification.class));
-        termModMap.put(ModAttachment.PROTEIN_C_TERM, mock(Modification.class));
-        termModMap.put(ModAttachment.PROTEIN_C_TERM, mock(Modification.class));
-        termModMap.put(ModAttachment.PROTEIN_C_TERM, mock(Modification.class));
+        termModMap.put(ModAttachment.C_TERM, mock(Modification.class));
+        termModMap.put(ModAttachment.C_TERM, mock(Modification.class));
+        termModMap.put(ModAttachment.C_TERM, mock(Modification.class));
+        termModMap.put(ModAttachment.C_TERM, mock(Modification.class));
 
         Peptide peptide = new Peptide(residues, sideChainModMap, termModMap);
 
         assertEquals(3, peptide.getModificationCount(ModAttachment.SIDE_CHAIN));
-        assertEquals(1, peptide.getModificationCount(ModAttachment.N_TERM));
-        assertEquals(2, peptide.getModificationCount(ModAttachment.PROTEIN_N_TERM));
-        assertEquals(3, peptide.getModificationCount(ModAttachment.C_TERM));
-        assertEquals(4, peptide.getModificationCount(ModAttachment.PROTEIN_C_TERM));
+        assertEquals(3, peptide.getModificationCount(ModAttachment.N_TERM));
+        assertEquals(7, peptide.getModificationCount(ModAttachment.C_TERM));
     }
 }

@@ -68,7 +68,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
     private final AminoAcid[] aminoAcids;
     private TIntObjectMap<List<Modification>> sideChainModMap;
-    private EnumMap<ModAttachment, List<Modification>> termModMap;
+    private Map<ModAttachment, List<Modification>> termModMap;
     private final boolean hasAmbiguousAA;
 
     private int hash = 0;
@@ -152,26 +152,16 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         if (src.termModMap != null) {
 
-            EnumMap<ModAttachment, List<Modification>> newTermModMap = new EnumMap<ModAttachment, List<Modification>>(ModAttachment.class);
+            Map<ModAttachment, List<Modification>> newTermModMap = new EnumMap<ModAttachment, List<Modification>>(ModAttachment.class);
 
-            if (src.termModMap.containsKey(ModAttachment.N_TERM) && fromInclusive == 0) {
+            if (fromInclusive == 0 && src.termModMap.containsKey(ModAttachment.N_TERM)) {
 
                 newTermModMap.put(ModAttachment.N_TERM, src.termModMap.get(ModAttachment.N_TERM));
             }
 
-            if (src.termModMap.containsKey(ModAttachment.C_TERM) && toExclusive == src.size()) {
+            if (toExclusive == src.size() && src.termModMap.containsKey(ModAttachment.C_TERM)) {
 
                 newTermModMap.put(ModAttachment.C_TERM, src.termModMap.get(ModAttachment.C_TERM));
-            }
-
-            if (src.termModMap.containsKey(ModAttachment.PROTEIN_N_TERM) && fromInclusive == 0) {
-
-                newTermModMap.put(ModAttachment.N_TERM, src.termModMap.get(ModAttachment.PROTEIN_N_TERM));
-            }
-
-            if (src.termModMap.containsKey(ModAttachment.PROTEIN_C_TERM) && toExclusive == src.size()) {
-
-                newTermModMap.put(ModAttachment.C_TERM, src.termModMap.get(ModAttachment.PROTEIN_C_TERM));
             }
 
             if (!newTermModMap.isEmpty()) {
@@ -210,7 +200,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         if (!sideChainModMap.isEmpty()) {
 
             this.sideChainModMap = new TIntObjectHashMap<List<Modification>>();
-            for(int index : sideChainModMap.keySet()) {
+            for (int index : sideChainModMap.keySet()) {
 
                 this.sideChainModMap.put(index, ImmutableList.copyOf(sideChainModMap.get(index)));
             }
@@ -218,7 +208,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         if (!termModMap.isEmpty()) {
 
             this.termModMap = new EnumMap<ModAttachment, List<Modification>>(ModAttachment.class);
-            for(ModAttachment modAttachment : termModMap.keySet()) {
+            for (ModAttachment modAttachment : termModMap.keySet()) {
 
                 this.termModMap.put(modAttachment, ImmutableList.copyOf(termModMap.get(modAttachment)));
             }
@@ -226,7 +216,6 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         hasAmbiguousAA = hasAmbiguousAA();
     }
-
 
 
     private boolean hasAmbiguousAA() {
@@ -257,10 +246,10 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         final StringBuilder sb = new StringBuilder();
 
-        if (termModMap != null && (termModMap.containsKey(ModAttachment.N_TERM) || termModMap.containsKey(ModAttachment.PROTEIN_N_TERM))) {
+        if (termModMap != null && (termModMap.containsKey(ModAttachment.N_TERM))) {
 
             //noinspection unchecked
-            appendMods(sb, termModMap.get(ModAttachment.N_TERM), termModMap.get(ModAttachment.PROTEIN_N_TERM));
+            appendMods(sb, termModMap.get(ModAttachment.N_TERM));
             sb.append('_');
         }
 
@@ -275,11 +264,11 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
             }
         }
 
-        if (termModMap != null && (termModMap.containsKey(ModAttachment.C_TERM) || termModMap.containsKey(ModAttachment.PROTEIN_C_TERM))) {
+        if (termModMap != null && (termModMap.containsKey(ModAttachment.C_TERM) )) {
 
             sb.append('_');
             //noinspection unchecked
-            appendMods(sb, termModMap.get(ModAttachment.C_TERM), termModMap.get(ModAttachment.PROTEIN_C_TERM));
+            appendMods(sb, termModMap.get(ModAttachment.C_TERM));
         }
 
         return sb.toString();
@@ -298,7 +287,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         sb.append('(');
         for (List<Modification> mods : modLists) {
 
-            if(mods == null) mods = Collections.emptyList();
+            if (mods == null) mods = Collections.emptyList();
             for (Modification mod : mods) {
 
                 sb.append(mod.getLabel());
@@ -382,7 +371,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         final Counter count = new Counter();
 
-        if (sideChainModMap != null){
+        if (sideChainModMap != null) {
 
             sideChainModMap.forEachValue(new TObjectProcedure<List<Modification>>() {
                 @Override
@@ -396,7 +385,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
 
         if (termModMap != null) {
-            for(List<Modification> modifications : termModMap.values())
+            for (List<Modification> modifications : termModMap.values())
                 count.increment(modifications.size());
         }
 
@@ -414,30 +403,30 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         switch (attachment) {
 
             case SIDE_CHAIN:
-                if (sideChainModMap != null) {
-
-                    final Counter counter = new Counter();
-                    sideChainModMap.forEachValue(new TObjectProcedure<List<Modification>>() {
-                        @Override
-                        public boolean execute(List<Modification> modifications) {
-
-                            counter.increment(modifications.size());
-                            return true;
-                        }
-                    });
-                    return counter.getCount();
-                } else {
-
-                    return 0;
-                }
+                return countSideChainModifications();
             case N_TERM:
-            case PROTEIN_N_TERM:
             case C_TERM:
-            case PROTEIN_C_TERM:
                 return (termModMap != null) ? termModMap.get(attachment).size() : 0;
             default:
                 throw new IllegalStateException("cannot get modification count for " + attachment);
         }
+    }
+
+    private int countSideChainModifications() {
+
+        if (sideChainModMap == null)
+            return 0;
+
+        final Counter counter = new Counter();
+        sideChainModMap.forEachValue(new TObjectProcedure<List<Modification>>() {
+            @Override
+            public boolean execute(List<Modification> modifications) {
+
+                counter.increment(modifications.size());
+                return true;
+            }
+        });
+        return counter.getCount();
     }
 
     /**
@@ -499,9 +488,9 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         if (termModMap != null) {
 
             if (sideChainModMap == null || !sideChainModMap.containsKey(0))
-                count += termModMap.containsKey(ModAttachment.N_TERM) || termModMap.containsKey(ModAttachment.PROTEIN_N_TERM) ? 1 : 0;
+                count += termModMap.containsKey(ModAttachment.N_TERM) ? 1 : 0;
             if (sideChainModMap == null || !sideChainModMap.containsKey(size() - 1))
-                count += termModMap.containsKey(ModAttachment.C_TERM) || termModMap.containsKey(ModAttachment.PROTEIN_C_TERM) ? 1 : 0;
+                count += termModMap.containsKey(ModAttachment.C_TERM) ? 1 : 0;
         }
 
         return count;
@@ -579,12 +568,6 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
             } else if (index >= size() - 1 && attachments.contains(ModAttachment.C_TERM)) {
 
                 foundMods.doAdd(termModMap.get(ModAttachment.C_TERM));
-            } else if (index <= 0 && attachments.contains(ModAttachment.PROTEIN_N_TERM)) {
-
-                foundMods.doAdd(termModMap.get(ModAttachment.PROTEIN_N_TERM));
-            } else if (index >= size() - 1 && attachments.contains(ModAttachment.PROTEIN_C_TERM)) {
-
-                foundMods.doAdd(termModMap.get(ModAttachment.PROTEIN_N_TERM));
             }
         }
 
@@ -600,12 +583,12 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
     public boolean hasModificationAt(int index) {
 
         final boolean hasSideChainMod = sideChainModMap != null && sideChainModMap.containsKey(index);
-        if(index == 0){
+        if (index == 0) {
 
             return hasSideChainMod || (termModMap != null && termModMap.containsKey(ModAttachment.N_TERM));
-        } else if(index == aminoAcids.length - 1){
+        } else if (index == aminoAcids.length - 1) {
 
-            return hasSideChainMod ||  (termModMap != null && termModMap.containsKey(ModAttachment.C_TERM));
+            return hasSideChainMod || (termModMap != null && termModMap.containsKey(ModAttachment.C_TERM));
         } else {
 
             return hasSideChainMod;
@@ -615,7 +598,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
     /**
      * Returns true if the residue at <code>index</code> has a modification attached by <code>modAttachment</code>.
      *
-     * @param index the index
+     * @param index          the index
      * @param modAttachments set of mod attachments to check
      * @return true if the residue at <code>index</code> has a modification
      */
@@ -638,14 +621,6 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
                 case C_TERM:
 
                     hasMods = hasMods || index == aminoAcids.length - 1 && termModMap.containsKey(ModAttachment.C_TERM);
-                    break;
-                case PROTEIN_N_TERM:
-
-                    hasMods = hasMods || index == 0 && termModMap.containsKey(ModAttachment.PROTEIN_N_TERM);
-                    break;
-                case PROTEIN_C_TERM:
-
-                    hasMods = hasMods || index == aminoAcids.length - 1 && termModMap.containsKey(ModAttachment.PROTEIN_C_TERM);
                     break;
                 default:
 
@@ -670,8 +645,6 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
                 return sideChainModMap != null && !sideChainModMap.isEmpty();
             case N_TERM:
             case C_TERM:
-            case PROTEIN_N_TERM:
-            case PROTEIN_C_TERM:
                 return termModMap != null && termModMap.containsKey(modAttachment);
             default:
 
@@ -875,6 +848,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         private double weight = 0;
 
         private ModificationListImpl() {
+
         }
 
         private void doAdd(List<Modification> mods) {

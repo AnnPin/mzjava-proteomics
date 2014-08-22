@@ -132,9 +132,7 @@ public class PeptideBuilder {
         }
 
         termModMap.putAll(ModAttachment.N_TERM, peptide.getModifications(EnumSet.of(ModAttachment.N_TERM)));
-        termModMap.putAll(ModAttachment.PROTEIN_N_TERM, peptide.getModifications(EnumSet.of(ModAttachment.PROTEIN_N_TERM)));
         termModMap.putAll(ModAttachment.C_TERM, peptide.getModifications(EnumSet.of(ModAttachment.C_TERM)));
-        termModMap.putAll(ModAttachment.PROTEIN_C_TERM, peptide.getModifications(EnumSet.of(ModAttachment.PROTEIN_C_TERM)));
     }
 
     /**
