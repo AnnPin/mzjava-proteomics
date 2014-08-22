@@ -34,6 +34,7 @@ import gnu.trove.list.TIntList;
 import gnu.trove.list.array.TIntArrayList;
 import org.expasy.mzjava.core.mol.SymbolSequence;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.PeptideBuilder;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.Peptide;
@@ -69,6 +70,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * </dl>
  *
  * @author nikitin
+ * @author Oliver Horlacher
  *
  */
 public class ProteinDigester {
@@ -275,11 +277,12 @@ public class ProteinDigester {
             if (!digestProcessor.makeDigest(protein, digestLowerIndex, digestUpperIndex, currentMissedCleavages))
                 continue;
 
+            PeptideBuilder peptideBuilder = protein.getPeptideBuilder(digestLowerIndex, digestUpperIndex);
             // adding mods
-            Multimap<Integer, Modification> sideChainModMap = addModificationsToAll(protein, digestLowerIndex, digestUpperIndex, fixedMods);
-            Multimap<ModAttachment, Modification> termModMap = addPotentialModsCausedByDigester(protein, digestLowerIndex, digestUpperIndex);
+            addModificationsToAll(peptideBuilder, protein, digestLowerIndex, digestUpperIndex, fixedMods);
+            addPotentialModsCausedByDigester(peptideBuilder, protein, digestLowerIndex, digestUpperIndex);
 
-            Peptide peptide = protein.getPeptide(digestLowerIndex, digestUpperIndex, sideChainModMap, termModMap);
+            Peptide peptide = peptideBuilder.build();
 
             if (digestProcessor.retainDigest(protein, peptide, digestLowerIndex))
                 digests.add(peptide);
@@ -303,7 +306,7 @@ public class ProteinDigester {
     /**
      * Some ProteinDigester can modify digest's N or C terminal
      */
-    private Multimap<ModAttachment, Modification> addPotentialModsCausedByDigester(Protein protein, int leftBoundIndex, int rightBoundIndex) {
+    private void addPotentialModsCausedByDigester(PeptideBuilder peptideBuilder, Protein protein, int leftBoundIndex, int rightBoundIndex) {
 
         CleavageSiteMatcher cs = cleavageSiteFinder.getCleavageSiteMatcher();
 
@@ -311,45 +314,41 @@ public class ProteinDigester {
         boolean addNterm = cs.hasNtermMod() && leftBoundIndex > 0;
 
         if(!addCterm && !addNterm)
-            return ImmutableListMultimap.of();
-
-        Multimap<ModAttachment, Modification> termMods = ArrayListMultimap.create(2, 1);
+            return;
 
         // mod potentially done by protease if not the last digest
         if (addCterm) {
 
-            termMods.put(ModAttachment.C_TERM, cs.getCtermMod().get());
+            peptideBuilder.addModification(ModAttachment.C_TERM, cs.getCtermMod().get());
         }
 
         // mod potentially added by protease if not the first digest
         if (addNterm)
-            termMods.put(ModAttachment.N_TERM, cs.getNtermMod().get());
-
-        return termMods;
+            peptideBuilder.addModification(ModAttachment.N_TERM, cs.getNtermMod().get());
     }
 
-    private Multimap<Integer, Modification> addModificationsToAll(Protein protein, int start, int end, Multimap<AminoAcid, Modification> fixedModifications) {
+    private void addModificationsToAll(PeptideBuilder peptideBuilder, Protein protein, int start, int end, Multimap<AminoAcid, Modification> fixedModifications) {
 
         if (fixedMods.isEmpty())
-            return ImmutableListMultimap.of();
-
-        Multimap<Integer, Modification> sideChainModMap = ArrayListMultimap.create(4, 1);
+            return;
 
         for(AminoAcid targetAA : fixedModifications.keys()) {
 
-            Collection<Modification> modification = fixedModifications.get(targetAA);
+            Collection<Modification> modifications = fixedModifications.get(targetAA);
             for (int i = start; i < end; i++) {
 
                 AminoAcid aa = protein.getSymbol(i);
 
                 if (aa.equals(targetAA)) {
 
-                    sideChainModMap.putAll(i - start, modification);
+                    final int index = i - start;
+                    for (Modification mod : modifications) {
+
+                        peptideBuilder.addModification(index, mod);
+                    }
                 }
             }
         }
-
-        return sideChainModMap;
     }
 
     public int countCleavageSites(SymbolSequence<AminoAcid> aaSeq) {

@@ -1,8 +1,5 @@
 package org.expasy.mzjava.proteomics.mol;
 
-import com.google.common.collect.ArrayListMultimap;
-import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
-import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -50,7 +47,7 @@ public class ProteinTest {
 
         Protein prot = new Protein("ACC1", AminoAcid.A, AminoAcid.B, AminoAcid.C);
 
-        Peptide peptide = prot.getPeptide(1, 3, ArrayListMultimap.<Integer, Modification>create(0, 0), ArrayListMultimap.<ModAttachment, Modification>create(0, 0));
+        Peptide peptide = prot.getPeptideBuilder(1, 3).build();
         Assert.assertEquals(AminoAcid.B, peptide.getSymbol(0));
         Assert.assertEquals(AminoAcid.C, peptide.getSymbol(1));
     }
@@ -60,7 +57,7 @@ public class ProteinTest {
 
         Protein prot = new Protein("ACC1", AminoAcid.A, AminoAcid.B, AminoAcid.C);
 
-        prot.getPeptide(0, 4, ArrayListMultimap.<Integer, Modification>create(0, 0), ArrayListMultimap.<ModAttachment, Modification>create(0, 0));
+        prot.getPeptideBuilder(0, 4);
     }
 
     @Test (expected = IllegalArgumentException.class)
@@ -68,7 +65,7 @@ public class ProteinTest {
 
         Protein prot = new Protein("ACC1", AminoAcid.A, AminoAcid.B, AminoAcid.C);
 
-        prot.getPeptide(2, 1, ArrayListMultimap.<Integer, Modification>create(0, 0), ArrayListMultimap.<ModAttachment, Modification>create(0, 0));
+        prot.getPeptideBuilder(2, 1);
     }
 
     @Test

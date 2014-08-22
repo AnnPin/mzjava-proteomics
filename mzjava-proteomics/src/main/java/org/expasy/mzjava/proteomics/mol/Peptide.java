@@ -63,18 +63,6 @@ public class Peptide extends AminoAcidSequence implements Weighable, Copyable<Pe
     }
 
     /**
-     * Construct an Peptide by copying the residues.
-     *
-     * @param residues the rest of the residues
-     */
-    public Peptide(AminoAcid[] residues, int from, int to, Multimap<Integer, Modification> sideChainModMap, Multimap<ModAttachment, Modification> termModMap) {
-
-        super(residues, from, to, sideChainModMap, termModMap);
-
-        mass = calculateMass();
-    }
-
-    /**
      * Constructs an Peptide by copying the residues.
      *
      * @param residues the residues, the array cannot be empty

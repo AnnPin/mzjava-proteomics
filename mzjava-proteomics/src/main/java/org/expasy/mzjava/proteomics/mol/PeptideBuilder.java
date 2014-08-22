@@ -27,16 +27,16 @@
  */
 package org.expasy.mzjava.proteomics.mol;
 
+
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
+import org.expasy.mzjava.core.ms.spectrum.FragmentType;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
-import org.expasy.mzjava.core.ms.spectrum.FragmentType;
 
 import java.util.*;
 
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.*;
 
 /**
  * A builder for constructing Peptides 
@@ -83,6 +83,31 @@ public class PeptideBuilder {
         checkNotNull(seq);
         sequence = new ArrayList<AminoAcid>(seq.length);
         Collections.addAll(sequence, seq);
+    }
+
+    /**
+     * Constructs an PeptideBuilder by copying the residues from <code>residues</code> starting at
+     * <code>fromInclusive</code> to <code>toExclusive</code>.
+     *
+     * @param residues        the residues, the array cannot be empty
+     * @param fromInclusive   the beginning index, inclusive
+     * @param toExclusive     the ending index, exclusive
+     */
+    public PeptideBuilder(AminoAcid[] residues, int fromInclusive, int toExclusive) {
+
+        checkNotNull(residues);
+        checkElementIndex(fromInclusive, residues.length);
+        checkPositionIndex(toExclusive, residues.length);
+        checkArgument(toExclusive >= fromInclusive);
+
+        sequence = new ArrayList<AminoAcid>(toExclusive - fromInclusive + 1);
+
+        //non manual copy uses Arrays.asList and then makes a sub list, manual copying is cleaner
+        //noinspection ManualArrayToCollectionCopy
+        for(int i = fromInclusive; i < toExclusive; i++) {
+
+            sequence.add(residues[i]);
+        }
     }
 
     /**

@@ -51,11 +51,11 @@ import static org.mockito.Mockito.times;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class MaxQuantReaderTest {
+public class MaxQuantPsmReaderTest {
     @Test
     public void testParse() throws Exception {
 
-        MaxQuantReader maxQuantReader = new MaxQuantReader();
+        MaxQuantPsmReader maxQuantReader = new MaxQuantPsmReader();
 
         PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
@@ -83,7 +83,7 @@ public class MaxQuantReaderTest {
     @Test
     public void testParseAll() throws Exception {
 
-        MaxQuantReader maxQuantReader = new MaxQuantReader();
+        MaxQuantPsmReader maxQuantReader = new MaxQuantPsmReader();
 
         PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
@@ -95,7 +95,7 @@ public class MaxQuantReaderTest {
     @Test
     public void testMakePeptide() throws Exception {
 
-        MaxQuantReader reader = new MaxQuantReader();
+        MaxQuantPsmReader reader = new MaxQuantPsmReader();
 
         ResultSet results = mock(ResultSet.class);
         Mockito.when(results.getString("Modified sequence")).thenReturn("_(ac)AALTQM(ox)PQFKK_");

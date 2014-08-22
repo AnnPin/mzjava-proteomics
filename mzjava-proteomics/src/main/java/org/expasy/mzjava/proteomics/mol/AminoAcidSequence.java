@@ -28,19 +28,29 @@
 package org.expasy.mzjava.proteomics.mol;
 
 import com.google.common.base.Preconditions;
-import com.google.common.collect.*;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Iterators;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.UnmodifiableListIterator;
 import gnu.trove.list.TIntList;
 import gnu.trove.list.array.TIntArrayList;
+import gnu.trove.map.TIntObjectMap;
+import gnu.trove.map.hash.TIntObjectHashMap;
+import gnu.trove.procedure.TIntObjectProcedure;
+import gnu.trove.procedure.TIntProcedure;
+import gnu.trove.procedure.TObjectProcedure;
 import gnu.trove.set.TIntSet;
 import gnu.trove.set.hash.TIntHashSet;
 import org.expasy.mzjava.core.mol.SymbolSequence;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationList;
+import org.expasy.mzjava.utils.Counter;
 
 import java.util.*;
 
-import static com.google.common.base.Preconditions.*;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
  * Abstract amino acid sequence base class. This class holds the amino acid sequence
@@ -57,8 +67,8 @@ import static com.google.common.base.Preconditions.*;
 public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
     private final AminoAcid[] aminoAcids;
-    private ListMultimap<Integer, Modification> sideChainModMap;
-    private ListMultimap<ModAttachment, Modification> termModMap;
+    private TIntObjectMap<List<Modification>> sideChainModMap;
+    private EnumMap<ModAttachment, List<Modification>> termModMap;
     private final boolean hasAmbiguousAA;
 
     private int hash = 0;
@@ -98,81 +108,75 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
     }
 
     /**
-     * Constructs an AminoAcidSequence by copying the residues.
-     *
-     * @param residues the residues, the array cannot be empty
-     */
-    public AminoAcidSequence(AminoAcid[] residues, int fromInclusive, int toExclusive, Multimap<Integer, Modification> sideChainModMap, Multimap<ModAttachment, Modification> termModMap) {
-
-        Preconditions.checkNotNull(residues);
-        checkElementIndex(fromInclusive, residues.length);
-        checkPositionIndex(toExclusive, residues.length);
-        checkArgument(toExclusive >= fromInclusive);
-
-        int size = toExclusive - fromInclusive;
-        if (size <= 0) throw new IllegalStateException("Peptides cannot be empty");
-
-        aminoAcids = new AminoAcid[size];
-
-        System.arraycopy(residues, fromInclusive, aminoAcids, 0, size);
-
-        this.sideChainModMap = copyOrNull(sideChainModMap);
-        this.termModMap = copyOrNull(termModMap);
-
-        hasAmbiguousAA = hasAmbiguousAA();
-    }
-
-    /**
      * Constructor that copies the residues and modifications from src.
-     * The new AminoAcidSequence begins at the specified <code>beginIndex</code>
-     * and extends to the residue at index <code>endIndex - 1</code>.
+     * The new AminoAcidSequence begins at the specified <code>fromInclusive</code>
+     * and extends to the residue at index <code>toExclusive - 1</code>.
      * <p/>
-     * Thus the length of the new AminoAcidSequence is <code>endIndex-beginIndex</code>.
+     * Thus the length of the new AminoAcidSequence is <code>toExclusive-fromInclusive</code>.
      *
-     * @param src        the AminoAcidSequence from which to copy the sequence and modifications
-     * @param beginIndex the beginning index, inclusive.
-     * @param endIndex   the ending index, exclusive.
+     * @param src           the AminoAcidSequence from which to copy the sequence and modifications
+     * @param fromInclusive the beginning index, inclusive.
+     * @param toExclusive   the ending index, exclusive.
      */
-    public AminoAcidSequence(AminoAcidSequence src, int beginIndex, int endIndex) {
+    public AminoAcidSequence(final AminoAcidSequence src, final int fromInclusive, final int toExclusive) {
 
         Preconditions.checkNotNull(src);
-        final int size = endIndex - beginIndex;
+        final int size = toExclusive - fromInclusive;
         if (size <= 0) throw new IllegalStateException("Peptides cannot be empty");
         aminoAcids = new AminoAcid[size];
 
-        Preconditions.checkElementIndex(beginIndex, src.size());
-        Preconditions.checkPositionIndex(endIndex, src.size());
+        Preconditions.checkElementIndex(fromInclusive, src.size());
+        Preconditions.checkPositionIndex(toExclusive, src.size());
 
-        System.arraycopy(src.aminoAcids, beginIndex, aminoAcids, 0, aminoAcids.length);
+        System.arraycopy(src.aminoAcids, fromInclusive, aminoAcids, 0, aminoAcids.length);
 
         if (src.sideChainModMap != null) {
 
-            ListMultimap<Integer, Modification> newSideChainModMap = ArrayListMultimap.create(src.sideChainModMap.keySet().size(), 1);
+            final TIntObjectMap<List<Modification>> newSideChainModMap = new TIntObjectHashMap<List<Modification>>(src.sideChainModMap.keySet().size(), 1);
 
-            for (int index : src.sideChainModMap.keys()) {
+            src.sideChainModMap.forEachEntry(new TIntObjectProcedure<List<Modification>>() {
+                @Override
+                public boolean execute(int index, List<Modification> modList) {
 
-                if (index >= beginIndex && index < endIndex) {
+                    if (index >= fromInclusive && index < toExclusive) {
 
-                    newSideChainModMap.putAll(index - beginIndex, src.sideChainModMap.get(index));
+                        newSideChainModMap.put(index - fromInclusive, modList);
+                    }
+                    return true;
                 }
+            });
+            if (!newSideChainModMap.isEmpty()) {
+                this.sideChainModMap = newSideChainModMap;
             }
-            this.sideChainModMap = copyOrNull(newSideChainModMap);
         }
 
         if (src.termModMap != null) {
 
-            ListMultimap<ModAttachment, Modification> newTermModMap = ArrayListMultimap.create(2, 1);
+            EnumMap<ModAttachment, List<Modification>> newTermModMap = new EnumMap<ModAttachment, List<Modification>>(ModAttachment.class);
 
-            if (src.termModMap.containsKey(ModAttachment.N_TERM) && beginIndex == 0) {
+            if (src.termModMap.containsKey(ModAttachment.N_TERM) && fromInclusive == 0) {
 
-                newTermModMap.putAll(ModAttachment.N_TERM, src.termModMap.get(ModAttachment.N_TERM));
+                newTermModMap.put(ModAttachment.N_TERM, src.termModMap.get(ModAttachment.N_TERM));
             }
 
-            if (src.termModMap.containsKey(ModAttachment.C_TERM) && endIndex == src.size()) {
+            if (src.termModMap.containsKey(ModAttachment.C_TERM) && toExclusive == src.size()) {
 
-                newTermModMap.putAll(ModAttachment.C_TERM, src.termModMap.get(ModAttachment.C_TERM));
+                newTermModMap.put(ModAttachment.C_TERM, src.termModMap.get(ModAttachment.C_TERM));
             }
-            this.termModMap = copyOrNull(newTermModMap);
+
+            if (src.termModMap.containsKey(ModAttachment.PROTEIN_N_TERM) && fromInclusive == 0) {
+
+                newTermModMap.put(ModAttachment.N_TERM, src.termModMap.get(ModAttachment.PROTEIN_N_TERM));
+            }
+
+            if (src.termModMap.containsKey(ModAttachment.PROTEIN_C_TERM) && toExclusive == src.size()) {
+
+                newTermModMap.put(ModAttachment.C_TERM, src.termModMap.get(ModAttachment.PROTEIN_C_TERM));
+            }
+
+            if (!newTermModMap.isEmpty()) {
+                this.termModMap = newTermModMap;
+            }
         }
 
         hasAmbiguousAA = hasAmbiguousAA();
@@ -203,20 +207,27 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
             Preconditions.checkElementIndex(key, size());
         }
 
-        this.sideChainModMap = copyOrNull(sideChainModMap);
-        this.termModMap = copyOrNull(termModMap);
+        if (!sideChainModMap.isEmpty()) {
+
+            this.sideChainModMap = new TIntObjectHashMap<List<Modification>>();
+            for(int index : sideChainModMap.keySet()) {
+
+                this.sideChainModMap.put(index, ImmutableList.copyOf(sideChainModMap.get(index)));
+            }
+        }
+        if (!termModMap.isEmpty()) {
+
+            this.termModMap = new EnumMap<ModAttachment, List<Modification>>(ModAttachment.class);
+            for(ModAttachment modAttachment : termModMap.keySet()) {
+
+                this.termModMap.put(modAttachment, ImmutableList.copyOf(termModMap.get(modAttachment)));
+            }
+        }
 
         hasAmbiguousAA = hasAmbiguousAA();
     }
 
-    private <K> ListMultimap<K, Modification> copyOrNull(Multimap<K, Modification> src) {
 
-        ListMultimap<K, Modification> copy = null;
-        if (src != null && !src.isEmpty())
-            copy = ImmutableListMultimap.copyOf(src);
-
-        return copy;
-    }
 
     private boolean hasAmbiguousAA() {
 
@@ -286,6 +297,8 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         sb.append('(');
         for (List<Modification> mods : modLists) {
+
+            if(mods == null) mods = Collections.emptyList();
             for (Modification mod : mods) {
 
                 sb.append(mod.getLabel());
@@ -350,7 +363,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         if (result == 0) {
 
-            result = aminoAcids != null ? Arrays.hashCode(aminoAcids) : 0;
+            result = Arrays.hashCode(aminoAcids);
             result = 31 * result + (sideChainModMap != null ? sideChainModMap.hashCode() : 0);
             result = 31 * result + (termModMap != null ? termModMap.hashCode() : 0);
         }
@@ -367,15 +380,27 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
      */
     public int getModificationCount() {
 
-        int count = 0;
+        final Counter count = new Counter();
 
-        if (sideChainModMap != null)
-            count += sideChainModMap.size();
+        if (sideChainModMap != null){
 
-        if (termModMap != null)
-            count += termModMap.size();
+            sideChainModMap.forEachValue(new TObjectProcedure<List<Modification>>() {
+                @Override
+                public boolean execute(List<Modification> modifications) {
 
-        return count;
+                    count.increment(modifications.size());
+                    return true;
+                }
+            });
+        }
+
+
+        if (termModMap != null) {
+            for(List<Modification> modifications : termModMap.values())
+                count.increment(modifications.size());
+        }
+
+        return count.getCount();
     }
 
     /**
@@ -389,10 +414,25 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         switch (attachment) {
 
             case SIDE_CHAIN:
-                return (sideChainModMap != null) ? sideChainModMap.size() : 0;
+                if (sideChainModMap != null) {
+
+                    final Counter counter = new Counter();
+                    sideChainModMap.forEachValue(new TObjectProcedure<List<Modification>>() {
+                        @Override
+                        public boolean execute(List<Modification> modifications) {
+
+                            counter.increment(modifications.size());
+                            return true;
+                        }
+                    });
+                    return counter.getCount();
+                } else {
+
+                    return 0;
+                }
             case N_TERM:
-            case C_TERM:
             case PROTEIN_N_TERM:
+            case C_TERM:
             case PROTEIN_C_TERM:
                 return (termModMap != null) ? termModMap.get(attachment).size() : 0;
             default:
@@ -454,7 +494,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
      */
     public int getModifiedResidueCount() {
 
-        int count = (sideChainModMap != null) ? sideChainModMap.keySet().size() : 0;
+        int count = (sideChainModMap != null) ? sideChainModMap.size() : 0;
 
         if (termModMap != null) {
 
@@ -483,26 +523,29 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
      */
     public ModificationList getModifications(Set<ModAttachment> attachments) {
 
-        List<Modification> foundMods = new ArrayList<Modification>();
+        final ModificationListImpl foundMods = new ModificationListImpl();
 
         if (termModMap != null) {
 
             for (ModAttachment attachment : attachments) {
 
-                if (termModMap.containsKey(attachment)) foundMods.addAll(termModMap.get(attachment));
+                if (termModMap.containsKey(attachment)) foundMods.doAdd(termModMap.get(attachment));
             }
         }
 
         if (sideChainModMap != null && attachments.contains(ModAttachment.SIDE_CHAIN)) {
 
-            Set<Integer> indexes = sideChainModMap.keySet();
-            for (Integer index : indexes) {
+            sideChainModMap.forEachValue(new TObjectProcedure<List<Modification>>() {
+                @Override
+                public boolean execute(List<Modification> mods) {
 
-                foundMods.addAll(sideChainModMap.get(index));
-            }
+                    foundMods.doAdd(mods);
+                    return true;
+                }
+            });
         }
 
-        return new ModificationListImpl(foundMods);
+        return foundMods;
     }
 
     /**
@@ -523,25 +566,29 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         Preconditions.checkElementIndex(index, size());
 
-        List<Modification> foundMods = new ArrayList<Modification>();
+        ModificationListImpl foundMods = new ModificationListImpl();
 
-        if (sideChainModMap != null && attachments.contains(ModAttachment.SIDE_CHAIN))
-            foundMods.addAll(sideChainModMap.get(index));
+        if (sideChainModMap != null && attachments.contains(ModAttachment.SIDE_CHAIN) && sideChainModMap.containsKey(index))
+            foundMods.doAdd(sideChainModMap.get(index));
 
         if (termModMap != null) {
 
             if (index <= 0 && attachments.contains(ModAttachment.N_TERM)) {
 
-                foundMods.addAll(termModMap.get(ModAttachment.N_TERM));
-                foundMods.addAll(termModMap.get(ModAttachment.PROTEIN_N_TERM));
+                foundMods.doAdd(termModMap.get(ModAttachment.N_TERM));
             } else if (index >= size() - 1 && attachments.contains(ModAttachment.C_TERM)) {
 
-                foundMods.addAll(termModMap.get(ModAttachment.C_TERM));
-                foundMods.addAll(termModMap.get(ModAttachment.PROTEIN_N_TERM));
+                foundMods.doAdd(termModMap.get(ModAttachment.C_TERM));
+            } else if (index <= 0 && attachments.contains(ModAttachment.PROTEIN_N_TERM)) {
+
+                foundMods.doAdd(termModMap.get(ModAttachment.PROTEIN_N_TERM));
+            } else if (index >= size() - 1 && attachments.contains(ModAttachment.PROTEIN_C_TERM)) {
+
+                foundMods.doAdd(termModMap.get(ModAttachment.PROTEIN_N_TERM));
             }
         }
 
-        return new ModificationListImpl(foundMods);
+        return foundMods;
     }
 
     /**
@@ -552,7 +599,61 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
      */
     public boolean hasModificationAt(int index) {
 
-        return sideChainModMap != null && sideChainModMap.containsKey(index);
+        final boolean hasSideChainMod = sideChainModMap != null && sideChainModMap.containsKey(index);
+        if(index == 0){
+
+            return hasSideChainMod || (termModMap != null && termModMap.containsKey(ModAttachment.N_TERM));
+        } else if(index == aminoAcids.length - 1){
+
+            return hasSideChainMod ||  (termModMap != null && termModMap.containsKey(ModAttachment.C_TERM));
+        } else {
+
+            return hasSideChainMod;
+        }
+    }
+
+    /**
+     * Returns true if the residue at <code>index</code> has a modification attached by <code>modAttachment</code>.
+     *
+     * @param index the index
+     * @param modAttachments set of mod attachments to check
+     * @return true if the residue at <code>index</code> has a modification
+     */
+    public boolean hasModificationAt(int index, Set<ModAttachment> modAttachments) {
+
+        boolean hasMods = false;
+
+        for (ModAttachment modAttachment : modAttachments) {
+
+            switch (modAttachment) {
+
+                case SIDE_CHAIN:
+
+                    hasMods = hasMods || sideChainModMap != null && sideChainModMap.containsKey(index);
+                    break;
+                case N_TERM:
+
+                    hasMods = hasMods || index == 0 && termModMap.containsKey(ModAttachment.N_TERM);
+                    break;
+                case C_TERM:
+
+                    hasMods = hasMods || index == aminoAcids.length - 1 && termModMap.containsKey(ModAttachment.C_TERM);
+                    break;
+                case PROTEIN_N_TERM:
+
+                    hasMods = hasMods || index == 0 && termModMap.containsKey(ModAttachment.PROTEIN_N_TERM);
+                    break;
+                case PROTEIN_C_TERM:
+
+                    hasMods = hasMods || index == aminoAcids.length - 1 && termModMap.containsKey(ModAttachment.PROTEIN_C_TERM);
+                    break;
+                default:
+
+                    throw new IllegalStateException(modAttachment + " is an unknown ModAttachment");
+            }
+        }
+
+        return hasMods;
     }
 
     /**
@@ -563,7 +664,19 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
      */
     public boolean hasModificationAt(ModAttachment modAttachment) {
 
-        return termModMap != null && termModMap.containsKey(modAttachment);
+        switch (modAttachment) {
+
+            case SIDE_CHAIN:
+                return sideChainModMap != null && !sideChainModMap.isEmpty();
+            case N_TERM:
+            case C_TERM:
+            case PROTEIN_N_TERM:
+            case PROTEIN_C_TERM:
+                return termModMap != null && termModMap.containsKey(modAttachment);
+            default:
+
+                throw new IllegalStateException(modAttachment + " is an unknown ModAttachment");
+        }
     }
 
     /**
@@ -603,7 +716,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
      */
     public int[] getModificationIndexes(Set<ModAttachment> modAttachments) {
 
-        TIntSet indexSet = new TIntHashSet();
+        final TIntSet indexSet = new TIntHashSet();
 
         if (modAttachments.contains(ModAttachment.N_TERM) && hasModificationAt(ModAttachment.N_TERM)) {
             indexSet.add(0);
@@ -613,9 +726,14 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         }
         if (modAttachments.contains(ModAttachment.SIDE_CHAIN) && sideChainModMap != null) {
 
-            for (int index : sideChainModMap.keySet()) {
-                indexSet.add(index);
-            }
+            sideChainModMap.forEachKey(new TIntProcedure() {
+                @Override
+                public boolean execute(int index) {
+
+                    indexSet.add(index);
+                    return true;
+                }
+            });
         }
 
         int[] indexes = indexSet.toArray();
@@ -633,7 +751,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
      *
      * @param symbol the symbol for which the indexes are to be returned
      * @return an array containing the indexes of where <code>symbol</code> is found in this
-     *         sequence
+     * sequence
      */
     public int[] getSymbolIndexes(AminoAcid symbol) {
 
@@ -669,17 +787,22 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         if (sideChainModMap != null) {
 
-            for (Modification mods : sideChainModMap.values()) {
+            for (List<Modification> mods : sideChainModMap.valueCollection()) {
 
-                mass += mods.getMolecularMass();
+                for (Modification mod : mods) {
+
+                    mass += mod.getMolecularMass();
+                }
             }
         }
 
         if (termModMap != null) {
 
-            for (Modification mods : termModMap.values()) {
+            for (List<Modification> mods : termModMap.values()) {
 
-                mass += mods.getMolecularMass();
+                for (Modification mod : mods) {
+                    mass += mod.getMolecularMass();
+                }
             }
         }
 
@@ -696,17 +819,22 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         if (sideChainModMap != null) {
 
-            for (Modification mods : sideChainModMap.values()) {
+            for (List<Modification> mods : sideChainModMap.valueCollection()) {
 
-                massDefect += mods.getMass().getMassDefect();
+                for (Modification mod : mods) {
+
+                    massDefect += mod.getMass().getMassDefect();
+                }
             }
         }
 
         if (termModMap != null) {
 
-            for (Modification mods : termModMap.values()) {
+            for (List<Modification> mods : termModMap.values()) {
 
-                massDefect += mods.getMass().getMassDefect();
+                for (Modification mod : mods) {
+                    massDefect += mod.getMass().getMassDefect();
+                }
             }
         }
 
@@ -737,28 +865,25 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
      *
      * @return <tt>true</tt> if this AminoAcidSequence contains no residues
      */
-    public boolean isEmpty(){
+    public boolean isEmpty() {
 
         return aminoAcids.length == 0;
     }
 
-    private static class ModificationListImpl implements List<Modification>, ModificationList, RandomAccess {
+    private static class ModificationListImpl extends ArrayList<Modification> implements ModificationList, RandomAccess {
 
-        private final double weight;
-        private final List<Modification> list;
+        private double weight = 0;
 
-        private ModificationListImpl(List<Modification> list) {
+        private ModificationListImpl() {
+        }
 
-            this.list = list;
+        private void doAdd(List<Modification> mods) {
 
-            double tmpWeight = 0;
+            for (Modification mod : mods) {
 
-            for (Modification mod : list) {
-
-                tmpWeight += mod.getMolecularMass();
+                weight += mod.getMolecularMass();
             }
-
-            weight = tmpWeight;
+            super.addAll(mods);
         }
 
         @Override
@@ -768,40 +893,9 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         }
 
         @Override
-        public int size() {
-
-            return list.size();
-        }
-
-        @Override
-        public boolean isEmpty() {
-
-            return list.isEmpty();
-        }
-
-        @Override
-        public boolean contains(Object o) {
-
-            return list.contains(o);
-        }
-
-        @Override
         public Iterator<Modification> iterator() {
 
-            return new WrapperUnmodifiableIterator(list.listIterator());
-        }
-
-        @Override
-        public Object[] toArray() {
-
-            return list.toArray();
-        }
-
-        @Override
-        public <Modification> Modification[] toArray(Modification[] a) {
-
-            //noinspection SuspiciousToArrayCall
-            return list.toArray(a);
+            return Iterators.unmodifiableIterator(super.iterator());
         }
 
         @Override
@@ -814,12 +908,6 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         public boolean remove(Object o) {
 
             throw new UnsupportedOperationException("ModificationList is immutable");
-        }
-
-        @Override
-        public boolean containsAll(Collection<?> c) {
-
-            return list.containsAll(c);
         }
 
         @Override
@@ -853,12 +941,6 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         }
 
         @Override
-        public Modification get(int index) {
-
-            return list.get(index);
-        }
-
-        @Override
         public Modification set(int index, Modification element) {
 
             throw new UnsupportedOperationException("ModificationList is immutable");
@@ -877,55 +959,21 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         }
 
         @Override
-        public int indexOf(Object o) {
-
-            return list.indexOf(o);
-        }
-
-        @Override
-        public int lastIndexOf(Object o) {
-
-            return list.lastIndexOf(o);
-        }
-
-        @Override
         public ListIterator<Modification> listIterator() {
 
-            return new WrapperUnmodifiableListIterator(list.listIterator());
+            return new WrapperUnmodifiableListIterator(super.listIterator());
         }
 
         @Override
         public ListIterator<Modification> listIterator(int index) {
 
-            return new WrapperUnmodifiableListIterator(list.listIterator(index));
+            return new WrapperUnmodifiableListIterator(super.listIterator(index));
         }
 
         @Override
         public List<Modification> subList(int fromIndex, int toIndex) {
 
             throw new UnsupportedOperationException("ModificationList is immutable");
-        }
-    }
-
-    private static class WrapperUnmodifiableIterator extends UnmodifiableIterator<Modification> {
-
-        private final Iterator<Modification> it;
-
-        private WrapperUnmodifiableIterator(Iterator<Modification> it) {
-
-            this.it = it;
-        }
-
-        @Override
-        public boolean hasNext() {
-
-            return it.hasNext();
-        }
-
-        @Override
-        public Modification next() {
-
-            return it.next();
         }
     }
 

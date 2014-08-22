@@ -33,6 +33,7 @@ import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Logger;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -48,6 +49,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * @version sqrt -1
  */
 public class UnimodModificationResolver implements ModificationResolver {
+
+    private static final Logger LOGGER = Logger.getLogger(UnimodModificationResolver.class.getName());
 
     private final Map<String, Modification> overrideMap = new HashMap<String, Modification>();
     private final Map<String, String> translateMap = new HashMap<String, String>();
@@ -83,6 +86,7 @@ public class UnimodModificationResolver implements ModificationResolver {
                 return Optional.<Modification>of(Modification.parseModification(input));
             } catch (Exception e) {
 
+                LOGGER.info("Could not resolve " + input);
                 return Optional.absent();
             }
         }

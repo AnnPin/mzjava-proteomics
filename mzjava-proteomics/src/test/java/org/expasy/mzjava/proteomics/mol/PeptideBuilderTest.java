@@ -162,6 +162,85 @@ public class PeptideBuilderTest {
         builder.build();
     }
 
+    @Test
+    public void testCopyConstructor() throws Exception {
+
+        final AminoAcid[] residues = {AminoAcid.A, AminoAcid.B, AminoAcid.C, AminoAcid.D, AminoAcid.E, AminoAcid.F};
+        PeptideBuilder builder = new PeptideBuilder(residues, 1, 2);
+
+        Peptide peptide = builder.build();
+        Assert.assertEquals(1, peptide.size());
+        Assert.assertEquals(AminoAcid.B, peptide.getSymbol(0));
+    }
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testCopyConstructorIndexCheck1() throws Exception {
+
+        final AminoAcid[] residues = {AminoAcid.A, AminoAcid.B, AminoAcid.C, AminoAcid.D, AminoAcid.E, AminoAcid.F};
+        PeptideBuilder builder = new PeptideBuilder(residues, -1, 2);
+
+        builder.build();
+    }
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testCopyConstructorIndexCheck2() throws Exception {
+
+        final AminoAcid[] residues = {AminoAcid.A, AminoAcid.B, AminoAcid.C, AminoAcid.D, AminoAcid.E, AminoAcid.F};
+        PeptideBuilder builder = new PeptideBuilder(residues, 1, 12);
+
+        builder.build();
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testCopyConstructorIndexCheck3() throws Exception {
+
+        final AminoAcid[] residues = {AminoAcid.A, AminoAcid.B, AminoAcid.C, AminoAcid.D, AminoAcid.E, AminoAcid.F};
+        PeptideBuilder builder = new PeptideBuilder(residues, 2, 1);
+
+        builder.build();
+    }
+
+    @Test
+    public void testCopyConstructorIndexCheck4() throws Exception {
+
+        final AminoAcid[] residues = {AminoAcid.A, AminoAcid.B, AminoAcid.C, AminoAcid.D, AminoAcid.E, AminoAcid.F};
+        PeptideBuilder builder = new PeptideBuilder(residues, 0, 6);
+
+        Peptide peptide = builder.build();
+        Assert.assertEquals(6, peptide.size());
+    }
+
+    @Test
+    public void testCopyConstructorIndexCheck5() throws Exception {
+
+        final AminoAcid[] residues = {AminoAcid.A, AminoAcid.B, AminoAcid.C, AminoAcid.D, AminoAcid.E, AminoAcid.F};
+        PeptideBuilder builder = new PeptideBuilder(residues, 0, 1);
+
+        Peptide peptide = builder.build();
+        Assert.assertEquals(1, peptide.size());
+        Assert.assertEquals(AminoAcid.A, peptide.getSymbol(0));
+    }
+
+    @Test
+    public void testCopyConstructorIndexCheck6() throws Exception {
+
+        final AminoAcid[] residues = {AminoAcid.A, AminoAcid.B, AminoAcid.C, AminoAcid.D, AminoAcid.E, AminoAcid.F};
+        PeptideBuilder builder = new PeptideBuilder(residues, 5, 6);
+
+        Peptide peptide = builder.build();
+        Assert.assertEquals(1, peptide.size());
+        Assert.assertEquals(AminoAcid.F, peptide.getSymbol(0));
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testCopyConstructorIndexCheck7() throws Exception {
+
+        final AminoAcid[] residues = {AminoAcid.A, AminoAcid.B, AminoAcid.C, AminoAcid.D, AminoAcid.E, AminoAcid.F};
+        PeptideBuilder builder = new PeptideBuilder(residues, 1, 1);
+
+        builder.build();
+    }
+
     private Modification mockMod(String label, double mw) {
 
         Modification mod = mock(Modification.class);

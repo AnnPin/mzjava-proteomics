@@ -1,9 +1,6 @@
 package org.expasy.mzjava.proteomics.mol;
 
-import com.google.common.collect.Multimap;
 import org.expasy.mzjava.core.mol.SymbolSequence;
-import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
-import org.expasy.mzjava.proteomics.mol.modification.Modification;
 
 import java.util.Arrays;
 
@@ -71,18 +68,16 @@ public class Protein implements SymbolSequence<AminoAcid> {
     }
 
     /**
-     * Create a Peptide from this protein with the supplied <code>sideChainModMap</code> for side chain modificatins
-     * and <code>termModMap</code> for terminal modifications.
+     * Create a PeptideBuilder that has the sequence initialised by copying this Protein's amino acids starting at
+     * <code>fromInclusive</code> to <code>toExclusive</code>.
      *
      * @param fromInclusive from index protein
      * @param toExclusive to index protein
-     * @param sideChainModMap the modifications to the side chain residue indexes are in peptide coordinates
-     * @param termModMap the N and C term modification map
-     * @return a new Peptide
+     * @return a new PeptideBuilder
      */
-    public Peptide getPeptide(int fromInclusive, int toExclusive, Multimap<Integer, Modification> sideChainModMap, Multimap<ModAttachment, Modification> termModMap) {
+    public PeptideBuilder getPeptideBuilder(int fromInclusive, int toExclusive) {
 
-        return new Peptide(aminoAcids, fromInclusive, toExclusive, sideChainModMap, termModMap);
+        return new PeptideBuilder(aminoAcids, fromInclusive, toExclusive);
     }
 
     @Override

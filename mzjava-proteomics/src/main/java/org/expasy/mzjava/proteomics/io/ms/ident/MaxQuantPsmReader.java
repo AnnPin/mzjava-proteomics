@@ -55,18 +55,18 @@ import java.util.regex.Pattern;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class MaxQuantReader extends AbstractPsmCsvReader {
+public class MaxQuantPsmReader extends AbstractPsmCsvReader {
 
     private final ModificationResolver modResolver;
 
     private final Pattern aaPattern = Pattern.compile("(.)\\((..)\\)|([A-Z])");
 
-    public MaxQuantReader() {
+    public MaxQuantPsmReader() {
 
         this(makeDefaultModResolver());
     }
 
-    public MaxQuantReader(ModificationResolver modResolver) {
+    public MaxQuantPsmReader(ModificationResolver modResolver) {
 
         this.modResolver = new CompositeModResolver(modResolver, makeDefaultModResolver(), modResolver);
     }

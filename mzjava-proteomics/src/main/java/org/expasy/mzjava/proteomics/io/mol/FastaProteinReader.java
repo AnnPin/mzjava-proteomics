@@ -88,7 +88,7 @@ public class FastaProteinReader implements IterativeReader<Protein> {
             return reader.peek() != null;
         } catch (IOException e) {
 
-            return false;
+            throw new IllegalStateException(e);
         }
     }
 
