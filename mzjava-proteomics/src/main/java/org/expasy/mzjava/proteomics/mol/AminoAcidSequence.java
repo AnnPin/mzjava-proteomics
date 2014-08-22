@@ -130,46 +130,47 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         System.arraycopy(src.aminoAcids, fromInclusive, aminoAcids, 0, aminoAcids.length);
 
-        if (src.sideChainModMap != null) {
-
-            final TIntObjectMap<List<Modification>> newSideChainModMap = new TIntObjectHashMap<List<Modification>>(src.sideChainModMap.keySet().size(), 1);
-
-            src.sideChainModMap.forEachEntry(new TIntObjectProcedure<List<Modification>>() {
-                @Override
-                public boolean execute(int index, List<Modification> modList) {
-
-                    if (index >= fromInclusive && index < toExclusive) {
-
-                        newSideChainModMap.put(index - fromInclusive, modList);
-                    }
-                    return true;
-                }
-            });
-            if (!newSideChainModMap.isEmpty()) {
-                this.sideChainModMap = newSideChainModMap;
-            }
-        }
-
-        if (src.termModMap != null) {
-
-            Map<ModAttachment, List<Modification>> newTermModMap = new EnumMap<ModAttachment, List<Modification>>(ModAttachment.class);
-
-            if (fromInclusive == 0 && src.termModMap.containsKey(ModAttachment.N_TERM)) {
-
-                newTermModMap.put(ModAttachment.N_TERM, src.termModMap.get(ModAttachment.N_TERM));
-            }
-
-            if (toExclusive == src.size() && src.termModMap.containsKey(ModAttachment.C_TERM)) {
-
-                newTermModMap.put(ModAttachment.C_TERM, src.termModMap.get(ModAttachment.C_TERM));
-            }
-
-            if (!newTermModMap.isEmpty()) {
-                this.termModMap = newTermModMap;
-            }
-        }
-
+        this.sideChainModMap = copySideChainModifications(fromInclusive, toExclusive, src.sideChainModMap);
+        this.termModMap = copyTermModifications(src, fromInclusive, toExclusive, src.termModMap);
         hasAmbiguousAA = hasAmbiguousAA();
+    }
+
+    private Map<ModAttachment, List<Modification>> copyTermModifications(AminoAcidSequence src, int fromInclusive, int toExclusive, Map<ModAttachment, List<Modification>> srcTermModMap) {
+
+        if (srcTermModMap == null)
+            return null;
+
+        Map<ModAttachment, List<Modification>> newTermModMap = new EnumMap<ModAttachment, List<Modification>>(ModAttachment.class);
+        if (fromInclusive == 0 && src.termModMap.containsKey(ModAttachment.N_TERM)) {
+
+            newTermModMap.put(ModAttachment.N_TERM, src.termModMap.get(ModAttachment.N_TERM));
+        }
+        if (toExclusive == src.size() && src.termModMap.containsKey(ModAttachment.C_TERM)) {
+
+            newTermModMap.put(ModAttachment.C_TERM, src.termModMap.get(ModAttachment.C_TERM));
+        }
+
+        return newTermModMap.isEmpty() ? null : newTermModMap;
+    }
+
+    private TIntObjectMap<List<Modification>> copySideChainModifications(final int fromInclusive, final int toExclusive, TIntObjectMap<List<Modification>> srcSideChainModMap) {
+
+        if (srcSideChainModMap == null)
+            return null;
+
+        final TIntObjectMap<List<Modification>> newSideChainModMap = new TIntObjectHashMap<List<Modification>>(srcSideChainModMap.keySet().size());
+        srcSideChainModMap.forEachEntry(new TIntObjectProcedure<List<Modification>>() {
+            @Override
+            public boolean execute(int index, List<Modification> modList) {
+
+                if (index >= fromInclusive && index < toExclusive) {
+
+                    newSideChainModMap.put(index - fromInclusive, modList);
+                }
+                return true;
+            }
+        });
+        return newSideChainModMap.isEmpty() ? null : newSideChainModMap;
     }
 
     /**
@@ -264,7 +265,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
             }
         }
 
-        if (termModMap != null && (termModMap.containsKey(ModAttachment.C_TERM) )) {
+        if (termModMap != null && (termModMap.containsKey(ModAttachment.C_TERM))) {
 
             sb.append('_');
             //noinspection unchecked
