@@ -1,7 +1,7 @@
 package org.expasy.mzjava.proteomics.ms.cluster;
 
-import org.expasy.mzjava.core.ms.peakprocessor.PeakListMerger;
-import org.expasy.mzjava.core.ms.peakprocessor.filter.AbstractMergePeakFilter;
+import org.expasy.mzjava.core.ms.peaklist.PeakListMerger;
+import org.expasy.mzjava.core.ms.peaklist.peakfilter.AbstractMergePeakFilter;
 import org.expasy.mzjava.proteomics.ms.peakprocessor.PeptideMergePeakFilter;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;

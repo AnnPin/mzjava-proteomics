@@ -29,7 +29,7 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
 import org.expasy.mzjava.core.io.ms.spectrum.AbstractMsReader;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
+import org.expasy.mzjava.core.ms.peaklist.PeakProcessorChain;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.AnnotationResolver;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.LibrarySpectrumBuilder;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraLibCommentParser;

@@ -29,8 +29,8 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
 import com.google.common.base.Optional;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
-import org.expasy.mzjava.core.ms.peakprocessor.transformer.SqrtTransformer;
+import org.expasy.mzjava.core.ms.peaklist.PeakProcessorChain;
+import org.expasy.mzjava.core.ms.peaklist.peaktransformer.SqrtTransformer;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.AnnotationResolver;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.LibrarySpectrumBuilder;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraLibCommentParser;

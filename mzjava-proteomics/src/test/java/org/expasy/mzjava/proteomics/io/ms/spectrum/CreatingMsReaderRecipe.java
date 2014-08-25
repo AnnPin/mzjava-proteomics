@@ -1,13 +1,12 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
-import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
-import org.expasy.mzjava.core.ms.peakprocessor.filter.ThresholdFilter;
+import org.expasy.mzjava.core.ms.peaklist.PeakProcessorChain;
+import org.expasy.mzjava.core.ms.peaklist.peakfilter.ThresholdFilter;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.expasy.mzjava.core.io.IterativeReader;
 import org.expasy.mzjava.core.io.ms.spectrum.MgfReader;
-import org.expasy.mzjava.proteomics.io.ms.spectrum.MsReaderFactory;
 import org.expasy.mzjava.core.io.ms.spectrum.MzxmlReader;
 import org.junit.Assert;
 import org.junit.Test;

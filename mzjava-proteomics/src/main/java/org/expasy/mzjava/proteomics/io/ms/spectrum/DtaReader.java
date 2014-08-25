@@ -31,7 +31,7 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 import org.expasy.mzjava.utils.RegexConstants;
 import org.expasy.mzjava.core.io.ms.spectrum.AbstractMsReader;
 import org.expasy.mzjava.proteomics.mol.AAMassCalculator;
-import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
+import org.expasy.mzjava.core.ms.peaklist.PeakProcessorChain;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.peaklist.Peak;

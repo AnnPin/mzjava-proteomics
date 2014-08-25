@@ -30,12 +30,12 @@ package org.expasy.mzjava.proteomics.ms.ident;
 import org.expasy.mzjava.core.io.ms.spectrum.MgfReader;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.expasy.mzjava.core.ms.PpmTolerance;
-import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
-import org.expasy.mzjava.core.ms.peakprocessor.filter.BinnedSpectrumFilter;
-import org.expasy.mzjava.core.ms.peakprocessor.filter.NPeaksFilter;
-import org.expasy.mzjava.core.ms.peakprocessor.transformer.ContrastEnhancingTransformer;
-import org.expasy.mzjava.core.ms.peakprocessor.transformer.HighestPeakPerBinNormalizer;
-import org.expasy.mzjava.core.ms.peakprocessor.transformer.SqrtTransformer;
+import org.expasy.mzjava.core.ms.peaklist.PeakProcessorChain;
+import org.expasy.mzjava.core.ms.peaklist.peakfilter.BinnedSpectrumFilter;
+import org.expasy.mzjava.core.ms.peaklist.peakfilter.NPeaksFilter;
+import org.expasy.mzjava.core.ms.peaklist.peaktransformer.ContrastEnhancingTransformer;
+import org.expasy.mzjava.core.ms.peaklist.peaktransformer.HighestPeakPerBinNormalizer;
+import org.expasy.mzjava.core.ms.peaklist.peaktransformer.SqrtTransformer;
 import org.expasy.mzjava.core.ms.spectrasim.DpSimFunc;
 import org.expasy.mzjava.core.ms.spectrasim.SimFunc;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
@@ -53,7 +53,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.expasy.mzjava.core.ms.peaklist.PeakList.Precision;
-import static org.expasy.mzjava.core.ms.peakprocessor.filter.BinnedSpectrumFilter.IntensityMode;
+import static org.expasy.mzjava.core.ms.peaklist.peakfilter.BinnedSpectrumFilter.IntensityMode;
 
 /**
  * @author Oliver Horlacher
