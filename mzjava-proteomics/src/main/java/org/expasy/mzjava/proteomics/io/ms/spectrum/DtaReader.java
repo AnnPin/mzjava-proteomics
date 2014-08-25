@@ -34,9 +34,9 @@ import org.expasy.mzjava.proteomics.mol.AAMassCalculator;
 import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
-import org.expasy.mzjava.core.ms.spectrum.Peak;
+import org.expasy.mzjava.core.ms.peaklist.Peak;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.core.ms.spectrum.PeakAnnotation;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
 
 import java.io.*;
 import java.net.URI;

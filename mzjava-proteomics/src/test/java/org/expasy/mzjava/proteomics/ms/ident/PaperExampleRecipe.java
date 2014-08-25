@@ -39,7 +39,7 @@ import org.expasy.mzjava.core.ms.peakprocessor.transformer.SqrtTransformer;
 import org.expasy.mzjava.core.ms.spectrasim.DpSimFunc;
 import org.expasy.mzjava.core.ms.spectrasim.SimFunc;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
-import org.expasy.mzjava.core.ms.spectrum.PeakAnnotation;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
 import org.expasy.mzjava.proteomics.io.ms.ident.PepXmlWriter;
 import org.expasy.mzjava.proteomics.io.ms.ident.PepXmlWriterBuilder;
 import org.expasy.mzjava.proteomics.io.ms.ident.pepxml.v117.EngineType;

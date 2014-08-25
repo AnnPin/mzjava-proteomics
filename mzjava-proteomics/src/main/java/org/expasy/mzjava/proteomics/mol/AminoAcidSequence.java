@@ -50,6 +50,7 @@ import org.expasy.mzjava.utils.Counter;
 import java.util.*;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkElementIndex;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
@@ -125,7 +126,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         if (size <= 0) throw new IllegalStateException("Peptides cannot be empty");
         aminoAcids = new AminoAcid[size];
 
-        Preconditions.checkElementIndex(fromInclusive, src.size());
+        checkElementIndex(fromInclusive, src.size());
         Preconditions.checkPositionIndex(toExclusive, src.size());
 
         System.arraycopy(src.aminoAcids, fromInclusive, aminoAcids, 0, aminoAcids.length);
@@ -195,7 +196,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         for (int key : sideChainModMap.keySet()) {
 
-            Preconditions.checkElementIndex(key, size());
+            checkElementIndex(key, size());
         }
 
         if (!sideChainModMap.isEmpty()) {
@@ -554,7 +555,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
      */
     public ModificationList getModificationsAt(int index, Set<ModAttachment> attachments) {
 
-        Preconditions.checkElementIndex(index, size());
+        checkElementIndex(index, size());
 
         ModificationListImpl foundMods = new ModificationListImpl();
 

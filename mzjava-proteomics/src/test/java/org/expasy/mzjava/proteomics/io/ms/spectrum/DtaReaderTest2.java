@@ -30,7 +30,7 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 import org.expasy.mzjava.core.io.ms.spectrum.AbstractReaderTest;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
-import org.expasy.mzjava.core.ms.spectrum.Peak;
+import org.expasy.mzjava.core.ms.peaklist.Peak;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;

@@ -37,7 +37,7 @@ import org.expasy.mzjava.core.ms.peakprocessor.PeakProcessorChain;
 import org.expasy.mzjava.core.ms.peakprocessor.filter.BinnedSpectrumFilter;
 import org.expasy.mzjava.core.ms.peakprocessor.transformer.AddFlankingPeaksTransformer;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
-import org.expasy.mzjava.core.ms.spectrum.Peak;
+import org.expasy.mzjava.core.ms.peaklist.Peak;
 import org.expasy.mzjava.proteomics.io.mol.FastaProteinReader;
 import org.expasy.mzjava.proteomics.mol.AAMassCalculator;
 import org.expasy.mzjava.proteomics.mol.Protein;

@@ -35,7 +35,7 @@ import org.expasy.mzjava.core.mol.AtomicSymbol;
 import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.core.mol.PeriodicTable;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
-import org.expasy.mzjava.core.ms.spectrum.PeakAnnotation;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
 import org.expasy.mzjava.proteomics.mol.AminoAcidSequence;
 import org.expasy.mzjava.proteomics.mol.PeptideFragment;
 

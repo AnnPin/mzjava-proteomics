@@ -4,7 +4,7 @@ import org.expasy.mzjava.core.ms.peakprocessor.PeakListMerger;
 import org.expasy.mzjava.core.ms.peakprocessor.filter.AbstractMergePeakFilter;
 import org.expasy.mzjava.proteomics.ms.peakprocessor.PeptideMergePeakFilter;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.core.ms.spectrum.PeakAnnotation;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
 import java.util.ArrayList;

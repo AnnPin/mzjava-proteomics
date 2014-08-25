@@ -10,7 +10,7 @@ import org.expasy.mzjava.core.ms.spectrasim.NdpSimFunc;
 import org.expasy.mzjava.core.ms.peaklist.DoublePeakList;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
-import org.expasy.mzjava.core.ms.spectrum.PeakAnnotation;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
 import org.junit.Assert;
 
 /**

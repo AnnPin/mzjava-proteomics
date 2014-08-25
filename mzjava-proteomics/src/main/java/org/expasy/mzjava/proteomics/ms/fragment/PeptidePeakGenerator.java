@@ -31,7 +31,7 @@ import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.mol.PeptideFragment;
 import org.expasy.mzjava.core.ms.spectrum.AnnotatedPeak;
 import org.expasy.mzjava.core.ms.spectrum.FragmentType;
-import org.expasy.mzjava.core.ms.spectrum.PeakAnnotation;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
 
 import java.util.List;
 import java.util.Set;

@@ -30,7 +30,7 @@ package org.expasy.mzjava.proteomics.ms.cluster;
 import org.expasy.mzjava.core.ms.peakprocessor.PeakSink;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.PeakListFactory;
-import org.expasy.mzjava.core.ms.spectrum.PeakAnnotation;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
 
 import java.util.List;
 

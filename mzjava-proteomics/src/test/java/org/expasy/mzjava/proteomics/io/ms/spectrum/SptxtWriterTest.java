@@ -2,6 +2,7 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
 import com.google.common.base.Optional;
 import org.expasy.mzjava.core.mol.NumericMass;
+import org.expasy.mzjava.core.ms.peaklist.Peak;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.PeptideBuilder;

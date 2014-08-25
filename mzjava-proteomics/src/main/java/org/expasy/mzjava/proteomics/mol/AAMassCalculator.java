@@ -31,7 +31,7 @@ import com.google.common.base.Preconditions;
 import org.expasy.mzjava.core.mol.MassCalculator;
 import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
-import org.expasy.mzjava.core.ms.spectrum.Peak;
+import org.expasy.mzjava.core.ms.peaklist.Peak;
 
 import java.util.HashMap;
 import java.util.Map;
