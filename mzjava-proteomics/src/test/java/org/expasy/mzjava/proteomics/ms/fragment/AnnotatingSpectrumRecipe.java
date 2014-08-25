@@ -1,16 +1,13 @@
 package org.expasy.mzjava.proteomics.ms.fragment;
 
 import org.expasy.mzjava.proteomics.mol.Peptide;
-import org.expasy.mzjava.proteomics.ms.fragment.PeptideFragmenter;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.proteomics.ms.spectrum.PeptideFragmentAnnotator;
 import org.junit.Assert;
 import org.junit.Test;
 
-import java.util.Arrays;
 import java.util.EnumSet;
 
 // # $RECIPE$ $NUMBER$ - Annotating a PeakList #

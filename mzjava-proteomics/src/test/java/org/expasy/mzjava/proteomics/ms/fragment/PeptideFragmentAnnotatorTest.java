@@ -1,4 +1,4 @@
-package org.expasy.mzjava.proteomics.ms.spectrum;
+package org.expasy.mzjava.proteomics.ms.fragment;
 
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.mol.Peptide;
@@ -6,7 +6,8 @@ import org.expasy.mzjava.proteomics.mol.PeptideFragment;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.expasy.mzjava.core.ms.spectrum.*;
 import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
-import org.expasy.mzjava.proteomics.ms.fragment.PeptideFragmenter;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 import org.junit.Assert;
 import org.junit.Test;
 import org.mockito.Mockito;

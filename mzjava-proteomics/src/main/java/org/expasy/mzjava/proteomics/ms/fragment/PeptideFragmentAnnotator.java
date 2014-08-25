@@ -1,12 +1,13 @@
-package org.expasy.mzjava.proteomics.ms.spectrum;
+package org.expasy.mzjava.proteomics.ms.fragment;
 
-import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.core.ms.Tolerance;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.spectrasim.peakpairprocessor.DefaultPeakListAligner;
 import org.expasy.mzjava.core.ms.spectrasim.peakpairprocessor.PeakListAligner;
 import org.expasy.mzjava.core.ms.spectrasim.peakpairprocessor.PeakPairSink;
-import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.proteomics.ms.fragment.PeptideFragmenter;
+import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 
 import java.util.List;
 
