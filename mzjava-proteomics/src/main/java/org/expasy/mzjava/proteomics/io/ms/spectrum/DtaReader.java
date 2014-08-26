@@ -48,14 +48,12 @@ import java.util.regex.Pattern;
 
 /**
  * A simple DTA reader.
- *
+ * <p/>
  * http://www.matrixscience.com/help/data_file_help.html#DTA
  *
  * @author nikitin
  * @author Oliver Horlacher
- *
  * @version 1.0
- *
  */
 public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<A, MsnSpectrum<A>> {
 
@@ -87,11 +85,11 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
         super(reader, spectraSource, precision, processorChain);
     }
 
-	@Override
-	protected String parseHeader(ParseContext context) throws IOException {
+    @Override
+    protected String parseHeader(ParseContext context) throws IOException {
 
-		return "";
-	}
+        return "";
+    }
 
     @Override
     protected MsnSpectrum<A> parseNextEntry(ParseContext context) throws IOException {
@@ -138,7 +136,8 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
 
             throw new IOException(
                     "cannot extract precursor m/z charge from [" + precursorBuffer
-                            + "]");
+                            + "]"
+            );
         }
 
         // 2. get MS2 peaks
@@ -154,11 +153,12 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
 
                 throw new IOException(
                         "cannot extract fragment m/z intensity from ["
-                                + buffer.get(i) + "]");
+                                + buffer.get(i) + "]"
+                );
             }
         }
 
-	    addPeaksToSpectrum(spectrum, masses, intensities, masses.length);
+        addPeaksToSpectrum(spectrum, masses, intensities, masses.length);
 
         return spectrum;
     }

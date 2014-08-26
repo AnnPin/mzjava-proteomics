@@ -46,9 +46,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
  * This class is used to annotate peptide fragment peaks in a PeakList.
- *
+ * <p/>
  * PepFragAnnotation can store data on the ionType, charge, peptide fragment, isotpe composition
- *
+ * <p/>
  * The annotation
  *
  * @author Oliver Horlacher
@@ -84,8 +84,8 @@ public class PepFragAnnotation implements PeakAnnotation {
     /**
      * Construct a PepFragAnnotation
      *
-     * @param ionType the ion type
-     * @param charge the charge
+     * @param ionType  the ion type
+     * @param charge   the charge
      * @param sequence the sequence of the
      */
     public PepFragAnnotation(IonType ionType, int charge, AminoAcidSequence sequence) {
@@ -99,9 +99,9 @@ public class PepFragAnnotation implements PeakAnnotation {
         checkNotNull(sequence);
         checkNotNull(neutralLoss);
 
-        if(sequence instanceof PeptideFragment && ((PeptideFragment) sequence).getFragmentType() == ionType.getFragmentType()) {
+        if (sequence instanceof PeptideFragment && ((PeptideFragment) sequence).getFragmentType() == ionType.getFragmentType()) {
 
-            fragment = (PeptideFragment)sequence;
+            fragment = (PeptideFragment) sequence;
         } else {
 
             fragment = new PeptideFragment(ionType.getFragmentType(), sequence, 0, sequence.size());
@@ -226,7 +226,7 @@ public class PepFragAnnotation implements PeakAnnotation {
     private double calcTheoreticalMz() {
 
         double isotopeDelta;
-        if(isotopeComposition.isEmpty()) {
+        if (isotopeComposition.isEmpty()) {
 
             isotopeDelta = 0;
         } else {
@@ -242,30 +242,30 @@ public class PepFragAnnotation implements PeakAnnotation {
      *
      * @return a string representation of this annotation in the Sptxt format
      */
-	public String toSptxtString() {
+    public String toSptxtString() {
 
-		StringBuilder buff = new StringBuilder();
+        StringBuilder buff = new StringBuilder();
 
-		buff.append(ionType);
-		buff.append(fragment.size());
-        for(int i = 0; i < isotopeComposition.size(); i++) {
+        buff.append(ionType);
+        buff.append(fragment.size());
+        for (int i = 0; i < isotopeComposition.size(); i++) {
 
             buff.append('i');
         }
-		if (!neutralLoss.equals(Mass.ZERO)) {
+        if (!neutralLoss.equals(Mass.ZERO)) {
 
-			double mw = neutralLoss.getMolecularMass();
-			if (mw > 0) buff.append('+');
-			buff.append(DecimalFormat.getInstance().format(mw));
-		}
-		if (charge != 1) {
+            double mw = neutralLoss.getMolecularMass();
+            if (mw > 0) buff.append('+');
+            buff.append(DecimalFormat.getInstance().format(mw));
+        }
+        if (charge != 1) {
 
-			buff.append('^');
-			buff.append(charge);
-		}
+            buff.append('^');
+            buff.append(charge);
+        }
 
-		return buff.toString();
-	}
+        return buff.toString();
+    }
 
     @Override
     public String toString() {
@@ -296,8 +296,8 @@ public class PepFragAnnotation implements PeakAnnotation {
         /**
          * Construct a new Builder
          *
-         * @param ionType the ion type
-         * @param charge the charge
+         * @param ionType  the ion type
+         * @param charge   the charge
          * @param fragment the amino acid sequence of the fragment
          */
         public Builder(IonType ionType, int charge, AminoAcidSequence fragment) {
@@ -335,7 +335,7 @@ public class PepFragAnnotation implements PeakAnnotation {
          * Set the neutral loss
          *
          * @param neutralLoss the neutral loss
-         * @return  this builder
+         * @return this builder
          */
         public Builder setNeutralLoss(Mass neutralLoss) {
 
@@ -398,7 +398,7 @@ public class PepFragAnnotation implements PeakAnnotation {
          *
          * @return the new PepFragAnnotation
          */
-        public PepFragAnnotation build(){
+        public PepFragAnnotation build() {
 
             Composition isotopeComposition = compositionBuilder.isEmpty() ? PepFragAnnotation.EMPTY_COMPOSITION : compositionBuilder.build();
 

@@ -1,9 +1,9 @@
 /**
  * Copyright (c) 2010, SIB. All rights reserved.
- * 
+ *
  * SIB (Swiss Institute of Bioinformatics) - http://www.isb-sib.ch Host -
  * http://mzjava.expasy.org
- * 
+ *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
  * Redistributions of source code must retain the above copyright notice, this
@@ -13,7 +13,7 @@
  * with the distribution. Neither the name of the SIB/GENEBIO nor the names of
  * its contributors may be used to endorse or promote products derived from this
  * software without specific prior written permission.
- * 
+ *
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
  * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
  * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
@@ -40,7 +40,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 /**
  * This matcher match sites of cleavage of amino-acid sequence. Here is the
  * format of the pattern defining the site:
- * 
+ * <p/>
  * <h3>Formal definition of a cleavage site</h3>
  * <ul>
  * <li>{@code Site_altern} := {@code Site} (or {@code Site})*</li>
@@ -52,58 +52,63 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * <li>{@code AA_class} := '[' {@code AA} ']'</li>
  * <li>{@code Cut-token} := '|'</li>
  * </ul>
- * 
+ * <p/>
  * Example: [KR]|[^P], DEVD|X or R|K, DEBD|X.
- * 
+ * <p/>
  * <p>
  * It is important to place correctly the cleavage site '|' to make the correct
  * cleavage.
  * </p>
- *
+ * <p/>
  * http://web.expasy.org/peptide_cutter/peptidecutter_enzymes.html
  *
  * @author nikitin
- * 
  */
 public class CleavageSiteMatcher {
 
-	/** the cleavage site format */
-	private final String cleavageFormat;
+    /**
+     * the cleavage site format
+     */
+    private final String cleavageFormat;
 
-	/** the cleavage site regex pattern */
+    /**
+     * the cleavage site regex pattern
+     */
     private final Pattern cleavagePattern;
-	
-	/** the modification of the n-terminal of the released peptide */
+
+    /**
+     * the modification of the n-terminal of the released peptide
+     */
     private final Optional<Modification> nTermMod;
-	
-	/** the modification of the c-terminal of the released peptide */
+
+    /**
+     * the modification of the c-terminal of the released peptide
+     */
     private final Optional<Modification> cTermMod;
 
     /**
      * Pattern has a special format:
-     *
+     * <p/>
      * Pn ... P4 P3 P2 P1 | P1' P2' P3' ... Pm'
      *
      * @throws CleavageSiteParseException if s is not a valid string
      */
-	public CleavageSiteMatcher(String cleavageFormat) throws CleavageSiteParseException {
+    public CleavageSiteMatcher(String cleavageFormat) throws CleavageSiteParseException {
 
-		this(cleavageFormat, Optional.<Modification>absent(), Optional.<Modification>absent());
-	}
+        this(cleavageFormat, Optional.<Modification>absent(), Optional.<Modification>absent());
+    }
 
     /**
-     *
      * @param cleavageFormat the cleavage site
-     * @param nTermMod protease may modify peptide digest at nterm
-     * @param cTermMod protease may modify peptide digest at Cterm
-     *
+     * @param nTermMod       protease may modify peptide digest at nterm
+     * @param cTermMod       protease may modify peptide digest at Cterm
      * @throws CleavageSiteParseException if s is not a valid string
      */
     public CleavageSiteMatcher(String cleavageFormat, Optional<Modification> nTermMod, Optional<Modification> cTermMod)
-        throws CleavageSiteParseException {
+            throws CleavageSiteParseException {
 
         checkNotNull(cleavageFormat);
-        checkArgument(cleavageFormat.length()>0);
+        checkArgument(cleavageFormat.length() > 0);
         checkNotNull(nTermMod);
         checkNotNull(cTermMod);
 
@@ -113,12 +118,12 @@ public class CleavageSiteMatcher {
         if (nTermMod.isPresent())
             this.nTermMod = nTermMod;
         else
-            this.nTermMod= Optional.absent();
+            this.nTermMod = Optional.absent();
 
         if (cTermMod.isPresent())
             this.cTermMod = cTermMod;
         else
-            this.cTermMod= Optional.absent();
+            this.cTermMod = Optional.absent();
     }
 
     /**
@@ -126,7 +131,6 @@ public class CleavageSiteMatcher {
      *
      * @param pattern the cleavage site pattern to convert.
      * @return the 'Lookaround' type internal pattern.
-     *
      * @throws CleavageSiteParseException if s is not a valid string
      */
     private static String toRegex(String pattern) throws CleavageSiteParseException {
@@ -172,11 +176,13 @@ public class CleavageSiteMatcher {
             } else if (pprimes.length < 2) {
                 throw new CleavageSiteParseException(
                         "cleavage token '|' is missing in '" + pattern
-                                + "'!", sb.length());
+                                + "'!", sb.length()
+                );
             } else {
                 throw new CleavageSiteParseException(
                         "too many cleavage tokens '|' in '" + pattern
-                                + "'!", sb.length());
+                                + "'!", sb.length()
+                );
             }
         }
         sb.delete(sb.length() - 1, sb.length());
@@ -184,55 +190,60 @@ public class CleavageSiteMatcher {
         return sb.toString();
     }
 
-	public String getFormat() {
+    public String getFormat() {
 
-		return cleavageFormat;
-	}
+        return cleavageFormat;
+    }
 
     public Pattern getRegex() {
 
-		return cleavagePattern;
-	}
+        return cleavagePattern;
+    }
 
-	/**
-	 * @return the Nt modification.
-	 */
-	public Optional<Modification> getNtermMod() {
-		return nTermMod;
-	}
-	
-	/**
-	 * @return the Ct modification.
-	 */
-	public Optional<Modification> getCtermMod() {
-		return cTermMod;
-	}
-	
-	/**
-	 * @return true if add Nt modification.
-	 */
-	public final boolean hasNtermMod() {
-		return nTermMod.isPresent();
-	}
-	
-	/**
-	 * @return true if has Ct modification.
-	 */
-	public final boolean hasCtermMod() {
-		return cTermMod.isPresent();
-	}
-	
-	public String toString() {
-		StringBuilder sb = new StringBuilder();
+    /**
+     * @return the Nt modification.
+     */
+    public Optional<Modification> getNtermMod() {
 
-		sb.append("Cleavage site: " + cleavageFormat);
-		sb.append(", regex: " + cleavagePattern);
-		if (cTermMod.isPresent()) {
-			sb.append(", cterm: " + cTermMod.get());
-		}
-		if (nTermMod.isPresent()) {
-			sb.append(", nterm: " + nTermMod.get());
-		}
-		return sb.toString();
-	}
+        return nTermMod;
+    }
+
+    /**
+     * @return the Ct modification.
+     */
+    public Optional<Modification> getCtermMod() {
+
+        return cTermMod;
+    }
+
+    /**
+     * @return true if add Nt modification.
+     */
+    public final boolean hasNtermMod() {
+
+        return nTermMod.isPresent();
+    }
+
+    /**
+     * @return true if has Ct modification.
+     */
+    public final boolean hasCtermMod() {
+
+        return cTermMod.isPresent();
+    }
+
+    public String toString() {
+
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("Cleavage site: " + cleavageFormat);
+        sb.append(", regex: " + cleavagePattern);
+        if (cTermMod.isPresent()) {
+            sb.append(", cterm: " + cTermMod.get());
+        }
+        if (nTermMod.isPresent()) {
+            sb.append(", nterm: " + nTermMod.get());
+        }
+        return sb.toString();
+    }
 }
