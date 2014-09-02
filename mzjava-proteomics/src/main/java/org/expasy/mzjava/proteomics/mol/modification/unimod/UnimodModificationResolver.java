@@ -33,6 +33,7 @@ import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -84,9 +85,9 @@ public class UnimodModificationResolver implements ModificationResolver {
             try {
 
                 return Optional.<Modification>of(Modification.parseModification(input));
-            } catch (Exception e) {
+            } catch (IllegalArgumentException e) {
 
-                LOGGER.info("Could not resolve " + input);
+                LOGGER.log(Level.INFO, "Could not resolve " + input, e);
                 return Optional.absent();
             }
         }
