@@ -48,7 +48,7 @@ import java.util.List;
 
 /**
  * A peptide spectrum match reader for ProteinPilot Peptide Summary Overview tsv file.
- *
+ * <p/>
  * <h2>Unknown modifications</h2>
  * By default, an IllegalStateException runtime exception is thrown if the reader meets an unknown modification.
  * If this crash is not an option, user should give an implementation of UnknownModListener to the reader.
@@ -56,8 +56,8 @@ import java.util.List;
  *
  * @author fnikitin
  * @author Oliver Horlacher
- *
- * Date: 4/9/13
+ *         <p/>
+ *         Date: 4/9/13
  */
 public class ProteinPilotPsmReader extends AbstractPsmCsvReader {
 
@@ -82,6 +82,7 @@ public class ProteinPilotPsmReader extends AbstractPsmCsvReader {
 
     /**
      * Set the UnknownModListener
+     *
      * @param listener the listener that handle unknown modifications
      */
     public void setUnknownModListener(UnknownModListener listener) {
@@ -119,44 +120,37 @@ public class ProteinPilotPsmReader extends AbstractPsmCsvReader {
 
         PeptideMatch peptideMatch = new PeptideMatch(results.getString("Sequence"));
         String unimods = results.getString("Modifications");
+        if (unimods == null || unimods.length() == 0)
+            return Optional.of(peptideMatch);
 
-        if (unimods != null && unimods.length()>0) {
+        for (String mod : unimods.split("; ")) {
 
-            String[] mods = unimods.split("; ");
+            String[] modAndPos = mod.split("@");
 
-            for (String mod : mods) {
+            // Methylthio(C) -> Methylthio
+            String unimodId = modAndPos[0].split("\\(")[0];
 
-                String[] modAndPos = mod.split("@");
+            Optional<Modification> modOpt = modResolver.resolve(unimodId);
+            if (modOpt.isPresent()) {
 
-                // Methylthio(C) -> Methylthio
-                String unimodId = modAndPos[0].split("\\(")[0];
-
-                Optional<Modification> modOpt = modResolver.resolve(unimodId);
-                if(!modOpt.isPresent()) {
-
-                    if (listener != null) {
-
-                        listener.handleUnknownMod(results.getString("Sequence"), mod, getLineNumber());
-                        return Optional.absent();
-                    } else {
-
-                        throw new IllegalStateException("modification \""+unimodId+"\" not found!");
-                    }
-                }
                 if (modAndPos[1].matches(RegexConstants.INTEGER)) {
 
-                    int index = Integer.parseInt(modAndPos[1])-1;
+                    int index = Integer.parseInt(modAndPos[1]) - 1;
                     peptideMatch.addModificationMatch(index, new ModificationMatch(modOpt.get()));
-                }
-                else if ("N-term".equals(modAndPos[1])) {
+                } else if ("N-term".equals(modAndPos[1])) {
 
                     peptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(modOpt.get()));
-                }
-
-                else if ("C-term".equals(modAndPos[1])) {
+                } else if ("C-term".equals(modAndPos[1])) {
 
                     peptideMatch.addModificationMatch(ModAttachment.C_TERM, new ModificationMatch(modOpt.get()));
                 }
+            } else if (listener != null) {
+
+                listener.handleUnknownMod(results.getString("Sequence"), mod, getLineNumber());
+                return Optional.absent();
+            } else {
+
+                throw new IllegalStateException("modification \"" + unimodId + "\" not found!");
             }
         }
 
@@ -183,7 +177,7 @@ public class ProteinPilotPsmReader extends AbstractPsmCsvReader {
 
             for (String header : headers.split(";")) {
 
-                accessions.add(header.split("|")[1]);
+                accessions.add(header.split("\\|")[1]);
             }
         }
         return accessions;
