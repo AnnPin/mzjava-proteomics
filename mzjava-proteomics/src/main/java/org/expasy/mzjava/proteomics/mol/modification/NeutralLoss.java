@@ -57,6 +57,26 @@ public class NeutralLoss extends Composition {
 
     public Set<String> getSites() {
 
-        return Collections.unmodifiableSet(sites);
+        return sites;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        if (!super.equals(o)) return false;
+
+        NeutralLoss that = (NeutralLoss) o;
+
+        return sites.equals(that.sites);
+    }
+
+    @Override
+    public int hashCode() {
+
+        int result = super.hashCode();
+        result = 31 * result + sites.hashCode();
+        return result;
     }
 }
