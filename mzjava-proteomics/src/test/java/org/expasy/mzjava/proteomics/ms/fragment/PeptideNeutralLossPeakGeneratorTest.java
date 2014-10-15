@@ -66,7 +66,7 @@ public class PeptideNeutralLossPeakGeneratorTest {
 
         peaks = peakGenerator.generatePeaks(precursor, fragment, new int[]{1}, null);
         Assert.assertEquals(1, peaks.size());
-        Assert.assertEquals(new AnnotatedPeak<PepFragAnnotation>(462.16193884469993, 1, 1, new PepFragAnnotation.Builder(IonType.b, 1, Peptide.parse("CERVK")).setNeutralLoss(waterLoss).build()),
+        Assert.assertEquals(new AnnotatedPeak<PepFragAnnotation>(462.16193884469993, 1, 1, new PepFragAnnotation.Builder(IonType.b, 1, Peptide.parse("GGYDS")).setNeutralLoss(waterLoss).build()),
                 peaks.get(0));
     }
 

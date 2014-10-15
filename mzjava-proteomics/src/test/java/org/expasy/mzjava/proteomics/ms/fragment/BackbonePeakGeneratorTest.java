@@ -68,8 +68,8 @@ public class BackbonePeakGeneratorTest {
             }
         });
 
-        AnnotatedPeak<PepFragAnnotation> expectedPeak1 = new AnnotatedPeak<PepFragAnnotation>(93.37602810203333, 1, 3, new PepFragAnnotation(IonType.b, 3, Peptide.parse("CER")));
-        AnnotatedPeak<PepFragAnnotation> expectedPeak2 = new AnnotatedPeak<PepFragAnnotation>(278.1135320907, 1, 1, new PepFragAnnotation(IonType.b, 1, Peptide.parse("CER")));
+        AnnotatedPeak<PepFragAnnotation> expectedPeak1 = new AnnotatedPeak<PepFragAnnotation>(93.37602810203333, 1, 3, new PepFragAnnotation(IonType.b, 3, Peptide.parse("GGY")));
+        AnnotatedPeak<PepFragAnnotation> expectedPeak2 = new AnnotatedPeak<PepFragAnnotation>(278.1135320907, 1, 1, new PepFragAnnotation(IonType.b, 1, Peptide.parse("GGY")));
         Assert.assertEquals(2, peaks.size());
         Assert.assertEquals(expectedPeak1, peaks.get(0));
         Assert.assertEquals(expectedPeak2, peaks.get(1));
