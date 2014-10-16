@@ -53,7 +53,7 @@ import static org.expasy.mzjava.proteomics.io.ms.ident.PepXmlWriterBuilder.creat
  */
 public class PepXmlWriter {
 
-    private final static Logger LOGGER = Logger.getLogger(PepXmlWriter.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(PepXmlWriter.class.getName());
 
     private static final MassCalculator AA_MASS_CALCULATOR = AAMassCalculator.getInstance();
 
@@ -65,7 +65,7 @@ public class PepXmlWriter {
     private Marshaller marshaller;
 
     private final EngineType engineType;
-    private final MsmsPipelineAnalysis.MsmsRunSummary msmsRunSummary;
+    private final MsmsPipelineAnalysis.MsmsRunSummary templateMsmsRunSummary;
     private final List<NameValueType> params;
     private final MassType fragMassType;
     private final MassType precMassType;
@@ -80,8 +80,8 @@ public class PepXmlWriter {
 
     protected PepXmlWriter(PepXmlWriterBuilder.Builder builder) {
 
-        msmsRunSummary = builder.msmsRunSummary;
-        msmsRunSummary.setSampleEnzyme(builder.enzyme);
+        templateMsmsRunSummary = builder.msmsRunSummary;
+        templateMsmsRunSummary.setSampleEnzyme(builder.enzyme);
         enzymaticSearchConstraint = builder.constraint;
         engineType = builder.engineType;
         fragMassType = builder.fragmentMassType;
@@ -298,7 +298,7 @@ public class PepXmlWriter {
 
         List<PeptideProteinMatch> proteins = peptideMatch.getProteinMatches();
 
-        if (proteins.size()>0) {
+        if (!proteins.isEmpty()) {
 
             searchHit.setProtein(proteins.get(0).getAccession());
             PeptideProteinMatch proteinMatch = peptideMatch.getProteinMatches().get(0);
@@ -331,10 +331,10 @@ public class PepXmlWriter {
 
             modificationInfo.getModAminoacidMass().addAll(fetchModAminoacidMassList(peptideMatch));
 
-            if (peptideMatch.getModifications(ModAttachment.nTermSet).size()>0)
+            if (!peptideMatch.getModifications(ModAttachment.nTermSet).isEmpty())
                 modificationInfo.setModNtermMass(fetchModNtermMass(peptideMatch));
 
-            if (peptideMatch.getModifications(ModAttachment.cTermSet).size()>0)
+            if (!peptideMatch.getModifications(ModAttachment.cTermSet).isEmpty())
                 modificationInfo.setModCtermMass(fetchModCtermMass(peptideMatch));
 
             searchHit.setModificationInfo(modificationInfo);
@@ -489,7 +489,7 @@ public class PepXmlWriter {
         if (!msmsRunSummaryMap.containsKey(source)) {
 
             // create a new msms_run_summary
-            MsmsPipelineAnalysis.MsmsRunSummary mmrs = PepXmlWriterBuilder.newMsmsRunSummary(new File(source), msmsRunSummary);
+            MsmsPipelineAnalysis.MsmsRunSummary mmrs = PepXmlWriterBuilder.newMsmsRunSummary(new File(source), templateMsmsRunSummary);
 
             // new search summary
             mmrs.getSearchSummary().add(newSearchSummary(mmrs.getBaseName()));

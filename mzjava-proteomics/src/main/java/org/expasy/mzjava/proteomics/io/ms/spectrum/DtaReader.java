@@ -100,7 +100,7 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
         buffer = nextBuffer();
 
         // nothing more to read
-        if (buffer.size() == 0) {
+        if (buffer.isEmpty()) {
 
             return null;
         }
@@ -178,7 +178,7 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
 
             if (line.trim().length() == 0) {
 
-                if (buf.size() > 0) {
+                if (!buf.isEmpty()) {
 
                     return buf;
                 }
