@@ -311,7 +311,7 @@ public class ProteinDigesterTest {
 
         List<Peptide> digests = new ProteinDigester.Builder(Protease.ARG_C).build().digest(prot);
 
-        Assert.assertEquals(80, digests.size());
+        Assert.assertEquals(88, digests.size());
     }
 
     @Test
