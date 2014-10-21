@@ -9,9 +9,11 @@ import org.expasy.mzjava.proteomics.mol.modification.Modification;
 
 /**
  * http://web.expasy.org/peptide_cutter/peptidecutter_enzymes.html
+ * <p>
+ * The bottom of the page has a table of the rules.
  *
  * @author fnikitin
- * Date: 10/24/13
+ * @author Oliver Horlacher
  */
 public enum Protease implements CleavageSiteFinder {
 
@@ -36,14 +38,14 @@ public enum Protease implements CleavageSiteFinder {
     CHYMOTRYPSIN_LOW_SPEC(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[FLY]|[^P] or W|[^MP] or M|[^PY] or H|[^DMPW]"))),
     ENTEROKINASE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[DN][DN][DN]K|X"))),
     LYS_C(new CleavageSiteFinderImpl(new CleavageSiteMatcher("K|X"))),
-    ARG_C(new CleavageSiteFinderImpl(new CleavageSiteMatcher("R|[^P]"))),
+    ARG_C(new CleavageSiteFinderImpl(new CleavageSiteMatcher("R|X"))),
     CNBR(new CleavageSiteFinderImpl(new CleavageSiteMatcher("M|X", Optional.<Modification>absent(), Optional.of(Modification.parseModification("C-1H-4S-1(+)"))))),
     ASP_N(new CleavageSiteFinderImpl(new CleavageSiteMatcher("X|D"))),
     BNPS_SKATOLE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("W|X"))),
     GLU_C_BICARBONATE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("E|[^PE]"))),
     GLU_C_PHOSPHATE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[DE]|[^PE]"))),
-    PEPSINE_PH_1_3(new CleavageSiteFinderImpl(new CleavageSiteMatcher("ont{[^RKH]}ont{[^RP]}[FL]|[^P]oct{[^P]}oct{[^P]} or ont{[^RKH]}ont{[^RP]}[^P]|[FL]oct{[^P]}oct{[^P]}"))),
-    PEPSINE_PH_GT_2(new CleavageSiteFinderImpl(new CleavageSiteMatcher("ont{[^RKH]}ont{[^RP]}[FYWL]|[^P]oct{[^P]}oct{[^P]} or ont{[^RKH]}ont{[^RP]}[^P]|[FYWL]oct{[^P]}oct{[^P]}"))),
+    PEPSINE_PH_1_3(new CleavageSiteFinderImpl(new CleavageSiteMatcher("ont{[^HKR]}ont{[^P]}[FL]|[X]oct{[^P]} or ont{[^HKR]}ont{[^P]}[^R]|[FL]oct{[^P]}"))),
+    PEPSINE_PH_GT_2(new CleavageSiteFinderImpl(new CleavageSiteMatcher("ont{[^HKR]}ont{[^P]}[FLWY]|[X]oct{[^P]} or ont{[^HKR]}ont{[^P]}[^R]|[FLWY]oct{[^P]}"))),
     PROTEINASE_K(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[AEFILTVWY]|X"))),
     THERMOLYSINE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[^DE]|[AFILMV]")))
     ;
