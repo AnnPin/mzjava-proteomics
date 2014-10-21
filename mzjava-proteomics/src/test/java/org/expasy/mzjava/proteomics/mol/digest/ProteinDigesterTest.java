@@ -579,7 +579,6 @@ public class ProteinDigesterTest {
 
         List<Peptide> digests = digester.digest(protein);
 
-//        Assert.assertEquals(31, digester.countCleavageSites(protein));
         Assert.assertEquals(32, digests.size());
     }
 
@@ -613,6 +612,87 @@ public class ProteinDigesterTest {
         List<Peptide> digests = digester.digest(protein);
 
         Assert.assertEquals(93, digests.size());
+    }
+
+    @Test
+    public void testPEPSINE_PH_GT_2() throws Exception {
+
+        Protein protein = new Protein("P1", "MTNHQLSTTEWNDETLYQEFNGLKKMNPKLKTLLAIGGWNFGTQKFTDMVATANNRQTFV");
+
+        ProteinDigester digester = new ProteinDigester.Builder(Protease.PEPSINE_PH_GT_2).build();
+        List<Peptide> digests = digester.digest(protein);
+
+        Assert.assertEquals(21, digests.size());
+        Assert.assertEquals(Peptide.parse("MTNHQ"), digests.get(0));
+        Assert.assertEquals(Peptide.parse("LSTTE"), digests.get(1));
+        Assert.assertEquals(Peptide.parse("W"), digests.get(2));
+        Assert.assertEquals(Peptide.parse("NDET"), digests.get(3));
+        Assert.assertEquals(Peptide.parse("L"), digests.get(4));
+        Assert.assertEquals(Peptide.parse("Y"), digests.get(5));
+        Assert.assertEquals(Peptide.parse("QE"), digests.get(6));
+        Assert.assertEquals(Peptide.parse("F"), digests.get(7));
+        Assert.assertEquals(Peptide.parse("NG"), digests.get(8));
+        Assert.assertEquals(Peptide.parse("L"), digests.get(9));
+        Assert.assertEquals(Peptide.parse("KKMNPKL"), digests.get(10));
+        Assert.assertEquals(Peptide.parse("KT"), digests.get(11));
+        Assert.assertEquals(Peptide.parse("LL"), digests.get(12));
+        Assert.assertEquals(Peptide.parse("AIGG"), digests.get(13));
+        Assert.assertEquals(Peptide.parse("W"), digests.get(14));
+        Assert.assertEquals(Peptide.parse("N"), digests.get(15));
+        Assert.assertEquals(Peptide.parse("F"), digests.get(16));
+        Assert.assertEquals(Peptide.parse("GTQK"), digests.get(17));
+        Assert.assertEquals(Peptide.parse("F"), digests.get(18));
+        Assert.assertEquals(Peptide.parse("TDMVATANNRQTF"), digests.get(19));
+        Assert.assertEquals(Peptide.parse("V"), digests.get(20));
+    }
+
+    @Test
+    public void testPEPSINE_PH_1_3() throws Exception {
+
+        Protein protein = new Protein("P1", "MTNHQLSTTEWNDETLYQEFNGLKKMNPKLKTLLAIGGWNFGTQKFTDMVATANNRQTFV");
+
+        ProteinDigester digester = new ProteinDigester.Builder(Protease.PEPSINE_PH_1_3).build();
+        List<Peptide> digests = digester.digest(protein);
+
+        Assert.assertEquals(16, digests.size());
+        Assert.assertEquals(Peptide.parse("MTNHQ"), digests.get(0));
+        Assert.assertEquals(Peptide.parse("LSTTEWNDET"), digests.get(1));
+        Assert.assertEquals(Peptide.parse("L"), digests.get(2));
+        Assert.assertEquals(Peptide.parse("YQE"), digests.get(3));
+        Assert.assertEquals(Peptide.parse("F"), digests.get(4));
+        Assert.assertEquals(Peptide.parse("NG"), digests.get(5));
+        Assert.assertEquals(Peptide.parse("L"), digests.get(6));
+        Assert.assertEquals(Peptide.parse("KKMNPKL"), digests.get(7));
+        Assert.assertEquals(Peptide.parse("KT"), digests.get(8));
+        Assert.assertEquals(Peptide.parse("LL"), digests.get(9));
+        Assert.assertEquals(Peptide.parse("AIGGWN"), digests.get(10));
+        Assert.assertEquals(Peptide.parse("F"), digests.get(11));
+        Assert.assertEquals(Peptide.parse("GTQK"), digests.get(12));
+        Assert.assertEquals(Peptide.parse("F"), digests.get(13));
+        Assert.assertEquals(Peptide.parse("TDMVATANNRQTF"), digests.get(14));
+        Assert.assertEquals(Peptide.parse("V"), digests.get(15));
+    }
+
+    @Test
+    public void testOrNTerm() throws Exception {
+
+        ProteinDigester digester = new ProteinDigester.Builder(new CleavageSiteMatcher("ont{I}ont{I}L|K")).build();
+
+        Assert.assertEquals(Arrays.asList(Peptide.parse("AIIL"), Peptide.parse("K")), digester.digest(new Protein("P1", "AIILK")));
+        Assert.assertEquals(Arrays.asList(Peptide.parse("IIL"), Peptide.parse("K")), digester.digest(new Protein("P1", "IILK")));
+        Assert.assertEquals(Arrays.asList(Peptide.parse("IL"), Peptide.parse("K")), digester.digest(new Protein("P1", "ILK")));
+        Assert.assertEquals(Arrays.asList(Peptide.parse("L"), Peptide.parse("K")), digester.digest(new Protein("P1", "LK")));
+    }
+
+    @Test
+    public void testOrCTerm() throws Exception {
+
+        ProteinDigester digester = new ProteinDigester.Builder(new CleavageSiteMatcher("L|Koct{K}oct{K}")).build();
+
+        Assert.assertEquals(Arrays.asList(Peptide.parse("L"), Peptide.parse("KKKR")), digester.digest(new Protein("P1", "LKKKR")));
+        Assert.assertEquals(Arrays.asList(Peptide.parse("L"), Peptide.parse("KKK")), digester.digest(new Protein("P1", "LKKK")));
+        Assert.assertEquals(Arrays.asList(Peptide.parse("L"), Peptide.parse("KK")), digester.digest(new Protein("P1", "LKK")));
+        Assert.assertEquals(Arrays.asList(Peptide.parse("L"), Peptide.parse("K")), digester.digest(new Protein("P1", "LK")));
     }
 
     private static class NTermFilter extends AcceptAllDigestionController {

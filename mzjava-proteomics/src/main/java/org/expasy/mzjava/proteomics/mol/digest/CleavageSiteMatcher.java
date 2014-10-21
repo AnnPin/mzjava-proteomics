@@ -38,14 +38,26 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 
 /**
- * This matcher match sites of cleavage of amino-acid sequence. Here is the
- * format of the pattern defining the site:
+ * This matcher is used to find the sites of cleavage in an amino-acid sequence. The CleavageSiteMatcher is constructed
+ * from a string that represents the cleavage pattern. The pattern is based on regex except that the |
+ * indicates the cleavage site instead of an or. The pattern consists of the amino acids that are matched
+ * to the left of the cut followed by | and then the amino acids matched to the right of the cut. K|X
+ * specifies that the cut is after every K (X is any amino acid). Amino acids that should not match can be specified
+ * using ^. K|[^P] specifies that the cut should be after every K except is it is followed by a P. As with regex any
+ * character class can be used to specify a position not just negation. [KR]|[^P] specifies that the cut should be after
+ * every K or R except if followed by P. The pattern can be extended to more than one amino acid either side of the clevage
+ * site. For example [^P][FL]X[FLY]|[^P]X[^K] is a valid pattern that checks 4 amino acids to the left and three amino
+ * acids to the right of the cleavage site. For Proteases that have two distinct patterns an "or" can be used. To cut before
+ * and after K "K|X or X|K" can be used.
+ * <p\>
+ * The formal definition of the pattern defining the site is:
  * <p/>
  * <h3>Formal definition of a cleavage site</h3>
  * <ul>
  * <li>{@code Site_altern} := {@code Site} (or {@code Site})*</li>
  * <li>{@code Site} := {@code Symbol_aa}+ {@code Cut-token} {@code Symbol_aa}+</li>
- * <li>{@code Symbol_aa} := {@code AA} | {@code AA_class}</li>
+ * <li>{@code Symbol_aa} := {@code AA} | {@code AA_class} | {@code TERM_class}</li>
+ * <li>{@code TERM_class} := 'ont{'({@code AA} | {@code AA_class})+'}' | 'oct{'({@code AA} | {@code AA_class})+'}'</li>
  * <li>{@code AA} := {@code Symbol_aa_namb} | {@code Symbol_aa_amb}</li>
  * <li>{@code Symbol_aa_namb} := [AC-IK-TVWY]</li>
  * <li>{@code Symbol_aa_amb} := [BJUXZ]</li>
@@ -53,16 +65,21 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * <li>{@code Cut-token} := '|'</li>
  * </ul>
  * <p/>
- * Example: [KR]|[^P], DEVD|X or R|K, DEBD|X.
- * <p/>
+ * Examples:
  * <p>
- * It is important to place correctly the cleavage site '|' to make the correct
- * cleavage.
- * </p>
+ * [KR]|[^P] is the pattern for trypsin (cut after K or R except if followed by P)
+ * DEVD|X or R|K this cuts to the right of DEVD or between R and K
+ * DEBD|X[^P]
+ * <p/>
+ * To control the matching at the beginning or end of the protein the ont{} and oct{} (<b>o</b>r <b>N</b> <b>t</b>erm &
+ * <b>o</b>r <b>C</b> <b>t</b>erm) can be used to match the term or the pattern in the brackets for example:
+ * <p>
+ * ont{[^P]}X|S cuts ASPASS into A SPAS S
  * <p/>
  * http://web.expasy.org/peptide_cutter/peptidecutter_enzymes.html
  *
  * @author nikitin
+ * @author Oliver Horlacher
  */
 public class CleavageSiteMatcher {
 
@@ -172,7 +189,7 @@ public class CleavageSiteMatcher {
             String[] pprimes = expr.split("\\|");
 
             if (pprimes.length == 2) {
-                sb.append("(?<=" + pprimes[0] + ")(?=" + pprimes[1] + ")|");
+                sb.append("(?<=").append(pprimes[0]).append(")(?=").append(pprimes[1]).append(")|");
             } else if (pprimes.length < 2) {
                 throw new CleavageSiteParseException(
                         "cleavage token '|' is missing in '" + pattern
@@ -187,7 +204,14 @@ public class CleavageSiteMatcher {
         }
         sb.delete(sb.length() - 1, sb.length());
 
-        return sb.toString();
+        String regex = sb.toString();
+        Pattern orCTermPattern = Pattern.compile("oct\\{(.*?)\\}");
+        regex = orCTermPattern.matcher(regex).replaceAll("(?:$1|\\$)");
+
+        Pattern orNTermPattern = Pattern.compile("ont\\{(.*?)\\}");
+        regex = orNTermPattern.matcher(regex).replaceAll("(?:$1|\\^)");
+
+        return regex;
     }
 
     public String getFormat() {
@@ -236,13 +260,13 @@ public class CleavageSiteMatcher {
 
         StringBuilder sb = new StringBuilder();
 
-        sb.append("Cleavage site: " + cleavageFormat);
-        sb.append(", regex: " + cleavagePattern);
+        sb.append("Cleavage site: ").append(cleavageFormat);
+        sb.append(", regex: ").append(cleavagePattern);
         if (cTermMod.isPresent()) {
-            sb.append(", cterm: " + cTermMod.get());
+            sb.append(", cterm: ").append(cTermMod.get());
         }
         if (nTermMod.isPresent()) {
-            sb.append(", nterm: " + nTermMod.get());
+            sb.append(", nterm: ").append(nTermMod.get());
         }
         return sb.toString();
     }

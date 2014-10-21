@@ -29,16 +29,19 @@ package org.expasy.mzjava.proteomics.mol.digest;
 
 
 import com.google.common.base.Optional;
-import com.google.common.collect.*;
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.SetMultimap;
 import gnu.trove.list.TIntList;
 import gnu.trove.list.array.TIntArrayList;
 import org.expasy.mzjava.core.mol.SymbolSequence;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.mol.PeptideBuilder;
+import org.expasy.mzjava.proteomics.mol.Protein;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
-import org.expasy.mzjava.proteomics.mol.Peptide;
-import org.expasy.mzjava.proteomics.mol.Protein;
 
 import java.util.Collection;
 import java.util.Iterator;

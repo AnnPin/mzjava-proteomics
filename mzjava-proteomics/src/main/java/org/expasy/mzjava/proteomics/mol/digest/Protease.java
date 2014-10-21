@@ -37,14 +37,14 @@ public enum Protease implements CleavageSiteFinder {
     ENTEROKINASE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[DN][DN][DN]K|X"))),
     LYS_C(new CleavageSiteFinderImpl(new CleavageSiteMatcher("K|X"))),
     ARG_C(new CleavageSiteFinderImpl(new CleavageSiteMatcher("R|[^P]"))),
-    CNBR(new CleavageSiteFinderImpl(new CleavageSiteMatcher("M|X", Optional.<Modification>absent(), Optional.<Modification>of(Modification.parseModification("C-1H-4S-1(+)"))))),
+    CNBR(new CleavageSiteFinderImpl(new CleavageSiteMatcher("M|X", Optional.<Modification>absent(), Optional.of(Modification.parseModification("C-1H-4S-1(+)"))))),
     ASP_N(new CleavageSiteFinderImpl(new CleavageSiteMatcher("X|D"))),
     BNPS_SKATOLE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("W|X"))),
     GLU_C_BICARBONATE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("E|[^PE]"))),
     GLU_C_PHOSPHATE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[DE]|[^PE]"))),
-    PEPSINE_PH_1_3(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[FL]|X ]"))),
-    PEPSINE_PH_GT_2(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[FLWYAEQ]|X ]"))),
-    PROTEINASE_K(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[AEFILTVWY]|X ]"))),
+    PEPSINE_PH_1_3(new CleavageSiteFinderImpl(new CleavageSiteMatcher("ont{[^RKH]}ont{[^RP]}[FL]|[^P]oct{[^P]}oct{[^P]} or ont{[^RKH]}ont{[^RP]}[^P]|[FL]oct{[^P]}oct{[^P]}"))),
+    PEPSINE_PH_GT_2(new CleavageSiteFinderImpl(new CleavageSiteMatcher("ont{[^RKH]}ont{[^RP]}[FYWL]|[^P]oct{[^P]}oct{[^P]} or ont{[^RKH]}ont{[^RP]}[^P]|[FYWL]oct{[^P]}oct{[^P]}"))),
+    PROTEINASE_K(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[AEFILTVWY]|X"))),
     THERMOLYSINE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[^DE]|[AFILMV]")))
     ;
 
