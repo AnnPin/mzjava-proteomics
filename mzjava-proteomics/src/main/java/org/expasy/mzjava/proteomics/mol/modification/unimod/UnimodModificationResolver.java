@@ -67,6 +67,11 @@ public class UnimodModificationResolver implements ModificationResolver {
         translateMap.put("Pyro-glu", "Gln->pyro-Glu ");
         translateMap.put("Pyro_glu", "Glu->pyro-Glu");
         translateMap.put("Amide", "Amidated");
+        translateMap.put("USM_C_517.202881", "Bodipy");
+        translateMap.put("USM_n_230.170762", "TMT6plex");
+        translateMap.put("USM_K_357.257892", "TMT6plex");
+
+        overrideMap.put("Propionamide:13C(3)", Modification.parseModification("H5C[13]3NO"));
     }
 
     @Override
