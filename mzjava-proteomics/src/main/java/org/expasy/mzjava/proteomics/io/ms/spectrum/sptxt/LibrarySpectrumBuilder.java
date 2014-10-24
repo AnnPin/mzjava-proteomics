@@ -36,14 +36,11 @@ import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
 import org.expasy.mzjava.proteomics.mol.PeptideBuilder;
 import org.expasy.mzjava.proteomics.mol.Peptide;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
+import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.peaklist.UnsortedPeakListException;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * @author Oliver Horlacher
@@ -59,7 +56,7 @@ public class LibrarySpectrumBuilder {
     private final Multimap<Integer, String> sideChainModMap = ArrayListMultimap.create();
     private final PeptideBuilder peptideBuilder = new PeptideBuilder();
     private String comment = "";
-    private LibrarySpectrum.Status status = LibrarySpectrum.Status.UNKNOWN;
+    private PeptideConsensusSpectrum.Status status = PeptideConsensusSpectrum.Status.UNKNOWN;
     private final TDoubleArrayList mzList = new TDoubleArrayList();
     private final TDoubleArrayList intensityList = new TDoubleArrayList();
     private final Set<String> proteinAccessionNumbers = new HashSet<String>();
@@ -74,7 +71,7 @@ public class LibrarySpectrumBuilder {
         precursorMz = 0;
         precursorCharge = 0;
         comment = "";
-        status = LibrarySpectrum.Status.UNKNOWN;
+        status = PeptideConsensusSpectrum.Status.UNKNOWN;
         mzList.resetQuick();
         intensityList.resetQuick();
         proteinAccessionNumbers.clear();
@@ -114,7 +111,7 @@ public class LibrarySpectrumBuilder {
         }
     }
 
-    public void setStatus(LibrarySpectrum.Status status) {
+    public void setStatus(PeptideConsensusSpectrum.Status status) {
 
         this.status = status;
     }
@@ -169,7 +166,7 @@ public class LibrarySpectrumBuilder {
         this.comment = comment;
     }
 
-    public LibrarySpectrum build(PeakList.Precision precision, ModificationResolver modificationResolver, AnnotationResolver annotationResolver, boolean acceptUnsortedSpectra){
+    public PeptideConsensusSpectrum build(PeakList.Precision precision, ModificationResolver modificationResolver, AnnotationResolver annotationResolver, boolean acceptUnsortedSpectra){
 
         peptideBuilder.clear();
         peptideBuilder.parseAndAdd(peptideSequence);
@@ -183,7 +180,7 @@ public class LibrarySpectrumBuilder {
         }
         addMods(peptideBuilder, ModAttachment.C_TERM, cTermModList, modificationResolver);
 
-        LibrarySpectrum spectrum = new LibrarySpectrum(peptideBuilder.build(), precision);
+        PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(peptideBuilder.build(), precision,new HashSet<UUID>());
         spectrum.setComment(comment);
         spectrum.setStatus(status);
         spectrum.getPrecursor().setMzAndCharge(precursorMz, precursorCharge);

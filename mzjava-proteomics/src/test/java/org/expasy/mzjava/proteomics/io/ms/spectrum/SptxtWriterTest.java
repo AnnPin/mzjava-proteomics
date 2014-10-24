@@ -8,9 +8,9 @@ import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.PeptideBuilder;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.*;
+import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 import org.junit.Assert;
 import org.junit.Test;
@@ -19,9 +19,7 @@ import org.mockito.Mockito;
 import java.io.StringWriter;
 import java.io.Writer;
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 /**
  * User: fnikitin
@@ -240,7 +238,7 @@ public class SptxtWriterTest {
 
         //Spectrum 0
         Peptide peptide = Peptide.parse("AAAAYIYEAVNK");
-        LibrarySpectrum spectrum = new LibrarySpectrum(peptide, precision);
+        PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(peptide, precision,new HashSet<UUID>());
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
 
         spectrum.addSorted(new double[]{396.26 + 0.02, 414.26 - 0.17, 543.3 - 0.02}, new double[]{277.0, 216.0, 248.0});
@@ -259,7 +257,7 @@ public class SptxtWriterTest {
                 .addModification(19, mockMod("Carbamidomethyl", 57.02146))
                 .build();
 
-        spectrum = new LibrarySpectrum(peptide, precision);
+        spectrum = new PeptideConsensusSpectrum(peptide, precision,new HashSet<UUID>());
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
         spectrum.addSorted(new double[]{256.64 - 0.05}, new double[]{317.0});
 

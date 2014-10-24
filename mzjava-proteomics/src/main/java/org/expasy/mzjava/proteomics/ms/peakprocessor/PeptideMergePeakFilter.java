@@ -10,9 +10,9 @@ import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
  */
 public class PeptideMergePeakFilter<A extends PeakAnnotation> extends AbstractMergePeakFilter<A, PepLibPeakAnnotation> {
 
-    public PeptideMergePeakFilter(double mzMaxDiff, double maxMzClusterWidth, int minCount, CombineIntensity intCombMeth, int totSpectrumCount) {
+    public PeptideMergePeakFilter(double mzMaxDiff, double maxMzClusterWidth, CombineIntensity intCombMeth, int totSpectrumCount) {
 
-        super(mzMaxDiff, maxMzClusterWidth, minCount, intCombMeth, totSpectrumCount);
+        super(mzMaxDiff, maxMzClusterWidth, intCombMeth, totSpectrumCount);
     }
 
     @Override

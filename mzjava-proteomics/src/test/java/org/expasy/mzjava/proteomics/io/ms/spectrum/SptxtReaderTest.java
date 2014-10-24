@@ -36,7 +36,7 @@ import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.core.ms.peaklist.Peak;
 import org.expasy.mzjava.proteomics.mol.Peptide;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
+import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.utils.URIBuilder;
@@ -52,7 +52,7 @@ import java.io.StringReader;
  * @author Oliver Horlacher
  * @version 1.0
  */
-public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, LibrarySpectrum> {
+public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, PeptideConsensusSpectrum> {
 
     private final Mass waterLoss = Composition.parseComposition("(H2O)-1");
     private final Mass ammoniaLoss = Composition.parseComposition("(NH3)-1");
@@ -69,7 +69,7 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
         double delta = 0.000001;
 
         //Spectrum 0
-        LibrarySpectrum spectrum = reader.next();
+        PeptideConsensusSpectrum spectrum = reader.next();
         precursor = spectrum.getPrecursor();
         Assert.assertEquals(384.1813, precursor.getMz(), 0.01);
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
@@ -90,7 +90,7 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
         Assert.assertEquals(7, count);
     }
 
-    private PepLibPeakAnnotation fragAnt(int mergedPeakCount, IonType ionType, int charge, int residueNumber, int isotopeCount, Mass massShift, LibrarySpectrum spectrum) {
+    private PepLibPeakAnnotation fragAnt(int mergedPeakCount, IonType ionType, int charge, int residueNumber, int isotopeCount, Mass massShift, PeptideConsensusSpectrum spectrum) {
 
         Peptide peptideFragment;
         if (ionType == IonType.p) {
@@ -137,7 +137,7 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
 
         Assert.assertEquals(true, reader.hasNext());
 
-        LibrarySpectrum spectrum = reader.next();
+        PeptideConsensusSpectrum spectrum = reader.next();
         Assert.assertEquals(6, spectrum.size());
         Assert.assertArrayEquals(new int[]{5}, spectrum.getAnnotationIndexes());
 
@@ -168,7 +168,7 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
 
         Assert.assertEquals(true, reader.hasNext());
 
-        LibrarySpectrum spectrum = reader.next();
+        PeptideConsensusSpectrum spectrum = reader.next();
         Assert.assertEquals(6, spectrum.size());
         Assert.assertArrayEquals(new int[]{5}, spectrum.getAnnotationIndexes());
 
@@ -186,7 +186,7 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
                 .build();
 
 		//Spectrum 0
-		LibrarySpectrum spectrum = reader.next();
+		PeptideConsensusSpectrum spectrum = reader.next();
 
 		checkPeaksSpectrum0(spectrum, 0.000001);
 	}
@@ -204,7 +204,7 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
 		reader.next();
 	}
 
-	private void checkPeaksSpectrum0(LibrarySpectrum spectrum, double delta) {
+	private void checkPeaksSpectrum0(PeptideConsensusSpectrum spectrum, double delta) {
 
 		Assert.assertEquals(72, spectrum.size());
 		checkPeak(130.1072, 30.0, 0, spectrum, delta, fragAnt(2, IonType.y, 3, 3, 0, new NumericMass(0.0), spectrum), fragAnt(2, IonType.b, 3, 3, 0, ammoniaLoss, spectrum));
@@ -312,7 +312,7 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Li
 
         Assert.assertEquals(true, reader.hasNext());
 
-        LibrarySpectrum spectrum = reader.next();
+        PeptideConsensusSpectrum spectrum = reader.next();
 
         Assert.assertEquals("CAMYELVKVGHNLVGEVIR", spectrum.getPeptide().toSymbolString());
         Assert.assertEquals("C(Carbamidomethyl)AM(Oxidation)Y(Phospho)E(Methyl)LVKVGHNLVGE(Methyl)VIR_(Methyl)", spectrum.getPeptide().toString());

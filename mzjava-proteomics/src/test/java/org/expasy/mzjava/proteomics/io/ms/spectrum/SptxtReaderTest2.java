@@ -38,7 +38,7 @@ import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraStCommentParser;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
+import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.utils.URIBuilder;
 import org.junit.Assert;
@@ -99,7 +99,7 @@ public class SptxtReaderTest2 {
 
         reader.parseStatusLine("Normal", builder);
 
-        verify(builder).setStatus(LibrarySpectrum.Status.NORMAL);
+        verify(builder).setStatus(PeptideConsensusSpectrum.Status.NORMAL);
         verifyNoMoreInteractions(builder);
     }
 
@@ -114,7 +114,7 @@ public class SptxtReaderTest2 {
 
         reader.handleTagLine("Status", "Normal", builder);
 
-        verify(builder).setStatus(LibrarySpectrum.Status.NORMAL);
+        verify(builder).setStatus(PeptideConsensusSpectrum.Status.NORMAL);
         verifyNoMoreInteractions(builder);
     }
 
@@ -237,7 +237,7 @@ public class SptxtReaderTest2 {
                 .build();
 
         assertEquals(true, reader.hasNext());
-        LibrarySpectrum spectrum = reader.next();
+        PeptideConsensusSpectrum spectrum = reader.next();
         assertNotNull(spectrum);
         assertEquals("Q(Acetyl)WVNTVAGEK", spectrum.getPeptide().toString());
         assertEquals(587.64, spectrum.getPrecursor().getMz(), 0.000001);
@@ -300,7 +300,7 @@ public class SptxtReaderTest2 {
                 .build();
 
         Assert.assertEquals(true, reader.hasNext());
-        LibrarySpectrum spectrum = reader.next();
+        PeptideConsensusSpectrum spectrum = reader.next();
 
         Assert.assertEquals(PeakList.Precision.FLOAT, spectrum.getPrecision());
         Assert.assertEquals(Peptide.parse("IYQY(O)IQSR"), spectrum.getPeptide());

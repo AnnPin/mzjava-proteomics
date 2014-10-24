@@ -34,7 +34,7 @@ import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.AnnotationResolver;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.LibrarySpectrumBuilder;
 import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraLibCommentParser;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
+import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
 import java.io.IOException;
@@ -48,9 +48,9 @@ import java.util.Map;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibrarySpectrum> {
+public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, PeptideConsensusSpectrum> {
 
-    private final Map<String, LibrarySpectrum.Status> statusMap;
+    private final Map<String, PeptideConsensusSpectrum.Status> statusMap;
     private final SpectraLibCommentParser commentParser;
     private final AnnotationResolver annotationResolver;
     private final LibrarySpectrumBuilder spectrumBuilder = new LibrarySpectrumBuilder();
@@ -67,9 +67,9 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
         this.annotationResolver = annotationResolver;
         this.modResolver = modResolver;
 
-        LibrarySpectrum.Status[] values = LibrarySpectrum.Status.values();
-        statusMap = new HashMap<String, LibrarySpectrum.Status>(values.length);
-        for(LibrarySpectrum.Status status : values) {
+        PeptideConsensusSpectrum.Status[] values = PeptideConsensusSpectrum.Status.values();
+        statusMap = new HashMap<String, PeptideConsensusSpectrum.Status>(values.length);
+        for(PeptideConsensusSpectrum.Status status : values) {
 
             statusMap.put(status.toString().toLowerCase(), status);
         }
@@ -82,7 +82,7 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
     }
 
     @Override
-    protected LibrarySpectrum parseNextEntry(ParseContext context) throws IOException {
+    protected PeptideConsensusSpectrum parseNextEntry(ParseContext context) throws IOException {
 
         LineNumberReader reader = context.getCurrentReader();
 
@@ -110,9 +110,9 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
 
         if (!readPeaks) return null;
 
-        LibrarySpectrum librarySpectrum = spectrumBuilder.build(precision, modResolver, annotationResolver, acceptUnsortedSpectra);
-        librarySpectrum.setSpectrumSource(context.getSource());
-        return librarySpectrum;
+        PeptideConsensusSpectrum peptideConsensusSpectrum = spectrumBuilder.build(precision, modResolver, annotationResolver, acceptUnsortedSpectra);
+//        librarySpectrum.setSpectrumSource(context.getSource());
+        return peptideConsensusSpectrum;
     }
 
     /**
@@ -181,8 +181,8 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, LibraryS
 
     boolean parseStatusLine(String value, LibrarySpectrumBuilder spectrumBuilder) {
 
-        LibrarySpectrum.Status status = statusMap.get(value.toLowerCase());
-        if(status == null) status = LibrarySpectrum.Status.UNKNOWN;
+        PeptideConsensusSpectrum.Status status = statusMap.get(value.toLowerCase());
+        if(status == null) status = PeptideConsensusSpectrum.Status.UNKNOWN;
         spectrumBuilder.setStatus(status);
         return true;
     }

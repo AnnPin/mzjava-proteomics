@@ -44,7 +44,7 @@ import org.expasy.mzjava.proteomics.io.ms.spectrum.sptxt.SpectraLibCommentParser
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
+import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.utils.URIBuilder;
@@ -69,7 +69,7 @@ import static org.mockito.Mockito.when;
  * @author Oliver Horlacher
  * @version 1.0
  */
-public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, LibrarySpectrum> {
+public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, PeptideConsensusSpectrum> {
 
     private final Mass waterLoss = Composition.parseComposition("(H2O)-1");
     private final Mass ammoniaLoss = Composition.parseComposition("(NH3)-1");
@@ -84,7 +84,7 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Libr
                 .build();
 
         Peak precursor;
-        LibrarySpectrum spectrum;
+        PeptideConsensusSpectrum spectrum;
         double delta = 0.000001;
 
         //Spectrum 0
@@ -146,7 +146,7 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Libr
                 .build();
 
         //Spectrum 0
-        LibrarySpectrum spectrum = reader.next();
+        PeptideConsensusSpectrum spectrum = reader.next();
 
         checkPeaksSpectrum0(spectrum, 0.000001);
     }
@@ -162,7 +162,7 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Libr
         reader.next();
     }
 
-    private void checkPeaksSpectrum0(LibrarySpectrum spectrum, double delta) {
+    private void checkPeaksSpectrum0(PeptideConsensusSpectrum spectrum, double delta) {
 
         Assert.assertEquals(182, spectrum.size());
         checkPeak(70.1, 88.0, 0, spectrum, delta, fragAnt(13, IonType.i, 1, 14, 0, new NumericMass(0.0), spectrum.getPeptide()), fragAnt(13, IonType.i, 1, 10, 0, new NumericMass(0.0), spectrum.getPeptide()));
@@ -349,7 +349,7 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Libr
         checkPeak(1100.5, 80.0, 181, spectrum, delta, fragAnt(12, IonType.y, 1, 12, 0, new NumericMass(0.0), spectrum.getPeptide()));
     }
 
-    private void checkPeaksSpectrum1(LibrarySpectrum spectrum, double delta) {
+    private void checkPeaksSpectrum1(PeptideConsensusSpectrum spectrum, double delta) {
 
         Peptide peptide = spectrum.getPeptide();
         checkPeak(86.1, 176.0, 0, spectrum, delta, fragAnt(5, IonType.a, 1, 1, 0, new NumericMass(0.0), peptide));
@@ -554,7 +554,7 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Libr
                 .build();
 
         Assert.assertEquals(true, reader.hasNext());
-        LibrarySpectrum spectrum = reader.next();
+        PeptideConsensusSpectrum spectrum = reader.next();
 
         Assert.assertEquals(PeakList.Precision.FLOAT, spectrum.getPrecision());
         Assert.assertEquals(Peptide.parse("A(O)AAAAAGAGPEMVR"), spectrum.getPeptide());

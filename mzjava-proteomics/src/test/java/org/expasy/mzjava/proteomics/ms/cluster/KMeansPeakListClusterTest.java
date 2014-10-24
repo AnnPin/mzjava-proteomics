@@ -4,20 +4,21 @@ import cern.jet.random.Binomial;
 import cern.jet.random.Uniform;
 import cern.jet.random.engine.MersenneTwister;
 import cern.jet.random.sampling.RandomSampler;
-import junit.framework.TestCase;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
-import org.expasy.mzjava.core.ms.spectrasim.NdpSimFunc;
 import org.expasy.mzjava.core.ms.peaklist.DoublePeakList;
-import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.core.ms.spectrasim.NdpSimFunc;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.junit.Assert;
+import org.junit.Ignore;
+import org.junit.Test;
 
 /**
  * @author Markus Muller
  * @version 0.0
  */
-public class KMeansPeakListClusterTest extends TestCase {
+public class KMeansPeakListClusterTest {
 
     double[] masses =
             new double[] { 995.465, 997.549,1002.213,1009.445,1012.809,1015.269,1023.958,1024.746,1032.158,1038.543,
@@ -36,6 +37,7 @@ public class KMeansPeakListClusterTest extends TestCase {
     PeakList mergedPeakList;
     KMeansPeakListClusterer cluster;
 
+    @Test @Ignore
     public void testAdd() throws Exception {
 
         cluster = new KMeansPeakListClusterer(0.5,0.2,0.3,2,0.2);
@@ -89,6 +91,7 @@ public class KMeansPeakListClusterTest extends TestCase {
         Assert.assertArrayEquals(masses, mergedPeakList.getMzs(null), 0.000001);
     }
 
+    @Test @Ignore
     public void testCluster() throws Exception
     {
         double[] masses2 = new double[masses.length];
@@ -130,6 +133,7 @@ public class KMeansPeakListClusterTest extends TestCase {
         Assert.assertArrayEquals(mergedPeakList.getMzs(null),masses,0.000001);
     }
 
+    @Test @Ignore
     public void testSetSimFunc() throws Exception
     {
         double[] masses2 = new double[masses.length];
@@ -172,6 +176,7 @@ public class KMeansPeakListClusterTest extends TestCase {
         Assert.assertArrayEquals(mergedPeakList.getMzs(null),masses,0.000001);
     }
 
+    @Test @Ignore
     public void testCluster1() throws Exception
     {
         // Test with 2 spectra only
@@ -213,6 +218,7 @@ public class KMeansPeakListClusterTest extends TestCase {
         Assert.assertEquals(mergedPeakList.size(), 2 * masses.length);
     }
 
+    @Test @Ignore
     public void testCluster2() throws Exception
     {
         // test with more than 2 spectra
@@ -282,6 +288,7 @@ public class KMeansPeakListClusterTest extends TestCase {
             Assert.assertEquals(intensities[i], ints[i], intensities[i]*0.31);
         }
     }
+    @Test @Ignore
     public void testMisc() throws Exception {
 
         cluster = new KMeansPeakListClusterer(0.5,0.3,0.6,2,0.2);

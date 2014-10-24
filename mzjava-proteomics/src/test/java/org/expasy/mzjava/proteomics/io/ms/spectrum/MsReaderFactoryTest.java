@@ -4,7 +4,7 @@ import org.expasy.mzjava.core.io.IterativeReader;
 import org.expasy.mzjava.core.io.ms.spectrum.MgfReader;
 import org.expasy.mzjava.core.io.ms.spectrum.MzxmlReader;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
+import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -52,7 +52,7 @@ public class MsReaderFactoryTest {
 
         File file = new File(getClass().getResource("msp_test.msp").getFile());
 
-        IterativeReader<LibrarySpectrum> reader =
+        IterativeReader<PeptideConsensusSpectrum> reader =
                 MsReaderFactory.newLibrarySpectraReader(file, PeakList.Precision.DOUBLE);
 
 		Assert.assertTrue(reader instanceof MspReader);
@@ -63,7 +63,7 @@ public class MsReaderFactoryTest {
 
         File file = new File(getClass().getResource("sptxt_test.sptxt").getFile());
 
-        IterativeReader<LibrarySpectrum> reader =
+        IterativeReader<PeptideConsensusSpectrum> reader =
                 MsReaderFactory.newLibrarySpectraReader(file, PeakList.Precision.DOUBLE);
 
 		Assert.assertTrue(reader instanceof SptxtReader);

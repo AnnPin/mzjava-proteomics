@@ -4,7 +4,7 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 import com.google.common.io.Files;
 import org.expasy.mzjava.core.io.ms.spectrum.MgfReader;
 import org.expasy.mzjava.core.io.ms.spectrum.MzxmlReader;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
+import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
@@ -45,7 +45,7 @@ public class MsReaderFactory {
         }
     }
 
-    public static IterativeReader<LibrarySpectrum> newLibrarySpectraReader(File file, PeakList.Precision precision) throws IOException {
+    public static IterativeReader<PeptideConsensusSpectrum> newLibrarySpectraReader(File file, PeakList.Precision precision) throws IOException {
 
         String extension = Files.getFileExtension(file.getName()).toLowerCase();
 

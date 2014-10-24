@@ -195,14 +195,12 @@ public abstract class AbstractPeakListClusterer<A extends PeakAnnotation, PL ext
                                                          double maxConsPeakGroupMzWidth, int minCountAbs, double minCountPercentage) {
 
         int minCount = Math.max(minCountAbs, (int) Math.round(clusterMembers.size() * minCountPercentage));
-        minCount = Math.min(clusterMembers.size(), minCount);
         PeakList<PepLibPeakAnnotation> mergedPeakList;
 
         PeptideMergePeakFilter<A> filterMerge =
                 new PeptideMergePeakFilter<A>(
                         maxPeakMzDiff,
                         maxConsPeakGroupMzWidth,
-                        minCount,
                         AbstractMergePeakFilter.CombineIntensity.MEAN_POS_INTENSITY,
                         clusterMembers.size());
 

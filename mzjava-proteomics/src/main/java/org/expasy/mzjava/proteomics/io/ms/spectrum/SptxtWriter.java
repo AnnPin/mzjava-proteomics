@@ -31,8 +31,8 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 import com.google.common.base.Optional;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
-import org.expasy.mzjava.proteomics.ms.spectrum.LibrarySpectrum;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
@@ -75,7 +75,7 @@ public class SptxtWriter extends AbstractSptxtWriter {
         write(spectrum, spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
     }
 
-    public void write(LibrarySpectrum spectrum) throws IOException {
+    public void write(PeptideConsensusSpectrum spectrum) throws IOException {
 
         write(spectrum, spectrum.getPeptide(), spectrum.getProteinAccessionNumbers());
     }

@@ -1,0 +1,405 @@
+package org.expasy.mzjava.proteomics.ms.consensus;
+
+import org.expasy.mzjava.core.ms.AbsoluteTolerance;
+import org.expasy.mzjava.core.ms.consensus.AbstractConsensusSpectrumBuilder;
+import org.expasy.mzjava.core.ms.consensus.ConsensusSpectrum;
+import org.expasy.mzjava.core.ms.peaklist.Peak;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.core.ms.peaklist.PeakListMerger;
+import org.expasy.mzjava.core.ms.peaklist.peakfilter.AbstractMergePeakFilter;
+import org.expasy.mzjava.core.ms.spectrum.LibPeakAnnotation;
+import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.ms.fragment.PeptideFragmenter;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
+import org.expasy.mzjava.utils.URIBuilder;
+
+import java.net.URI;
+import java.util.*;
+
+import static com.google.common.base.Preconditions.checkNotNull;
+
+/**
+ * @author Oliver Horlacher
+ * @version 1.0
+ */
+public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnotation> {
+
+    public enum Status {UNKNOWN, SINGLETON, NORMAL, INQUORATE_UNCONFIRMED, CONFLICTING_ID, IMPURE, DECOY}
+
+    private Peptide peptide;
+    private final List<String> proteinAccessionNumbers = new ArrayList<String>();
+
+    private String comment = "";
+    private Status status = Status.UNKNOWN;
+
+    private URI spectrumSource;
+
+    /**
+     * Construct a LibrarySpectrum for the <code>peptide</code>
+     *
+     * @param peptide the peptide
+     */
+    public PeptideConsensusSpectrum(Peptide peptide) {
+
+        this(peptide, 0, Precision.DOUBLE, new HashSet<UUID>());
+    }
+
+    /**
+     * Construct a LibrarySpectrum for the <code>peptide</code>
+     *
+     * @param peptide the peptide
+     * @param memberIds UUIDs of member spectra
+     */
+    public PeptideConsensusSpectrum(Peptide peptide, Set<UUID> memberIds) {
+
+        this(peptide, 0, Precision.DOUBLE, memberIds);
+    }
+
+    /**
+     * Construct a Spectrum that has a precision of <code>precision</code>
+     *
+     * @param peptide the peptide
+     * @param precision the precision
+     */
+    public PeptideConsensusSpectrum(Peptide peptide, Precision precision, Set<UUID> memberIds) {
+
+        this(peptide, 0, precision, memberIds);
+    }
+
+    /**
+     * Construct a Spectrum that has a precision of <code>precision</code>
+     *
+     * @param peptide the peptide
+     * @param precision the precision
+     */
+    public PeptideConsensusSpectrum(Peptide peptide, Precision precision) {
+
+        this(peptide, 0, precision, new HashSet<UUID>());
+    }
+    /**
+     * Construct a Spectrum that has an initial capacity of <code>initialCapacity</code> and a precision
+     * of <code>precision</code>
+     *
+     * @param peptide the peptide
+     * @param initialCapacity the initial capacity
+     * @param precision the precision
+     */
+    public PeptideConsensusSpectrum(Peptide peptide, int initialCapacity, Precision precision, Set<UUID> memberIds) {
+
+        super(initialCapacity, precision, memberIds);
+
+        checkNotNull(peptide);
+
+        this.peptide = peptide;
+
+        spectrumSource = URIBuilder.UNDEFINED_URI;
+
+        setMsLevel(2);
+    }
+
+    /**
+     * Construct a Spectrum that has an initial capacity of <code>initialCapacity</code> and a precision
+     * of <code>precision</code>
+     *
+     * @param peptide the peptide
+     * @param initialCapacity the initial capacity
+     * @param precision the precision
+     */
+    public PeptideConsensusSpectrum(Peptide peptide, int initialCapacity, Precision precision) {
+
+        super(initialCapacity, precision, new HashSet<UUID>());
+
+        checkNotNull(peptide);
+
+        this.peptide = peptide;
+
+        spectrumSource = URIBuilder.UNDEFINED_URI;
+
+        setMsLevel(2);
+    }
+    /**
+     * Copy constructor
+     *
+     * @param src the LibrarySpectrum to copy
+     */
+    public PeptideConsensusSpectrum(PeptideConsensusSpectrum src) {
+
+        super(src);
+
+        peptide = src.peptide.copy();
+        comment = src.comment;
+        status = src.status;
+        proteinAccessionNumbers.addAll(src.proteinAccessionNumbers);
+        spectrumSource = src.spectrumSource;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+
+        if (this == o) return true;
+        if (!(o instanceof PeptideConsensusSpectrum)) return false;
+        if (!super.equals(o)) return false;
+
+        PeptideConsensusSpectrum that = (PeptideConsensusSpectrum) o;
+
+        return !(peptide != null ? !peptide.equals(that.peptide) : that.peptide != null);
+
+    }
+
+    @Override
+    public int hashCode() {
+
+        int result = super.hashCode();
+        result = 31 * result + (peptide != null ? peptide.hashCode() : 0);
+        return result;
+    }
+
+    @Override
+    public PeptideConsensusSpectrum copy() {
+
+        return new PeptideConsensusSpectrum(this);
+    }
+
+    /**
+     * Return the peptide
+     *
+     * @return the peptide
+     */
+    public Peptide getPeptide() {
+
+        return peptide;
+    }
+
+    public void setPeptide(Peptide peptide) {
+        this.peptide = peptide;
+    }
+
+    /**
+     * Add a protein accession number to the accession number list of this LibrarySpectrum
+     *
+     * @param acc the protein accession number
+     */
+    public void addProteinAccessionNumbers(String... acc) {
+
+        Collections.addAll(proteinAccessionNumbers, acc);
+    }
+
+    /**
+     * Add all the accession numbers from <code>accessionNumbers</code> to the accession number list of this
+     * LibrarySpectrum
+     *
+     * @param accessionNumbers the collection containing the accession numbers to add
+     */
+    public void addProteinAccessionNumbers(Collection<String> accessionNumbers) {
+
+        proteinAccessionNumbers.addAll(accessionNumbers);
+    }
+
+    /**
+     * Clear the accession number list
+     */
+    public void clearProteinAccessionNumber() {
+
+        proteinAccessionNumbers.clear();
+    }
+
+    /**
+     * Return an unmodifiable list containing the protein accession numbers associated with the peptide
+     * tha this LibrarySpectrum represents.
+     *
+     * @return an unmodifiable list containing the protein accession numbers associated with the peptide
+     * tha this LibrarySpectrum represents
+     */
+    public List<String> getProteinAccessionNumbers() {
+
+        return Collections.unmodifiableList(proteinAccessionNumbers);
+    }
+
+    @Override
+    public String toString() {
+
+        return "LibrarySpectrum{" +
+                "peptide=" + peptide +
+                " precursor=" + getPrecursor() +
+                '}';
+    }
+
+    /**
+     * Set the status
+     *
+     * @param status the status
+     */
+    public void setStatus(Status status) {
+
+        this.status = status;
+    }
+
+    /**
+     * Return the comment
+     *
+     * @return the comment
+     */
+    public String getComment() {
+
+        return comment;
+    }
+
+    /**
+     * Set the comment
+     *
+     * @param comment the comment
+     */
+    public void setComment(String comment) {
+
+        this.comment = comment;
+    }
+
+    /**
+     * Returns this LibrarySpectrum's status.
+     *
+     * @return this LibrarySpectrum's status
+     */
+    public Status getStatus() {
+
+        return status;
+    }
+
+    public URI getSpectrumSource() {
+        return spectrumSource;
+    }
+
+    public void setSpectrumSource(URI spectrumSource) {
+        this.spectrumSource = spectrumSource;
+    }
+
+    /**
+     * @author Markus Muller
+     * @version 0.0
+     */
+    public static class Builder extends AbstractConsensusSpectrumBuilder<PepLibPeakAnnotation,Builder,PeptideConsensusSpectrum> {
+
+        private Peptide peptide;
+        private Precision precision;
+        private PeptideFragmenter fragmenter;
+        private URI spectrumSource;
+
+        protected Builder() {
+            peptide = null;
+            precision = Precision.DOUBLE;
+            fragmenter = null;
+        }
+
+        public static Builder getBuilder() {
+            return new Builder();
+        }
+
+
+        public Builder peptide(Peptide peptide) {
+            this.peptide = peptide;
+            return this;
+        }
+
+        public Builder precision(Precision precision) {
+            this.precision = precision;
+            return this;
+        }
+
+        public Builder fragmenter(PeptideFragmenter fragmenter) {
+            this.fragmenter = fragmenter;
+            return this;
+        }
+
+        public Builder uri(URI spectrumSource) {
+            this.spectrumSource = spectrumSource;
+            return this;
+        }
+
+        @Override
+        public PeptideConsensusSpectrum build() {
+
+            checkNotNull(peptide);
+            checkNotNull(spectra);
+            checkNotNull(fragMzTolerance);
+            checkNotNull(fragmenter);
+
+            Set<UUID> memberIDs = new HashSet<UUID>();
+            if (spectra.isEmpty()) return new PeptideConsensusSpectrum(peptide, precision, memberIDs);
+
+            for (PeakList<PeakAnnotation> spectrum: spectra) {
+                memberIDs.add(spectrum.getId());
+            }
+
+            PeptideConsensusSpectrum consensus = new PeptideConsensusSpectrum(peptide,precision,memberIDs);
+            calculatePrecursor(consensus);
+            consensus.setSpectrumSource(spectrumSource);
+
+            int charge = consensus.getPrecursor().getCharge();
+            PeptideSpectrum theoreticalSpectrum = fragmenter.fragment(peptide, charge);
+
+            PeptideFragmentAnnotator fragmentAnnotator = new PeptideFragmentAnnotator(new AbsoluteTolerance(fragMzTolerance),consensus,theoreticalSpectrum);
+
+            MergePeakFilter mergePeakFilter = new MergePeakFilter(fragMzTolerance, maxMzClusterWidth, intCombMeth, spectra.size());
+
+            PeptideConsensusSpectrumPeakFilter peakFilter = new PeptideConsensusSpectrumPeakFilter(consensus,peakFraction,minPeakCount);
+            fragmentAnnotator.setSink(peakFilter);
+
+            if (spectra.size() > 1) {
+                PeakListMerger<PeakAnnotation> peakListMerger = new PeakListMerger<PeakAnnotation>();
+                mergePeakFilter.setSink(fragmentAnnotator);
+                peakListMerger.setSink(mergePeakFilter);
+                peakListMerger.merge(spectra);
+            } else {
+                PeakList spectrum = spectra.get(0);
+                consensus.ensureCapacity(spectrum.size());
+                for (int i = 0; i < spectrum.size(); i++) {
+                    fragmentAnnotator.processPeak(spectrum.getMz(i), spectrum.getIntensity(i), Collections.singletonList(mergePeakFilter.createPeakAnnotation(1, 0.0, 0.0)));
+                }
+                consensus.trimToSize();
+            }
+
+            return consensus;
+        }
+
+        protected void calculatePrecursor(ConsensusSpectrum<? extends LibPeakAnnotation> consensus) {
+
+            double meanIntensity = 0.0;
+            double meanMz = 0.0;
+
+            if (!spectra.isEmpty()) {
+
+                int n = 0;
+
+                for (PeakList pl : spectra) {
+                    n++;
+                    double delta = pl.getPrecursor().getMz()-meanMz;
+                    meanMz += delta/n;
+                    delta = pl.getPrecursor().getIntensity()-meanIntensity;
+                    meanIntensity += delta/n;
+                }
+
+                int charge = spectra.get(0).getPrecursor().getCharge();
+                Peak precursor = new Peak(peptide.calculateMz(charge), meanIntensity, charge);
+
+                consensus.setPrecursor(precursor);
+                consensus.setPrecursorStats(meanMz,0.0);
+            }
+
+        }
+
+        private class MergePeakFilter extends AbstractMergePeakFilter<PeakAnnotation, PepLibPeakAnnotation> {
+
+            public MergePeakFilter(double mzMaxDiff, double maxMzClusterWidth, CombineIntensity intCombMeth, int totSpectrumCount) {
+
+                super(mzMaxDiff, maxMzClusterWidth, intCombMeth, totSpectrumCount);
+            }
+
+            @Override
+            protected PepLibPeakAnnotation createPeakAnnotation(int peakCount, double mzStd, double intensityStd) {
+
+                return new PepLibPeakAnnotation(peakCount, mzStd, intensityStd);
+            }
+        }
+    }
+}
