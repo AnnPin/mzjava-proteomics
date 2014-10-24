@@ -36,7 +36,7 @@ import org.junit.Test;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class UnimodModResolverTest {
+public class UnimodModificationResolverTest {
 
     @Test
     public void testPutOverrideUnimod() throws Exception {
