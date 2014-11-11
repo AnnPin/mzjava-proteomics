@@ -3,10 +3,7 @@ package org.expasy.mzjava.proteomics.ms.consensus;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.expasy.mzjava.core.ms.consensus.AbstractConsensusSpectrumBuilder;
 import org.expasy.mzjava.core.ms.consensus.ConsensusSpectrum;
-import org.expasy.mzjava.core.ms.peaklist.Peak;
-import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
-import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.core.ms.peaklist.PeakListMerger;
+import org.expasy.mzjava.core.ms.peaklist.*;
 import org.expasy.mzjava.core.ms.peaklist.peakfilter.AbstractMergePeakFilter;
 import org.expasy.mzjava.core.ms.spectrum.LibPeakAnnotation;
 import org.expasy.mzjava.proteomics.mol.Peptide;
@@ -157,7 +154,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
     }
 
     @Override
-    public PeptideConsensusSpectrum copy() {
+    public PeptideConsensusSpectrum copy(PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation> peakProcessor) {
 
         return new PeptideConsensusSpectrum(this);
     }

@@ -27,6 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.ms.spectrum;
 
+import org.expasy.mzjava.core.ms.peaklist.peaktransformer.IdentityPeakProcessor;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.junit.Test;
@@ -73,7 +74,7 @@ public class PeptideSpectrumTest {
         Peptide peptide = Peptide.parse("CERVILAS");
         PeptideSpectrum spectrum = new PeptideSpectrum(peptide, 3, PeakList.Precision.FLOAT);
 
-        PeptideSpectrum copy = spectrum.copy();
+        PeptideSpectrum copy = spectrum.copy(new IdentityPeakProcessor<PepFragAnnotation>());
 
         assertEquals(peptide, copy.getPeptide());
     }

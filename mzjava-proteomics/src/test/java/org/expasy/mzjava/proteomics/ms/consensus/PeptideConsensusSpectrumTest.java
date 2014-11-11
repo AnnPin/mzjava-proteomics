@@ -32,6 +32,7 @@ import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.ms.peaklist.*;
 import org.expasy.mzjava.core.ms.peaklist.peakfilter.AbstractMergePeakFilter;
+import org.expasy.mzjava.core.ms.peaklist.peaktransformer.IdentityPeakProcessor;
 import org.expasy.mzjava.core.ms.spectrum.FragmentType;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
@@ -583,7 +584,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         consensus.add(pepFragAnnotation2.getTheoreticalMz(), 20.0, libPeakAnnotation2);
         consensus.add(pepFragAnnotation3.getTheoreticalMz(), 30.0, libPeakAnnotation3);
 
-        PeptideConsensusSpectrum copy = consensus.copy();
+        PeptideConsensusSpectrum copy = consensus.copy(new IdentityPeakProcessor<PepLibPeakAnnotation>());
         PeptideConsensusSpectrum copy2 = new PeptideConsensusSpectrum(consensus);
 
         Assert.assertTrue(copy.equals(copy2));

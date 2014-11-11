@@ -27,6 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.ms.spectrum;
 
+import org.expasy.mzjava.core.ms.peaklist.PeakProcessor;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.core.ms.spectrum.Spectrum;
 
@@ -119,7 +120,7 @@ public class PeptideSpectrum extends Spectrum<PepFragAnnotation> {
     }
 
     @Override
-    public PeptideSpectrum copy() {
+    public PeptideSpectrum copy(PeakProcessor<PepFragAnnotation, PepFragAnnotation> peakProcessor) {
 
         return new PeptideSpectrum(this);
     }
