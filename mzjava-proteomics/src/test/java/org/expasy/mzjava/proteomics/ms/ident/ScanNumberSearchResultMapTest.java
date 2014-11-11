@@ -27,10 +27,10 @@
  */
 package org.expasy.mzjava.proteomics.ms.ident;
 
-import org.expasy.mzjava.utils.URIBuilder;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
+import org.expasy.mzjava.utils.URIBuilder;
 import org.junit.Assert;
 import org.junit.Test;
 import org.mockito.Mockito;
@@ -85,8 +85,6 @@ public class ScanNumberSearchResultMapTest {
         MsnSpectrum spectrum = Mockito.mock(MsnSpectrum.class);
         when(spectrum.getSpectrumSource()).thenReturn(new URIBuilder("www.expasy.ch", "test").build());
 
-        List<PeptideMatch> results = searchResultMap.getResults(spectrum);
-
-        Assert.assertEquals(0, results.size());
+        searchResultMap.getResults(spectrum);
     }
 }
