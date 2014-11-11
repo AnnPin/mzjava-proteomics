@@ -105,17 +105,10 @@ public class PeptideFragmentTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testSubSeqConstructorForwardIllegalIndex1() throws Exception {
+    public void testSubSeqConstructorForwardIllegalIndex() throws Exception {
 
         Peptide peptide = Peptide.parse("CERVILAS");
         new PeptideFragment(FragmentType.FORWARD, peptide, 2, 3);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testSubSeqConstructorForwardIllegalIndex2() throws Exception {
-
-        Peptide peptide = Peptide.parse("CERVILAS");
-        new PeptideFragment(FragmentType.FORWARD, peptide, 0, 8);
     }
 
     @Test
@@ -132,14 +125,7 @@ public class PeptideFragmentTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testSubSeqConstructorReverseIllegalIndex1() throws Exception {
-
-        Peptide peptide = Peptide.parse("CERVILAS");
-        new PeptideFragment(FragmentType.REVERSE, peptide, 0, 8);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testSubSeqConstructorReverseIllegalIndex2() throws Exception {
+    public void testSubSeqConstructorReverseIllegalIndex() throws Exception {
 
         Peptide peptide = Peptide.parse("CERVILAS");
         new PeptideFragment(FragmentType.REVERSE, peptide, 5, 7);
@@ -177,20 +163,6 @@ public class PeptideFragmentTest {
         Assert.assertEquals(I, frag.getSymbol(3));
         Assert.assertEquals(L, frag.getSymbol(4));
         Assert.assertEquals(A, frag.getSymbol(5));
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testSubSeqConstructorInternalIllegalIndex1() throws Exception {
-
-        Peptide peptide = Peptide.parse("CERVILAS");
-        new PeptideFragment(FragmentType.INTERNAL, peptide, 0, 7);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testSubSeqConstructorInternalIllegalIndex2() throws Exception {
-
-        Peptide peptide = Peptide.parse("CERVILAS");
-        new PeptideFragment(FragmentType.INTERNAL, peptide, 1, 8);
     }
 
     @Test(expected = IllegalArgumentException.class)

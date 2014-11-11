@@ -88,11 +88,9 @@ public class PeptideFragment extends AminoAcidSequence implements Copyable<Pepti
             case FORWARD:
 
                 checkArgument(0 == beginIndex, "Forward fragments have to start at 0, begin index was " + beginIndex);
-                checkArgument(endIndex < src.size(), "Forward fragments have to end on an index that is smaller than src.size()");
                 break;
             case REVERSE:
 
-                checkArgument(beginIndex > 0, "Reverse fragments have to start on an index that is > 0");
                 checkArgument(src.size() == endIndex, "Reverse fragments have to end at " + src.size() + " , end index was " + endIndex);
                 break;
             case MONOMER:
@@ -100,9 +98,7 @@ public class PeptideFragment extends AminoAcidSequence implements Copyable<Pepti
                 checkArgument(endIndex - beginIndex == 1);
                 break;
             case INTERNAL:
-
-                checkArgument(beginIndex > 0, "Internal fragments have to start at an index > 0");
-                checkArgument(endIndex < src.size(), "Internal fragments have to end at an index < src.size()");
+            case INTACT:
                 break;
             default:
                 throw new IllegalArgumentException("Unknown fragment type " + fragmentType);

@@ -27,7 +27,6 @@
  */
 package org.expasy.mzjava.proteomics.mol.modification;
 
-import com.google.common.base.Preconditions;
 import gnu.trove.impl.unmodifiable.TUnmodifiableObjectIntMap;
 import gnu.trove.map.TObjectIntMap;
 import gnu.trove.map.hash.TObjectIntHashMap;
@@ -51,7 +50,6 @@ public class NeutralLoss extends Composition {
         super(Builder.makeFormula(atomCountMap, charge),
                 new TUnmodifiableObjectIntMap<Atom>(new TObjectIntHashMap<Atom>(atomCountMap)), charge);
 
-        Preconditions.checkNotNull(charge);
         this.sites = Collections.unmodifiableSet(sites);
     }
 
