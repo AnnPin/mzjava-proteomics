@@ -30,6 +30,7 @@ package org.expasy.mzjava.proteomics.mol;
 import org.expasy.mzjava.core.mol.AtomicSymbol;
 import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.core.mol.PeriodicTable;
+import org.expasy.mzjava.core.ms.peaklist.Peak;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.junit.Assert;
 import org.junit.Test;
@@ -100,5 +101,66 @@ public class AAMassCalculatorTest {
         double mz = AAMassCalculator.getInstance().calculateMz(mw, charge, IonType.p);
         Assert.assertEquals(242.6416311077, mz, 0.00001);
         Assert.assertEquals(mw, AAMassCalculator.getInstance().calculateNeutralMolecularMass(mz, charge), 0.00001);
+    }
+
+    @Test
+    public void testCalculateNeutralMolecularMass() throws Exception {
+
+        final double molecularMass = AAMassCalculator.getInstance().calculateNeutralMolecularMass(new Peak(242.6416311077, 10, 2));
+        Assert.assertEquals(483.26871, molecularMass, 0.00001);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testCalculateNeutralMolecularMassIllegalCharge() throws Exception {
+
+        AAMassCalculator.getInstance().calculateNeutralMolecularMass(456.2135, -12);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testCalculateMzIllegalCharge() throws Exception {
+
+        AAMassCalculator.getInstance().calculateMz(845.9, -12, IonType.b);
+    }
+
+    @Test
+    public void testGetDeltaMass() throws Exception {
+
+        AAMassCalculator calculator = AAMassCalculator.getInstance();
+
+        Assert.assertEquals(-26.9876385143, calculator.getDeltaMass(IonType.a), 0.000000001);
+        Assert.assertEquals(1.0072761076999999, calculator.getDeltaMass(IonType.b), 0.000000001);
+        Assert.assertEquals(18.0338252087, calculator.getDeltaMass(IonType.c), 0.000000001);
+        Assert.assertEquals(44.9971053517, calculator.getDeltaMass(IonType.x), 0.000000001);
+        Assert.assertEquals(19.0178407937, calculator.getDeltaMass(IonType.y), 0.000000001);
+        Assert.assertEquals(1.9912916926999993, calculator.getDeltaMass(IonType.z), 0.000000001);
+        Assert.assertEquals(-26.9876385143, calculator.getDeltaMass(IonType.i), 0.000000001);
+        Assert.assertEquals(18.010564686, calculator.getDeltaMass(IonType.p), 0.000000001);
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testGetDeltaMassUnknownIonType() throws Exception {
+
+        AAMassCalculator.getInstance().getDeltaMass(IonType.aw_internal);
+    }
+
+    @Test
+    public void testGetDeltaComposition() throws Exception {
+
+        AAMassCalculator calculator = AAMassCalculator.getInstance();
+
+        Assert.assertEquals(Composition.parseComposition("C-1O-1H(+)"), calculator.getDeltaComposition(IonType.a));
+        Assert.assertEquals(Composition.parseComposition("H(+)"), calculator.getDeltaComposition(IonType.b));
+        Assert.assertEquals(Composition.parseComposition("NH4(+)"), calculator.getDeltaComposition(IonType.c));
+        Assert.assertEquals(Composition.parseComposition("CO2H(+)"), calculator.getDeltaComposition(IonType.x));
+        Assert.assertEquals(Composition.parseComposition("H3O(+)"), calculator.getDeltaComposition(IonType.y));
+        Assert.assertEquals(Composition.parseComposition("N-1O(+)"), calculator.getDeltaComposition(IonType.z));
+        Assert.assertEquals(Composition.parseComposition("C-1O-1H(+)"), calculator.getDeltaComposition(IonType.i));
+        Assert.assertEquals(Composition.parseComposition("H2O"), calculator.getDeltaComposition(IonType.p));
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testGetDeltaCompositionUnknownIonType() throws Exception {
+
+        AAMassCalculator.getInstance().getDeltaComposition(IonType.aw_internal);
     }
 }

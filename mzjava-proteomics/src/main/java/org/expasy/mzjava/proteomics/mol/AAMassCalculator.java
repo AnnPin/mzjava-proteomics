@@ -81,7 +81,7 @@ public class AAMassCalculator extends MassCalculator {
      */
     public double calculateNeutralMolecularMass(double mz, int charge) {
 
-        Preconditions.checkArgument(charge != 0);
+        Preconditions.checkArgument(charge > 0, "Charge must be greater than 0");
 
         return (mz*charge) - PROTON_MASS*Math.abs(charge);
     }

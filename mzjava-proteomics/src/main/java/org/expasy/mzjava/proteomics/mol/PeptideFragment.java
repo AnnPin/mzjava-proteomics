@@ -88,17 +88,24 @@ public class PeptideFragment extends AminoAcidSequence implements Copyable<Pepti
             case FORWARD:
 
                 checkArgument(0 == beginIndex, "Forward fragments have to start at 0, begin index was " + beginIndex);
+                checkArgument(endIndex < src.size(), "Forward fragments have to end on an index that is smaller than src.size()");
                 break;
             case REVERSE:
 
+                checkArgument(beginIndex > 0, "Reverse fragments have to start on an index that is > 0");
                 checkArgument(src.size() == endIndex, "Reverse fragments have to end at " + src.size() + " , end index was " + endIndex);
                 break;
             case MONOMER:
 
                 checkArgument(endIndex - beginIndex == 1);
                 break;
-            default:
+            case INTERNAL:
+
+                checkArgument(beginIndex > 0, "Internal fragments have to start at an index > 0");
+                checkArgument(endIndex < src.size(), "Internal fragments have to end at an index < src.size()");
                 break;
+            default:
+                throw new IllegalArgumentException("Unknown fragment type " + fragmentType);
         }
 
         this.fragmentType = fragmentType;
@@ -231,5 +238,26 @@ public class PeptideFragment extends AminoAcidSequence implements Copyable<Pepti
         mass += AAMassCalculator.getInstance().getDeltaMass(ionType);
 
         return mass;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        if (!super.equals(o)) return false;
+
+        PeptideFragment fragment = (PeptideFragment) o;
+
+        return fragmentType == fragment.fragmentType;
+
+    }
+
+    @Override
+    public int hashCode() {
+
+        int result = super.hashCode();
+        result = 31 * result + fragmentType.hashCode();
+        return result;
     }
 }

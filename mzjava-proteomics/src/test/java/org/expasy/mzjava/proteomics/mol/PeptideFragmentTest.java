@@ -38,6 +38,7 @@ import org.junit.Test;
 
 import java.util.EnumSet;
 
+import static org.expasy.mzjava.proteomics.mol.AminoAcid.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -75,5 +76,179 @@ public class PeptideFragmentTest {
         Assert.assertEquals(1, fragment.getModificationCount());
         Assert.assertEquals(modification, fragment.getModificationsAt(3, EnumSet.allOf(ModAttachment.class)).get(0));
         Assert.assertEquals(FragmentType.FORWARD, fragment.getFragmentType());
+    }
+
+    @Test
+    public void testVarargConstructor() throws Exception {
+
+        PeptideFragment frag = new PeptideFragment(FragmentType.FORWARD, C, E, R, V);
+
+        Assert.assertEquals(FragmentType.FORWARD, frag.getFragmentType());
+        Assert.assertEquals(4, frag.size());
+        Assert.assertEquals(C, frag.getSymbol(0));
+        Assert.assertEquals(E, frag.getSymbol(1));
+        Assert.assertEquals(R, frag.getSymbol(2));
+        Assert.assertEquals(V, frag.getSymbol(3));
+    }
+
+    @Test
+    public void testSubSeqConstructorForward() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        PeptideFragment frag = new PeptideFragment(FragmentType.FORWARD, peptide, 0, 3);
+
+        Assert.assertEquals(FragmentType.FORWARD, frag.getFragmentType());
+        Assert.assertEquals(3, frag.size());
+        Assert.assertEquals(C, frag.getSymbol(0));
+        Assert.assertEquals(E, frag.getSymbol(1));
+        Assert.assertEquals(R, frag.getSymbol(2));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSubSeqConstructorForwardIllegalIndex1() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        new PeptideFragment(FragmentType.FORWARD, peptide, 2, 3);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSubSeqConstructorForwardIllegalIndex2() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        new PeptideFragment(FragmentType.FORWARD, peptide, 0, 8);
+    }
+
+    @Test
+    public void testSubSeqConstructorReverse() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        PeptideFragment frag = new PeptideFragment(FragmentType.REVERSE, peptide, 5, 8);
+
+        Assert.assertEquals(FragmentType.REVERSE, frag.getFragmentType());
+        Assert.assertEquals(3, frag.size());
+        Assert.assertEquals(L, frag.getSymbol(0));
+        Assert.assertEquals(A, frag.getSymbol(1));
+        Assert.assertEquals(S, frag.getSymbol(2));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSubSeqConstructorReverseIllegalIndex1() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        new PeptideFragment(FragmentType.REVERSE, peptide, 0, 8);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSubSeqConstructorReverseIllegalIndex2() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        new PeptideFragment(FragmentType.REVERSE, peptide, 5, 7);
+    }
+
+    @Test
+    public void testSubSeqConstructorMonomer() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        PeptideFragment frag = new PeptideFragment(FragmentType.MONOMER, peptide, 3, 4);
+
+        Assert.assertEquals(FragmentType.MONOMER, frag.getFragmentType());
+        Assert.assertEquals(1, frag.size());
+        Assert.assertEquals(V, frag.getSymbol(0));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSubSeqConstructorMonomerIllegalIndex() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        new PeptideFragment(FragmentType.MONOMER, peptide, 3, 5);
+    }
+
+    @Test
+    public void testSubSeqConstructorInternal() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        PeptideFragment frag = new PeptideFragment(FragmentType.INTERNAL, peptide, 1, 7);
+
+        Assert.assertEquals(FragmentType.INTERNAL, frag.getFragmentType());
+        Assert.assertEquals(6, frag.size());
+        Assert.assertEquals(E, frag.getSymbol(0));
+        Assert.assertEquals(R, frag.getSymbol(1));
+        Assert.assertEquals(V, frag.getSymbol(2));
+        Assert.assertEquals(I, frag.getSymbol(3));
+        Assert.assertEquals(L, frag.getSymbol(4));
+        Assert.assertEquals(A, frag.getSymbol(5));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSubSeqConstructorInternalIllegalIndex1() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        new PeptideFragment(FragmentType.INTERNAL, peptide, 0, 7);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSubSeqConstructorInternalIllegalIndex2() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        new PeptideFragment(FragmentType.INTERNAL, peptide, 1, 8);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testSubSeqConstructorUnknown() throws Exception {
+
+        Peptide peptide = Peptide.parse("CERVILAS");
+        new PeptideFragment(FragmentType.UNKNOWN, peptide, 3, 6);
+    }
+
+    @Test
+    public void testCopyConstructor() throws Exception {
+
+        PeptideFragment src = new PeptideFragment(FragmentType.FORWARD, C, E, R, V);
+        PeptideFragment copy = new PeptideFragment(src);
+
+        Assert.assertEquals(FragmentType.FORWARD, copy.getFragmentType());
+        Assert.assertEquals(4, copy.size());
+        Assert.assertEquals(C, copy.getSymbol(0));
+        Assert.assertEquals(E, copy.getSymbol(1));
+        Assert.assertEquals(R, copy.getSymbol(2));
+        Assert.assertEquals(V, copy.getSymbol(3));
+    }
+
+    @Test
+    public void testCopy() throws Exception {
+
+        PeptideFragment src = new PeptideFragment(FragmentType.FORWARD, C, E, R, V);
+        PeptideFragment copy = src.copy();
+
+        Assert.assertEquals(FragmentType.FORWARD, copy.getFragmentType());
+        Assert.assertEquals(4, copy.size());
+        Assert.assertEquals(C, copy.getSymbol(0));
+        Assert.assertEquals(E, copy.getSymbol(1));
+        Assert.assertEquals(R, copy.getSymbol(2));
+        Assert.assertEquals(V, copy.getSymbol(3));
+    }
+
+    @Test
+    public void testEquals() throws Exception {
+
+        PeptideFragment same1 = new PeptideFragment(FragmentType.FORWARD, C, E, R, V);
+        PeptideFragment same2 = new PeptideFragment(FragmentType.FORWARD, C, E, R, V);
+        PeptideFragment different = new PeptideFragment(FragmentType.REVERSE, C, E, R, V);
+
+        Assert.assertEquals(true, same1.equals(same2));
+        Assert.assertEquals(true, same2.equals(same1));
+        Assert.assertEquals(false, different.equals(same1));
+        Assert.assertEquals(false, same2.equals(different));
+    }
+
+    @Test
+    public void testHashCode() throws Exception {
+
+        PeptideFragment same1 = new PeptideFragment(FragmentType.FORWARD, C, E, R, V);
+        PeptideFragment same2 = new PeptideFragment(FragmentType.FORWARD, C, E, R, V);
+        PeptideFragment different = new PeptideFragment(FragmentType.REVERSE, C, E, R, V);
+
+        Assert.assertEquals(same1.hashCode(), same2.hashCode());
+        Assert.assertNotEquals(different.hashCode(), same1.hashCode());
     }
 }
