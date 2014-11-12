@@ -28,8 +28,10 @@
 package org.expasy.mzjava.proteomics.ms.spectrum;
 
 import org.expasy.mzjava.core.ms.peaklist.PeakProcessor;
-import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.core.ms.peaklist.PeakProcessorChain;
+import org.expasy.mzjava.core.ms.peaklist.peaktransformer.IdentityPeakProcessor;
 import org.expasy.mzjava.core.ms.spectrum.Spectrum;
+import org.expasy.mzjava.proteomics.mol.Peptide;
 
 import java.util.*;
 
@@ -80,9 +82,17 @@ public class PeptideSpectrum extends Spectrum<PepFragAnnotation> {
         setMsLevel(2);
     }
 
-    public PeptideSpectrum(PeptideSpectrum src) {
+    protected PeptideSpectrum(PeptideSpectrum src, PeakProcessor<PepFragAnnotation,PepFragAnnotation> peakProcessor) {
 
-        super(src);
+        super(src,peakProcessor);
+
+        peptide = src.peptide.copy();
+        charge = src.charge;
+    }
+
+    protected PeptideSpectrum(PeptideSpectrum src, PeakProcessorChain<PepFragAnnotation> peakProcessorChain) {
+
+        super(src,peakProcessorChain);
 
         peptide = src.peptide.copy();
         charge = src.charge;
@@ -90,7 +100,7 @@ public class PeptideSpectrum extends Spectrum<PepFragAnnotation> {
 
     public PeptideSpectrum(Spectrum<PepFragAnnotation> src, Peptide peptide, int charge) {
 
-        super(src);
+        super(src, new IdentityPeakProcessor<PepFragAnnotation>());
         this.peptide = peptide;
         this.charge = charge;
 
@@ -122,7 +132,13 @@ public class PeptideSpectrum extends Spectrum<PepFragAnnotation> {
     @Override
     public PeptideSpectrum copy(PeakProcessor<PepFragAnnotation, PepFragAnnotation> peakProcessor) {
 
-        return new PeptideSpectrum(this);
+        return new PeptideSpectrum(this, peakProcessor);
+    }
+
+    @Override
+    public PeptideSpectrum copy(PeakProcessorChain<PepFragAnnotation> peakProcessorChain) {
+
+        return new PeptideSpectrum(this,peakProcessorChain);
     }
 
     public Peptide getPeptide() {

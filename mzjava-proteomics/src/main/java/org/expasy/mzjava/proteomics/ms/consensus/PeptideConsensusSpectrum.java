@@ -121,9 +121,20 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
      *
      * @param src the LibrarySpectrum to copy
      */
-    public PeptideConsensusSpectrum(PeptideConsensusSpectrum src) {
+    protected PeptideConsensusSpectrum(PeptideConsensusSpectrum src, PeakProcessor<PepLibPeakAnnotation,PepLibPeakAnnotation> peakProcessor) {
 
-        super(src);
+        super(src,peakProcessor);
+
+        peptide = src.peptide.copy();
+        comment = src.comment;
+        status = src.status;
+        proteinAccessionNumbers.addAll(src.proteinAccessionNumbers);
+        spectrumSource = src.spectrumSource;
+    }
+
+    protected PeptideConsensusSpectrum(PeptideConsensusSpectrum src, PeakProcessorChain<PepLibPeakAnnotation> peakProcessorChain) {
+
+        super(src,peakProcessorChain);
 
         peptide = src.peptide.copy();
         comment = src.comment;
@@ -156,7 +167,13 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
     @Override
     public PeptideConsensusSpectrum copy(PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation> peakProcessor) {
 
-        return new PeptideConsensusSpectrum(this);
+        return new PeptideConsensusSpectrum(this,peakProcessor);
+    }
+
+    @Override
+    public PeptideConsensusSpectrum copy(PeakProcessorChain<PepLibPeakAnnotation> peakProcessorChain) {
+
+        return new PeptideConsensusSpectrum(this,peakProcessorChain);
     }
 
     /**

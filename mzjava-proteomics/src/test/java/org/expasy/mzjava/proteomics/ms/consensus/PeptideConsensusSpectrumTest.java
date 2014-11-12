@@ -585,9 +585,8 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         consensus.add(pepFragAnnotation3.getTheoreticalMz(), 30.0, libPeakAnnotation3);
 
         PeptideConsensusSpectrum copy = consensus.copy(new IdentityPeakProcessor<PepLibPeakAnnotation>());
-        PeptideConsensusSpectrum copy2 = new PeptideConsensusSpectrum(consensus);
 
-        Assert.assertTrue(copy.equals(copy2));
+        Assert.assertTrue(consensus.equals(copy));
 
         Assert.assertEquals(copy.getAnnotationIndexes().length,3);
         Assert.assertEquals(copy.getAnnotations(0).get(0),libPeakAnnotation1);
