@@ -125,7 +125,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
         super(src,peakProcessor);
 
-        peptide = src.peptide.copy();
+        peptide = src.peptide;
         comment = src.comment;
         status = src.status;
         proteinAccessionNumbers.addAll(src.proteinAccessionNumbers);
@@ -136,7 +136,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
         super(src,peakProcessorChain);
 
-        peptide = src.peptide.copy();
+        peptide = src.peptide;
         comment = src.comment;
         status = src.status;
         proteinAccessionNumbers.addAll(src.proteinAccessionNumbers);

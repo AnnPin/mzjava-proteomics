@@ -13,7 +13,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  */
 public class PepLibPeakAnnotation extends LibPeakAnnotation {
 
-    private PepFragAnnotation fragmentAnnotation;
+    private final PepFragAnnotation fragmentAnnotation;
 
     /**
      * Copy constructor
@@ -50,11 +50,6 @@ public class PepLibPeakAnnotation extends LibPeakAnnotation {
     public Optional<PepFragAnnotation> getOptFragmentAnnotation() {
 
         return Optional.fromNullable(fragmentAnnotation);
-    }
-
-    public void setOptFragmentAnnotation(Optional<PepFragAnnotation> optFragmentAnnotation) {
-
-        fragmentAnnotation = optFragmentAnnotation.orNull();
     }
 
     @Override

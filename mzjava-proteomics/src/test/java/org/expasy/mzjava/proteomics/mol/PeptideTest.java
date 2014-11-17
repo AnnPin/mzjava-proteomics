@@ -476,7 +476,7 @@ public class PeptideTest {
         Peptide peptide = Peptide.parse("PEPTIDE");
 
         Assert.assertEquals(false, peptide.hasAmbiguousAminoAcids());
-        Assert.assertEquals(Collections.emptySet(), peptide.getAmbiguousAminoAcids());
+        Assert.assertEquals(Collections.<AminoAcid>emptySet(), peptide.getAmbiguousAminoAcids());
     }
 
     @Test
@@ -492,7 +492,7 @@ public class PeptideTest {
     public void testCopy() throws Exception {
 
         Peptide peptide = Peptide.parse("ANKER");
-        Peptide copy = peptide.copy();
+        Peptide copy = new Peptide(peptide);
 
         Assert.assertEquals(peptide, copy);
     }
@@ -504,7 +504,7 @@ public class PeptideTest {
                 .addModification(5, mockMod("mod", 45))
                 .build();
 
-        Peptide copy = peptide.copy();
+        Peptide copy = new Peptide(peptide);
 
         Assert.assertEquals(peptide, copy);
     }

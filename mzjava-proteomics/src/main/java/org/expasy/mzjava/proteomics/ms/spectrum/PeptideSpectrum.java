@@ -86,7 +86,7 @@ public class PeptideSpectrum extends Spectrum<PepFragAnnotation> {
 
         super(src,peakProcessor);
 
-        peptide = src.peptide.copy();
+        peptide = src.peptide;
         charge = src.charge;
     }
 
@@ -94,7 +94,7 @@ public class PeptideSpectrum extends Spectrum<PepFragAnnotation> {
 
         super(src,peakProcessorChain);
 
-        peptide = src.peptide.copy();
+        peptide = src.peptide;
         charge = src.charge;
     }
 

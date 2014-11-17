@@ -95,7 +95,7 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Pe
         Peptide peptideFragment;
         if (ionType == IonType.p) {
 
-            peptideFragment = spectrum.getPeptide().copy();
+            peptideFragment = spectrum.getPeptide();
         } else {
 
             peptideFragment = spectrum.getPeptide().subSequence(ionType, residueNumber);

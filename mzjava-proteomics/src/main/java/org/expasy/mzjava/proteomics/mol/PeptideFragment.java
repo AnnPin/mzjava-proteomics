@@ -35,7 +35,6 @@ import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
-import org.expasy.mzjava.utils.Copyable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +46,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * @author Oliver Horlacher
  * @version 1.0
  */
-public class PeptideFragment extends AminoAcidSequence implements Copyable<PeptideFragment> {
+public class PeptideFragment extends AminoAcidSequence {
 
     private final FragmentType fragmentType;
 
@@ -125,18 +124,6 @@ public class PeptideFragment extends AminoAcidSequence implements Copyable<Pepti
     }
 
     /**
-     * Copy constructor.
-     *
-     * @param src the PeptideFragment to copy
-     */
-    public PeptideFragment(PeptideFragment src) {
-
-        super(src, 0, src.size());
-
-        this.fragmentType = src.fragmentType;
-    }
-
-    /**
      * Parse s to build a PeptideFragment.
      * <p/>
      * The expected format is a string of amino acids.  Each amino acid can have an optional list of modifications.
@@ -183,12 +170,6 @@ public class PeptideFragment extends AminoAcidSequence implements Copyable<Pepti
         PeptideParser.getInstance().parsePeptide(s, sequence, sideChainMatchMap, termModMap, modResolver);
 
         return new PeptideFragment(fragmentType, sequence, sideChainMatchMap, termModMap);
-    }
-
-    @Override
-    public PeptideFragment copy() {
-
-        return new PeptideFragment(this);
     }
 
     /**

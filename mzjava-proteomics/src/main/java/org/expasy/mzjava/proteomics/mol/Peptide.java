@@ -29,14 +29,13 @@ package org.expasy.mzjava.proteomics.mol;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Multimap;
-import org.expasy.mzjava.utils.Copyable;
-import org.expasy.mzjava.core.mol.Weighable;
 import org.expasy.mzjava.core.mol.PeriodicTable;
+import org.expasy.mzjava.core.mol.Weighable;
+import org.expasy.mzjava.core.ms.spectrum.FragmentType;
+import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
-import org.expasy.mzjava.core.ms.spectrum.FragmentType;
-import org.expasy.mzjava.core.ms.spectrum.IonType;
 
 import java.util.List;
 
@@ -45,7 +44,7 @@ import java.util.List;
  * @author fnikitin
  * @version 1.0
  */
-public class Peptide extends AminoAcidSequence implements Weighable, Copyable<Peptide> {
+public class Peptide extends AminoAcidSequence implements Weighable {
 
     private final double mass;
 
@@ -317,11 +316,5 @@ public class Peptide extends AminoAcidSequence implements Weighable, Copyable<Pe
             throw new IllegalStateException("molecular mass cannot be calculated for peptides that have ambiguous amino acids. The peptide is " + toString() + " which contains " + getAmbiguousAminoAcids());
 
         return mass;
-    }
-
-    @Override
-    public Peptide copy() {
-
-        return new Peptide(this);
     }
 }

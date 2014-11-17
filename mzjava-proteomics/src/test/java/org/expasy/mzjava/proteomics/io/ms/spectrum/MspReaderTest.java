@@ -121,7 +121,7 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Pept
     private PepLibPeakAnnotation fragAnt(int mergedPeakCount, IonType ionType, int charge, int residueNumber, int isotopeCount, Mass massShift, Peptide peptide) {
 
         Peptide peptideFragment;
-        peptideFragment = ionType == IonType.p ? peptide.copy() : peptide.subSequence(ionType, residueNumber);
+        peptideFragment = ionType == IonType.p ? peptide : peptide.subSequence(ionType, residueNumber);
         return new PepLibPeakAnnotation(mergedPeakCount, 0, 0, Optional.of(
                 new PepFragAnnotation.Builder(ionType, charge, peptideFragment)
                         .addC13(isotopeCount)

@@ -173,34 +173,6 @@ public class PeptideFragmentTest {
     }
 
     @Test
-    public void testCopyConstructor() throws Exception {
-
-        PeptideFragment src = new PeptideFragment(FragmentType.FORWARD, C, E, R, V);
-        PeptideFragment copy = new PeptideFragment(src);
-
-        Assert.assertEquals(FragmentType.FORWARD, copy.getFragmentType());
-        Assert.assertEquals(4, copy.size());
-        Assert.assertEquals(C, copy.getSymbol(0));
-        Assert.assertEquals(E, copy.getSymbol(1));
-        Assert.assertEquals(R, copy.getSymbol(2));
-        Assert.assertEquals(V, copy.getSymbol(3));
-    }
-
-    @Test
-    public void testCopy() throws Exception {
-
-        PeptideFragment src = new PeptideFragment(FragmentType.FORWARD, C, E, R, V);
-        PeptideFragment copy = src.copy();
-
-        Assert.assertEquals(FragmentType.FORWARD, copy.getFragmentType());
-        Assert.assertEquals(4, copy.size());
-        Assert.assertEquals(C, copy.getSymbol(0));
-        Assert.assertEquals(E, copy.getSymbol(1));
-        Assert.assertEquals(R, copy.getSymbol(2));
-        Assert.assertEquals(V, copy.getSymbol(3));
-    }
-
-    @Test
     public void testEquals() throws Exception {
 
         PeptideFragment same1 = new PeptideFragment(FragmentType.FORWARD, C, E, R, V);

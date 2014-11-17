@@ -27,10 +27,9 @@
  */
 package org.expasy.mzjava.proteomics.mol.modification;
 
-import org.expasy.mzjava.utils.Copyable;
+import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.mol.Weighable;
-import org.expasy.mzjava.core.mol.Composition;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -41,7 +40,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * @author Oliver Horlacher
  * @version 1.0
  */
-public class Modification implements Weighable, Copyable<Modification> {
+public class Modification implements Weighable {
 
     public static final Pattern parsePattern = Pattern.compile("(?:(.*):)?((?:[A-Z][a-z]?(?:\\[\\d+\\])?[+-]?\\d*)+(?:\\(\\d*[+-]\\))?)");
 
@@ -55,14 +54,6 @@ public class Modification implements Weighable, Copyable<Modification> {
 
         checkNotNull(mass);
         this.mass = mass;
-    }
-
-    public Modification(Modification modification) {
-
-        checkNotNull(modification);
-        label = modification.label;
-        //noinspection unchecked
-        mass = modification.mass.copy();
     }
 
     public String getLabel() {
@@ -110,12 +101,6 @@ public class Modification implements Weighable, Copyable<Modification> {
         } else {
             return String.format("%s:%s", label, formula);
         }
-    }
-
-    @Override
-    public Modification copy() {
-
-        return new Modification(this);
     }
 
     /**
