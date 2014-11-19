@@ -28,6 +28,10 @@
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import com.google.common.base.Optional;
+import org.expasy.mzjava.core.ms.spectrum.RetentionTimeList;
+import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
+import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
+import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.*;
 import org.expasy.mzjava.proteomics.mol.AAMassCalculator;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
@@ -37,10 +41,6 @@ import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
 import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
-import org.expasy.mzjava.core.ms.spectrum.RetentionTimeList;
-import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
-import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
-import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.*;
 import org.xml.sax.*;
 import org.xml.sax.helpers.XMLReaderFactory;
 
@@ -294,8 +294,9 @@ public class MzIdentMlReader implements PsmReader {
 
                 PeptideEvidenceType peptideEvidenceType = peptideIDPositionMap.get(peptideRef);
                 List<String> references = peptideIDProteinMap.get(peptideRef);
-                String accession = references.get(0);
-                peptideMatch.addProteinMatch(new PeptideProteinMatch(accession, peptideEvidenceType.getPre(), peptideEvidenceType.getPost()));
+                for (String accession : references) {
+                    peptideMatch.addProteinMatch(new PeptideProteinMatch(accession, peptideEvidenceType.getPre(), peptideEvidenceType.getPost()));
+                }
             }
 
             return peptideMatch;
