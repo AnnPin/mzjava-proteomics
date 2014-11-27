@@ -89,4 +89,39 @@ public class PeptideProteinMatchTest {
         Assert.assertEquals(false, match1.equals(match3));
         Assert.assertEquals(false, match3.equals(match1));
     }
+
+    @Test
+    public void testEqualsAndHashWithPositions() throws Exception {
+
+        PeptideProteinMatch match1 = new PeptideProteinMatch("ACC1", "A", "R", 1, 5);
+        PeptideProteinMatch match2 = new PeptideProteinMatch("ACC1", "A", "R", 2, 8);
+        PeptideProteinMatch match3 = new PeptideProteinMatch("ACC2", "A", "R", 2, 8);
+
+        PeptideProteinMatch match1Again = new PeptideProteinMatch("ACC1", "A", "R", 1, 5);
+
+        Assert.assertEquals(true, match1.equals(match1Again));
+        Assert.assertEquals(true, match1Again.equals(match1));
+        Assert.assertEquals(match1.hashCode(), match1Again.hashCode());
+
+        Assert.assertEquals(false, match1.equals(match2));
+        Assert.assertEquals(false, match2.equals(match1));
+
+        Assert.assertEquals(false, match1.equals(match3));
+        Assert.assertEquals(false, match3.equals(match1));
+    }
+
+    @Test(expected=IllegalArgumentException.class)
+    public void testConstructorInvalidStart() throws Exception {
+
+        PeptideProteinMatch matchNotValid = new PeptideProteinMatch("ACC1", "A", "R", -1, 5);
+        matchNotValid.getAccession();
+    }
+
+    @Test(expected=IllegalArgumentException.class)
+    public void testConstructorInvalidEnd() throws Exception {
+
+        PeptideProteinMatch matchNotValid = new PeptideProteinMatch("ACC1", "A", "R", 10, 5);
+        matchNotValid.getAccession();
+    }
+
 }
