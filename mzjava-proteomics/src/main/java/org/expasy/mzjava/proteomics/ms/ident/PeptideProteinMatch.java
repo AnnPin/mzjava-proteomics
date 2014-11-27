@@ -27,12 +27,14 @@
  */
 package org.expasy.mzjava.proteomics.ms.ident;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
  * Class that stores the information where a peptide matches to a protein.
  * <p>
  * Has fields for the protein accession, the previous amino acid and the next amino acid.
+ * Has two fields which indicate the position of the peptide in the protein (start and end)
  * Peptides that are at the N-term or C-term have "-" as the previous or next amino acid.
  *
  * @author Oliver Horlacher
@@ -43,6 +45,8 @@ public class PeptideProteinMatch {
     private final String accession;
     private final String previousAA;
     private final String nextAA;
+    private int start;
+    private int end;
 
     /**
      * Constructor, none of the parameters can be null
@@ -62,7 +66,31 @@ public class PeptideProteinMatch {
         this.accession = accession;
         this.previousAA = previousAA;
         this.nextAA = nextAA;
+        this.start = -1;
+        this.end = -1;
     }
+
+    /**
+     * Constructor, none of the parameters can be null
+     *
+     * @param accession the protein accession
+     * @param previousAA the previous amino acid if the peptide is at the N-Term of the protein use "-", if the
+     *                   previous amino acid is unknown use ""
+     * @param nextAA the next amino acid if the peptide is at the C-Term of the protein use "-", if the
+     *               next amino acid is unknown use ""
+     * @param start the start position of the peptide within the protein
+     * @param end the end position of the peptide within the protein
+     */
+    public PeptideProteinMatch(String accession, String previousAA, String nextAA, int start, int end) {
+        this(accession, previousAA, nextAA);
+
+        checkArgument(start >= 0);
+        checkArgument(end > start);
+
+        this.start = start;
+        this.end = end;
+    }
+
 
     /**
      * Returns the protein accession number
@@ -118,25 +146,46 @@ public class PeptideProteinMatch {
         return nextAA;
     }
 
+    /**
+     * Returns the start position of the peptide within the protein. If the value is not defined, it will be -1.
+     * @return the start position of the peptide within the protein. If the value is not defined, it will be -1.
+     */
+    public int getStart() {
+        return start;
+    }
+
+    /**
+     * Returns the end position of the peptide within the protein. If the value is not defined, it will be -1.
+     * @return the end position of the peptide within the protein. If the value is not defined, it will be -1.
+     */
+    public int getEnd() {
+        return end;
+    }
+
     @Override
     public boolean equals(Object o) {
-
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
 
         PeptideProteinMatch that = (PeptideProteinMatch) o;
 
-        return accession.equals(that.accession) &&
-                nextAA.equals(that.nextAA) &&
-                previousAA.equals(that.previousAA);
+        if (end != that.end) return false;
+        if (start != that.start) return false;
+        if (accession != null ? !accession.equals(that.accession) : that.accession != null) return false;
+        if (nextAA != null ? !nextAA.equals(that.nextAA) : that.nextAA != null) return false;
+        if (previousAA != null ? !previousAA.equals(that.previousAA) : that.previousAA != null) return false;
+
+        return true;
     }
 
     @Override
     public int hashCode() {
-
-        int result = accession.hashCode();
-        result = 31 * result + previousAA.hashCode();
-        result = 31 * result + nextAA.hashCode();
+        int result = accession != null ? accession.hashCode() : 0;
+        result = 31 * result + (previousAA != null ? previousAA.hashCode() : 0);
+        result = 31 * result + (nextAA != null ? nextAA.hashCode() : 0);
+        result = 31 * result + start;
+        result = 31 * result + end;
         return result;
     }
+
 }

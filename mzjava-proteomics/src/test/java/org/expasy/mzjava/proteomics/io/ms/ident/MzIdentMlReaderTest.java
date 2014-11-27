@@ -238,6 +238,38 @@ public class MzIdentMlReaderTest {
     }
 
     @Test
+    public void testPeptidePosition() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("OMSSA_chludwig_B1103_079.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        Assert.assertEquals(searchResultMap.size(), 286);
+
+        SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
+        Assert.assertEquals(541, sp1.getIndex());
+        Assert.assertEquals(3, sp1.getAssumedCharge());
+        Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass(), 0.0001);
+
+        List<PeptideMatch> results = searchResultMap.get(sp1);
+        Assert.assertEquals(6, results.size());
+        PeptideMatch result = results.get(0);
+        Assert.assertEquals(1, result.getRank());
+        Assert.assertEquals(286, result.getProteinMatches().get(0).getStart());
+        Assert.assertEquals(309, result.getProteinMatches().get(0).getEnd());
+        Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
+        Assert.assertEquals(1, result.getModificationCount());
+        Assert.assertEquals(79.966331, result.getModifications(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
+        Assert.assertEquals(3.66372467650576e-5, result.getScore("OMSSA:evalue"), 1.0e-10);
+        Assert.assertEquals(2.33283965393554e-9, result.getScore("OMSSA:pvalue"), 1.0e-15);
+        Assert.assertTrue(result.containsProtein("YFL021W"));
+
+    }
+
+    @Test
     public void testTandem() throws Exception {
 
         InputStream fr = new FileInputStream(new File(getClass().getResource("Tandem_chludwig_B1103_079.mzid").getFile()));

@@ -37,6 +37,19 @@ import org.junit.Test;
 public class PeptideProteinMatchTest {
 
     @Test
+    public void testStartAndEnd() throws Exception {
+
+        PeptideProteinMatch match = new PeptideProteinMatch("ACC1", "A", "R", 1, 5);
+
+        Assert.assertEquals("A", match.getPreviousAA());
+        Assert.assertEquals("R", match.getNextAA());
+        Assert.assertEquals("ACC1", match.getAccession());
+        Assert.assertEquals(1, match.getStart());
+        Assert.assertEquals(5, match.getEnd());
+
+    }
+
+    @Test
     public void testNTermAndCTerm() throws Exception {
 
         PeptideProteinMatch match = new PeptideProteinMatch("ACC1", "A", "R");
