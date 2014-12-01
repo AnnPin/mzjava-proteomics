@@ -45,6 +45,7 @@ import org.expasy.mzjava.core.mol.SymbolSequence;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationList;
+import org.expasy.mzjava.proteomics.mol.modification.ModificationLists;
 import org.expasy.mzjava.utils.Counter;
 
 import java.util.*;
@@ -557,23 +558,28 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         checkElementIndex(index, size());
 
-        ModificationListImpl foundMods = new ModificationListImpl();
+        ModificationListImpl foundMods = null;
 
-        if (sideChainModMap != null && attachments.contains(ModAttachment.SIDE_CHAIN) && sideChainModMap.containsKey(index))
+        if (sideChainModMap != null && attachments.contains(ModAttachment.SIDE_CHAIN) && sideChainModMap.containsKey(index)) {
+
+            foundMods = new ModificationListImpl();
             foundMods.doAdd(sideChainModMap.get(index));
+        }
 
         if (termModMap != null) {
 
             if (index <= 0 && attachments.contains(ModAttachment.N_TERM)) {
 
+                if(foundMods == null) foundMods = new ModificationListImpl();
                 foundMods.doAdd(termModMap.get(ModAttachment.N_TERM));
             } else if (index >= size() - 1 && attachments.contains(ModAttachment.C_TERM)) {
 
+                if(foundMods == null) foundMods = new ModificationListImpl();
                 foundMods.doAdd(termModMap.get(ModAttachment.C_TERM));
             }
         }
 
-        return foundMods;
+        return foundMods == null ? ModificationLists.EMPTY_MOD_LIST : foundMods;
     }
 
     /**
