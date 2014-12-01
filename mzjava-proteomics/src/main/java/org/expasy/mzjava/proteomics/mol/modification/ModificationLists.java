@@ -8,7 +8,9 @@ import java.util.AbstractList;
  */
 public class ModificationLists {
 
-    public static ModificationList EMPTY_MOD_LIST = new EmptyModList();
+    public static final ModificationList EMPTY_MOD_LIST = new EmptyModList();
+
+    private ModificationLists() {}
 
     private static class EmptyModList extends AbstractList<Modification> implements ModificationList {
 

@@ -142,7 +142,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         if (srcTermModMap == null)
             return null;
 
-        Map<ModAttachment, List<Modification>> newTermModMap = new EnumMap<ModAttachment, List<Modification>>(ModAttachment.class);
+        Map<ModAttachment, List<Modification>> newTermModMap = new EnumMap<>(ModAttachment.class);
         if (fromInclusive == 0 && src.termModMap.containsKey(ModAttachment.N_TERM)) {
 
             newTermModMap.put(ModAttachment.N_TERM, src.termModMap.get(ModAttachment.N_TERM));
@@ -160,7 +160,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         if (srcSideChainModMap == null)
             return null;
 
-        final TIntObjectMap<List<Modification>> newSideChainModMap = new TIntObjectHashMap<List<Modification>>(srcSideChainModMap.keySet().size());
+        final TIntObjectMap<List<Modification>> newSideChainModMap = new TIntObjectHashMap<>(srcSideChainModMap.keySet().size());
         srcSideChainModMap.forEachEntry(new TIntObjectProcedure<List<Modification>>() {
             @Override
             public boolean execute(int index, List<Modification> modList) {
@@ -202,7 +202,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         if (!sideChainModMap.isEmpty()) {
 
-            this.sideChainModMap = new TIntObjectHashMap<List<Modification>>();
+            this.sideChainModMap = new TIntObjectHashMap<>();
             for (int index : sideChainModMap.keySet()) {
 
                 this.sideChainModMap.put(index, ImmutableList.copyOf(sideChainModMap.get(index)));
@@ -210,7 +210,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         }
         if (!termModMap.isEmpty()) {
 
-            this.termModMap = new EnumMap<ModAttachment, List<Modification>>(ModAttachment.class);
+            this.termModMap = new EnumMap<>(ModAttachment.class);
             for (ModAttachment modAttachment : termModMap.keySet()) {
 
                 this.termModMap.put(modAttachment, ImmutableList.copyOf(termModMap.get(modAttachment)));
@@ -442,7 +442,7 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         if (!hasAmbiguousAA)
             return Collections.emptySet();
 
-        Set<AminoAcid> ambiguousAAs = new HashSet<AminoAcid>();
+        Set<AminoAcid> ambiguousAAs = new HashSet<>();
         for (int i = 0; i < size(); i++) {
 
             if (!aminoAcids[i].isUnambiguous())
@@ -562,24 +562,30 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         if (sideChainModMap != null && attachments.contains(ModAttachment.SIDE_CHAIN) && sideChainModMap.containsKey(index)) {
 
-            foundMods = new ModificationListImpl();
-            foundMods.doAdd(sideChainModMap.get(index));
+            foundMods = createAndAddModifications(null, sideChainModMap.get(index));
         }
 
         if (termModMap != null) {
 
             if (index <= 0 && attachments.contains(ModAttachment.N_TERM)) {
 
-                if(foundMods == null) foundMods = new ModificationListImpl();
-                foundMods.doAdd(termModMap.get(ModAttachment.N_TERM));
+                foundMods = createAndAddModifications(foundMods, termModMap.get(ModAttachment.N_TERM));
             } else if (index >= size() - 1 && attachments.contains(ModAttachment.C_TERM)) {
 
-                if(foundMods == null) foundMods = new ModificationListImpl();
-                foundMods.doAdd(termModMap.get(ModAttachment.C_TERM));
+                foundMods = createAndAddModifications(foundMods, termModMap.get(ModAttachment.C_TERM));
             }
         }
 
         return foundMods == null ? ModificationLists.EMPTY_MOD_LIST : foundMods;
+    }
+
+    private ModificationListImpl createAndAddModifications(ModificationListImpl foundMods, List<Modification> mods) {
+
+        if(foundMods == null)
+            foundMods = new ModificationListImpl();
+
+        foundMods.doAdd(mods);
+        return foundMods;
     }
 
     /**
