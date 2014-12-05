@@ -122,14 +122,16 @@ public class PeptideFragmentAnnotatorTest {
 
         Set<UUID> memberIds = new HashSet<UUID>();
         memberIds.add(UUID.randomUUID());
+        memberIds.add(UUID.randomUUID());
+        memberIds.add(UUID.randomUUID());
+        memberIds.add(UUID.randomUUID());
+        memberIds.add(UUID.randomUUID());
         PeptideConsensusSpectrum consensus = new PeptideConsensusSpectrum(peptide,memberIds);
 
         PeptideFragmentAnnotator sink = new PeptideFragmentAnnotator(new AbsoluteTolerance(0.5),consensus,theoreticalSpectrum);
 
         PeptideConsensusSpectrumPeakFilter peakFilter = new PeptideConsensusSpectrumPeakFilter(consensus,0.0,2);
         sink.setSink(peakFilter);
-
-        sink.start(20);
 
         sink.processPeak(103.50, 10.0, Collections.singletonList(new PepLibPeakAnnotation(10, 0, 0)));	//unknown
         sink.processPeak(104.02, 10.0, Collections.singletonList(new PepLibPeakAnnotation(1, 0, 0)));	//b1
@@ -146,6 +148,53 @@ public class PeptideFragmentAnnotatorTest {
         PeptideConsensusSpectrum peptideConsensusSpectrum = sink.getLibSpectrum();
 
         Assert.assertEquals(8, peptideConsensusSpectrum.size());
+
+        Assert.assertEquals(false, peptideConsensusSpectrum.getAnnotations(0).get(0).getOptFragmentAnnotation().isPresent());
+        checkAnnotation(IonType.b, 1, 1, Mass.ZERO, peptideConsensusSpectrum.getAnnotations(1), peptideConsensusSpectrum);
+        Assert.assertEquals(false, peptideConsensusSpectrum.getAnnotations(2).get(0).getOptFragmentAnnotation().isPresent());
+        checkAnnotation(IonType.b, 3, 1, waterLoss, peptideConsensusSpectrum.getAnnotations(3), peptideConsensusSpectrum);
+        Assert.assertEquals(false, peptideConsensusSpectrum.getAnnotations(4).get(0).getOptFragmentAnnotation().isPresent());
+        checkAnnotation(IonType.b, 3, 1, Mass.ZERO, peptideConsensusSpectrum.getAnnotations(5), peptideConsensusSpectrum);
+        Assert.assertEquals(false, peptideConsensusSpectrum.getAnnotations(6).get(0).getOptFragmentAnnotation().isPresent());
+        checkAnnotation(IonType.y, 3, 1, Mass.ZERO, peptideConsensusSpectrum.getAnnotations(7), peptideConsensusSpectrum);
+    }
+
+    public void test3() throws Exception {
+
+        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<PeptidePeakGenerator<PepFragAnnotation>>();
+        peakGeneratorList.add(new BackbonePeakGenerator(EnumSet.of(IonType.a, IonType.b, IonType.y), 10));
+        Mass waterLoss = Composition.parseComposition("H-2O-1");
+        Set<AminoAcid> aa = EnumSet.of(AminoAcid.S, AminoAcid.T, AminoAcid.D, AminoAcid.E);
+        Set<IonType> ions = EnumSet.of(IonType.b, IonType.y);
+        peakGeneratorList.add(new PeptideNeutralLossPeakGenerator(waterLoss, aa, ions, 5));
+
+        Peptide peptide = Peptide.parse("CERV");
+        PeptideSpectrum theoreticalSpectrum = new PeptideFragmenter(peakGeneratorList, PeakList.Precision.DOUBLE).fragment(peptide, 2, new int[]{1});
+
+        Set<UUID> memberIds = new HashSet<UUID>();
+        memberIds.add(UUID.randomUUID());
+        PeptideConsensusSpectrum consensus = new PeptideConsensusSpectrum(peptide,memberIds);
+
+        PeptideFragmentAnnotator sink = new PeptideFragmentAnnotator(new AbsoluteTolerance(0.5),consensus,theoreticalSpectrum);
+
+        PeptideConsensusSpectrumPeakFilter peakFilter = new PeptideConsensusSpectrumPeakFilter(consensus,0.0,2);
+        sink.setSink(peakFilter);
+
+        sink.processPeak(103.50, 10.0, Collections.singletonList(new PepLibPeakAnnotation(10, 0, 0)));	//unknown
+        sink.processPeak(104.02, 10.0, Collections.singletonList(new PepLibPeakAnnotation(1, 0, 0)));	//b1
+        sink.processPeak(104.60, 10.0, Collections.singletonList(new PepLibPeakAnnotation(10, 0, 0)));	//unknown
+        sink.processPeak(371.15,  5.0, Collections.singletonList(new PepLibPeakAnnotation(10, 0, 0)));	//b3-18.011
+        sink.processPeak(371.65, 10.0, Collections.singletonList(new PepLibPeakAnnotation(10, 0, 0)));	//unknown
+        sink.processPeak(389.16, 10.0, Collections.singletonList(new PepLibPeakAnnotation(1, 0, 0)));	//b3
+        sink.processPeak(402.63, 10.0, Collections.singletonList(new PepLibPeakAnnotation(10, 0, 0)));	//unknown
+        sink.processPeak(403.23, 10.0, Collections.singletonList(new PepLibPeakAnnotation(10, 0, 0)));	//y3
+        sink.processPeak(457.23, 10.0, Collections.singletonList(new PepLibPeakAnnotation(1, 0, 0)));	//unknown
+
+        sink.end();
+
+        PeptideConsensusSpectrum peptideConsensusSpectrum = sink.getLibSpectrum();
+
+        Assert.assertEquals(9, peptideConsensusSpectrum.size());
 
         Assert.assertEquals(false, peptideConsensusSpectrum.getAnnotations(0).get(0).getOptFragmentAnnotation().isPresent());
         checkAnnotation(IonType.b, 1, 1, Mass.ZERO, peptideConsensusSpectrum.getAnnotations(1), peptideConsensusSpectrum);
