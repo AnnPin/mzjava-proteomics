@@ -28,6 +28,7 @@
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import junit.framework.TestCase;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
@@ -72,7 +73,8 @@ public class PepXmlReaderTest extends TestCase {
 
 
         final PeptideMatch expectedPeptideMatch = new PeptideMatch(expectedPeptide);
-        expectedPeptideMatch.addModificationMatch(9, new ModificationMatch(79.966));
+        double mass = 166.9980- AminoAcid.valueOf('S').getMassOfMonomer();
+        expectedPeptideMatch.addModificationMatch(9, new ModificationMatch(mass));
         expectedPeptideMatch.setRank(1);
         expectedPeptideMatch.setNumMatchedIons(33);
         expectedPeptideMatch.setTotalNumIons(44);

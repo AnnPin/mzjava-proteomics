@@ -42,6 +42,8 @@ public abstract class SearchResultMap {
 
     private final Map<PeptideMatch, SpectrumIdentifier> resultIdentifierMap = new HashMap<PeptideMatch, SpectrumIdentifier>();
 
+    private ModificationMatchResolver modResolver;
+
     public abstract List<PeptideMatch> getResults(MsnSpectrum spectrum);
 
     public Optional<SpectrumIdentifier> getIdentifier(PeptideMatch searchResult) {
@@ -51,11 +53,19 @@ public abstract class SearchResultMap {
 
     public void put(SpectrumIdentifier identifier, PeptideMatch searchResult) {
 
-        resultIdentifierMap.put(searchResult, identifier);
         doPut(identifier, searchResult);
+        resultIdentifierMap.put(searchResult, identifier);
     }
 
     protected abstract void doPut(SpectrumIdentifier identifier, PeptideMatch searchResult);
+
+    public ModificationMatchResolver getModResolver() {
+        return modResolver;
+    }
+
+    public void setModResolver(ModificationMatchResolver modResolver) {
+        this.modResolver = modResolver;
+    }
 
     /**
      * Removes the file extension
@@ -68,4 +78,6 @@ public abstract class SearchResultMap {
         int index = name.lastIndexOf(".");
         return name.substring(0, index);
     }
+
+
 }

@@ -42,9 +42,11 @@ import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
 public class SpectrumIdentifier {
 
     private String spectrum = null;
+    private String name = "";
     private final ScanNumberList scanNumbers = new ScanNumberList();
     private final RetentionTimeList retentionTimes = new RetentionTimeList();
     private double precursorNeutralMass = 0;
+    private double precursorIntensity = 0;
     private double precursorMz = 0;
     private int assumedCharge = 0;
     private int index = -1;
@@ -141,6 +143,22 @@ public class SpectrumIdentifier {
     public void setIndex(int index) {
 
         this.index = index;
+    }
+
+    public double getPrecursorIntensity() {
+        return precursorIntensity;
+    }
+
+    public void setPrecursorIntensity(double precursorIntensity) {
+        this.precursorIntensity = precursorIntensity;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     @Override

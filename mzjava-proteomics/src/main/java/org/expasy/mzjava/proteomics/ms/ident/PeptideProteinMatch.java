@@ -52,6 +52,22 @@ public class PeptideProteinMatch {
      * Constructor, none of the parameters can be null
      *
      * @param accession the protein accession
+     */
+    public PeptideProteinMatch(String accession) {
+
+        checkNotNull(accession);
+
+        this.accession = accession;
+        this.previousAA = "";
+        this.nextAA = "";
+        this.start = -1;
+        this.end = -1;
+    }
+
+    /**
+     * Constructor, none of the parameters can be null
+     *
+     * @param accession the protein accession
      * @param previousAA the previous amino acid if the peptide is at the N-Term of the protein use "-", if the
      *                   previous amino acid is unknown use ""
      * @param nextAA the next amino acid if the peptide is at the C-Term of the protein use "-", if the
