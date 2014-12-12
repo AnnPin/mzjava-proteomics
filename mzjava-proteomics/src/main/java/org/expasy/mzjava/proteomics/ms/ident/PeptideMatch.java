@@ -682,11 +682,11 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
         }
         return false;
     }
-
+    //review this method leaks state
     public ListMultimap<Integer, ModificationMatch> getSideChainMatchMap() {
         return sideChainMatchMap;
     }
-
+    //review this method leaks state
     public ListMultimap<ModAttachment, ModificationMatch> getTermMatchMap() {
         return termMatchMap;
     }

@@ -39,12 +39,12 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 /**
- * @author Oliver Horlacher
+ * @author Markus Muller
  * @version 1.0
- */
+ */            //review should this be in core?
 public class PandeySearchResultMap extends SearchResultMap {
 
-    public class PrecursorHash {
+    public static class PrecursorHash {
 
         private int charge;
         private int precursorMzInt;
@@ -86,6 +86,11 @@ public class PandeySearchResultMap extends SearchResultMap {
     private final Map<PrecursorHash, List<PeptideMatch>> titleMap = new HashMap<>();
 
     private final Pattern leadingZeroPattern = Pattern.compile("([^\\d])0+(\\d+)");
+
+    public PandeySearchResultMap(ModificationMatchResolver modResolver) {
+
+        super(modResolver);
+    }
 
     protected void doPut(SpectrumIdentifier spectrumIdentifier, PeptideMatch searchResult) {
 

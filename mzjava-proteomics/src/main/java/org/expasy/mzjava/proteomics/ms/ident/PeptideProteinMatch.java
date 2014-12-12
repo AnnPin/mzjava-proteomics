@@ -27,6 +27,8 @@
  */
 package org.expasy.mzjava.proteomics.ms.ident;
 
+import com.google.common.base.Optional;
+
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -43,26 +45,10 @@ import static com.google.common.base.Preconditions.checkNotNull;
 public class PeptideProteinMatch {
 
     private final String accession;
-    private final String previousAA;
-    private final String nextAA;
+    private final Optional<String> previousAA;
+    private final Optional<String> nextAA;
     private int start;
     private int end;
-
-    /**
-     * Constructor, none of the parameters can be null
-     *
-     * @param accession the protein accession
-     */
-    public PeptideProteinMatch(String accession) {
-
-        checkNotNull(accession);
-
-        this.accession = accession;
-        this.previousAA = "";
-        this.nextAA = "";
-        this.start = -1;
-        this.end = -1;
-    }
 
     /**
      * Constructor, none of the parameters can be null
@@ -76,12 +62,10 @@ public class PeptideProteinMatch {
     public PeptideProteinMatch(String accession, String previousAA, String nextAA) {
 
         checkNotNull(accession);
-        checkNotNull(previousAA);
-        checkNotNull(nextAA);
 
         this.accession = accession;
-        this.previousAA = previousAA;
-        this.nextAA = nextAA;
+        this.previousAA = Optional.fromNullable(previousAA);
+        this.nextAA = Optional.fromNullable(nextAA);
         this.start = -1;
         this.end = -1;
     }
@@ -125,7 +109,7 @@ public class PeptideProteinMatch {
      */
     public boolean isNTerm() {
 
-        return "-".equals(previousAA);
+        return previousAA.isPresent() && "-".equals(previousAA.get());
     }
 
     /**
@@ -135,7 +119,7 @@ public class PeptideProteinMatch {
      */
     public boolean isCTerm() {
 
-        return "-".equals(nextAA);
+        return nextAA.isPresent() && "-".equals(nextAA.get());
     }
 
     /**
@@ -145,7 +129,7 @@ public class PeptideProteinMatch {
      * @return the amino acid that occurs before the start of the peptide.  If the peptide is
      *         N-Term on the protein "-" is returned.
      */
-    public String getPreviousAA() {
+    public Optional<String> getPreviousAA() {
 
         return previousAA;
     }
@@ -157,7 +141,7 @@ public class PeptideProteinMatch {
      * @return the amino acid that occurs after the end of the peptide.  If the peptide is
      *         C-Term on the protein "-" is returned.
      */
-    public String getNextAA() {
+    public Optional<String> getNextAA() {
 
         return nextAA;
     }

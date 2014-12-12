@@ -67,9 +67,9 @@ public class MzIdentMlReader implements PsmReader {
     public static final String RETENTION_TIME_CV = "MS:1001114";
     public static final String TITLE_CV = "MS:1000796";
 
-    private final Map<String, String> cvScoreMap = new HashMap<String, String>();
+    private final Map<String, String> cvScoreMap = new HashMap<>();
 
-    private Pattern patternInteger = Pattern.compile("(\\d+)");
+    private final Pattern patternInteger = Pattern.compile("(\\d+)");
     private Map<String, PeptideType> peptideRefMap = null;
     private Map<String, List<String>> peptideIDProteinMap = null;
     private Map<String, PeptideEvidenceType> peptideIDPositionMap = null;
@@ -112,123 +112,126 @@ public class MzIdentMlReader implements PsmReader {
         }
     }
 
+    @Override
+    public void parse(Reader reader, PSMReaderCallback callback) {
+
+        try {
+            parse(new InputSource(reader), callback);
+        } catch (SAXException | JAXBException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     public void parse(InputStream inputStream, PSMReaderCallback callback) {
+
+        try {
+            parse(new InputSource(inputStream), callback);
+        } catch (SAXException | JAXBException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    public void parse(InputSource is, PSMReaderCallback callback) throws SAXException, JAXBException {
 
         peptideRefMap = null;
 
-        try {
+        Class<MzIdentMLType> docClass = MzIdentMLType.class;
 
-            Class<MzIdentMLType> docClass = MzIdentMLType.class;
+        XMLReader reader = XMLReaderFactory.createXMLReader();
+        reader.setFeature("http://apache.org/xml/features/allow-java-encodings", true);
 
-            XMLReader reader = XMLReaderFactory.createXMLReader();
-            reader.setFeature("http://apache.org/xml/features/allow-java-encodings", true);
+        NamespaceFilterXMLReader filter = new NamespaceFilterXMLReader("http://psidev.info/psi/pi/mzIdentML/1.1");
+        filter.setParent(reader);
 
-            NamespaceFilterXMLReader filter = new NamespaceFilterXMLReader("http://psidev.info/psi/pi/mzIdentML/1.1");
-            filter.setParent(reader);
+        SAXSource ss = new SAXSource(filter, is);
 
-            InputSource is = new InputSource(inputStream);
-            SAXSource ss = new SAXSource(filter, is);
+        String packageName = docClass.getPackage().getName();
+        JAXBContext jc = JAXBContext.newInstance(packageName);
+        Unmarshaller u = jc.createUnmarshaller();
+        MzIdentMLType doc = (MzIdentMLType) ((JAXBElement) u.unmarshal(ss)).getValue();
 
-            String packageName = docClass.getPackage().getName();
-            JAXBContext jc = JAXBContext.newInstance(packageName);
-            Unmarshaller u = jc.createUnmarshaller();
-            MzIdentMLType doc = (MzIdentMLType)((JAXBElement)u.unmarshal(ss)).getValue();
+        readPeptideIDProteinMap(doc);
+        readPeptideIDProteinPositionMap(doc);
 
-            readPeptideIDProteinMap(doc);
-            readPeptideIDProteinPositionMap(doc);
+        SpectraDataType spectraDataType = doc.getDataCollection().getInputs().getSpectraData().get(0);
 
-            SpectraDataType spectraDataType = doc.getDataCollection().getInputs().getSpectraData().get(0);
+        String msFileLocation = spectraDataType.getLocation();
 
-            String msFileLocation = spectraDataType.getLocation();
+        String fileName = null;
+        if (msFileLocation != null) {
+            File tmp = new File(msFileLocation);
+            fileName = tmp.getName();
+        }
 
-            String fileName = null;
-            if (msFileLocation!=null) {
-                File tmp = new File(msFileLocation);
-                fileName = tmp.getName();
-            }
+        for (SpectrumIdentificationListType identList : doc.getDataCollection().getAnalysisData().getSpectrumIdentificationList()) {
 
-            for(SpectrumIdentificationListType identList : doc.getDataCollection().getAnalysisData().getSpectrumIdentificationList()) {
+            for (SpectrumIdentificationResultType idResult : identList.getSpectrumIdentificationResult()) {
 
-                for(SpectrumIdentificationResultType idResult : identList.getSpectrumIdentificationResult()) {
+                CVParamMap idResultCVParamMap = convertToCVMap(idResult.getParamGroup());
 
-                    CVParamMap idResultCVParamMap = convertToCVMap(idResult.getParamGroup());
+                ScanNumberList scanNumbers = idResultCVParamMap.getScanNumberList(SCAN_NUMBER_CV);
+                RetentionTimeList retentionTimes = idResultCVParamMap.getRetentionTimeList(RETENTION_TIME_CV);
+                int index = extractInteger(idResult.getSpectrumID());
+                String title = idResultCVParamMap.getString(TITLE_CV, "");
 
-                    ScanNumberList scanNumbers = idResultCVParamMap.getScanNumberList(SCAN_NUMBER_CV);
-                    RetentionTimeList retentionTimes = idResultCVParamMap.getRetentionTimeList(RETENTION_TIME_CV);
-                    int index = extractInteger(idResult.getSpectrumID());
-                    String title = idResultCVParamMap.getString(TITLE_CV, "");
+                for (SpectrumIdentificationItemType idItem : idResult.getSpectrumIdentificationItem()) {
 
-                    for(SpectrumIdentificationItemType idItem : idResult.getSpectrumIdentificationItem()){
+                    CVParamMap idItemCVParamMap = convertToCVMap(idItem.getParamGroup());
 
-                        CVParamMap idItemCVParamMap = convertToCVMap(idItem.getParamGroup());
+                    SpectrumIdentifier identifier = new SpectrumIdentifier();
 
-                        SpectrumIdentifier identifier = new SpectrumIdentifier();
+                    identifier.setSpectrum(title);
+                    identifier.setSpectrumFile(fileName);
+                    identifier.addRetentionTime(retentionTimes);
+                    identifier.addScanNumber(scanNumbers);
+                    identifier.setIndex(index);
+                    identifier.setAssumedCharge(idItem.getChargeState());
+                    identifier.setPrecursorNeutralMass(AAMassCalculator.getInstance().calculateNeutralMolecularMass(idItem.getExperimentalMassToCharge(), idItem.getChargeState()));
 
-                        identifier.setSpectrum(title);
-                        identifier.setSpectrumFile(fileName);
-                        identifier.addRetentionTime(retentionTimes);
-                        identifier.addScanNumber(scanNumbers);
-                        identifier.setIndex(index);
-                        identifier.setAssumedCharge(idItem.getChargeState());
-                        identifier.setPrecursorNeutralMass(AAMassCalculator.getInstance().calculateNeutralMolecularMass(idItem.getExperimentalMassToCharge(), idItem.getChargeState()));
+                    PeptideMatch peptideMatch = readPeptide(idItem.getPeptideRef(), doc.getSequenceCollection());
 
-                        PeptideMatch peptideMatch = readPeptide(idItem.getPeptideRef(), doc.getSequenceCollection());
-
-                        for (String cv : cvScoreMap.keySet()) {
-                            if(idItemCVParamMap.containsKey(cv)) {
-                                peptideMatch.addScore(cvScoreMap.get(cv), idItemCVParamMap.getDouble(cv, Double.NaN));
-                            }
+                    for (String cv : cvScoreMap.keySet()) {
+                        if (idItemCVParamMap.containsKey(cv)) {
+                            peptideMatch.addScore(cvScoreMap.get(cv), idItemCVParamMap.getDouble(cv, Double.NaN));
                         }
-                        peptideMatch.setRank(idItem.getRank());
-                        peptideMatch.setMassDiff(idItem.getExperimentalMassToCharge() - idItem.getCalculatedMassToCharge());
-                        peptideMatch.setRejected(false);
-
-                        callback.resultRead(identifier, peptideMatch);
                     }
+                    peptideMatch.setRank(idItem.getRank());
+                    peptideMatch.setMassDiff(idItem.getExperimentalMassToCharge() - idItem.getCalculatedMassToCharge());
+                    peptideMatch.setRejected(false);
+
+                    callback.resultRead(identifier, peptideMatch);
                 }
             }
-        } catch (JAXBException e) {
-
-            throw new IllegalStateException(e);
-        } catch (SAXNotSupportedException e) {
-
-            throw new IllegalStateException(e);
-        } catch (SAXNotRecognizedException e) {
-
-            throw new IllegalStateException(e);
-        } catch (SAXException e) {
-
-            throw new IllegalStateException(e);
         }
     }
 
     protected void readPeptideIDProteinMap(MzIdentMLType doc) {
 
         SequenceCollectionType seqCollection = doc.getSequenceCollection();
-        if (seqCollection==null) return;
+        if (seqCollection == null) return;
 
         List<DBSequenceType> proteins = seqCollection.getDBSequence();
-        if (proteins==null || proteins.isEmpty()) return;
+        if (proteins == null || proteins.isEmpty()) return;
 
-        Map<String,String> protIDACMap = new HashMap<String,String>();
+        Map<String, String> protIDACMap = new HashMap<>();
         for (DBSequenceType protein : proteins) {
-            protIDACMap.put(protein.getId(),protein.getAccession());
+            protIDACMap.put(protein.getId(), protein.getAccession());
         }
 
         List<PeptideEvidenceType> peptideProteinMap = seqCollection.getPeptideEvidence();
-        if (peptideProteinMap==null || peptideProteinMap.isEmpty()) return;
+        if (peptideProteinMap == null || peptideProteinMap.isEmpty()) return;
 
-        peptideIDProteinMap = new HashMap<String,List<String>>();
+        peptideIDProteinMap = new HashMap<>();
         for (PeptideEvidenceType entry : peptideProteinMap) {
             if (peptideIDProteinMap.containsKey(entry.getPeptideRef())) {
                 List<String> acs = peptideIDProteinMap.get(entry.getPeptideRef());
-                if (!acs.contains(entry.getDBSequenceRef()))  {
+                if (!acs.contains(entry.getDBSequenceRef())) {
                     acs.add(protIDACMap.get(entry.getDBSequenceRef()));
                 }
             } else {
-                List<String> acs = new ArrayList<String>();
+                List<String> acs = new ArrayList<>();
                 acs.add(protIDACMap.get(entry.getDBSequenceRef()));
-                peptideIDProteinMap.put(entry.getPeptideRef(),acs);
+                peptideIDProteinMap.put(entry.getPeptideRef(), acs);
             }
         }
     }
@@ -236,23 +239,23 @@ public class MzIdentMlReader implements PsmReader {
     protected void readPeptideIDProteinPositionMap(MzIdentMLType doc) {
 
         SequenceCollectionType seqCollection = doc.getSequenceCollection();
-        if (seqCollection==null) return;
+        if (seqCollection == null) return;
 
         List<PeptideEvidenceType> peptideEvidences = seqCollection.getPeptideEvidence();
-        if (peptideEvidences==null || peptideEvidences.isEmpty()) return;
+        if (peptideEvidences == null || peptideEvidences.isEmpty()) return;
 
-        peptideIDPositionMap = new HashMap<String,PeptideEvidenceType>();
+        peptideIDPositionMap = new HashMap<>();
         for (PeptideEvidenceType entry : peptideEvidences) {
-            peptideIDPositionMap.put(entry.getPeptideRef(),entry);
+            peptideIDPositionMap.put(entry.getPeptideRef(), entry);
         }
     }
 
     protected PeptideMatch readPeptide(String peptideRef, SequenceCollectionType sequenceCollection) {
 
         if (peptideRefMap == null) {
-            peptideRefMap = new HashMap<String, PeptideType>();
+            peptideRefMap = new HashMap<>();
 
-            for(PeptideType peptideType : sequenceCollection.getPeptide()) {
+            for (PeptideType peptideType : sequenceCollection.getPeptide()) {
 
                 peptideRefMap.put(peptideType.getId(), peptideType);
             }
@@ -263,7 +266,7 @@ public class MzIdentMlReader implements PsmReader {
             PeptideType peptideType = peptideRefMap.get(peptideRef);
             PeptideMatch peptideMatch = new PeptideMatch(peptideType.getPeptideSequence());
 
-            for(ModificationType modType : peptideType.getModification()) {
+            for (ModificationType modType : peptideType.getModification()) {
 
                 Double deltaMass = modType.getMonoisotopicMassDelta();
                 List<CVParamType> modTypes = modType.getCvParam();
@@ -274,14 +277,14 @@ public class MzIdentMlReader implements PsmReader {
                 if (!modTypes.isEmpty()) {
 
                     Optional<Modification> modOpt = modResolver.resolve(modTypes.get(0).getName());
-                    if(modOpt.isPresent()) modificationMatch.addPotentialModification(modOpt.get());
+                    if (modOpt.isPresent()) modificationMatch.addPotentialModification(modOpt.get());
                     else throw new IllegalStateException("Cannot find a modification for " + modTypes.get(0).getName());
                 }
 
                 if (index < 0) {
 
                     peptideMatch.addModificationMatch(ModAttachment.N_TERM, modificationMatch);
-                } else if(index == peptideType.getPeptideSequence().length()) {
+                } else if (index == peptideType.getPeptideSequence().length()) {
 
                     peptideMatch.addModificationMatch(ModAttachment.C_TERM, modificationMatch);
                 } else {
@@ -290,7 +293,7 @@ public class MzIdentMlReader implements PsmReader {
                 }
             }
 
-            if (peptideIDProteinMap!=null && peptideIDProteinMap.containsKey(peptideRef)) {
+            if (peptideIDProteinMap != null && peptideIDProteinMap.containsKey(peptideRef)) {
 
                 PeptideEvidenceType peptideEvidenceType = peptideIDPositionMap.get(peptideRef);
                 List<String> references = peptideIDProteinMap.get(peptideRef);
@@ -310,7 +313,7 @@ public class MzIdentMlReader implements PsmReader {
 
         Matcher matcher = patternInteger.matcher(value);
 
-        if(matcher.find()) {
+        if (matcher.find()) {
 
             return Integer.parseInt(matcher.group(0));
         } else {
@@ -321,14 +324,14 @@ public class MzIdentMlReader implements PsmReader {
 
     private CVParamMap convertToCVMap(List<AbstractParamType> paramGroup) {
 
-        if(paramGroup == null || paramGroup.isEmpty()) return new CVParamMap();
+        if (paramGroup == null || paramGroup.isEmpty()) return new CVParamMap();
 
         CVParamMap paramMap = new CVParamMap();
-        for(AbstractParamType paramType : paramGroup) {
+        for (AbstractParamType paramType : paramGroup) {
 
             if (paramType instanceof CVParamType) {
 
-                CVParamType cvParamType = (CVParamType)paramType;
+                CVParamType cvParamType = (CVParamType) paramType;
                 paramMap.put(cvParamType.getAccession(), cvParamType);
             }
         }
@@ -344,14 +347,14 @@ public class MzIdentMlReader implements PsmReader {
         public String getString(String accession, String defaultValue) {
 
             CVParamType paramType = get(accession);
-            if(paramType == null) return defaultValue;
+            if (paramType == null) return defaultValue;
             else return paramType.getValue();
         }
 
         public ScanNumberList getScanNumberList(String accession) {
 
             CVParamType cvParamType = get(accession);
-            if(cvParamType == null) return new ScanNumberList();
+            if (cvParamType == null) return new ScanNumberList();
 
             try {
                 int scanNumber = Integer.parseInt(cvParamType.getValue());
@@ -366,12 +369,12 @@ public class MzIdentMlReader implements PsmReader {
         public RetentionTimeList getRetentionTimeList(String accession) {
 
             CVParamType cvParamType = get(accession);
-            if(cvParamType == null) return new RetentionTimeList();
+            if (cvParamType == null) return new RetentionTimeList();
 
             String unit = cvParamType.getUnitName();
 
             TimeUnit timeUnit;
-            if("second".equals(unit)) {
+            if ("second".equals(unit)) {
 
                 timeUnit = TimeUnit.SECOND;
             } else {
@@ -396,7 +399,7 @@ public class MzIdentMlReader implements PsmReader {
         public double getDouble(String accession, double defaultValue) {
 
             CVParamType cvParamType = get(accession);
-            if(cvParamType == null) return defaultValue;
+            if (cvParamType == null) return defaultValue;
 
             return Double.parseDouble(cvParamType.getValue());
         }

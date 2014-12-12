@@ -66,6 +66,7 @@ public class PepXmlReader implements PsmReader {
         parse(inputStream, new PSMReaderCallback() {
             @Override
             public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
+
                 searchResultMap.put(identifier, searchResult);
             }
         });
@@ -76,8 +77,20 @@ public class PepXmlReader implements PsmReader {
 
         pepXMLFile = file;
         try {
-            parse(new BufferedInputStream(new FileInputStream(file)), callback);
-        } catch (FileNotFoundException e) {
+            parse(new InputSource(new BufferedInputStream(new FileInputStream(file))), callback);
+        } catch (FileNotFoundException | JAXBException | SAXException e) {
+
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Override
+    public void parse(Reader reader, PSMReaderCallback callback) {
+
+        try {
+
+            parse(new InputSource(reader), callback);
+        } catch (JAXBException | SAXException e) {
 
             throw new IllegalStateException(e);
         }
@@ -87,77 +100,79 @@ public class PepXmlReader implements PsmReader {
 
         try {
 
-            Class<MsmsPipelineAnalysis> docClass = MsmsPipelineAnalysis.class;
+            parse(new InputSource(inputStream), callback);
+        } catch (JAXBException | SAXException e) {
 
-            String packageName = docClass.getPackage().getName();
-            XMLReader reader = XMLReaderFactory.createXMLReader();
-            reader.setFeature("http://apache.org/xml/features/allow-java-encodings", true);
-            NamespaceFilterXMLReader filter = new NamespaceFilterXMLReader("http://regis-web.systemsbiology.net/pepXML");
-            filter.setParent(reader);
-
-            InputSource is = new InputSource(inputStream);
-            SAXSource ss = new SAXSource(filter, is);
-
-            JAXBContext jc = JAXBContext.newInstance(packageName);
-            Unmarshaller u = jc.createUnmarshaller();
-            MsmsPipelineAnalysis doc = (MsmsPipelineAnalysis) u.unmarshal(ss);
-
-            List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs = new ArrayList<MsmsRunSummary.SearchSummary.AminoacidModification>();
-            List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs = new ArrayList<MsmsRunSummary.SearchSummary.TerminalModification>();
-
-            for (MsmsRunSummary msmsRunSummary : doc.getMsmsRunSummary()) {
-
-                List<MsmsRunSummary.SearchSummary> searchSummaryList = msmsRunSummary.getSearchSummary();
-                if (searchSummaryList!=null) {
-                    for (MsmsRunSummary.SearchSummary searchSummary : searchSummaryList) {
-                        if (searchSummary.getAminoacidModification().size()>0) {
-                            internalModifs.addAll(searchSummary.getAminoacidModification());
-                        }
-
-                        if (searchSummary.getTerminalModification().size()>0) {
-                            terminalModifs.addAll(searchSummary.getTerminalModification());
-                        }
-                    }
-                }
-
-
-                for (SpectrumQuery query : msmsRunSummary.getSpectrumQuery()) {
-
-                    SpectrumIdentifier identifier = new SpectrumIdentifier();
-                    identifier.setSpectrum(query.getSpectrum());
-                    int startScan = (int) query.getStartScan();
-                    int endScan = (int) query.getEndScan();
-                    if (startScan >= endScan) identifier.addScanNumber(new ScanNumberDiscrete(startScan));
-                    else identifier.addScanNumber(new ScanNumberInterval(startScan, endScan));
-
-                    identifier.setPrecursorNeutralMass(query.getPrecursorNeutralMass());
-                    identifier.setAssumedCharge(intValue(query.getAssumedCharge()));
-                    identifier.setIndex((int) query.getIndex());
-                    if (query.getPrecursorIntensity()!=null) identifier.setPrecursorIntensity(query.getPrecursorIntensity());
-                    if (pepXMLFile!=null) identifier.setName(pepXMLFile.getName());
-
-                    for (SpectrumQuery.SearchResult result : query.getSearchResult()) {
-
-                        for (SpectrumQuery.SearchResult.SearchHit searchHit : result.getSearchHit()) {
-
-                            String  peptideSequence = searchHit.getPeptide().toUpperCase();
-                            boolean discardSeq = peptideSequence.contains("B") || peptideSequence.contains("J")
-                                    || peptideSequence.contains("O") || peptideSequence.contains("U")
-                                    || peptideSequence.contains("X") || peptideSequence.contains("Z");
-
-                            if (!discardSeq) {
-                                processSearchHit(callback, identifier, searchHit,internalModifs,terminalModifs);
-                            }
-                        }
-                    }
-                }
+            throw new IllegalStateException(e);
         }
-        } catch (JAXBException e) {
+    }
 
-            throw new IllegalStateException(e);
-        } catch (SAXException e) {
+    private void parse(InputSource inputSource, PSMReaderCallback callback) throws SAXException, JAXBException {
 
-            throw new IllegalStateException(e);
+        Class<MsmsPipelineAnalysis> docClass = MsmsPipelineAnalysis.class;
+
+        String packageName = docClass.getPackage().getName();
+        XMLReader reader = XMLReaderFactory.createXMLReader();
+        reader.setFeature("http://apache.org/xml/features/allow-java-encodings", true);
+        NamespaceFilterXMLReader filter = new NamespaceFilterXMLReader("http://regis-web.systemsbiology.net/pepXML");
+        filter.setParent(reader);
+
+        SAXSource ss = new SAXSource(filter, inputSource);
+
+        JAXBContext jc = JAXBContext.newInstance(packageName);
+        Unmarshaller u = jc.createUnmarshaller();
+        MsmsPipelineAnalysis doc = (MsmsPipelineAnalysis) u.unmarshal(ss);
+
+        List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs = new ArrayList<>();
+        List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs = new ArrayList<>();
+
+        for (MsmsRunSummary msmsRunSummary : doc.getMsmsRunSummary()) {
+
+            List<MsmsRunSummary.SearchSummary> searchSummaryList = msmsRunSummary.getSearchSummary();
+            if (searchSummaryList != null) {
+                for (MsmsRunSummary.SearchSummary searchSummary : searchSummaryList) {
+                    if (searchSummary.getAminoacidModification().size() > 0) {
+                        internalModifs.addAll(searchSummary.getAminoacidModification());
+                    }
+
+                    if (searchSummary.getTerminalModification().size() > 0) {
+                        terminalModifs.addAll(searchSummary.getTerminalModification());
+                    }
+                }
+            }
+
+
+            for (SpectrumQuery query : msmsRunSummary.getSpectrumQuery()) {
+
+                SpectrumIdentifier identifier = new SpectrumIdentifier();
+                identifier.setSpectrum(query.getSpectrum());
+                int startScan = (int) query.getStartScan();
+                int endScan = (int) query.getEndScan();
+                if (startScan >= endScan) identifier.addScanNumber(new ScanNumberDiscrete(startScan));
+                else identifier.addScanNumber(new ScanNumberInterval(startScan, endScan));
+
+                identifier.setPrecursorNeutralMass(query.getPrecursorNeutralMass());
+                identifier.setAssumedCharge(intValue(query.getAssumedCharge()));
+                identifier.setIndex((int) query.getIndex());
+                if (query.getPrecursorIntensity() != null)
+                    identifier.setPrecursorIntensity(query.getPrecursorIntensity());
+                if (pepXMLFile != null) identifier.setName(pepXMLFile.getName());
+
+                for (SpectrumQuery.SearchResult result : query.getSearchResult()) {
+
+                    for (SpectrumQuery.SearchResult.SearchHit searchHit : result.getSearchHit()) {
+
+                        String peptideSequence = searchHit.getPeptide().toUpperCase();
+                        boolean discardSeq = peptideSequence.contains("B") || peptideSequence.contains("J")
+                                || peptideSequence.contains("O") || peptideSequence.contains("U")
+                                || peptideSequence.contains("X") || peptideSequence.contains("Z");
+
+                        if (!discardSeq) {
+                            processSearchHit(callback, identifier, searchHit, internalModifs, terminalModifs);
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -168,7 +183,7 @@ public class PepXmlReader implements PsmReader {
             List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs,
             List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs) {
 
-        String  peptideSequence = searchHit.getPeptide();
+        String peptideSequence = searchHit.getPeptide();
 
         PeptideMatch peptideMatch = new PeptideMatch(peptideSequence);
         peptideMatch.setRank((int) searchHit.getHitRank());
@@ -185,9 +200,9 @@ public class PepXmlReader implements PsmReader {
         }
 
         SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo = searchHit.getModificationInfo();
-        if(modInfo != null) copyModInfo(peptideMatch, modInfo,internalModifs,terminalModifs);
+        if (modInfo != null) copyModInfo(peptideMatch, modInfo, internalModifs, terminalModifs);
 
-        for(NameValueType searchScore : searchHit.getSearchScore()) {
+        for (NameValueType searchScore : searchHit.getSearchScore()) {
 
             final String name = searchScore.getName();
             final double value = parseDouble(searchScore.getValueAttribute());
@@ -200,53 +215,39 @@ public class PepXmlReader implements PsmReader {
 
     private PeptideProteinMatch newProteinMatch(SpectrumQuery.SearchResult.SearchHit.AlternativeProtein protein) {
 
-        String previousAA = protein.getPeptidePrevAa();
-        String nextAA = protein.getPeptideNextAa();
-        if (previousAA==null || nextAA==null) {
-            return new PeptideProteinMatch(protein.getProtein());
-        }  else {
-            return new PeptideProteinMatch(protein.getProtein(), previousAA, nextAA);
-        }
+        return new PeptideProteinMatch(protein.getProtein(), protein.getPeptidePrevAa(), protein.getPeptideNextAa());
     }
 
     private PeptideProteinMatch newProteinMatch(SpectrumQuery.SearchResult.SearchHit searchHit) {
 
-        String previousAA = searchHit.getPeptidePrevAa();
-        String nextAA = searchHit.getPeptideNextAa();
-        if (previousAA==null || nextAA==null) {
-            return new PeptideProteinMatch(searchHit.getProtein());
-        }  else {
-            return new PeptideProteinMatch(searchHit.getProtein(), previousAA, nextAA);
-        }
+        return new PeptideProteinMatch(searchHit.getProtein(), searchHit.getPeptidePrevAa(), searchHit.getPeptideNextAa());
     }
 
-
-    private void copyModInfo (
+    private void copyModInfo(
             PeptideMatch peptideMatch,
             SpectrumQuery.SearchResult.SearchHit.ModificationInfo modInfo,
             List<MsmsRunSummary.SearchSummary.AminoacidModification> internalModifs,
-            List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs)
-    {
+            List<MsmsRunSummary.SearchSummary.TerminalModification> terminalModifs) {
 
-        if(modInfo.getModAminoacidMass() != null) {
+        if (modInfo.getModAminoacidMass() != null) {
             for (SpectrumQuery.SearchResult.SearchHit.ModificationInfo.ModAminoacidMass modAaMass : modInfo.getModAminoacidMass()) {
 
-                int modPos = modAaMass.getPosition().intValue()-1;
+                int modPos = modAaMass.getPosition().intValue() - 1;
                 String peptide = peptideMatch.toSymbolString();
-                double  aaMass = AminoAcid.valueOf(peptide.charAt(modPos)).getMassOfMonomer();
+                double aaMass = AminoAcid.valueOf(peptide.charAt(modPos)).getMassOfMonomer();
 
-                peptideMatch.addModificationMatch(modPos, new ModificationMatch(modAaMass.getMass()-aaMass));
+                peptideMatch.addModificationMatch(modPos, new ModificationMatch(modAaMass.getMass() - aaMass));
             }
         }
-        if(modInfo.getModNtermMass() != null) {
+        if (modInfo.getModNtermMass() != null) {
 
             double nTermMass = PeriodicTable.H_MASS;
-            peptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(modInfo.getModNtermMass()-nTermMass));
+            peptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(modInfo.getModNtermMass() - nTermMass));
         }
-        if(modInfo.getModCtermMass() != null) {
+        if (modInfo.getModCtermMass() != null) {
 
             double cTermMass = PeriodicTable.H_MASS * 2 + PeriodicTable.O_MASS;
-            peptideMatch.addModificationMatch(ModAttachment.C_TERM, new ModificationMatch(modInfo.getModCtermMass()-cTermMass));
+            peptideMatch.addModificationMatch(ModAttachment.C_TERM, new ModificationMatch(modInfo.getModCtermMass() - cTermMass));
         }
     }
 
@@ -257,12 +258,12 @@ public class PepXmlReader implements PsmReader {
 
     private void readAnalysisResult(SpectrumQuery.SearchResult.SearchHit searchHit, PeptideMatch searchResult) {
 
-        for(SpectrumQuery.SearchResult.SearchHit.AnalysisResult analysisResult : searchHit.getAnalysisResult()) {
+        for (SpectrumQuery.SearchResult.SearchHit.AnalysisResult analysisResult : searchHit.getAnalysisResult()) {
 
             Object any = analysisResult.getAny();
-            if(any instanceof PeptideprophetResult) {
+            if (any instanceof PeptideprophetResult) {
 
-                PeptideprophetResult peptideprophetResult = (PeptideprophetResult)any;
+                PeptideprophetResult peptideprophetResult = (PeptideprophetResult) any;
                 searchResult.addScore("peptideprophet", peptideprophetResult.getProbability());
             }
         }
@@ -270,7 +271,7 @@ public class PepXmlReader implements PsmReader {
 
     private double parseDouble(String number) {
 
-        if(number.startsWith("+-")) number = number.substring(2);
+        if (number.startsWith("+-")) number = number.substring(2);
 
         return Double.parseDouble(number);
     }

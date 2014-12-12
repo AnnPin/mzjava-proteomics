@@ -29,6 +29,7 @@ package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import java.io.File;
 import java.io.InputStream;
+import java.io.Reader;
 
 /**
  * A Peptide spectrum match (PSM) reader.
@@ -53,4 +54,11 @@ public interface PsmReader {
      * @param callback a PSMReaderCallback implementation
      */
     void parse(InputStream inputStream, PSMReaderCallback callback);
+
+    /**
+     * Parse reader and call back PSMReaderCallback on each found PSM
+     * @param reader input stream
+     * @param callback a PSMReaderCallback implementation
+     */
+    void parse(Reader reader, PSMReaderCallback callback);
 }

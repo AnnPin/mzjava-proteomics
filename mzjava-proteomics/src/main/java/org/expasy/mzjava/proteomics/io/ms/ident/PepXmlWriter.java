@@ -302,12 +302,12 @@ public class PepXmlWriter {
 
             searchHit.setProtein(proteins.get(0).getAccession());
             PeptideProteinMatch proteinMatch = peptideMatch.getProteinMatches().get(0);
-            String previousAA = proteinMatch.getPreviousAA();
-            if (previousAA != null && !previousAA.isEmpty())
-                searchHit.setPeptidePrevAa(previousAA);
-            String nextAA = proteinMatch.getNextAA();
-            if (nextAA != null && !nextAA.isEmpty())
-                searchHit.setPeptideNextAa(nextAA);
+            Optional<String> previousAA = proteinMatch.getPreviousAA();
+            if (previousAA.isPresent() && !previousAA.get().isEmpty())
+                searchHit.setPeptidePrevAa(previousAA.get());
+            Optional<String> nextAA = proteinMatch.getNextAA();
+            if (nextAA.isPresent() && !nextAA.get().isEmpty())
+                searchHit.setPeptideNextAa(nextAA.get());
         }
 
         if (proteins.size()>1) {

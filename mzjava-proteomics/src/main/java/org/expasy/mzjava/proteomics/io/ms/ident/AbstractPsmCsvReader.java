@@ -36,6 +36,7 @@ import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
 
 import java.io.File;
 import java.io.InputStream;
+import java.io.Reader;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.sql.*;
@@ -61,6 +62,12 @@ public abstract class AbstractPsmCsvReader implements PsmReader {
 
     @Override
     public void parse(InputStream inputStream, PSMReaderCallback callback) {
+
+        throw new UnsupportedOperationException("Can only parse csv from files");
+    }
+
+    @Override
+    public void parse(Reader reader, PSMReaderCallback callback) {
 
         throw new UnsupportedOperationException("Can only parse csv from files");
     }
@@ -108,11 +115,7 @@ public abstract class AbstractPsmCsvReader implements PsmReader {
             results.close();
             stmt.close();
             conn.close();
-        } catch (ClassNotFoundException e) {
-            throw new IllegalStateException(e);
-        } catch (SQLException e) {
-            throw new IllegalStateException(e);
-        } catch (UnsupportedEncodingException e) {
+        } catch (ClassNotFoundException | SQLException | UnsupportedEncodingException e) {
             throw new IllegalStateException(e);
         }
     }
