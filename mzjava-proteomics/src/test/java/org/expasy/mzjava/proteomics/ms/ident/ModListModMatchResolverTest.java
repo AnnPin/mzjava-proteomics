@@ -28,8 +28,9 @@
 package org.expasy.mzjava.proteomics.ms.ident;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.proteomics.mol.modification.Modification;
+import com.google.common.collect.Lists;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
+import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodManager;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodMod;
 import org.junit.Assert;
@@ -52,6 +53,30 @@ public class ModListModMatchResolverTest {
                 phosphoOpt.get(),
                 oxidationOpt.get(),
                 deamidatedOpt.get()
+        );
+
+        Assert.assertEquals(Optional.<Modification>absent(), resolver.resolve(newModMatch(oxidationOpt.get().getMolecularMass() - 0.51)));
+        Assert.assertEquals(oxidationOpt, resolver.resolve(newModMatch(oxidationOpt.get().getMolecularMass() - 0.5)));
+        Assert.assertEquals(oxidationOpt, resolver.resolve(newModMatch(16)));
+        Assert.assertEquals(oxidationOpt, resolver.resolve(newModMatch(oxidationOpt.get().getMolecularMass() + 0.5)));
+        Assert.assertEquals(Optional.<Modification>absent(), resolver.resolve(newModMatch(oxidationOpt.get().getMolecularMass() + 0.51)));
+
+        Assert.assertEquals(Optional.<Modification>absent(), resolver.resolve(newModMatch(phosphoOpt.get().getMolecularMass() - 0.51)));
+        Assert.assertEquals(phosphoOpt, resolver.resolve(newModMatch(phosphoOpt.get().getMolecularMass() - 0.5)));
+        Assert.assertEquals(phosphoOpt, resolver.resolve(newModMatch(80)));
+        Assert.assertEquals(phosphoOpt, resolver.resolve(newModMatch(phosphoOpt.get().getMolecularMass() + 0.5)));
+        Assert.assertEquals(Optional.<Modification>absent(), resolver.resolve(newModMatch(phosphoOpt.get().getMolecularMass() + 0.51)));
+    }
+
+    @Test
+    public void testResolveCollectionConstructor() throws Exception {
+
+        Optional<? extends Modification> oxidationOpt = UnimodManager.getModification("Oxidation");
+        Optional<? extends Modification> phosphoOpt = UnimodManager.getModification("Phospho");
+        Optional<? extends Modification> deamidatedOpt = UnimodManager.getModification("Deamidated");
+
+        ModificationMatchResolver resolver = new ModListModMatchResolver(new AbsoluteTolerance(0.5),
+                Lists.newArrayList(phosphoOpt.get(), oxidationOpt.get(), deamidatedOpt.get())
         );
 
         Assert.assertEquals(Optional.<Modification>absent(), resolver.resolve(newModMatch(oxidationOpt.get().getMolecularMass() - 0.51)));

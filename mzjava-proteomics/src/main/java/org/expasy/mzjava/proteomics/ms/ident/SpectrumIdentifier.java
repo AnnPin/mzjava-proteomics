@@ -28,12 +28,7 @@
 package org.expasy.mzjava.proteomics.ms.ident;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.core.ms.spectrum.RetentionTime;
-import org.expasy.mzjava.core.ms.spectrum.RetentionTimeDiscrete;
-import org.expasy.mzjava.core.ms.spectrum.RetentionTimeList;
-import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
-import org.expasy.mzjava.core.ms.spectrum.ScanNumber;
-import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
+import org.expasy.mzjava.core.ms.spectrum.*;
 
 /**
  * @author Oliver Horlacher
@@ -42,7 +37,11 @@ import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
 public class SpectrumIdentifier {
 
     private String spectrum = null;
-    private String name = "";
+
+    /**
+     * The name of the source of this SpectrumIdentifier, for example the file name
+     */
+    private String sourceName = "";
     private final ScanNumberList scanNumbers = new ScanNumberList();
     private final RetentionTimeList retentionTimes = new RetentionTimeList();
     private double precursorNeutralMass = 0;
@@ -153,12 +152,13 @@ public class SpectrumIdentifier {
         this.precursorIntensity = precursorIntensity;
     }
 
-    public String getName() {
-        return name;
+    public String getSourceName() {
+        return sourceName;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setSourceName(String sourceName) {
+
+        this.sourceName = sourceName;
     }
 
     @Override

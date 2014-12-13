@@ -1,5 +1,6 @@
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
+import com.google.common.base.Optional;
 import com.google.common.collect.Lists;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.core.mol.NumericMass;
@@ -78,7 +79,7 @@ public class PepXmlWriterTest {
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
         pm.setRank(1);
-        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", "", ""));
+        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.<String>absent(), Optional.<String>absent()));
         pm.setNumMatchedIons(33);
         pm.setTotalNumIons(44);
         pm.setNumMissedCleavages(0);
@@ -110,7 +111,7 @@ public class PepXmlWriterTest {
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
 
         pm.setRank(1);
-        pm.addProteinMatch(new PeptideProteinMatch("YDL084W", "", ""));
+        pm.addProteinMatch(new PeptideProteinMatch("YDL084W", Optional.<String>absent(), Optional.<String>absent()));
         pm.setNumMatchedIons(37);
         pm.setTotalNumIons(52);
         pm.setNumMissedCleavages(0);
@@ -198,7 +199,7 @@ public class PepXmlWriterTest {
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
         pm.setRank(1);
-        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", "", ""));
+        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.<String>absent(), Optional.<String>absent()));
         pm.setNumMatchedIons(33);
         pm.setTotalNumIons(44);
         pm.setNumMissedCleavages(0);
@@ -230,7 +231,7 @@ public class PepXmlWriterTest {
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
 
         pm.setRank(1);
-        pm.addProteinMatch(new PeptideProteinMatch("YDL084W", "", ""));
+        pm.addProteinMatch(new PeptideProteinMatch("YDL084W", Optional.<String>absent(), Optional.<String>absent()));
         pm.setNumMatchedIons(37);
         pm.setTotalNumIons(52);
         pm.setNumMissedCleavages(0);
@@ -260,7 +261,7 @@ public class PepXmlWriterTest {
         pm = new PeptideMatch("AAEAGETGAATSATEGDAGDK");
 
         pm.setRank(1);
-        pm.addProteinMatch(new PeptideProteinMatch("XPS084W", "", ""));
+        pm.addProteinMatch(new PeptideProteinMatch("XPS084W", Optional.<String>absent(), Optional.<String>absent()));
         pm.setNumMatchedIons(27);
         pm.setTotalNumIons(32);
         pm.setNumMissedCleavages(0);
@@ -377,7 +378,7 @@ public class PepXmlWriterTest {
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
         pm.setRank(1);
-        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", "", ""));
+        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.<String>absent(), Optional.<String>absent()));
         pm.setNumMatchedIons(33);
         pm.setTotalNumIons(44);
         pm.setNumMissedCleavages(0);
@@ -401,7 +402,7 @@ public class PepXmlWriterTest {
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
 
         pm.setRank(1);
-        pm.addProteinMatch(new PeptideProteinMatch("YDL084W", "", ""));
+        pm.addProteinMatch(new PeptideProteinMatch("YDL084W", Optional.<String>absent(), Optional.<String>absent()));
         pm.setNumMatchedIons(37);
         pm.setTotalNumIons(52);
         pm.setNumMissedCleavages(0);
@@ -424,7 +425,7 @@ public class PepXmlWriterTest {
         pm = new PeptideMatch("AAEAGETGAATSATEGDAGDK");
 
         pm.setRank(1);
-        pm.addProteinMatch(new PeptideProteinMatch("XPS084W", "", ""));
+        pm.addProteinMatch(new PeptideProteinMatch("XPS084W", Optional.<String>absent(), Optional.<String>absent()));
         pm.setNumMatchedIons(27);
         pm.setTotalNumIons(32);
         pm.setNumMissedCleavages(0);
@@ -630,7 +631,7 @@ public class PepXmlWriterTest {
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
         pm.setRank(1);
-        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", "", ""));
+        pm.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.<String>absent(), Optional.<String>absent()));
         pm.setNumMatchedIons(33);
         pm.setTotalNumIons(44);
         pm.setNumMissedCleavages(0);

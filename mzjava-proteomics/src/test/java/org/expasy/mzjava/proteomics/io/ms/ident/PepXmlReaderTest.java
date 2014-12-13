@@ -27,13 +27,14 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
+import com.google.common.base.Optional;
 import junit.framework.TestCase;
+import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
 import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
-import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.junit.Assert;
 import org.mockito.Mockito;
 
@@ -91,7 +92,7 @@ public class PepXmlReaderTest extends TestCase {
         expectedPeptideMatch.addScore("hyperscore", 123.4);
         expectedPeptideMatch.addScore("expect", 7.4E-12);
 
-        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("YLR196W", "A", "K"));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.of("A"), Optional.of("K")));
 
 //        Mockito.verify(callback).peptideProteinRead(expectedPeptide, "YLR196W");
         Mockito.verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);

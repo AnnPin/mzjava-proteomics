@@ -154,7 +154,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
 
             for (String proteinId : proteinIds) {
 
-                this.proteinMatches.add(new PeptideProteinMatch(proteinId, "", ""));
+                this.proteinMatches.add(new PeptideProteinMatch(proteinId, Optional.<String>absent(), Optional.<String>absent()));
             }
         }
     }
@@ -595,6 +595,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     /**
      * Convert this PeptideMatch to a peptide
      *
+     * @throws UnresolvableModificationMatchException if a modification match cannot be resolved to a modification
      * @return the peptide
      */
     public Peptide toPeptide() {
@@ -606,6 +607,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      * Convert this PeptideMatch to a peptide using the supplied <code>modificationMatchResolver</code>
      * to convert ModificationMatch instances to Modifications.
      *
+     * @throws UnresolvableModificationMatchException if a modification match cannot be resolved to a modification
      * @return the peptide
      */
     public Peptide toPeptide(ModificationMatchResolver modMatchResolver) {
@@ -622,7 +624,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
                     sideChainModMap.put(index, modOpt.get());
                 } else {
 
-                    throw new IllegalStateException("ModificationMatch " + modMatch + " does not map a known modification");
+                    throw new UnresolvableModificationMatchException(modMatch);
                 }
             }
         }
@@ -637,7 +639,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
                     termModMap.put(attachment, modOpt.get());
                 } else {
 
-                    throw new IllegalStateException("ModificationMatch " + modMatch + " does not map a known modification");
+                    throw new UnresolvableModificationMatchException(modMatch);
                 }
             }
         }

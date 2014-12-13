@@ -221,7 +221,7 @@ public class PeptideMatchTest {
         Assert.assertEquals(expectedPeptide, actualPeptide);
     }
 
-    @Test (expected = IllegalStateException.class)
+    @Test (expected = UnresolvableModificationMatchException.class)
     public void testToPeptideUnknownModTerm() throws Exception {
 
         PeptideMatch peptideMatch = new PeptideMatch(AminoAcid.C, AminoAcid.E, AminoAcid.R, AminoAcid.V);
@@ -234,7 +234,7 @@ public class PeptideMatchTest {
         peptideMatch.toPeptide();
     }
 
-    @Test (expected = IllegalStateException.class)
+    @Test (expected = UnresolvableModificationMatchException.class)
     public void testToPeptideUnknownModSideChain() throws Exception {
 
         PeptideMatch peptideMatch = new PeptideMatch(AminoAcid.C, AminoAcid.E, AminoAcid.R, AminoAcid.V);

@@ -2,6 +2,27 @@
 <?xml-stylesheet type="text/xsl" href="pepXML_std.xsl"?>
 <msms_pipeline_analysis date="2014-02-12T12:20:00" summary_xml="C:\Users\Markus\data\IMSB_Phospho_OsmoticShock\results\Tandem\C:\Users\Markus\data\IMSB_Phospho_OsmoticShock\results\Tandem\chludwig_B1103_063.pep.xml" xmlns="http://regis-web.systemsbiology.net/pepXML" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://sashimi.sourceforge.net/schema_revision/pepXML/pepXML_v117.xsd">
     <msms_run_summary base_name="C:\Users\Markus\data\IMSB_Phospho_OsmoticShock\results\Tandem\chludwig_B1103_063.tandem.xml" raw_data_type="raw" raw_data=".?">
+        ================================================================================
+
+        Search name: AD_Adrenal_bRP_Velos
+        Search description: -
+        Search date: 07/12/2012 01:06:51
+
+        ================================================================================
+
+        The pipeline tree:
+        ------------------
+
+        |-(0) Spectrum Files
+        |-(1) Spectrum Selector
+        |-(2) Non-Fragment Filter
+        |-(3) Spectrum Properties Filter
+        |-(4) Top N Peaks Filter
+        |-(5) Mascot
+        |-(6) Percolator
+        |-(7) SEQUEST
+        |-(8) Percolator
+
         <sample_enzyme name="trypsin">
             <specificity cut="KR" no_cut="P" sense="C"/>
         </sample_enzyme>

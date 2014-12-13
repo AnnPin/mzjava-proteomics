@@ -137,7 +137,7 @@ public class PandeySearchResultMap extends SearchResultMap {
 
         int scan = spectrumIdentifier.getScanNumbers().getFirst().getMinScanNumber();
 
-        String name = spectrumIdentifier.getName().replaceAll("\\..*$","");
+        String name = spectrumIdentifier.getSourceName().replaceAll("\\..*$","");
 
         PrecursorHash precursorHash = new PrecursorHash(name,scan,precursor);
         List<PeptideMatch> resultList = titleMap.get(precursorHash);

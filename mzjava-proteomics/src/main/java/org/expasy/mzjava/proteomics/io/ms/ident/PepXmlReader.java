@@ -27,6 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
+import com.google.common.base.Optional;
 import org.expasy.mzjava.core.mol.PeriodicTable;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberInterval;
@@ -59,6 +60,7 @@ import static org.expasy.mzjava.proteomics.io.ms.ident.pepxml.v117.MsmsPipelineA
  */
 public class PepXmlReader implements PsmReader {
 
+    //review
     private File pepXMLFile = null;
 
     public void parse(InputStream inputStream, final SearchResultMap searchResultMap) {
@@ -156,7 +158,7 @@ public class PepXmlReader implements PsmReader {
                 identifier.setIndex((int) query.getIndex());
                 if (query.getPrecursorIntensity() != null)
                     identifier.setPrecursorIntensity(query.getPrecursorIntensity());
-                if (pepXMLFile != null) identifier.setName(pepXMLFile.getName());
+                if (pepXMLFile != null) identifier.setSourceName(pepXMLFile.getName());
 
                 for (SpectrumQuery.SearchResult result : query.getSearchResult()) {
 
@@ -194,8 +196,6 @@ public class PepXmlReader implements PsmReader {
         peptideMatch.setRejected(parseBoolean(searchHit.getIsRejected()));
         peptideMatch.addProteinMatch(newProteinMatch(searchHit));
         for (SpectrumQuery.SearchResult.SearchHit.AlternativeProtein protein : searchHit.getAlternativeProtein()) {
-            protein.setPeptideNextAa("?");
-            protein.setPeptidePrevAa("?");
             peptideMatch.addProteinMatch(newProteinMatch(protein));
         }
 
@@ -215,12 +215,12 @@ public class PepXmlReader implements PsmReader {
 
     private PeptideProteinMatch newProteinMatch(SpectrumQuery.SearchResult.SearchHit.AlternativeProtein protein) {
 
-        return new PeptideProteinMatch(protein.getProtein(), protein.getPeptidePrevAa(), protein.getPeptideNextAa());
+        return new PeptideProteinMatch(protein.getProtein(), Optional.fromNullable(protein.getPeptidePrevAa()), Optional.fromNullable(protein.getPeptideNextAa()));
     }
 
     private PeptideProteinMatch newProteinMatch(SpectrumQuery.SearchResult.SearchHit searchHit) {
 
-        return new PeptideProteinMatch(searchHit.getProtein(), searchHit.getPeptidePrevAa(), searchHit.getPeptideNextAa());
+        return new PeptideProteinMatch(searchHit.getProtein(), Optional.fromNullable(searchHit.getPeptidePrevAa()), Optional.fromNullable(searchHit.getPeptideNextAa()));
     }
 
     private void copyModInfo(

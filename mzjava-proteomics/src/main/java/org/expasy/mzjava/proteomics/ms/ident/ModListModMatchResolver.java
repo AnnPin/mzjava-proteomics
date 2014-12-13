@@ -28,14 +28,12 @@
 package org.expasy.mzjava.proteomics.ms.ident;
 
 import com.google.common.base.Optional;
+import com.google.common.collect.Lists;
 import org.expasy.mzjava.core.mol.Weighable;
-import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.core.ms.Tolerance;
+import org.expasy.mzjava.proteomics.mol.modification.Modification;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 
 /**
  * Resolves ModificationMatches against the list of Modifications held by this ModListModMatchResolver.
@@ -50,11 +48,20 @@ public class ModListModMatchResolver implements ModificationMatchResolver {
     private final Key key = new Key();
     private final List<Modification> modifications;
 
+    public ModListModMatchResolver(Tolerance tolerance, Collection<Modification> mods) {
+
+        this(tolerance, new ArrayList<>(mods));
+    }
+
     public ModListModMatchResolver(Tolerance tolerance, Modification... mods) {
 
+        this(tolerance, Lists.newArrayList(mods));
+    }
+
+    private ModListModMatchResolver(Tolerance tolerance, List<Modification> mods) {
+
         this.tolerance = tolerance;
-        modifications = new ArrayList<Modification>(mods.length);
-        Collections.addAll(modifications, mods);
+        modifications = mods;
         Collections.sort(modifications, new Comparator<Modification>() {
             @Override
             public int compare(Modification o1, Modification o2) {

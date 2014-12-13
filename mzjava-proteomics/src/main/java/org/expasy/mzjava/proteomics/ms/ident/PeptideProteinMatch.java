@@ -28,6 +28,10 @@
 package org.expasy.mzjava.proteomics.ms.ident;
 
 import com.google.common.base.Optional;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
+
+import java.util.HashSet;
+import java.util.Set;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -38,6 +42,10 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * Has fields for the protein accession, the previous amino acid and the next amino acid.
  * Has two fields which indicate the position of the peptide in the protein (start and end)
  * Peptides that are at the N-term or C-term have "-" as the previous or next amino acid.
+ * "?" indicates that the amino acid is unknown
+ * <p>
+ * The previous and next AA are warapped in com.google.common.base.Optional so that it is
+ * possible to differentiate between an unknown AA and when the information is not provided.
  *
  * @author Oliver Horlacher
  * @version sqrt -1
@@ -50,38 +58,64 @@ public class PeptideProteinMatch {
     private int start;
     private int end;
 
+    private static final Set<String> allowedAaSymbols = new HashSet<>();
+
+    static {
+
+        for(AminoAcid aa : AminoAcid.values()) {
+
+            allowedAaSymbols.add(aa.getSymbol());
+        }
+        allowedAaSymbols.add("-"); //to indicate start or end of protein
+        allowedAaSymbols.add("?"); //to indicate an unknown AA, as described in the PeptideEvidenceType of MzIdentML
+    }
+
     /**
-     * Constructor, none of the parameters can be null
+     * Constructor, none of the parameters can be null.
+     * <p>
+     * The previous and next AA are wrapped in com.google.common.base.Optional so that it is possible to differentiate
+     * between a unknown AA and when the information is not available.
      *
      * @param accession the protein accession
      * @param previousAA the previous amino acid if the peptide is at the N-Term of the protein use "-", if the
-     *                   previous amino acid is unknown use ""
+     *                   previous amino acid is unknown use "?" and if the AA information is not given use Optional.absent
      * @param nextAA the next amino acid if the peptide is at the C-Term of the protein use "-", if the
-     *               next amino acid is unknown use ""
+     *               next amino acid is unknown use "?" and if the AA information is not given use Optional.absent
      */
-    public PeptideProteinMatch(String accession, String previousAA, String nextAA) {
+    public PeptideProteinMatch(String accession, Optional<String> previousAA, Optional<String> nextAA) {
 
         checkNotNull(accession);
+        checkNotNull(previousAA);
+        checkNotNull(nextAA);
+        if (previousAA.isPresent()) {
+            checkArgument(allowedAaSymbols.contains(previousAA.get()), previousAA.get());
+        }
+        if(nextAA.isPresent()){
+            checkArgument(allowedAaSymbols.contains(nextAA.get()), nextAA.get());
+        }
 
         this.accession = accession;
-        this.previousAA = Optional.fromNullable(previousAA);
-        this.nextAA = Optional.fromNullable(nextAA);
+        this.previousAA = previousAA;
+        this.nextAA = nextAA;
         this.start = -1;
         this.end = -1;
     }
 
     /**
      * Constructor, none of the parameters can be null
+     * <p>
+     * The previous and next AA are wrapped in com.google.common.base.Optional so that it is possible to differentiate
+     * between a unknown AA and when the information is not available.
      *
      * @param accession the protein accession
      * @param previousAA the previous amino acid if the peptide is at the N-Term of the protein use "-", if the
-     *                   previous amino acid is unknown use ""
+     *                   previous amino acid is unknown use "?" and if the AA information is not given use Optional.absent
      * @param nextAA the next amino acid if the peptide is at the C-Term of the protein use "-", if the
-     *               next amino acid is unknown use ""
+     *               next amino acid is unknown use "?" and if the AA information is not given use Optional.absent
      * @param start the start position of the peptide within the protein
      * @param end the end position of the peptide within the protein
      */
-    public PeptideProteinMatch(String accession, String previousAA, String nextAA, int start, int end) {
+    public PeptideProteinMatch(String accession, Optional<String> previousAA, Optional<String> nextAA, int start, int end) {
         this(accession, previousAA, nextAA);
 
         checkArgument(start >= 0);
