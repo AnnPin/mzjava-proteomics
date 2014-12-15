@@ -65,6 +65,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     private final ListMultimap<Integer, ModificationMatch> sideChainMatchMap = ArrayListMultimap.create();
     private final ListMultimap<ModAttachment, ModificationMatch> termMatchMap = ArrayListMultimap.create();
     private List<PeptideProteinMatch> proteinMatches = new ArrayList<PeptideProteinMatch>();
+    private Optional<Double> neutralPeptideMass;
 
     private final TObjectDoubleMap<String> scoreMap = new TObjectDoubleHashMap<String>();
 
@@ -97,6 +98,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     public PeptideMatch(List<AminoAcid> sequence) {
 
         this.sequence.addAll(sequence);
+        neutralPeptideMass = Optional.absent();
     }
 
     /**
@@ -106,6 +108,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      */
     public PeptideMatch(String peptideSequence) {
 
+        neutralPeptideMass = Optional.absent();
         for (char aa : peptideSequence.toCharArray()) {
 
             try {
@@ -126,6 +129,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
 
         checkNotNull(sequence);
 
+        neutralPeptideMass = Optional.absent();
         for (int i = 0; i < sequence.size(); i++) {
 
             this.sequence.add(sequence.getSymbol(i));
@@ -157,6 +161,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
                 this.proteinMatches.add(new PeptideProteinMatch(proteinId, Optional.<String>absent(), Optional.<String>absent()));
             }
         }
+        neutralPeptideMass = Optional.absent();
     }
 
     /**
@@ -325,6 +330,17 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     public void setRejected(boolean rejected) {
 
         this.rejected = rejected;
+    }
+
+    public double getNeutralPeptideMass() {
+        if (!neutralPeptideMass.isPresent()) {
+            neutralPeptideMass = Optional.of(toPeptide(modificationMatchResolver).getMolecularMass());
+        }
+        return neutralPeptideMass.get();
+    }
+
+    public void setNeutralPeptideMass(double neutralPeptideMass) {
+        this.neutralPeptideMass = Optional.of(neutralPeptideMass);
     }
 
     /**
@@ -683,13 +699,5 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
             }
         }
         return false;
-    }
-    //review this method leaks state
-    public ListMultimap<Integer, ModificationMatch> getSideChainMatchMap() {
-        return sideChainMatchMap;
-    }
-    //review this method leaks state
-    public ListMultimap<ModAttachment, ModificationMatch> getTermMatchMap() {
-        return termMatchMap;
     }
 }

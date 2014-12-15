@@ -27,8 +27,11 @@
  */
 package org.expasy.mzjava.proteomics.ms.ident;
 
-import org.expasy.mzjava.proteomics.mol.modification.Modification;
+import com.google.common.base.Optional;
 import org.expasy.mzjava.core.ms.Tolerance;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
+import org.expasy.mzjava.proteomics.mol.modification.Modification;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -44,17 +47,23 @@ import java.util.List;
  */
 public class ModificationMatch {
 
-    private final double massShift;
+    private double massShift;
     private final List<Modification> modificationCandidates = new ArrayList<Modification>();
+    private final Optional<AminoAcid> residue;
+    private final Optional<Integer> position;
+    private final Optional<ModAttachment> modAttachment;
 
     /**
      * Create a ModificationMatch given a mass shift
      *
-     * @param massShift the mass shift
+     * @param massShift the modifications mass (negative if loss)
      */
     public ModificationMatch(double massShift) {
 
         this.massShift = massShift;
+        residue = Optional.absent();
+        position = Optional.absent();
+        modAttachment = Optional.absent();
     }
 
     /**
@@ -65,8 +74,81 @@ public class ModificationMatch {
      */
     public ModificationMatch(Modification modification) {
 
-        this(modification.getMolecularMass());
+        this.massShift = modification.getMolecularMass();
         modificationCandidates.add(modification);
+        residue = Optional.absent();
+        position = Optional.absent();
+        modAttachment = Optional.absent();
+    }
+
+    /**
+     * Create a ModificationMatch given a side chain modification and its position in a peptide. The massShift is set from
+     * the modifications mass.
+     *
+     * @param position position of modification (0..L-1)
+     * @param aa amino acid carrying modification
+     * @param modification the modification
+     */
+    public ModificationMatch(int position, AminoAcid aa, Modification modification) {
+
+        this.massShift = modification.getMolecularMass();
+        this.modAttachment = Optional.of(ModAttachment.SIDE_CHAIN);
+
+        this.position = Optional.of(position);
+        this.residue = Optional.of(aa);
+
+        modificationCandidates.add(modification);
+    }
+
+    /**
+     * Create a ModificationMatch given a terminus modification and its position in a peptide. The massShift is set from
+     * the modifications mass.
+     *
+     * @param modAttachment the modifications attachment
+     * @param modification the modification
+     */
+    public ModificationMatch(ModAttachment modAttachment, Modification modification) {
+
+        this.massShift = modification.getMolecularMass();
+        this.modAttachment = Optional.of(modAttachment);
+
+        this.residue = Optional.absent();
+        this.position = Optional.absent();
+
+        modificationCandidates.add(modification);
+    }
+
+    /**
+     * Create a ModificationMatch given a side chain modification and its position in a peptide. The massShift is set from
+     * the modifications mass.
+     *
+     * @param position position of modification (0..L-1)
+     * @param aa amino acid carrying modification
+     * @param modMass the modification
+     */
+    public ModificationMatch(int position, AminoAcid aa, double modMass) {
+
+        this.massShift = modMass;
+        this.modAttachment = Optional.of(ModAttachment.SIDE_CHAIN);
+
+        this.position = Optional.of(position);
+        this.residue = Optional.of(aa);
+    }
+
+    /**
+     * Create a ModificationMatch given a terminus modification and its position in a peptide. The massShift is set from
+     * the modifications mass.
+     *
+     * @param modAttachment the modifications attachment
+     * @param modMass the modification
+     */
+    public ModificationMatch(ModAttachment modAttachment, double modMass) {
+
+        this.massShift = modMass;
+        this.modAttachment = Optional.of(modAttachment);
+
+        this.residue = Optional.absent();
+        this.position = Optional.absent();
     }
 
     /**
@@ -104,6 +186,22 @@ public class ModificationMatch {
                 return false;
         }
         return true;
+    }
+
+    public Optional<AminoAcid> getResidue() {
+        return residue;
+    }
+
+    public Optional<Integer> getPosition() {
+        return position;
+    }
+
+    public Optional<ModAttachment> getModAttachment() {
+        return modAttachment;
+    }
+
+    public void setMassShift(double massShift) {
+        this.massShift = massShift;
     }
 
     @Override

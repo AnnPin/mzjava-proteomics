@@ -28,6 +28,7 @@
 package org.expasy.mzjava.proteomics.ms.ident;
 
 import com.google.common.base.Optional;
+import org.expasy.mzjava.core.mol.MassCalculator;
 import org.expasy.mzjava.core.ms.spectrum.*;
 
 /**
@@ -37,11 +38,7 @@ import org.expasy.mzjava.core.ms.spectrum.*;
 public class SpectrumIdentifier {
 
     private String spectrum = null;
-
-    /**
-     * The name of the source of this SpectrumIdentifier, for example the file name
-     */
-    private String sourceName = "";
+    private String name = "";
     private final ScanNumberList scanNumbers = new ScanNumberList();
     private final RetentionTimeList retentionTimes = new RetentionTimeList();
     private double precursorNeutralMass = 0;
@@ -112,6 +109,9 @@ public class SpectrumIdentifier {
     public void setPrecursorNeutralMass(double precursorNeutralMass) {
 
         this.precursorNeutralMass = precursorNeutralMass;
+        if (assumedCharge>0) {
+            precursorMz = precursorNeutralMass/assumedCharge + MassCalculator.PROTON_MASS;
+        }
     }
 
     public double getPrecursorMz() {
@@ -122,6 +122,9 @@ public class SpectrumIdentifier {
     public void setPrecursorMz(double precursorMz) {
 
         this.precursorMz = precursorMz;
+        if (assumedCharge>0) {
+            precursorNeutralMass = (precursorMz - MassCalculator.PROTON_MASS)*assumedCharge ;
+        }
     }
 
     public int getAssumedCharge() {
@@ -152,13 +155,12 @@ public class SpectrumIdentifier {
         this.precursorIntensity = precursorIntensity;
     }
 
-    public String getSourceName() {
-        return sourceName;
+    public String getName() {
+        return name;
     }
 
-    public void setSourceName(String sourceName) {
-
-        this.sourceName = sourceName;
+    public void setName(String name) {
+        this.name = name;
     }
 
     @Override

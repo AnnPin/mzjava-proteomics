@@ -94,7 +94,7 @@ public class PepXmlReader2 implements PsmReader {
                 identifier.setIndex((int) query.getIndex());
                 if (query.getPrecursorIntensity() != null)
                     identifier.setPrecursorIntensity(query.getPrecursorIntensity());
-                if (xmlFileName.isPresent()) identifier.setSourceName(xmlFileName.get());
+//                identifier.setName(projectName);
 
                 for (SpectrumQuery.SearchResult result : query.getSearchResult()) {
 
