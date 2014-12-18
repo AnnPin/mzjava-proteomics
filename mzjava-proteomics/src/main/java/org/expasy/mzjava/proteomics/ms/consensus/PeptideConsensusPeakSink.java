@@ -28,7 +28,8 @@
 package org.expasy.mzjava.proteomics.ms.consensus;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.core.ms.consensus.ConsensusSpectrumPeakFilter;
+import org.expasy.mzjava.core.ms.consensus.ConsensusSpectrum;
+import org.expasy.mzjava.core.ms.peaklist.PeakSink;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
@@ -41,11 +42,22 @@ import java.util.List;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class PeptideConsensusSpectrumPeakFilter extends ConsensusSpectrumPeakFilter<PepLibPeakAnnotation> {
+public class PeptideConsensusPeakSink implements PeakSink<PepLibPeakAnnotation> {
 
-    public PeptideConsensusSpectrumPeakFilter(PeptideConsensusSpectrum consensus, double peakFraction, int minPeakCount) {
+    private final int minPeakCount;
+    private final ConsensusSpectrum<PepLibPeakAnnotation> consensus;
 
-        super(consensus,peakFraction,minPeakCount);
+    public PeptideConsensusPeakSink(PeptideConsensusSpectrum consensus, int minPeakCount) {
+
+        this.consensus = consensus;
+        this.minPeakCount = minPeakCount;
+        //todo put in fraction
+    }
+
+    @Override
+    public void start(int size) {
+
+        consensus.ensureCapacity(size);
     }
 
     @Override
@@ -59,5 +71,11 @@ public class PeptideConsensusSpectrumPeakFilter extends ConsensusSpectrumPeakFil
         } else if (peakCount >= minPeakCount) {
             consensus.add(mz, intensity, annotations);
         }
+    }
+
+    @Override
+    public void end() {
+
+        consensus.trimToSize();
     }
 }

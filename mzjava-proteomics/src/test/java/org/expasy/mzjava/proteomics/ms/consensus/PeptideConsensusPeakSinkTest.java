@@ -31,7 +31,7 @@ package org.expasy.mzjava.proteomics.ms.consensus;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class PeptideConsensusSpectrumPeakFilterTest {
+public class PeptideConsensusPeakSinkTest {
 
 /*
     @Test
@@ -40,9 +40,9 @@ public class PeptideConsensusSpectrumPeakFilterTest {
         int minPeakCount = 2;
         double peakFraction = 0.5;
 
-        MockPeakSink<PepLibPeakAnnotation> mockPeakSink = new MockPeakSink<PepLibPeakAnnotation>();
+        MockPeakSink<PepLibPeakAnnotation> mockPeakSink = new MockPeakSink<>();
 
-        PeptideConsensusSpectrumPeakFilter filter = new PeptideConsensusSpectrumPeakFilter(tolerance, peakFraction, absoluteMinPeakCount, true);
+        PeptideConsensusPeakSink filter = new PeptideConsensusPeakSink(peakFraction, true);
         filter.setSink(mockPeakSink);
 
         PeptideSpectrum theoreticalSpectrum = makeTheoreticalSpectrum();
@@ -92,9 +92,9 @@ public class PeptideConsensusSpectrumPeakFilterTest {
         double peakFraction = 0.5;
         Tolerance tolerance = new AbsoluteTolerance(0.5);
 
-        MockPeakSink<PepLibPeakAnnotation> mockPeakSink = new MockPeakSink<PepLibPeakAnnotation>();
+        MockPeakSink<PepLibPeakAnnotation> mockPeakSink = new MockPeakSink<>();
 
-        PeptideConsensusSpectrumPeakFilter filter = new PeptideConsensusSpectrumPeakFilter(tolerance, peakFraction, absoluteMinPeakCount, false);
+        PeptideConsensusPeakSink filter = new PeptideConsensusPeakSink(tolerance, peakFraction, absoluteMinPeakCount, false);
         filter.setSink(mockPeakSink);
 
         PeptideSpectrum theoreticalSpectrum = makeTheoreticalSpectrum();
@@ -141,9 +141,9 @@ public class PeptideConsensusSpectrumPeakFilterTest {
         int absoluteMinPeakCount = 2;
         double peakFraction = 0.5;
 
-        MockPeakSink<PepLibPeakAnnotation> mockPeakSink = new MockPeakSink<PepLibPeakAnnotation>();
+        MockPeakSink<PepLibPeakAnnotation> mockPeakSink = new MockPeakSink<>();
 
-        PeptideConsensusSpectrumPeakFilter filter = new PeptideConsensusSpectrumPeakFilter(tolerance, peakFraction, absoluteMinPeakCount, false);
+        PeptideConsensusPeakSink filter = new PeptideConsensusPeakSink(tolerance, peakFraction, absoluteMinPeakCount, false);
 
         filter.setSink(mockPeakSink);
 
@@ -184,9 +184,9 @@ public class PeptideConsensusSpectrumPeakFilterTest {
         Assert.assertEquals(77, intensityList[2], 0);
     }
 
-    private PeptideSpectrum makeTheoreticalSpectrum() throws ParseException {
+    private PeptideSpectrum makeTheoreticalSpectrum() {
 
-        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<PeptidePeakGenerator<PepFragAnnotation>>();
+        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<>();
         peakGeneratorList.add(new BackbonePeakGenerator(EnumSet.of(IonType.a, IonType.b, IonType.y), 10));
         Mass waterLoss = Composition.parseComposition("H-2O-1");
         Set<AminoAcid> aa = EnumSet.of(AminoAcid.S, AminoAcid.T, AminoAcid.D, AminoAcid.E);

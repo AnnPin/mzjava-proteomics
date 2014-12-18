@@ -101,7 +101,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
 
     private PeptideConsensusSpectrum newPeakList(int initialCapacity) {
 
-        Set<UUID> memberIds = new HashSet<UUID>();
+        Set<UUID> memberIds = new HashSet<>();
         return new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"), initialCapacity, PeakList.Precision.DOUBLE,memberIds);
     }
 
@@ -509,7 +509,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
 
         PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),new HashSet<UUID>());
 
-        Assert.assertEquals(Collections.emptyList(), spectrum.getProteinAccessionNumbers());
+        Assert.assertEquals(Collections.<String>emptyList(), spectrum.getProteinAccessionNumbers());
 
         spectrum.addProteinAccessionNumbers("ACC1");
         Assert.assertEquals(Collections.singletonList("ACC1"), spectrum.getProteinAccessionNumbers());
@@ -518,7 +518,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         Assert.assertEquals(Arrays.asList("ACC1", "ACC2"), spectrum.getProteinAccessionNumbers());
 
         spectrum.clearProteinAccessionNumber();
-        Assert.assertEquals(Collections.emptyList(), spectrum.getProteinAccessionNumbers());
+        Assert.assertEquals(Collections.<String>emptyList(), spectrum.getProteinAccessionNumbers());
     }
 
     @Test(expected = UnsupportedOperationException.class)
@@ -526,7 +526,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
 
         PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),new HashSet<UUID>());
 
-        Assert.assertEquals(Collections.emptyList(), spectrum.getProteinAccessionNumbers());
+        Assert.assertEquals(Collections.<String>emptyList(), spectrum.getProteinAccessionNumbers());
 
         spectrum.addProteinAccessionNumbers("ACC1");
         Assert.assertEquals(Collections.singletonList("ACC1"), spectrum.getProteinAccessionNumbers());
@@ -609,9 +609,9 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
     public void test() {
         Peptide peptide = Peptide.parse("CERV");
 
-        Set<MsnSpectrum<PeakAnnotation>> spectra = new HashSet<MsnSpectrum<PeakAnnotation>>();
+        Set<MsnSpectrum<PeakAnnotation>> spectra = new HashSet<>();
 
-        MsnSpectrum<PeakAnnotation> spectrum = new MsnSpectrum<PeakAnnotation>();
+        MsnSpectrum<PeakAnnotation> spectrum = new MsnSpectrum<>();
         spectrum.add(103.50, 10.0);    //unknown
         spectrum.add(104.02, 12.0);    //b1
         spectrum.add(371.15, 23.0);    //b3-18.011
@@ -624,7 +624,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         spectrum.setId(UUID.randomUUID());
         spectra.add(spectrum);
 
-        MsnSpectrum<PeakAnnotation> spectrum2 = new MsnSpectrum<PeakAnnotation>();
+        MsnSpectrum<PeakAnnotation> spectrum2 = new MsnSpectrum<>();
         spectrum2.add(103.50, 11.0);    //unknown
         spectrum2.add(104.02, 12.0);    //b1
         spectrum2.add(371.65, 23.0);    //unknown
@@ -635,7 +635,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         spectrum2.setId(UUID.randomUUID());
         spectra.add(spectrum2);
 
-        MsnSpectrum<PeakAnnotation> spectrum3 = new MsnSpectrum<PeakAnnotation>();
+        MsnSpectrum<PeakAnnotation> spectrum3 = new MsnSpectrum<>();
         spectrum3.add(103.50, 12.0);    //unknown
         spectrum3.add(104.02, 12.0);    //b1
         spectrum3.add(104.60, 23.0);    //unknown
@@ -647,7 +647,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         spectrum3.setId(UUID.randomUUID());
         spectra.add(spectrum3);
 
-        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<PeptidePeakGenerator<PepFragAnnotation>>();
+        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<>();
         peakGeneratorList.add(new BackbonePeakGenerator(EnumSet.of(IonType.a, IonType.b, IonType.y), 10));
         Mass waterLoss = Composition.parseComposition("H-2O-1");
         Set<AminoAcid> aa = EnumSet.of(AminoAcid.S, AminoAcid.T, AminoAcid.D, AminoAcid.E);
@@ -655,13 +655,13 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         peakGeneratorList.add(new PeptideNeutralLossPeakGenerator(waterLoss, aa, ions, 5));
 
         PeptideConsensusSpectrum consensusSpectrum =
-                PeptideConsensusSpectrum.Builder.getBuilder().
+                PeptideConsensusSpectrum.builder().
                         peptide(peptide).
                         fragmenter(new PeptideFragmenter(peakGeneratorList, PeakList.Precision.DOUBLE)).
                         spectra(spectra).
                         setPeakFilterParams(0.2, 2).
                         fragMzTolerance(0.2).
-                        intensityCombMethod(AbstractMergePeakFilter.CombineIntensity.MEAN_ALL_INTENSITY).
+                        intensityCombMethod(AbstractMergePeakFilter.IntensityMode.MEAN_ALL_INTENSITY).
                         build();
 
         Assert.assertEquals(consensusSpectrum.size(), 8);
@@ -719,6 +719,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         Assert.assertEquals(consensusSpectrum.getAnnotations(7).get(0).getMzStd(),0.0,0.00001);
         Assert.assertEquals(consensusSpectrum.getAnnotations(7).get(0).getIntensityStd(),0.0,0.00001);
         Assert.assertFalse(consensusSpectrum.getAnnotations(7).get(0).getOptFragmentAnnotation().isPresent());
-
     }
+
+
 }

@@ -107,14 +107,13 @@ public class PepXmlReader implements PsmReader {
         projectNameMapper = new Function<File, String>() {
             @Override
             public String apply(File pepXMLFile) {
-                String name = pepXMLFile.getName();
-                int index = name.indexOf('.');
-                return name.substring(0,index);
+
+                return pepXMLFile.getName();
             }
         };
     }
 
-
+    //review having a builder and setters is contradictory
     public void setProjectName(String projectName) {
         this.projectName = projectName;
     }
@@ -257,7 +256,7 @@ public class PepXmlReader implements PsmReader {
                     for (SpectrumQuery.SearchResult.SearchHit searchHit : result.getSearchHit()) {
 
                         String peptideSequence = searchHit.getPeptide().toUpperCase();
-                        boolean discardSeq = peptideSequence.contains("B") || peptideSequence.contains("J")
+                        boolean discardSeq = peptideSequence.contains("B") || peptideSequence.contains("J")  //review what if I want to read these?
                                 || peptideSequence.contains("O") || peptideSequence.contains("U")
                                 || peptideSequence.contains("X") || peptideSequence.contains("Z");
 
@@ -306,7 +305,7 @@ public class PepXmlReader implements PsmReader {
         }
 
         readAnalysisResult(searchHit, peptideMatch);
-        System.out.println(peptideMatch.toString());
+        System.out.println(peptideMatch.toString()); //review
         callback.resultRead(spectrumMapper.apply(identifier), peptideMatchMapper.apply(peptideMatch));
     }
 
@@ -419,8 +418,6 @@ public class PepXmlReader implements PsmReader {
 
         protected Tolerance modifMassNumericTol;
 
-        protected String projectName;
-
         protected Builder() {
             aaModifMap = new HashMap<>();
 
@@ -457,7 +454,7 @@ public class PepXmlReader implements PsmReader {
                 }
             };
         }
-
+        //review this should be in the PepXmlClass
         public static Builder getBuilder() {
             return new Builder();
         }
@@ -522,7 +519,7 @@ public class PepXmlReader implements PsmReader {
             Preconditions.checkNotNull(peptideMatchMapper);
 
             PepXmlReader pepXmlReader = new PepXmlReader();
-            pepXmlReader.setModifMatchMapper(modifMatchMapper);
+            pepXmlReader.modifMatchMapper = modifMatchMapper;         //review can be replaced by pepXmlReader.modifMatchMapper = modifMatchMapper;
             pepXmlReader.setPeptideMatchMapper(peptideMatchMapper);
             pepXmlReader.setAaModifMap(aaModifMap);
             pepXmlReader.setTermModifMap(termModifMap);

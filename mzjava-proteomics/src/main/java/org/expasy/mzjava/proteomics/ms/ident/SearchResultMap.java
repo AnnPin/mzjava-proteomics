@@ -43,6 +43,7 @@ public abstract class SearchResultMap {
 
     private final Map<PeptideMatch, SpectrumIdentifier> resultIdentifierMap = new HashMap<PeptideMatch, SpectrumIdentifier>();
 
+    //review this needs to be final
     private ModificationMatchResolver modResolver;
 
     public abstract List<PeptideMatch> getResults(MsnSpectrum spectrum);

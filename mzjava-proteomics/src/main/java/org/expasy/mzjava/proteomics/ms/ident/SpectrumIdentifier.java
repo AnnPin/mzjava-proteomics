@@ -106,6 +106,7 @@ public class SpectrumIdentifier {
         return precursorNeutralMass;
     }
 
+    //review don't calculate
     public void setPrecursorNeutralMass(double precursorNeutralMass) {
 
         this.precursorNeutralMass = precursorNeutralMass;

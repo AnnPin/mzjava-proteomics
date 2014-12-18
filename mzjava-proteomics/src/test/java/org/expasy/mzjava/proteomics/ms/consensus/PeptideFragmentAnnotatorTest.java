@@ -56,7 +56,7 @@ public class PeptideFragmentAnnotatorTest {
     @Test
     public void test() throws Exception {
 
-        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<PeptidePeakGenerator<PepFragAnnotation>>();
+        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<>();
         peakGeneratorList.add(new BackbonePeakGenerator(EnumSet.of(IonType.a, IonType.b, IonType.y), 10));
         Mass waterLoss = Composition.parseComposition("H-2O-1");
         Set<AminoAcid> aa = EnumSet.of(AminoAcid.S, AminoAcid.T, AminoAcid.D, AminoAcid.E);
@@ -66,13 +66,13 @@ public class PeptideFragmentAnnotatorTest {
         Peptide peptide = Peptide.parse("CERV");
         PeptideSpectrum theoreticalSpectrum = new PeptideFragmenter(peakGeneratorList, PeakList.Precision.DOUBLE).fragment(peptide, 2, new int[]{1});
 
-        Set<UUID> memberIds = new HashSet<UUID>();
+        Set<UUID> memberIds = new HashSet<>();
         memberIds.add(UUID.randomUUID());
         PeptideConsensusSpectrum consensus = new PeptideConsensusSpectrum(peptide,memberIds);
 
-        PeptideFragmentAnnotator sink = new PeptideFragmentAnnotator(new AbsoluteTolerance(0.5),consensus,theoreticalSpectrum);
+        PeptideFragmentAnnotator sink = new PeptideFragmentAnnotator(new AbsoluteTolerance(0.5), theoreticalSpectrum);
 
-        PeptideConsensusSpectrumPeakFilter peakFilter = new PeptideConsensusSpectrumPeakFilter(consensus,0.0,1);
+        PeptideConsensusPeakSink peakFilter = new PeptideConsensusPeakSink(consensus, 1);
         sink.setSink(peakFilter);
 
         sink.start(20);
@@ -91,7 +91,7 @@ public class PeptideFragmentAnnotatorTest {
 
         sink.end();
 
-        PeptideConsensusSpectrum peptideConsensusSpectrum = sink.getLibSpectrum();
+        PeptideConsensusSpectrum peptideConsensusSpectrum = consensus;
 
         Assert.assertEquals(10, peptideConsensusSpectrum.size());
 
@@ -110,7 +110,7 @@ public class PeptideFragmentAnnotatorTest {
     @Test(timeout = 2000)
     public void test2() throws Exception {
 
-        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<PeptidePeakGenerator<PepFragAnnotation>>();
+        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<>();
         peakGeneratorList.add(new BackbonePeakGenerator(EnumSet.of(IonType.a, IonType.b, IonType.y), 10));
         Mass waterLoss = Composition.parseComposition("H-2O-1");
         Set<AminoAcid> aa = EnumSet.of(AminoAcid.S, AminoAcid.T, AminoAcid.D, AminoAcid.E);
@@ -120,7 +120,7 @@ public class PeptideFragmentAnnotatorTest {
         Peptide peptide = Peptide.parse("CERV");
         PeptideSpectrum theoreticalSpectrum = new PeptideFragmenter(peakGeneratorList, PeakList.Precision.DOUBLE).fragment(peptide, 2, new int[]{1});
 
-        Set<UUID> memberIds = new HashSet<UUID>();
+        Set<UUID> memberIds = new HashSet<>();
         memberIds.add(UUID.randomUUID());
         memberIds.add(UUID.randomUUID());
         memberIds.add(UUID.randomUUID());
@@ -128,9 +128,9 @@ public class PeptideFragmentAnnotatorTest {
         memberIds.add(UUID.randomUUID());
         PeptideConsensusSpectrum consensus = new PeptideConsensusSpectrum(peptide,memberIds);
 
-        PeptideFragmentAnnotator sink = new PeptideFragmentAnnotator(new AbsoluteTolerance(0.5),consensus,theoreticalSpectrum);
+        PeptideFragmentAnnotator sink = new PeptideFragmentAnnotator(new AbsoluteTolerance(0.5),theoreticalSpectrum);
 
-        PeptideConsensusSpectrumPeakFilter peakFilter = new PeptideConsensusSpectrumPeakFilter(consensus,0.0,2);
+        PeptideConsensusPeakSink peakFilter = new PeptideConsensusPeakSink(consensus, 2);
         sink.setSink(peakFilter);
 
         sink.processPeak(103.50, 10.0, Collections.singletonList(new PepLibPeakAnnotation(10, 0, 0)));	//unknown
@@ -145,7 +145,7 @@ public class PeptideFragmentAnnotatorTest {
 
         sink.end();
 
-        PeptideConsensusSpectrum peptideConsensusSpectrum = sink.getLibSpectrum();
+        PeptideConsensusSpectrum peptideConsensusSpectrum = consensus;
 
         Assert.assertEquals(8, peptideConsensusSpectrum.size());
 
@@ -159,9 +159,10 @@ public class PeptideFragmentAnnotatorTest {
         checkAnnotation(IonType.y, 3, 1, Mass.ZERO, peptideConsensusSpectrum.getAnnotations(7), peptideConsensusSpectrum);
     }
 
+    @Test
     public void test3() throws Exception {
 
-        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<PeptidePeakGenerator<PepFragAnnotation>>();
+        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<>();
         peakGeneratorList.add(new BackbonePeakGenerator(EnumSet.of(IonType.a, IonType.b, IonType.y), 10));
         Mass waterLoss = Composition.parseComposition("H-2O-1");
         Set<AminoAcid> aa = EnumSet.of(AminoAcid.S, AminoAcid.T, AminoAcid.D, AminoAcid.E);
@@ -171,13 +172,13 @@ public class PeptideFragmentAnnotatorTest {
         Peptide peptide = Peptide.parse("CERV");
         PeptideSpectrum theoreticalSpectrum = new PeptideFragmenter(peakGeneratorList, PeakList.Precision.DOUBLE).fragment(peptide, 2, new int[]{1});
 
-        Set<UUID> memberIds = new HashSet<UUID>();
+        Set<UUID> memberIds = new HashSet<>();
         memberIds.add(UUID.randomUUID());
         PeptideConsensusSpectrum consensus = new PeptideConsensusSpectrum(peptide,memberIds);
 
-        PeptideFragmentAnnotator sink = new PeptideFragmentAnnotator(new AbsoluteTolerance(0.5),consensus,theoreticalSpectrum);
+        PeptideFragmentAnnotator sink = new PeptideFragmentAnnotator(new AbsoluteTolerance(0.5),theoreticalSpectrum);
 
-        PeptideConsensusSpectrumPeakFilter peakFilter = new PeptideConsensusSpectrumPeakFilter(consensus,0.0,2);
+        PeptideConsensusPeakSink peakFilter = new PeptideConsensusPeakSink(consensus, 2);
         sink.setSink(peakFilter);
 
         sink.processPeak(103.50, 10.0, Collections.singletonList(new PepLibPeakAnnotation(10, 0, 0)));	//unknown
@@ -192,7 +193,7 @@ public class PeptideFragmentAnnotatorTest {
 
         sink.end();
 
-        PeptideConsensusSpectrum peptideConsensusSpectrum = sink.getLibSpectrum();
+        PeptideConsensusSpectrum peptideConsensusSpectrum = consensus;
 
         Assert.assertEquals(9, peptideConsensusSpectrum.size());
 

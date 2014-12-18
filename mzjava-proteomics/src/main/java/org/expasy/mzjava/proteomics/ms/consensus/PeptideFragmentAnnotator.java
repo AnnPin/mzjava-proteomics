@@ -46,34 +46,21 @@ import java.util.List;
  */
 public class PeptideFragmentAnnotator extends AbstractPeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation> {
 
-    private PeptideConsensusSpectrum libSpectrum;
-    private PeakCursor<PepFragAnnotation> theoreticalSpectrumCursor;
+    private final PeakCursor<PepFragAnnotation> theoreticalSpectrumCursor;
     private final Tolerance tolerance;
 
 
-    public PeptideFragmentAnnotator(Tolerance tolerance, PeptideConsensusSpectrum consensus, PeptideSpectrum theoreticalSpectrum) {
+    public PeptideFragmentAnnotator(Tolerance tolerance, PeptideSpectrum theoreticalSpectrum) {
 
         this.tolerance = tolerance;
-        this.libSpectrum = consensus;
         this.theoreticalSpectrumCursor = theoreticalSpectrum.cursor();
-    }
-
-    public PeptideConsensusSpectrum getLibSpectrum() {
-
-        return libSpectrum;
-    }
-
-    @Override
-    public void start(int size) {
-
-        libSpectrum.ensureCapacity(size);
     }
 
     @Override
     public void processPeak(double mz, double intensity, List<PepLibPeakAnnotation> annotations) {
 
         Tolerance.Location location;
-        List<PepLibPeakAnnotation> newAnnotations = new ArrayList<PepLibPeakAnnotation>();
+        List<PepLibPeakAnnotation> newAnnotations = new ArrayList<>();
         do {
 
             if(!theoreticalSpectrumCursor.next()) break;
@@ -103,11 +90,5 @@ public class PeptideFragmentAnnotator extends AbstractPeakProcessor<PepLibPeakAn
         }   else {
             sink.processPeak(mz, intensity, annotations);
         }
-    }
-
-    @Override
-    public void end() {
-
-        libSpectrum.trimToSize();
     }
 }
