@@ -332,12 +332,8 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
         this.rejected = rejected;
     }
 
-    //review this getter has side effects
     public double getNeutralPeptideMass() {
 
-        if (!neutralPeptideMass.isPresent()) {
-            neutralPeptideMass = Optional.of(toPeptide(modificationMatchResolver).getMolecularMass());
-        }
         return neutralPeptideMass.get();
     }
 

@@ -30,12 +30,11 @@ package org.expasy.mzjava.proteomics.io.ms.ident;
 import com.google.common.base.Optional;
 import junit.framework.TestCase;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
+import org.expasy.mzjava.core.ms.spectrum.ScanNumberInterval;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
-import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
-import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
-import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
-import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
+import org.expasy.mzjava.proteomics.mol.modification.Modification;
+import org.expasy.mzjava.proteomics.ms.ident.*;
 import org.junit.Assert;
 import org.mockito.Mockito;
 
@@ -46,8 +45,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.Matchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.*;
 
 /**
  * @author Oliver Horlacher
@@ -93,8 +91,142 @@ public class PepXmlReader2Test extends TestCase {
 
         expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.of("A"), Optional.of("K")));
 
-//        Mockito.verify(callback).peptideProteinRead(expectedPeptide, "YLR196W");
-        Mockito.verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
+        verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
+    }
+
+    public void testWithResolver() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("pep_xml.pep.xml").getFile()));
+
+        PSMReaderCallback callback = mock(PSMReaderCallback.class);
+
+        ModificationMatchResolver modResolver = mock(ModificationMatchResolver.class);
+        when(modResolver.resolve(Mockito.any(ModificationMatch.class))).thenReturn(Optional.of(Modification.parseModification("HPO3")));
+
+        PepXmlReader2 reader = new PepXmlReader2(PepXmlReader2.ModMassStorage.AA_MASS_PLUS_MOD_MASS, false, modResolver);
+        reader.parse(fr, callback);
+
+        final String expectedPeptide = "ATLEEAEGESGVEDDAATGSSNK";
+
+        final SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier("chludwig_B1103_063.03375.03375.2");
+        expectedIdentifier.addScanNumber(new ScanNumberDiscrete(1729));
+        expectedIdentifier.setPrecursorNeutralMass(2345.94580078125);
+        expectedIdentifier.setAssumedCharge(2);
+        expectedIdentifier.setIndex(1);
+
+        final PeptideMatch expectedPeptideMatch = new PeptideMatch(expectedPeptide);
+        double mass = 166.9980 - AminoAcid.valueOf('S').getMassOfMonomer();
+        ModificationMatch modificationMatch = new ModificationMatch(mass, AminoAcid.S, 9, ModAttachment.SIDE_CHAIN);
+        modificationMatch.addPotentialModification(Modification.parseModification("HPO3"));
+        expectedPeptideMatch.addModificationMatch(9, modificationMatch);
+        expectedPeptideMatch.setRank(1);
+        expectedPeptideMatch.setNumMatchedIons(33);
+        expectedPeptideMatch.setTotalNumIons(44);
+        expectedPeptideMatch.setMassDiff(0.0080);
+        expectedPeptideMatch.setNumMissedCleavages(0);
+        expectedPeptideMatch.setRejected(false);
+        expectedPeptideMatch.addScore("ascore", 0.0);
+        expectedPeptideMatch.addScore("bscore", 9.7);
+        expectedPeptideMatch.addScore("nextscore", 72.0);
+        expectedPeptideMatch.addScore("yscore", 11.1);
+        expectedPeptideMatch.addScore("cscore", 0.0);
+        expectedPeptideMatch.addScore("xscore", 0.0);
+        expectedPeptideMatch.addScore("zscore", 0.0);
+        expectedPeptideMatch.addScore("hyperscore", 123.4);
+        expectedPeptideMatch.addScore("expect", 7.4E-12);
+
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.of("A"), Optional.of("K")));
+
+        verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
+    }
+
+    public void testDirectModRepresentation() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("pep_xml_direct_mod.pep.xml").getFile()));
+
+        PSMReaderCallback callback = mock(PSMReaderCallback.class);
+
+        PepXmlReader2 reader = new PepXmlReader2(PepXmlReader2.ModMassStorage.MOD_MASS, true);
+        reader.parse(fr, callback);
+
+
+        //PSM1
+
+        SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier("NK_RPLC_D1.raw31");
+        expectedIdentifier.addScanNumber(new ScanNumberDiscrete(691));
+        expectedIdentifier.setPrecursorIntensity(10945.2763671875);
+        expectedIdentifier.setPrecursorNeutralMass(1152.5164794921875);
+        expectedIdentifier.setAssumedCharge(2);
+        expectedIdentifier.setIndex(32);
+
+        String expectedPeptide = "KAMEGAGTDEK";
+
+        PeptideMatch expectedPeptideMatch = new PeptideMatch(expectedPeptide);
+        expectedPeptideMatch.addModificationMatch(2, new ModificationMatch(15.994915, AminoAcid.M, 2, ModAttachment.SIDE_CHAIN));
+        expectedPeptideMatch.setRank(1);
+        expectedPeptideMatch.setNumMatchedIons(7);
+        expectedPeptideMatch.setMassDiff(0.0);
+        expectedPeptideMatch.setRejected(false);
+        expectedPeptideMatch.addScore("IonScore", 62.5);
+        expectedPeptideMatch.addScore("Exp Value", 3.9363892763324449E-06);
+
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("71773329", Optional.<String>absent(), Optional.<String>absent()));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("302129652", Optional.<String>absent(), Optional.<String>absent()));
+
+        verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
+
+
+        //PSM2
+
+        expectedIdentifier = new SpectrumIdentifier("NK_RPLC_D1.raw33");
+        expectedIdentifier.addScanNumber(new ScanNumberDiscrete(702));
+        expectedIdentifier.setPrecursorIntensity(16263.3720703125);
+        expectedIdentifier.setPrecursorNeutralMass(1129.5494384765625);
+        expectedIdentifier.setAssumedCharge(2);
+        expectedIdentifier.setIndex(34);
+
+        expectedPeptide = "QKAEADKNDK";
+
+        expectedPeptideMatch = new PeptideMatch(expectedPeptide);
+        expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, -17.026549);
+        expectedPeptideMatch.setRank(1);
+        expectedPeptideMatch.setNumMatchedIons(8);
+        expectedPeptideMatch.setMassDiff(0.0);
+        expectedPeptideMatch.setRejected(false);
+        expectedPeptideMatch.addScore("IonScore", 60.84);
+        expectedPeptideMatch.addScore("Exp Value", 9.7660366629040692E-06);
+
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("153792590", Optional.<String>absent(), Optional.<String>absent()));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("154146191", Optional.<String>absent(), Optional.<String>absent()));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("20149594", Optional.<String>absent(), Optional.<String>absent()));
+
+        verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
+
+        //PSM3
+
+        expectedIdentifier = new SpectrumIdentifier("NK_RPLC_D1.raw34");
+        expectedIdentifier.addScanNumber(new ScanNumberInterval(712, 716));
+        expectedIdentifier.setPrecursorIntensity(41857.39453125);
+        expectedIdentifier.setPrecursorNeutralMass(1252.5701904296875);
+        expectedIdentifier.setAssumedCharge(2);
+        expectedIdentifier.setIndex(35);
+
+        expectedPeptide = "QRDEKDEHGR";
+
+        expectedPeptideMatch = new PeptideMatch(expectedPeptide);
+        expectedPeptideMatch.addModificationMatch(ModAttachment.C_TERM, 17.026549);
+        expectedPeptideMatch.setRank(1);
+        expectedPeptideMatch.setNumMatchedIons(8);
+        expectedPeptideMatch.setMassDiff(0.0);
+        expectedPeptideMatch.setRejected(false);
+        expectedPeptideMatch.addScore("IonScore", 69.11);
+        expectedPeptideMatch.addScore("Exp Value", 1.0740093272636073E-06);
+
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("118601081", Optional.<String>absent(), Optional.<String>absent()));
+
+        verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
+
+        verifyNoMoreInteractions(callback);
     }
 
     public void test2() throws Exception {
@@ -106,7 +238,7 @@ public class PepXmlReader2Test extends TestCase {
         PepXmlReader2 reader = new PepXmlReader2(PepXmlReader2.ModMassStorage.AA_MASS_PLUS_MOD_MASS, false);
         reader.parse(fr, callback);
 
-        Mockito.verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
+        verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
     }
 
     public void testPeprmlXml() throws Exception {
@@ -136,7 +268,7 @@ public class PepXmlReader2Test extends TestCase {
         PepXmlReader2 reader = new PepXmlReader2(PepXmlReader2.ModMassStorage.AA_MASS_PLUS_MOD_MASS, false);
         reader.parse(fr, callback);
 
-        Mockito.verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
+        verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
     }
 
     /**
@@ -154,7 +286,7 @@ public class PepXmlReader2Test extends TestCase {
         PepXmlReader2 reader = new PepXmlReader2(PepXmlReader2.ModMassStorage.AA_MASS_PLUS_MOD_MASS, false);
         reader.parse(fr, callback);
 
-        Mockito.verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
+        verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
     }
 
     private class MockPSMReaderCallback implements PSMReaderCallback {

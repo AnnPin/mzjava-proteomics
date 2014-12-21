@@ -40,7 +40,7 @@ public class PepXmlReader2 implements PsmReader {
     private final boolean discardAmbiguous;
     private final ModificationMatchResolver modMatchResolver;
 
-    private static final BitSet UNKNOWN_AA = new BitSet(8^2);
+    private static final BitSet UNKNOWN_AA = new BitSet();
     private static final ModificationMatchResolver CONSTANT_RESOLVER = new ModificationMatchResolver() {
 
         @Override
@@ -63,10 +63,10 @@ public class PepXmlReader2 implements PsmReader {
 
         UNKNOWN_AA.set('B');
         UNKNOWN_AA.set('J');
-        UNKNOWN_AA.set('J');
         UNKNOWN_AA.set('O');
         UNKNOWN_AA.set('U');
         UNKNOWN_AA.set('Z');
+        UNKNOWN_AA.set('X');
     }
 
     @Override
@@ -117,13 +117,10 @@ public class PepXmlReader2 implements PsmReader {
                 SpectrumQuery query = jb.getValue();
 
                 SpectrumIdentifier identifier = new SpectrumIdentifier(query.getSpectrum());
-                int startScan = (int) query.getStartScan();
-                int endScan = (int) query.getEndScan();
-                if (startScan >= endScan) identifier.addScanNumber(new ScanNumberDiscrete(startScan));
-                else identifier.addScanNumber(new ScanNumberInterval(startScan, endScan));
+                addScanNumber(identifier, (int) query.getStartScan(), (int) query.getEndScan());
 
                 identifier.setPrecursorNeutralMass(query.getPrecursorNeutralMass());
-                identifier.setAssumedCharge(intValue(query.getAssumedCharge()));
+                identifier.setAssumedCharge(intValue(query.getAssumedCharge(), 0));
                 identifier.setIndex((int) query.getIndex());
                 if (query.getPrecursorIntensity() != null)
                     identifier.setPrecursorIntensity(query.getPrecursorIntensity());
@@ -144,6 +141,17 @@ public class PepXmlReader2 implements PsmReader {
         xsr.close();
     }
 
+    private void addScanNumber(SpectrumIdentifier identifier, int startScan, int endScan) {
+
+        if (startScan == endScan) {
+
+            identifier.addScanNumber(new ScanNumberDiscrete(startScan));
+        } else {
+
+            identifier.addScanNumber(new ScanNumberInterval(startScan, endScan));
+        }
+    }
+
     private void processSearchHit(PSMReaderCallback callback, SpectrumIdentifier identifier, SearchHit searchHit) {
 
         String peptideSequence = searchHit.getPeptide();
@@ -153,10 +161,10 @@ public class PepXmlReader2 implements PsmReader {
 
         PeptideMatch peptideMatch = new PeptideMatch(peptideSequence);
         peptideMatch.setRank((int) searchHit.getHitRank());
-        peptideMatch.setNumMatchedIons(intValue(searchHit.getNumMatchedIons()));
-        peptideMatch.setTotalNumIons(intValue(searchHit.getTotNumIons()));
+        peptideMatch.setNumMatchedIons(intValue(searchHit.getNumMatchedIons(), -1));
+        peptideMatch.setTotalNumIons(intValue(searchHit.getTotNumIons(), -1));
         peptideMatch.setMassDiff(parseDouble(searchHit.getMassdiff()));
-        peptideMatch.setNumMissedCleavages(intValue(searchHit.getNumMissedCleavages()));
+        peptideMatch.setNumMissedCleavages(intValue(searchHit.getNumMissedCleavages(), -1));
         peptideMatch.setRejected(parseBoolean(searchHit.getIsRejected()));
         peptideMatch.addProteinMatch(newProteinMatch(searchHit));
         for (AlternativeProtein protein : searchHit.getAlternativeProtein()) {
@@ -219,19 +227,18 @@ public class PepXmlReader2 implements PsmReader {
 
                 int position = modAaMass.getPosition().intValue() - 1;
                 AminoAcid residue = peptideMatch.getSymbol(position);
-                ModificationMatch modMatch = peptideMatch.addModificationMatch(position, adjustMass(modAaMass.getMass(), residue, ModAttachment.SIDE_CHAIN));
+                ModificationMatch modMatch = peptideMatch.addModificationMatch(position, adjustMass(modAaMass.getMass(), residue));
                 resolveMod(modMatch);
             }
         }
         if (modInfo.getModNtermMass() != null) {
 
-            ModificationMatch modMatch = peptideMatch.addModificationMatch(ModAttachment.N_TERM, adjustMass(modInfo.getModNtermMass(), peptideMatch.getSymbol(0), ModAttachment.N_TERM));
+            ModificationMatch modMatch = peptideMatch.addModificationMatch(ModAttachment.N_TERM, adjustMass(modInfo.getModNtermMass(), ModAttachment.N_TERM));
             resolveMod(modMatch);
         }
         if (modInfo.getModCtermMass() != null) {
 
-            AminoAcid residue = peptideMatch.getSymbol(peptideMatch.size() - 1);
-            ModificationMatch modMatch = peptideMatch.addModificationMatch(ModAttachment.C_TERM, adjustMass(modInfo.getModCtermMass(), residue, ModAttachment.C_TERM));
+            ModificationMatch modMatch = peptideMatch.addModificationMatch(ModAttachment.C_TERM, adjustMass(modInfo.getModCtermMass(), ModAttachment.C_TERM));
             resolveMod(modMatch);
         }
     }
@@ -243,30 +250,39 @@ public class PepXmlReader2 implements PsmReader {
             modMatch.addPotentialModification(modOpt.get());
     }
 
-    private double adjustMass(Double mass, AminoAcid residue, ModAttachment modAttachment) {
+    private double adjustMass(Double mass, AminoAcid residue) {
 
-        if (modMassStorage == ModMassStorage.MOD_MASS)
+        switch (modMassStorage) {
+
+            case MOD_MASS:
+                return mass;
+            case AA_MASS_PLUS_MOD_MASS:
+                return mass - residue.getMassOfMonomer();
+            default:
+                throw new IllegalStateException("Unknown mod mas storage " + modMassStorage);
+        }
+    }
+
+    private double adjustMass(Double mass, ModAttachment modAttachment) {
+
+        if(modMassStorage == ModMassStorage.MOD_MASS)
             return mass;
-
-        if (modMassStorage != ModMassStorage.AA_MASS_PLUS_MOD_MASS)
-            throw new IllegalStateException("Cannot calculate mass for " + modMassStorage);
 
         switch (modAttachment) {
 
-            case SIDE_CHAIN:
-                return mass - residue.getMassOfMonomer();
             case N_TERM:
                 return mass - PeriodicTable.H_MASS;
             case C_TERM:
                 return mass - PeriodicTable.H_MASS * 2 + PeriodicTable.O_MASS;
+            case SIDE_CHAIN:
             default:
                 throw new IllegalStateException("Unknown mod attachment " + modAttachment);
         }
     }
 
-    private int intValue(BigInteger integer) {
+    private int intValue(BigInteger integer, int missingValue) {
 
-        return integer == null ? 0 : integer.intValue();
+        return integer == null ? missingValue : integer.intValue();
     }
 
     private double parseDouble(String number) {
