@@ -44,8 +44,7 @@ public class TitleSearchResultMapTest {
 
         TitleSearchResultMap map = new TitleSearchResultMap();
 
-        SpectrumIdentifier spectrumId = new SpectrumIdentifier();
-        spectrumId.setSpectrum("anna1mmp920071215_02.02425.02425.002");
+        SpectrumIdentifier spectrumId = new SpectrumIdentifier("anna1mmp920071215_02.02425.02425.002");
 
         PeptideMatch searchResult = new PeptideMatch();
 
@@ -65,8 +64,7 @@ public class TitleSearchResultMapTest {
 
         TitleSearchResultMap map = new TitleSearchResultMap();
 
-        SpectrumIdentifier spectrumId = new SpectrumIdentifier();
-        spectrumId.setSpectrum("anna1mmp920071215_02.02425.02425.00");
+        SpectrumIdentifier spectrumId = new SpectrumIdentifier("anna1mmp920071215_02.02425.02425.00");
 
         PeptideMatch searchResult = new PeptideMatch();
 

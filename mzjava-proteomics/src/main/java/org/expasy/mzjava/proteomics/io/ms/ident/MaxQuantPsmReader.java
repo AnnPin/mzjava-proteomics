@@ -31,16 +31,15 @@ import com.google.common.base.Optional;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ListMultimap;
 import com.google.common.collect.Lists;
+import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.CompositeModResolver;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodModificationResolver;
-import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
 import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
-import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -85,8 +84,8 @@ public class MaxQuantPsmReader extends AbstractPsmCsvReader {
 
         Matcher matcher = aaPattern.matcher(results.getString("Modified sequence"));
 
-        List<AminoAcid> sequence = new ArrayList<AminoAcid>();
-        ListMultimap<Object, ModificationMatch> modMatchMap = ArrayListMultimap.create();
+        List<AminoAcid> sequence = new ArrayList<>();
+        ListMultimap<Object, Modification> modMatchMap = ArrayListMultimap.create();
 
         int size = 0;
         while (matcher.find()) {
@@ -95,19 +94,19 @@ public class MaxQuantPsmReader extends AbstractPsmCsvReader {
             String mod = matcher.group(2);
             String unModAA = matcher.group(3);
 
-            if(modAA != null) {
+            if (modAA != null) {
 
                 Optional<Modification> modOpt = modResolver.resolve(mod);
-                if("_".equals(modAA)) {
+                if ("_".equals(modAA)) {
 
                     if (modOpt.isPresent()) {
-                        modMatchMap.put(size == 0 ? ModAttachment.N_TERM : ModAttachment.C_TERM, new ModificationMatch(modOpt.get()));
+                        modMatchMap.put(size == 0 ? ModAttachment.N_TERM : ModAttachment.C_TERM, modOpt.get());
                     }
                 } else {
 
                     sequence.add(AminoAcid.valueOf(modAA));
                     if (modOpt.isPresent()) {
-                        modMatchMap.put(size, new ModificationMatch(modOpt.get()));
+                        modMatchMap.put(size, modOpt.get());
                     }
                     size += 1;
                 }
@@ -119,16 +118,18 @@ public class MaxQuantPsmReader extends AbstractPsmCsvReader {
         }
 
         PeptideMatch peptideMatch = new PeptideMatch(sequence);
-        for(Object key : modMatchMap.keySet()) {
+        for (Object key : modMatchMap.keySet()) {
 
-            for(ModificationMatch modMatch : modMatchMap.get(key)) {
+            for (Modification mod : modMatchMap.get(key)) {
 
                 if (key instanceof Integer) {
 
-                    peptideMatch.addModificationMatch((Integer)key, modMatch);
-                } else if(key instanceof ModAttachment){
+                    int position = (Integer) key;
+                    peptideMatch.addModificationMatch(position, mod);
+                } else if (key instanceof ModAttachment) {
 
-                    peptideMatch.addModificationMatch((ModAttachment)key, modMatch);
+                    ModAttachment modAttachment = (ModAttachment) key;
+                    peptideMatch.addModificationMatch(modAttachment, mod);
                 }
             }
         }
@@ -142,12 +143,11 @@ public class MaxQuantPsmReader extends AbstractPsmCsvReader {
         int charge = results.getInt("Charge");
         int scanNumber = results.getInt("Scan number");
 
-        SpectrumIdentifier identifier = new SpectrumIdentifier();
+        SpectrumIdentifier identifier = new SpectrumIdentifier(results.getString("Raw file") + "." + scanNumber + "." + scanNumber + "." + charge);
         identifier.setAssumedCharge(charge);
         identifier.setIndex(results.getInt("Scan index"));
         identifier.addScanNumber(scanNumber);
         identifier.setPrecursorNeutralMass(results.getDouble("Mass"));
-        identifier.setSpectrum(results.getString("Raw file") + "." + scanNumber + "." + scanNumber + "." + charge);
         identifier.addRetentionTime(results.getDouble("Retention time"), TimeUnit.MINUTE);
 
         return identifier;

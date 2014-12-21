@@ -28,8 +28,11 @@
 package org.expasy.mzjava.proteomics.ms.ident;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.core.mol.MassCalculator;
 import org.expasy.mzjava.core.ms.spectrum.*;
+
+import java.util.Objects;
+
+import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
  * @author Oliver Horlacher
@@ -37,33 +40,36 @@ import org.expasy.mzjava.core.ms.spectrum.*;
  */
 public class SpectrumIdentifier {
 
-    private String spectrum = null;
-    private String name = "";
+    private final String spectrum;
+    private Optional<String> name = Optional.absent();
     private final ScanNumberList scanNumbers = new ScanNumberList();
     private final RetentionTimeList retentionTimes = new RetentionTimeList();
-    private double precursorNeutralMass = 0;
-    private double precursorIntensity = 0;
-    private double precursorMz = 0;
-    private int assumedCharge = 0;
-    private int index = -1;
+    private Optional<Double> precursorNeutralMass = Optional.absent();
+    private Optional<Double> precursorIntensity = Optional.absent();
+    private Optional<Double> precursorMz = Optional.absent();
+    private Optional<Integer> assumedCharge = Optional.absent();
+    private Optional<Integer> index = Optional.absent();
+    private Optional<String> spectrumFile = Optional.absent();
+
+    public SpectrumIdentifier(String spectrum) {
+
+        checkNotNull(spectrum);
+        this.spectrum = spectrum;
+    }
 
     public Optional<String> getSpectrumFile() {
+
         return spectrumFile;
     }
 
     public void setSpectrumFile(String spectrumFile) {
+
         this.spectrumFile = Optional.fromNullable(spectrumFile);
     }
 
-    private Optional<String> spectrumFile;
-
-
     public String getSpectrum() {
-        return spectrum;
-    }
 
-    public void setSpectrum(String spectrum) {
-        this.spectrum = spectrum;
+        return spectrum;
     }
 
     public ScanNumberList getScanNumbers() {
@@ -101,82 +107,81 @@ public class SpectrumIdentifier {
         return retentionTimes;
     }
 
-    public double getPrecursorNeutralMass() {
+    public Optional<Double> getPrecursorNeutralMass() {
 
         return precursorNeutralMass;
     }
 
-    //review don't calculate
     public void setPrecursorNeutralMass(double precursorNeutralMass) {
 
-        this.precursorNeutralMass = precursorNeutralMass;
-        if (assumedCharge>0) {
-            precursorMz = precursorNeutralMass/assumedCharge + MassCalculator.PROTON_MASS;
-        }
+        this.precursorNeutralMass = Optional.fromNullable(precursorNeutralMass);
     }
 
-    public double getPrecursorMz() {
+    public Optional<Double> getPrecursorMz() {
 
         return precursorMz;
     }
 
     public void setPrecursorMz(double precursorMz) {
 
-        this.precursorMz = precursorMz;
-        if (assumedCharge>0) {
-            precursorNeutralMass = (precursorMz - MassCalculator.PROTON_MASS)*assumedCharge ;
-        }
+        this.precursorMz = Optional.fromNullable(precursorMz);
     }
 
-    public int getAssumedCharge() {
+    public Optional<Integer> getAssumedCharge() {
 
         return assumedCharge;
     }
 
     public void setAssumedCharge(int assumedCharge) {
 
-        this.assumedCharge = assumedCharge;
+        this.assumedCharge = Optional.fromNullable(assumedCharge);
     }
 
-    public int getIndex() {
+    public Optional<Integer> getIndex() {
 
         return index;
     }
 
     public void setIndex(int index) {
 
-        this.index = index;
+        this.index = Optional.fromNullable(index);
     }
 
-    public double getPrecursorIntensity() {
+    public Optional<Double> getPrecursorIntensity() {
+
         return precursorIntensity;
     }
 
     public void setPrecursorIntensity(double precursorIntensity) {
-        this.precursorIntensity = precursorIntensity;
+
+        this.precursorIntensity = Optional.fromNullable(precursorIntensity);
     }
 
-    public String getName() {
+    public Optional<String> getName() {
+
         return name;
     }
 
     public void setName(String name) {
-        this.name = name;
+
+        this.name = Optional.fromNullable(name);
     }
 
     @Override
     public String toString() {
 
-        final StringBuilder sb = new StringBuilder();
-        sb.append("SpectrumIdentifier");
-        sb.append("{spectrum='").append(spectrum).append('\'');
-        sb.append(", scanNumber=").append(scanNumbers);
-        sb.append(", retentionTimes=").append(retentionTimes);
-        sb.append(", precursorNeutralMass=").append(precursorNeutralMass);
-        sb.append(", assumedCharge=").append(assumedCharge);
-        sb.append(", index=").append(index);
-        sb.append('}');
-        return sb.toString();
+        return "SpectrumIdentifier{" +
+                "spectrum='" + spectrum + '\'' +
+                ", name='" + name + '\'' +
+                ", scanNumbers=" + scanNumbers +
+                ", retentionTimes=" + retentionTimes +
+                ", precursorNeutralMass=" + precursorNeutralMass +
+                ", precursorIntensity=" + precursorIntensity +
+                ", precursorMz=" + precursorMz +
+                ", assumedCharge=" + assumedCharge +
+                ", index=" + index +
+                ", spectrumFile=" + spectrumFile +
+                '}';
     }
 
     @Override
@@ -187,24 +192,31 @@ public class SpectrumIdentifier {
 
         SpectrumIdentifier that = (SpectrumIdentifier) o;
 
-        return assumedCharge == that.assumedCharge &&
-                index == that.index &&
-                Double.compare(that.precursorNeutralMass, precursorNeutralMass) == 0 &&
-                !(scanNumbers != null ? !scanNumbers.equals(that.scanNumbers) : that.scanNumbers != null) &&
-                !(spectrum != null ? !spectrum.equals(that.spectrum) : that.spectrum != null);
+        return Objects.equals(assumedCharge.orNull(), that.assumedCharge.orNull()) &&
+                Objects.equals(index.orNull(), that.index.orNull()) &&
+                Objects.equals(name.orNull(), that.name.orNull()) &&
+                Objects.equals(precursorIntensity.orNull(), that.precursorIntensity.orNull()) &&
+                Objects.equals(precursorMz.orNull(), that.precursorMz.orNull()) &&
+                Objects.equals(precursorNeutralMass.orNull(), that.precursorNeutralMass.orNull()) &&
+                Objects.equals(retentionTimes, that.retentionTimes) &&
+                Objects.equals(scanNumbers, that.scanNumbers) &&
+                Objects.equals(spectrum, that.spectrum) &&
+                Objects.equals(spectrumFile.orNull(), that.spectrumFile.orNull());
     }
 
     @Override
     public int hashCode() {
 
-        int result;
-        long temp;
-        result = spectrum != null ? spectrum.hashCode() : 0;
-        result = 31 * result + (scanNumbers != null ? scanNumbers.hashCode() : 0);
-        temp = precursorNeutralMass != +0.0d ? Double.doubleToLongBits(precursorNeutralMass) : 0L;
-        result = 31 * result + (int) (temp ^ (temp >>> 32));
-        result = 31 * result + assumedCharge;
-        result = 31 * result + index;
+        int result = spectrum.hashCode();
+        result = 31 * result + name.hashCode();
+        result = 31 * result + scanNumbers.hashCode();
+        result = 31 * result + retentionTimes.hashCode();
+        result = 31 * result + precursorNeutralMass.hashCode();
+        result = 31 * result + precursorIntensity.hashCode();
+        result = 31 * result + precursorMz.hashCode();
+        result = 31 * result + assumedCharge.hashCode();
+        result = 31 * result + index.hashCode();
+        result = 31 * result + spectrumFile.hashCode();
         return result;
     }
 
@@ -218,7 +230,7 @@ public class SpectrumIdentifier {
 
     public void addScanNumber(ScanNumberList scanNumbers) {
 
-        for(ScanNumber scanNumber : scanNumbers) {
+        for (ScanNumber scanNumber : scanNumbers) {
 
             this.scanNumbers.add(scanNumber);
         }

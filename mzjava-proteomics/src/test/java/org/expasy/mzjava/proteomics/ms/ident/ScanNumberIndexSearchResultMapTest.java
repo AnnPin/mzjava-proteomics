@@ -50,8 +50,7 @@ public class ScanNumberIndexSearchResultMapTest {
 
         ScanNumberIndexSearchResultMap searchResultMap = new ScanNumberIndexSearchResultMap();
 
-        SpectrumIdentifier identifier = new SpectrumIdentifier();
-        identifier.setSpectrum("92_P1_A10_135454533601.1.1.1");
+        SpectrumIdentifier identifier = new SpectrumIdentifier("92_P1_A10_135454533601.1.1.1");
         identifier.setIndex(1);
         identifier.setPrecursorNeutralMass(855.51127496);
         identifier.setAssumedCharge(1);

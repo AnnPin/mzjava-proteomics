@@ -39,7 +39,7 @@ import java.util.regex.Pattern;
  */
 public class TitleSearchResultMap extends SearchResultMap {
 
-    private final Map<String, List<PeptideMatch>> titleMap = new HashMap<String, List<PeptideMatch>>();
+    private final Map<String, List<PeptideMatch>> titleMap = new HashMap<>();
 
     private final Pattern leadingZeroPattern = Pattern.compile("([^\\d])0+(\\d+)");
 
@@ -52,7 +52,7 @@ public class TitleSearchResultMap extends SearchResultMap {
             List<PeptideMatch> resultList = titleMap.get(title);
             if(resultList == null) {
 
-                resultList = new ArrayList<PeptideMatch>();
+                resultList = new ArrayList<>();
                 titleMap.put(title, resultList);
             }
             resultList.add(searchResult);

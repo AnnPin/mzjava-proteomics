@@ -31,6 +31,7 @@ import com.google.common.base.Optional;
 import junit.framework.TestCase;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
@@ -60,22 +61,20 @@ public class PepXmlReader2Test extends TestCase {
 
         PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
-        PepXmlReader2 reader = new PepXmlReader2();
+        PepXmlReader2 reader = new PepXmlReader2(PepXmlReader2.ModMassStorage.AA_MASS_PLUS_MOD_MASS, false);
         reader.parse(fr, callback);
 
         final String expectedPeptide = "ATLEEAEGESGVEDDAATGSSNK";
 
-        final SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier();
-        expectedIdentifier.setSpectrum("chludwig_B1103_063.03375.03375.2");
+        final SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier("chludwig_B1103_063.03375.03375.2");
         expectedIdentifier.addScanNumber(new ScanNumberDiscrete(1729));
         expectedIdentifier.setPrecursorNeutralMass(2345.94580078125);
         expectedIdentifier.setAssumedCharge(2);
         expectedIdentifier.setIndex(1);
 
-
         final PeptideMatch expectedPeptideMatch = new PeptideMatch(expectedPeptide);
-        double mass = 166.9980- AminoAcid.valueOf('S').getMassOfMonomer();
-        expectedPeptideMatch.addModificationMatch(9, new ModificationMatch(mass));
+        double mass = 166.9980 - AminoAcid.valueOf('S').getMassOfMonomer();
+        expectedPeptideMatch.addModificationMatch(9, new ModificationMatch(mass, AminoAcid.S, 9, ModAttachment.SIDE_CHAIN));
         expectedPeptideMatch.setRank(1);
         expectedPeptideMatch.setNumMatchedIons(33);
         expectedPeptideMatch.setTotalNumIons(44);
@@ -104,7 +103,7 @@ public class PepXmlReader2Test extends TestCase {
 
         PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
-        PepXmlReader2 reader = new PepXmlReader2();
+        PepXmlReader2 reader = new PepXmlReader2(PepXmlReader2.ModMassStorage.AA_MASS_PLUS_MOD_MASS, false);
         reader.parse(fr, callback);
 
         Mockito.verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
@@ -116,7 +115,7 @@ public class PepXmlReader2Test extends TestCase {
 
         MockPSMReaderCallback callback = new MockPSMReaderCallback();
 
-        PepXmlReader2 reader = new PepXmlReader2();
+        PepXmlReader2 reader = new PepXmlReader2(PepXmlReader2.ModMassStorage.AA_MASS_PLUS_MOD_MASS, false);
         reader.parse(fr, callback);
 
         Assert.assertEquals(2, callback.idList.size());
@@ -134,7 +133,7 @@ public class PepXmlReader2Test extends TestCase {
 
         PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
-        PepXmlReader2 reader = new PepXmlReader2();
+        PepXmlReader2 reader = new PepXmlReader2(PepXmlReader2.ModMassStorage.AA_MASS_PLUS_MOD_MASS, false);
         reader.parse(fr, callback);
 
         Mockito.verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
@@ -152,7 +151,7 @@ public class PepXmlReader2Test extends TestCase {
 
         PSMReaderCallback callback = mock(PSMReaderCallback.class);
 
-        PepXmlReader2 reader = new PepXmlReader2();
+        PepXmlReader2 reader = new PepXmlReader2(PepXmlReader2.ModMassStorage.AA_MASS_PLUS_MOD_MASS, false);
         reader.parse(fr, callback);
 
         Mockito.verify(callback, times(2)).resultRead(any(SpectrumIdentifier.class), any(PeptideMatch.class));
@@ -160,8 +159,8 @@ public class PepXmlReader2Test extends TestCase {
 
     private class MockPSMReaderCallback implements PSMReaderCallback {
 
-        List<SpectrumIdentifier> idList = new ArrayList<SpectrumIdentifier>();
-        List<PeptideMatch> resultList = new ArrayList<PeptideMatch>();
+        List<SpectrumIdentifier> idList = new ArrayList<>();
+        List<PeptideMatch> resultList = new ArrayList<>();
 
         @Override
         public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {

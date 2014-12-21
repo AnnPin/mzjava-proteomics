@@ -167,15 +167,15 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
         PeptideConsensusSpectrum that = (PeptideConsensusSpectrum) o;
 
-        return !(peptide != null ? !peptide.equals(that.peptide) : that.peptide != null);
-
+        return Objects.equals(peptide, that.peptide) && Arrays.equals(getPrecursor().getChargeList(), that.getPrecursor().getChargeList());
     }
 
     @Override
     public int hashCode() {
 
         int result = super.hashCode();
-        result = 31 * result + (peptide != null ? peptide.hashCode() : 0);
+        result = 31 * result + Objects.hashCode(peptide);
+        result = 31 * result + Arrays.hashCode(getPrecursor().getChargeList());
         return result;
     }
 
@@ -228,7 +228,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
     }
 
     /**
-     * Clear the accession number list
+     * Clear the accession number list //review should this class be mutable?
      */
     public void clearProteinAccessionNumber() {
 
@@ -279,7 +279,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
     /**
      * Set the comment
      *
-     * @param comment the comment
+     * @param comment the comment   //review make immutable?
      */
     public void setComment(String comment) {
 
@@ -376,7 +376,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
             MergePeakFilter mergePeakFilter = new MergePeakFilter(fragMzTolerance, maxMzClusterWidth, intCombMeth, spectra.size());
 
-            PeptideConsensusPeakSink peakFilter = new PeptideConsensusPeakSink(consensus, minPeakCount);
+            PeptideConsensusPeakSink peakFilter = new PeptideConsensusPeakSink(consensus, peakFraction, minPeakCount);
             fragmentAnnotator.setSink(peakFilter);
 
             if (spectra.size() > 1) {
@@ -449,7 +449,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
     public static interface FilterParametersSetter {
 
-        Builder2 setFilterParameters(int minPeakCount);
+        Builder2 setFilterParameters(double peakFraction, int minPeakCount);
     }
 
     public static ConsensusParametersSetter builder(Precision precision, URI spectrumSource) {
@@ -470,6 +470,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         private PeptideFragmenter fragmenter;
 
         private int minPeakCount;
+        private double peakFraction;
 
         private Builder2(Precision precision, URI spectrumSource) {
 
@@ -500,9 +501,10 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         }
 
         @Override
-        public Builder2 setFilterParameters(int minPeakCount) {
+        public Builder2 setFilterParameters(double peakFraction, int minPeakCount) {
 
             this.minPeakCount = minPeakCount;
+            this.peakFraction = peakFraction;
             return this;
         }
 
@@ -531,7 +533,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
             MergePeakFilter mergePeakFilter = new MergePeakFilter(maxMzDiff, maxMzClusterWidth, intensityMode, spectra.size());
 
-            PeptideConsensusPeakSink peakFilter = new PeptideConsensusPeakSink(consensus, minPeakCount);
+            PeptideConsensusPeakSink peakFilter = new PeptideConsensusPeakSink(consensus, peakFraction, minPeakCount);
             fragmentAnnotator.setSink(peakFilter);
 
             if (spectra.size() > 1) {

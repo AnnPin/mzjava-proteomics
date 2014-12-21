@@ -29,7 +29,6 @@ package org.expasy.mzjava.proteomics.ms.ident;
 
 import com.google.common.base.Optional;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
-import org.expasy.mzjava.proteomics.mol.modification.Modification;
 
 import java.util.HashMap;
 import java.util.List;
@@ -43,29 +42,7 @@ public abstract class SearchResultMap {
 
     private final Map<PeptideMatch, SpectrumIdentifier> resultIdentifierMap = new HashMap<PeptideMatch, SpectrumIdentifier>();
 
-    //review this needs to be final
-    private ModificationMatchResolver modResolver;
-
     public abstract List<PeptideMatch> getResults(MsnSpectrum spectrum);
-
-    protected SearchResultMap(){
-
-        this(new ModificationMatchResolver() {
-            @Override
-            public Optional<Modification> resolve(ModificationMatch modMatch) {
-
-                if (modMatch == null) return Optional.absent();
-
-                if (modMatch.getCandidateCount() == 0) return Optional.absent();
-                else return Optional.of(modMatch.getModificationCandidate(0));
-            }
-        });
-    }
-
-    protected SearchResultMap(ModificationMatchResolver modResolver) {
-
-        this.modResolver = modResolver;
-    }
 
     public Optional<SpectrumIdentifier> getIdentifier(PeptideMatch searchResult) {
 
@@ -80,13 +57,6 @@ public abstract class SearchResultMap {
 
     protected abstract void doPut(SpectrumIdentifier identifier, PeptideMatch searchResult);
 
-    public ModificationMatchResolver getModResolver() {
-        return modResolver;
-    }
-    public void setModResolver(ModificationMatchResolver modResolver) {
-        this.modResolver = modResolver;
-    }
-
     /**
      * Removes the file extension
      *
@@ -98,5 +68,4 @@ public abstract class SearchResultMap {
         int index = name.lastIndexOf(".");
         return name.substring(0, index);
     }
-
 }

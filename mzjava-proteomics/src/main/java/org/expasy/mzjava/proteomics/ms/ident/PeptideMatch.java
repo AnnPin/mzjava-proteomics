@@ -138,12 +138,12 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
 
     /**
      * Construct a PeptideMatch from a peptide spectrum and score.
-     * <p>
+     * <p/>
      * This constructor sets the score and copies the peptide and protein information.
      *
      * @param peptideSpectrum the peptideSequence for which the PeptideMatch is to be created
-     * @param scoreName the name of the score
-     * @param score the score
+     * @param scoreName       the name of the score
+     * @param score           the score
      */
     public PeptideMatch(PeptideSpectrum peptideSpectrum, String scoreName, double score) {
 
@@ -167,7 +167,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     /**
      * Add the score to the score map
      *
-     * @param name the name of the score
+     * @param name  the name of the score
      * @param value the value of the score
      */
     public void addScore(String name, double value) {
@@ -334,6 +334,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
 
     //review this getter has side effects
     public double getNeutralPeptideMass() {
+
         if (!neutralPeptideMass.isPresent()) {
             neutralPeptideMass = Optional.of(toPeptide(modificationMatchResolver).getMolecularMass());
         }
@@ -341,6 +342,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     }
 
     public void setNeutralPeptideMass(double neutralPeptideMass) {
+
         this.neutralPeptideMass = Optional.of(neutralPeptideMass);
     }
 
@@ -353,7 +355,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
 
         checkNotNull(proteinMatch);
 
-        if (proteinMatches ==null) proteinMatches = new ArrayList<PeptideProteinMatch>();
+        if (proteinMatches == null) proteinMatches = new ArrayList<PeptideProteinMatch>();
         this.proteinMatches.add(proteinMatch);
     }
 
@@ -364,9 +366,10 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      * @param matchCollection collection containing the accessions to add
      */
     public void addProteinMatches(Collection<PeptideProteinMatch> matchCollection) {
-        if (matchCollection==null || matchCollection.isEmpty()) return;
 
-        if (this.proteinMatches ==null) this.proteinMatches = new ArrayList<PeptideProteinMatch>();
+        if (matchCollection == null || matchCollection.isEmpty()) return;
+
+        if (this.proteinMatches == null) this.proteinMatches = new ArrayList<PeptideProteinMatch>();
         this.proteinMatches.addAll(matchCollection);
     }
 
@@ -394,7 +397,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
         for (int i = 0; i < size(); i++) {
 
             sb.append(sequence.get(i));
-            if(sideChainMatchMap.containsKey(i)) appendMods(sb, sideChainMatchMap.get(i));
+            if (sideChainMatchMap.containsKey(i)) appendMods(sb, sideChainMatchMap.get(i));
         }
 
         if (termMatchMap.containsKey(ModAttachment.C_TERM)) {
@@ -444,8 +447,8 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     public boolean sameModPeptide(PeptideMatch match) {
 
         return termMatchMap.equals(match.termMatchMap) &&
-               sideChainMatchMap.equals(match.sideChainMatchMap) &&
-               sequence.equals(match.sequence);
+                sideChainMatchMap.equals(match.sideChainMatchMap) &&
+                sequence.equals(match.sequence);
     }
 
     @Override
@@ -519,7 +522,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     /**
      * Add a the <code>modificationMatch</code> to the side chain of residue at <code>index</code>
      *
-     * @param index the index of the reside where the ModificationMatch is to be added
+     * @param index             the index of the reside where the ModificationMatch is to be added
      * @param modificationMatch the ModificationMatch that is to be added
      */
     public void addModificationMatch(int index, ModificationMatch modificationMatch) {
@@ -531,10 +534,48 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     }
 
     /**
+     * Convenience method for adding a ModificationMatch.
+     *
+     * @param index the index of the modification
+     * @param modificationMass the mass difference due to the modification
+     * @return the ModificationMatch that was added
+     */
+    public ModificationMatch addModificationMatch(int index, double modificationMass) {
+
+        ModificationMatch modificationMatch = new ModificationMatch(
+                modificationMass,
+                getSymbol(index),
+                index,
+                ModAttachment.SIDE_CHAIN
+        );
+        addModificationMatch(index, modificationMatch);
+        return modificationMatch;
+    }
+
+    /**
+     * Convenience method for adding a ModificationMatch.
+     *
+     * @param index the index of the modification
+     * @param modification the modification
+     * @return the ModificationMatch that was added
+     */
+    public ModificationMatch addModificationMatch(int index, Modification modification) {
+
+        ModificationMatch modificationMatch = new ModificationMatch(
+                modification,
+                getSymbol(index),
+                index,
+                ModAttachment.SIDE_CHAIN
+        );
+        addModificationMatch(index, modificationMatch);
+        return modificationMatch;
+    }
+
+    /**
      * Add a the <code>modificationMatch</code> to either end of the this peptide match. The end is
      * specified busing the <code>modAttachment</code>
      *
-     * @param modAttachment specifies which end of the peptide the modificationMatch is to be added
+     * @param modAttachment     specifies which end of the peptide the modificationMatch is to be added
      * @param modificationMatch the ModificationMatch that is to be added
      */
     public void addModificationMatch(ModAttachment modAttachment, ModificationMatch modificationMatch) {
@@ -544,6 +585,74 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
         checkArgument(modAttachment != ModAttachment.SIDE_CHAIN, "To add a side chain modification a residue index is required. Use addModificationMatch(int index, ModificationMatch modificationMatch) instead");
 
         termMatchMap.put(modAttachment, modificationMatch);
+    }
+
+    /**
+     * Convenience method for adding a ModificationMatch.
+     *
+     * @param modAttachment the mod attachment is required to be either ModAttachment.N_TERM or ModAttachment.C_TERM
+     * @param modificationMass the mass difference due to the modification
+     * @return the ModificationMatch that was added
+     */
+    public ModificationMatch  addModificationMatch(ModAttachment modAttachment, double modificationMass) {
+
+        int index;
+        switch (modAttachment) {
+            case N_TERM:
+
+                index = 0;
+                break;
+            case C_TERM:
+
+                index = size() - 1;
+                break;
+            case SIDE_CHAIN:
+            default:
+                throw new IllegalStateException("Cannot add a terminal modification with attachment " + modAttachment);
+        }
+
+        ModificationMatch modificationMatch = new ModificationMatch(
+                modificationMass,
+                getSymbol(index),
+                index,
+                modAttachment
+        );
+        addModificationMatch(modAttachment, modificationMatch);
+        return modificationMatch;
+    }
+
+    /**
+     * Convenience method for adding a ModificationMatch.
+     *
+     * @param modAttachment the mod attachment is required to be either ModAttachment.N_TERM or ModAttachment.C_TERM
+     * @param modification the mass modification
+     * @return the ModificationMatch that was added
+     */
+    public ModificationMatch  addModificationMatch(ModAttachment modAttachment, Modification modification) {
+
+        int index;
+        switch (modAttachment) {
+            case N_TERM:
+
+                index = 0;
+                break;
+            case C_TERM:
+
+                index = size() - 1;
+                break;
+            case SIDE_CHAIN:
+            default:
+                throw new IllegalStateException("Cannot add a terminal modification with attachment " + modAttachment);
+        }
+
+        ModificationMatch modificationMatch = new ModificationMatch(
+                modification,
+                getSymbol(index),
+                index,
+                modAttachment
+        );
+        addModificationMatch(modAttachment, modificationMatch);
+        return modificationMatch;
     }
 
     /**
@@ -587,7 +696,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      * Returns a list containing all ModificationMatch for the residue at <code>index</code> that are attached
      * by a ModAttachment contained in the <code>attachments</code> set.
      *
-     * @param index the residue index
+     * @param index       the residue index
      * @param attachments set containing the ModAttachments that are to be retrieved
      * @return a list containing all ModificationMatch for the residue at <code>index</code> that are attached
      * by a ModAttachment contained in the <code>attachments</code> set
@@ -612,8 +721,8 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     /**
      * Convert this PeptideMatch to a peptide
      *
-     * @throws UnresolvableModificationMatchException if a modification match cannot be resolved to a modification
      * @return the peptide
+     * @throws UnresolvableModificationMatchException if a modification match cannot be resolved to a modification
      */
     public Peptide toPeptide() {
 
@@ -624,8 +733,8 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      * Convert this PeptideMatch to a peptide using the supplied <code>modificationMatchResolver</code>
      * to convert ModificationMatch instances to Modifications.
      *
-     * @throws UnresolvableModificationMatchException if a modification match cannot be resolved to a modification
      * @return the peptide
+     * @throws UnresolvableModificationMatchException if a modification match cannot be resolved to a modification
      */
     public Peptide toPeptide(ModificationMatchResolver modMatchResolver) {
 
@@ -672,9 +781,9 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      */
     public boolean containsProtein(String proteinAcs) {
 
-        for(PeptideProteinMatch proteinMatch : proteinMatches) {
+        for (PeptideProteinMatch proteinMatch : proteinMatches) {
 
-            if(proteinMatch.getAccession().equals(proteinAcs))
+            if (proteinMatch.getAccession().equals(proteinAcs))
                 return true;
         }
 
@@ -687,7 +796,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @param regex the regex pattern
      * @return Returns true if this PeptideMatch contains a ProteinMatch that has an accession
-     *         in which the <code>regex</code> pattern can be found, false otherwise
+     * in which the <code>regex</code> pattern can be found, false otherwise
      */
     public boolean containsProteinMatch(String regex) {
 

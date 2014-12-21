@@ -100,10 +100,9 @@ public class ProteinPilotPsmReader extends AbstractPsmCsvReader {
         String spectrum = results.getString("Spectrum");
         double rt = results.getDouble("Time");
 
-        SpectrumIdentifier identifier = new SpectrumIdentifier();
+        SpectrumIdentifier identifier = new SpectrumIdentifier(spectrum);
         identifier.setAssumedCharge(charge);
         identifier.setPrecursorNeutralMass(precMw);
-        identifier.setSpectrum(spectrum);
         identifier.addRetentionTime(rt, TimeUnit.MINUTE);
 
         return identifier;
@@ -136,13 +135,20 @@ public class ProteinPilotPsmReader extends AbstractPsmCsvReader {
                 if (modAndPos[1].matches(RegexConstants.INTEGER)) {
 
                     int index = Integer.parseInt(modAndPos[1]) - 1;
-                    peptideMatch.addModificationMatch(index, new ModificationMatch(modOpt.get()));
+                    peptideMatch.addModificationMatch(index, modOpt.get());
                 } else if ("N-term".equals(modAndPos[1])) {
 
-                    peptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(modOpt.get()));
+                    peptideMatch.addModificationMatch(ModAttachment.N_TERM, modOpt.get());
                 } else if ("C-term".equals(modAndPos[1])) {
 
-                    peptideMatch.addModificationMatch(ModAttachment.C_TERM, new ModificationMatch(modOpt.get()));
+                    int index = peptideMatch.size() - 1;
+                    peptideMatch.addModificationMatch(ModAttachment.C_TERM, new ModificationMatch(
+                                    modOpt.get(),
+                                    peptideMatch.getSymbol(index),
+                                    index,
+                                    ModAttachment.C_TERM
+                            )
+                    );
                 }
             } else if (listener != null) {
 

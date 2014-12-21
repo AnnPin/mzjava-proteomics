@@ -30,6 +30,7 @@ package org.expasy.mzjava.proteomics.io.ms.ident;
 import com.google.common.base.Optional;
 import org.expasy.mzjava.core.mol.AtomicSymbol;
 import org.expasy.mzjava.core.mol.Composition;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
@@ -61,13 +62,12 @@ public class MaxQuantPsmReaderTest {
 
         maxQuantReader.parse(new File(getClass().getResource("max_quant_msms.txt").getFile()), callback);
 
-        SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier();
+        SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier("KH63_cow_MFGM_band5.4155.4155.2");
         expectedIdentifier.setAssumedCharge(2);
         expectedIdentifier.setIndex(2383);
         expectedIdentifier.addScanNumber(4155);
         expectedIdentifier.addRetentionTime(38.689, TimeUnit.MINUTE);
         expectedIdentifier.setPrecursorNeutralMass(2260.9881);
-        expectedIdentifier.setSpectrum("KH63_cow_MFGM_band5.4155.4155.2");
 
         PeptideMatch expectedPeptideMatch = new PeptideMatch("AAANFFSASCVPCADQSSFPK");
         expectedPeptideMatch.setRank(0);
@@ -102,8 +102,8 @@ public class MaxQuantPsmReaderTest {
         Optional<PeptideMatch> actualMatchBuilder = reader.makePeptideMatch(results);
 
         PeptideMatch expectedPeptideMatch = new PeptideMatch("AALTQMPQFKK");
-        expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(new Modification("Acetyl", new Composition.Builder(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O).build())));
-        expectedPeptideMatch.addModificationMatch(5, new ModificationMatch(new Modification("Oxidation", new Composition.Builder(AtomicSymbol.O).build())));
+        expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, new ModificationMatch(new Modification("Acetyl", new Composition.Builder(AtomicSymbol.H, 2).add(AtomicSymbol.C, 2).add(AtomicSymbol.O).build()), AminoAcid.S, 12, ModAttachment.SIDE_CHAIN));
+        expectedPeptideMatch.addModificationMatch(5, new ModificationMatch(new Modification("Oxidation", new Composition.Builder(AtomicSymbol.O).build()), AminoAcid.S, 12, ModAttachment.SIDE_CHAIN));
 
         Assert.assertEquals(expectedPeptideMatch, actualMatchBuilder.get());
     }

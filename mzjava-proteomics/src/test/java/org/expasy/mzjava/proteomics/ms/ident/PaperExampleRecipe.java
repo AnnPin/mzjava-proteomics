@@ -60,14 +60,14 @@ import static org.expasy.mzjava.core.ms.peaklist.peakfilter.BinnedSpectrumFilter
  * @author Markus Muller
  * @version 1.0.0
  */
-public class PaperExampleRecipe {
+public class PaperExampleRecipe {  //review is this in the correct place
 
     public static void main(String[] args) throws Exception {
 
         //Create a database to store the digested peptides and cache theoretical spectra.
         PeptideSpectrumDB peptideSpectrumDB = PeptideSpectrumDB.newBuilder().setPrecursorTolerance(new PpmTolerance(10))
                 .setProteinSource(new File("C:\\proteins.fasta")).digestWith(Protease.TRYPSIN).retainPeptidesOfLength(6, 60)
-                .setMissedCleavagesTo(2).generateSequestCidSpectra().build();
+                .setMissedCleavagesTo(2).generateSequestCidSpectra(Precision.DOUBLE).build();
 
         //Create a similarity function for calculating the peptide spectrum match score
         SimFunc<PepFragAnnotation, PeakAnnotation> simFunc = new DpSimFunc<PepFragAnnotation, PeakAnnotation>(2, new AbsoluteTolerance(0.6));
