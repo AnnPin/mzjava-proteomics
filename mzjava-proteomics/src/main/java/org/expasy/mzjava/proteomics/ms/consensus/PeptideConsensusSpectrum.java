@@ -201,6 +201,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         return peptide;
     }
 
+    //review this breaks the equals method
     public void setPeptide(Peptide peptide) {
 
         this.peptide = peptide;
@@ -359,7 +360,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
             Set<UUID> memberIDs = new HashSet<>();
             if (spectra.isEmpty())
-                return new PeptideConsensusSpectrum(peptide, precision, memberIDs);   //review should this throw an exception?
+                return new PeptideConsensusSpectrum(peptide, precision, memberIDs);
 
             for (PeakList<PeakAnnotation> spectrum : spectra) {
                 memberIDs.add(spectrum.getId());
@@ -575,7 +576,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
             return new Peak(peptide.calculateMz(charge), meanIntensity, charge);
         }
 
-        private class MergePeakFilter extends AbstractMergePeakFilter<PeakAnnotation, PepLibPeakAnnotation> {
+        private static class MergePeakFilter extends AbstractMergePeakFilter<PeakAnnotation, PepLibPeakAnnotation> {
 
             public MergePeakFilter(double mzMaxDiff, double maxMzClusterWidth, IntensityMode intCombMeth, int totSpectrumCount) {
 

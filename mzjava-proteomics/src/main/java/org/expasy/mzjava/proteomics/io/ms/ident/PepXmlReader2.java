@@ -287,9 +287,7 @@ public class PepXmlReader2 implements PsmReader {
 
     private double parseDouble(String number) {
 
-        if (number.startsWith("+-")) number = number.substring(2);
-
-        return Double.parseDouble(number);
+        return number.startsWith("+-") ? Double.parseDouble(number.substring(2)) : Double.parseDouble(number);
     }
 
     private boolean parseBoolean(BigInteger value) {

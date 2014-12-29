@@ -31,6 +31,7 @@ import com.google.common.base.Optional;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import static com.google.common.base.Preconditions.checkArgument;
@@ -38,12 +39,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
  * Class that stores the information where a peptide matches to a protein.
- * <p>
+ * <p/>
  * Has fields for the protein accession, the previous amino acid and the next amino acid.
  * Has two fields which indicate the position of the peptide in the protein (start and end)
  * Peptides that are at the N-term or C-term have "-" as the previous or next amino acid.
  * "?" indicates that the amino acid is unknown
- * <p>
+ * <p/>
  * The previous and next AA are warapped in com.google.common.base.Optional so that it is
  * possible to differentiate between an unknown AA and when the information is not provided.
  *
@@ -62,7 +63,7 @@ public class PeptideProteinMatch {
 
     static {
 
-        for(AminoAcid aa : AminoAcid.values()) {
+        for (AminoAcid aa : AminoAcid.values()) {
 
             allowedAaSymbols.add(aa.getSymbol());
         }
@@ -72,15 +73,15 @@ public class PeptideProteinMatch {
 
     /**
      * Constructor, none of the parameters can be null.
-     * <p>
+     * <p/>
      * The previous and next AA are wrapped in com.google.common.base.Optional so that it is possible to differentiate
      * between a unknown AA and when the information is not available.
      *
-     * @param accession the protein accession
+     * @param accession  the protein accession
      * @param previousAA the previous amino acid if the peptide is at the N-Term of the protein use "-", if the
      *                   previous amino acid is unknown use "?" and if the AA information is not given use Optional.absent
-     * @param nextAA the next amino acid if the peptide is at the C-Term of the protein use "-", if the
-     *               next amino acid is unknown use "?" and if the AA information is not given use Optional.absent
+     * @param nextAA     the next amino acid if the peptide is at the C-Term of the protein use "-", if the
+     *                   next amino acid is unknown use "?" and if the AA information is not given use Optional.absent
      */
     public PeptideProteinMatch(String accession, Optional<String> previousAA, Optional<String> nextAA) {
 
@@ -90,7 +91,7 @@ public class PeptideProteinMatch {
         if (previousAA.isPresent()) {
             checkArgument(allowedAaSymbols.contains(previousAA.get()), previousAA.get());
         }
-        if(nextAA.isPresent()){
+        if (nextAA.isPresent()) {
             checkArgument(allowedAaSymbols.contains(nextAA.get()), nextAA.get());
         }
 
@@ -103,19 +104,20 @@ public class PeptideProteinMatch {
 
     /**
      * Constructor, none of the parameters can be null
-     * <p>
+     * <p/>
      * The previous and next AA are wrapped in com.google.common.base.Optional so that it is possible to differentiate
      * between a unknown AA and when the information is not available.
      *
-     * @param accession the protein accession
+     * @param accession  the protein accession
      * @param previousAA the previous amino acid if the peptide is at the N-Term of the protein use "-", if the
      *                   previous amino acid is unknown use "?" and if the AA information is not given use Optional.absent
-     * @param nextAA the next amino acid if the peptide is at the C-Term of the protein use "-", if the
-     *               next amino acid is unknown use "?" and if the AA information is not given use Optional.absent
-     * @param start the start position of the peptide within the protein
-     * @param end the end position of the peptide within the protein
+     * @param nextAA     the next amino acid if the peptide is at the C-Term of the protein use "-", if the
+     *                   next amino acid is unknown use "?" and if the AA information is not given use Optional.absent
+     * @param start      the start position of the peptide within the protein
+     * @param end        the end position of the peptide within the protein
      */
     public PeptideProteinMatch(String accession, Optional<String> previousAA, Optional<String> nextAA, int start, int end) {
+
         this(accession, previousAA, nextAA);
 
         checkArgument(start >= 0);
@@ -161,7 +163,7 @@ public class PeptideProteinMatch {
      * N-Term on the protein "-" is returned.
      *
      * @return the amino acid that occurs before the start of the peptide.  If the peptide is
-     *         N-Term on the protein "-" is returned.
+     * N-Term on the protein "-" is returned.
      */
     public Optional<String> getPreviousAA() {
 
@@ -173,7 +175,7 @@ public class PeptideProteinMatch {
      * C-Term on the protein "-" is returned.
      *
      * @return the amino acid that occurs after the end of the peptide.  If the peptide is
-     *         C-Term on the protein "-" is returned.
+     * C-Term on the protein "-" is returned.
      */
     public Optional<String> getNextAA() {
 
@@ -182,41 +184,45 @@ public class PeptideProteinMatch {
 
     /**
      * Returns the start position of the peptide within the protein. If the value is not defined, it will be -1.
+     *
      * @return the start position of the peptide within the protein. If the value is not defined, it will be -1.
      */
     public int getStart() {
+
         return start;
     }
 
     /**
      * Returns the end position of the peptide within the protein. If the value is not defined, it will be -1.
+     *
      * @return the end position of the peptide within the protein. If the value is not defined, it will be -1.
      */
     public int getEnd() {
+
         return end;
     }
 
     @Override
     public boolean equals(Object o) {
+
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
 
         PeptideProteinMatch that = (PeptideProteinMatch) o;
 
-        if (end != that.end) return false;
-        if (start != that.start) return false;
-        if (accession != null ? !accession.equals(that.accession) : that.accession != null) return false;
-        if (nextAA != null ? !nextAA.equals(that.nextAA) : that.nextAA != null) return false;
-        if (previousAA != null ? !previousAA.equals(that.previousAA) : that.previousAA != null) return false;
-
-        return true;
+        return Objects.equals(end, that.end) &&
+                Objects.equals(start, that.start) &&
+                Objects.equals(accession, that.accession) &&
+                Objects.equals(nextAA, that.nextAA) &&
+                Objects.equals(previousAA, that.previousAA);
     }
 
     @Override
     public int hashCode() {
+
         int result = accession != null ? accession.hashCode() : 0;
-        result = 31 * result + (previousAA != null ? previousAA.hashCode() : 0);
-        result = 31 * result + (nextAA != null ? nextAA.hashCode() : 0);
+        result = 31 * result + Objects.hashCode(previousAA);
+        result = 31 * result + Objects.hashCode(nextAA);
         result = 31 * result + start;
         result = 31 * result + end;
         return result;

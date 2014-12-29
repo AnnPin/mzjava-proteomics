@@ -30,6 +30,7 @@ package org.expasy.mzjava.proteomics.ms.consensus;
 import com.google.common.base.Optional;
 import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.core.mol.Mass;
+import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.expasy.mzjava.core.ms.peaklist.*;
 import org.expasy.mzjava.core.ms.peaklist.peakfilter.AbstractMergePeakFilter;
 import org.expasy.mzjava.core.ms.peaklist.peaktransformer.IdentityPeakProcessor;
@@ -721,5 +722,117 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         Assert.assertFalse(consensusSpectrum.getAnnotations(7).get(0).getOptFragmentAnnotation().isPresent());
     }
 
+    @Test
+    public void testBuilder2() {
 
+        Peptide peptide = Peptide.parse("CERV");
+
+        Set<MsnSpectrum<PeakAnnotation>> spectra = new HashSet<>();
+
+        MsnSpectrum<PeakAnnotation> spectrum = new MsnSpectrum<>();
+        spectrum.add(103.50, 10.0);    //unknown
+        spectrum.add(104.02, 12.0);    //b1
+        spectrum.add(371.15, 23.0);    //b3-18.011
+        spectrum.add(371.64, 23.0);    //unknown
+        spectrum.add(389.16, 23.0);    //b3
+        spectrum.add(402.63, 23.0);    //unknown
+        spectrum.add(403.23, 23.0);    //y3
+        spectrum.add(457.23, 23.0);    //unknown
+        spectrum.setPrecursor(new Peak(peptide.calculateMz(2) + 0.001, 10.0, 2));
+        spectrum.setId(UUID.randomUUID());
+        spectra.add(spectrum);
+
+        MsnSpectrum<PeakAnnotation> spectrum2 = new MsnSpectrum<>();
+        spectrum2.add(103.50, 11.0);    //unknown
+        spectrum2.add(104.02, 12.0);    //b1
+        spectrum2.add(371.65, 23.0);    //unknown
+        spectrum2.add(389.16, 23.0);    //b3
+        spectrum2.add(403.23, 23.0);    //y3
+        spectrum2.add(457.23, 23.0);    //unknown
+        spectrum2.setPrecursor(new Peak(peptide.calculateMz(2) + 0.001, 11.0, 2));
+        spectrum2.setId(UUID.randomUUID());
+        spectra.add(spectrum2);
+
+        MsnSpectrum<PeakAnnotation> spectrum3 = new MsnSpectrum<>();
+        spectrum3.add(103.50, 12.0);    //unknown
+        spectrum3.add(104.02, 12.0);    //b1
+        spectrum3.add(104.60, 23.0);    //unknown
+        spectrum3.add(371.66, 23.0);    //unknown
+        spectrum3.add(389.16, 23.0);    //b3
+        spectrum3.add(402.63, 23.0);    //unknown
+        spectrum3.add(403.23, 23.0);    //y3
+        spectrum3.setPrecursor(new Peak(peptide.calculateMz(2) + 0.001, 12.0, 2));
+        spectrum3.setId(UUID.randomUUID());
+        spectra.add(spectrum3);
+
+        List<PeptidePeakGenerator<PepFragAnnotation>> peakGeneratorList = new ArrayList<>();
+        peakGeneratorList.add(new BackbonePeakGenerator(EnumSet.of(IonType.a, IonType.b, IonType.y), 10));
+        Mass waterLoss = Composition.parseComposition("H-2O-1");
+        Set<AminoAcid> aa = EnumSet.of(AminoAcid.S, AminoAcid.T, AminoAcid.D, AminoAcid.E);
+        Set<IonType> ions = EnumSet.of(IonType.b, IonType.y);
+        peakGeneratorList.add(new PeptideNeutralLossPeakGenerator(waterLoss, aa, ions, 5));
+
+        PeptideConsensusSpectrum consensusSpectrum =
+                PeptideConsensusSpectrum.builder(PeakList.Precision.DOUBLE, new URIBuilder("org.expasy.mzjava", "test").build())
+                        .setConsensusParameters(0.2, 0.2,AbstractMergePeakFilter.IntensityMode.MEAN_ALL_INTENSITY)
+                .setAnnotationParameters(new AbsoluteTolerance(0.2), new PeptideFragmenter(peakGeneratorList, PeakList.Precision.DOUBLE))
+                .setFilterParameters(0.2, 2)
+                .buildConsensus(peptide, spectra, Collections.<String>emptySet());
+
+        Assert.assertEquals(consensusSpectrum.size(), 8);
+
+        Assert.assertEquals(consensusSpectrum.getAnnotationIndexes().length,8);
+
+        Assert.assertEquals(consensusSpectrum.getAnnotations(0).size(),1);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(0).get(0),new PepLibPeakAnnotation(3,0.0,Math.sqrt(2.0/3.0)));
+        Assert.assertEquals(consensusSpectrum.getAnnotations(1).size(),1);
+
+        PepFragAnnotation fragAnnotation = new PepFragAnnotation(IonType.b,1, Peptide.parse("C"));
+        Assert.assertEquals(consensusSpectrum.getAnnotations(1).size(),1);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(1).get(0).getMergedPeakCount(),3);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(1).get(0).getMzStd(),0.0,0.00001);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(1).get(0).getIntensityStd(),0.0,0.00001);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(1).get(0).getOptFragmentAnnotation().get(),fragAnnotation);
+
+        PepFragAnnotation.Builder builder = new PepFragAnnotation.Builder(IonType.b,1, Peptide.parse("CER"));
+        fragAnnotation = builder.setNeutralLoss(Composition.parseComposition("H-2O-1")).build();
+        Assert.assertEquals(consensusSpectrum.getAnnotations(2).size(),1);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(2).get(0).getMergedPeakCount(),1);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(2).get(0).getMzStd(),0.0,0.00001);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(2).get(0).getIntensityStd(),0.0,0.00001);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(2).get(0).getOptFragmentAnnotation().get(),fragAnnotation);
+
+        Assert.assertEquals(consensusSpectrum.getAnnotations(3).size(),1);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(3).get(0).getMergedPeakCount(),3);
+        double sd = Math.sqrt(2.0*0.0001/3);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(3).get(0).getMzStd(),sd,0.00001);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(3).get(0).getIntensityStd(),0.0,0.00001);
+        Assert.assertFalse(consensusSpectrum.getAnnotations(3).get(0).getOptFragmentAnnotation().isPresent());
+
+        fragAnnotation = new PepFragAnnotation(IonType.b,1, Peptide.parse("CER"));
+        Assert.assertEquals(consensusSpectrum.getAnnotations(4).size(),1);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(4).get(0).getMergedPeakCount(),3);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(4).get(0).getMzStd(),0.0,0.00001);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(4).get(0).getIntensityStd(),0.0,0.00001);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(4).get(0).getOptFragmentAnnotation().get(),fragAnnotation);
+
+        Assert.assertEquals(consensusSpectrum.getAnnotations(5).size(),1);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(5).get(0).getMergedPeakCount(),2);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(5).get(0).getMzStd(),0.0,0.00001);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(5).get(0).getIntensityStd(),0.0,0.00001);
+        Assert.assertFalse(consensusSpectrum.getAnnotations(5).get(0).getOptFragmentAnnotation().isPresent());
+
+        fragAnnotation = new PepFragAnnotation(IonType.y,1, Peptide.parse("ERV"));
+        Assert.assertEquals(consensusSpectrum.getAnnotations(6).size(),1);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(6).get(0).getMergedPeakCount(),3);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(6).get(0).getMzStd(),0.0,0.00001);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(6).get(0).getIntensityStd(),0.0,0.00001);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(6).get(0).getOptFragmentAnnotation().get(),fragAnnotation);
+
+        Assert.assertEquals(consensusSpectrum.getAnnotations(7).size(),1);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(7).get(0).getMergedPeakCount(),2);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(7).get(0).getMzStd(),0.0,0.00001);
+        Assert.assertEquals(consensusSpectrum.getAnnotations(7).get(0).getIntensityStd(),0.0,0.00001);
+        Assert.assertFalse(consensusSpectrum.getAnnotations(7).get(0).getOptFragmentAnnotation().isPresent());
+    }
 }
