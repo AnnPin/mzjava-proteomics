@@ -27,6 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.mol.modification.unimod.jaxb;
 
+import com.google.common.collect.Lists;
 import gnu.trove.map.TObjectIntMap;
 import org.expasy.mzjava.core.mol.Atom;
 import org.expasy.mzjava.core.mol.Composition;
@@ -153,6 +154,8 @@ public class ModificationTypeAdapterTest {
         Assert.assertEquals("Methylthio", mod.getLabel());
         Assert.assertEquals("CH2S", mod.getMass().getFormula());
         Assert.assertEquals(39, mod.getRecordId());
+
+        Assert.assertEquals(Lists.newArrayList("C", "N", "D", "K", "N-term"), mod.getSites());
     }
 
     @Test
@@ -242,9 +245,11 @@ public class ModificationTypeAdapterTest {
         Assert.assertEquals(2, neutralLosses.size());
 
         Assert.assertEquals(0.0, neutralLosses.get(0).getMolecularMass(), 0.000001);
-        Assert.assertEquals(new HashSet<String>(Arrays.asList("S", "T")), neutralLosses.get(0).getSites());
+        Assert.assertEquals(new HashSet<>(Arrays.asList("S", "T")), neutralLosses.get(0).getSites());
 
         Assert.assertEquals(97.97689508399999, neutralLosses.get(1).getMolecularMass(), 0.000000001);
-        Assert.assertEquals(new HashSet<String>(Arrays.asList("S", "T")), neutralLosses.get(1).getSites());
+        Assert.assertEquals(new HashSet<>(Arrays.asList("S", "T")), neutralLosses.get(1).getSites());
+
+        Assert.assertEquals(Lists.newArrayList("C", "H", "D", "Y", "T", "S", "R", "K"), mod.getSites());
     }
 }

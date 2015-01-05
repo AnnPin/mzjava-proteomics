@@ -46,6 +46,7 @@ import java.util.List;
  *     <li>recordId</li>
  *     <li>interim name</li>
  *     <li>full name</li>
+ *     <li>sites</li>
  *     <li>neutral losses</li>
  *     <li>precursor neutral losses</li>
  * </ul>
@@ -60,11 +61,12 @@ public class UnimodMod extends Modification {
     private final String interimName;
     private final String fullName;
 
+    private final List<String> sites;
     private final List<NeutralLoss> neutralLosses;
     private final List<NeutralLoss> precursorNeutralLosses;
 
     protected UnimodMod(int recordId, boolean approved, String psiMsName, String interimName, String fullName,
-                        TObjectIntMap<Atom> atomCounterMap, List<NeutralLoss> neutralLosses, List<NeutralLoss> precursorNeutralLosses) {
+                        TObjectIntMap<Atom> atomCounterMap, List<String> sites, List<NeutralLoss> neutralLosses, List<NeutralLoss> precursorNeutralLosses) {
 
         super(psiMsName, new Composition(atomCounterMap, 0));
 
@@ -73,9 +75,19 @@ public class UnimodMod extends Modification {
         this.interimName = interimName;
         this.fullName = fullName;
 
+        this.sites = Collections.unmodifiableList(new ArrayList<>(sites));
+        this.neutralLosses = Collections.unmodifiableList(new ArrayList<>(neutralLosses));
+        this.precursorNeutralLosses = Collections.unmodifiableList(new ArrayList<>(precursorNeutralLosses));
+    }
 
-        this.neutralLosses = Collections.unmodifiableList(new ArrayList<NeutralLoss>(neutralLosses));
-        this.precursorNeutralLosses = Collections.unmodifiableList(new ArrayList<NeutralLoss>(precursorNeutralLosses));
+    /**
+     * Return the list of modification sites
+     *
+     * @return  Return the list of modification sites
+     */
+    public List<String> getSites() {
+
+        return sites;
     }
 
     /**
@@ -85,7 +97,7 @@ public class UnimodMod extends Modification {
      */
     public List<NeutralLoss> getNeutralLosses() {
 
-        return Collections.unmodifiableList(neutralLosses);
+        return neutralLosses;
     }
 
     /**
@@ -95,7 +107,7 @@ public class UnimodMod extends Modification {
      */
     public List<NeutralLoss> getPrecursorNeutralLosses() {
 
-        return Collections.unmodifiableList(precursorNeutralLosses);
+        return precursorNeutralLosses;
     }
 
     /**
@@ -166,6 +178,7 @@ public class UnimodMod extends Modification {
         private String psiMsName;
         private String fullName;
         private TObjectIntMap<Atom> atomCountMap;
+        private List<String > sites;
         private List<NeutralLoss> neutralLosses;
         private List<NeutralLoss> precursorNeutralLosses;
 
@@ -242,6 +255,18 @@ public class UnimodMod extends Modification {
         }
 
         /**
+         * Set the sites list
+         *
+         * @param sites the list of modification sites
+         * @return the builder
+         */
+        public Builder setSites(List<String> sites) {
+
+            this.sites = sites;
+            return this;
+        }
+
+        /**
          * Set the neutral loss list
          *
          * @param neutralLosses the neutral loss list
@@ -273,6 +298,7 @@ public class UnimodMod extends Modification {
         public UnimodMod build() {
 
             return new UnimodMod(recordId, approved, psiMsName, interimName, fullName, atomCountMap,
+                    sites != null ? sites : Collections.<String>emptyList(),
                     neutralLosses != null ? neutralLosses : Collections.<NeutralLoss>emptyList(),
                     precursorNeutralLosses!= null ? precursorNeutralLosses : Collections.<NeutralLoss>emptyList());
         }
