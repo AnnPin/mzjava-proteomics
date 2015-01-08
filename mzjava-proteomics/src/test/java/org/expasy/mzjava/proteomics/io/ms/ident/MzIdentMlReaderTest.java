@@ -251,9 +251,9 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(searchResultMap.size(), 286);
 
         SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
-        Assert.assertEquals(541, sp1.getIndex());
-        Assert.assertEquals(3, sp1.getAssumedCharge());
-        Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass(), 0.0001);
+        Assert.assertEquals(541, (int)sp1.getIndex().get());
+        Assert.assertEquals(3, (int)sp1.getAssumedCharge().get());
+        Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass().get(), 0.0001);
 
         List<PeptideMatch> results = searchResultMap.get(sp1);
         Assert.assertEquals(6, results.size());
