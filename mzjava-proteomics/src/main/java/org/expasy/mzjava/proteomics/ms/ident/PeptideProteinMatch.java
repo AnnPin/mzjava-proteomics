@@ -53,7 +53,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 public class PeptideProteinMatch {
 
     private final String accession;
+    private final Optional<String> searchDatabase;
     private final Optional<String> previousAA;
+
     private final Optional<String> nextAA;
     private int start;
     private int end;
@@ -77,16 +79,19 @@ public class PeptideProteinMatch {
      * between a unknown AA and when the information is not available.
      *
      * @param accession the protein accession
+     * @param searchDatabase the search database contains this match
      * @param previousAA the previous amino acid if the peptide is at the N-Term of the protein use "-", if the
      *                   previous amino acid is unknown use "?" and if the AA information is not given use Optional.absent
      * @param nextAA the next amino acid if the peptide is at the C-Term of the protein use "-", if the
      *               next amino acid is unknown use "?" and if the AA information is not given use Optional.absent
      */
-    public PeptideProteinMatch(String accession, Optional<String> previousAA, Optional<String> nextAA) {
+    public PeptideProteinMatch(String accession, Optional<String> searchDatabase, Optional<String> previousAA, Optional<String> nextAA) {
 
+        checkNotNull(searchDatabase);
         checkNotNull(accession);
         checkNotNull(previousAA);
         checkNotNull(nextAA);
+
         if (previousAA.isPresent()) {
             checkArgument(allowedAaSymbols.contains(previousAA.get()), previousAA.get());
         }
@@ -94,6 +99,7 @@ public class PeptideProteinMatch {
             checkArgument(allowedAaSymbols.contains(nextAA.get()), nextAA.get());
         }
 
+        this.searchDatabase = searchDatabase;
         this.accession = accession;
         this.previousAA = previousAA;
         this.nextAA = nextAA;
@@ -108,6 +114,7 @@ public class PeptideProteinMatch {
      * between a unknown AA and when the information is not available.
      *
      * @param accession the protein accession
+     * @param searchDatabase the search database contains this match
      * @param previousAA the previous amino acid if the peptide is at the N-Term of the protein use "-", if the
      *                   previous amino acid is unknown use "?" and if the AA information is not given use Optional.absent
      * @param nextAA the next amino acid if the peptide is at the C-Term of the protein use "-", if the
@@ -115,8 +122,8 @@ public class PeptideProteinMatch {
      * @param start the start position of the peptide within the protein
      * @param end the end position of the peptide within the protein
      */
-    public PeptideProteinMatch(String accession, Optional<String> previousAA, Optional<String> nextAA, int start, int end) {
-        this(accession, previousAA, nextAA);
+    public PeptideProteinMatch(String accession, Optional<String> searchDatabase, Optional<String> previousAA, Optional<String> nextAA, int start, int end) {
+        this(accession, searchDatabase, previousAA, nextAA);
 
         checkArgument(start >= 0);
         checkArgument(end > start);
@@ -195,6 +202,15 @@ public class PeptideProteinMatch {
     public int getEnd() {
         return end;
     }
+
+    /**
+     * Returns the search database contains this match. If the value is not defined, null
+     * @return the search database contains this match. If the value is not defined, null
+     */
+    public Optional<String> getSearchDatabase() {
+        return searchDatabase;
+    }
+
 
     @Override
     public boolean equals(Object o) {

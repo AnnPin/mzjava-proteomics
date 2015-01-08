@@ -238,6 +238,32 @@ public class MzIdentMlReaderTest {
     }
 
     @Test
+    public void testACandSearchDb() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("OMSSA_chludwig_B1103_079.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        Assert.assertEquals(searchResultMap.size(), 286);
+
+        SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
+        Assert.assertEquals(541, sp1.getIndex());
+        Assert.assertEquals(3, sp1.getAssumedCharge());
+        Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass(), 0.0001);
+
+        List<PeptideMatch> results = searchResultMap.get(sp1);
+        Assert.assertEquals(6, results.size());
+        PeptideMatch result = results.get(0);
+        Assert.assertEquals(1, result.getProteinMatches().size());
+        Assert.assertEquals("YFL021W", result.getProteinMatches().get(0).getAccession());
+        Assert.assertEquals("SearchDB_1", result.getProteinMatches().get(0).getSearchDatabase().get());
+
+    }
+
+    @Test
     public void testPeptidePosition() throws Exception {
 
         InputStream fr = new FileInputStream(new File(getClass().getResource("OMSSA_chludwig_B1103_079.mzid").getFile()));

@@ -158,7 +158,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
 
             for (String proteinId : proteinIds) {
 
-                this.proteinMatches.add(new PeptideProteinMatch(proteinId, Optional.<String>absent(), Optional.<String>absent()));
+                this.proteinMatches.add(new PeptideProteinMatch(proteinId, Optional.<String>absent(), Optional.<String>absent() , Optional.<String>absent()));
             }
         }
         neutralPeptideMass = Optional.absent();

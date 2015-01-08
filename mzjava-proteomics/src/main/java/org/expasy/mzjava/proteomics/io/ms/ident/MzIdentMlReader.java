@@ -71,7 +71,8 @@ public class MzIdentMlReader implements PsmReader {
 
     private final Pattern patternInteger = Pattern.compile("(\\d+)");
     private Map<String, PeptideType> peptideRefMap = null;
-    private Map<String, List<String>> peptideIDProteinMap = null;
+    // the first position of the String corresponds to the AC, the second to the databaseRef
+    private Map<String, List<String[]>> peptideIDProteinMap = null;
     private Map<String, PeptideEvidenceType> peptideIDPositionMap = null;
 
     private final ModificationResolver modResolver;
@@ -213,9 +214,11 @@ public class MzIdentMlReader implements PsmReader {
         List<DBSequenceType> proteins = seqCollection.getDBSequence();
         if (proteins == null || proteins.isEmpty()) return;
 
-        Map<String, String> protIDACMap = new HashMap<>();
+        Map<String, String[]> protIDACMap = new HashMap<>();
         for (DBSequenceType protein : proteins) {
-            protIDACMap.put(protein.getId(), protein.getAccession());
+            // the first position corresponds to the AC, the second to the databaseRef
+            String[] protAcAndRef = {protein.getAccession(), protein.getSearchDatabaseRef()};
+            protIDACMap.put(protein.getId(), protAcAndRef);
         }
 
         List<PeptideEvidenceType> peptideProteinMap = seqCollection.getPeptideEvidence();
@@ -224,12 +227,12 @@ public class MzIdentMlReader implements PsmReader {
         peptideIDProteinMap = new HashMap<>();
         for (PeptideEvidenceType entry : peptideProteinMap) {
             if (peptideIDProteinMap.containsKey(entry.getPeptideRef())) {
-                List<String> acs = peptideIDProteinMap.get(entry.getPeptideRef());
+                List<String[]> acs = peptideIDProteinMap.get(entry.getPeptideRef());
                 if (!acs.contains(entry.getDBSequenceRef())) {
                     acs.add(protIDACMap.get(entry.getDBSequenceRef()));
                 }
             } else {
-                List<String> acs = new ArrayList<>();
+                List<String[]> acs = new ArrayList<>();
                 acs.add(protIDACMap.get(entry.getDBSequenceRef()));
                 peptideIDProteinMap.put(entry.getPeptideRef(), acs);
             }
@@ -296,9 +299,9 @@ public class MzIdentMlReader implements PsmReader {
             if (peptideIDProteinMap != null && peptideIDProteinMap.containsKey(peptideRef)) {
 
                 PeptideEvidenceType peptideEvidenceType = peptideIDPositionMap.get(peptideRef);
-                List<String> references = peptideIDProteinMap.get(peptideRef);
-                for (String accession : references) {
-                    peptideMatch.addProteinMatch(new PeptideProteinMatch(accession, Optional.fromNullable(peptideEvidenceType.getPre()), Optional.fromNullable(peptideEvidenceType.getPost()), peptideEvidenceType.getStart(), peptideEvidenceType.getEnd()));
+                List<String[]> references = peptideIDProteinMap.get(peptideRef);
+                for (String[] acAndRef : references) {
+                    peptideMatch.addProteinMatch(new PeptideProteinMatch(acAndRef[0], Optional.fromNullable(acAndRef[1]), Optional.fromNullable(peptideEvidenceType.getPre()), Optional.fromNullable(peptideEvidenceType.getPost()), peptideEvidenceType.getStart(), peptideEvidenceType.getEnd()));
                 }
             }
 
