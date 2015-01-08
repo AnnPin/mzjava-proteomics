@@ -179,9 +179,8 @@ public class MzIdentMlReader implements PsmReader {
 
                     CVParamMap idItemCVParamMap = convertToCVMap(idItem.getParamGroup());
 
-                    SpectrumIdentifier identifier = new SpectrumIdentifier();
+                    SpectrumIdentifier identifier = new SpectrumIdentifier(title);
 
-                    identifier.setSpectrum(title);
                     identifier.setSpectrumFile(fileName);
                     identifier.addRetentionTime(retentionTimes);
                     identifier.addScanNumber(scanNumbers);
@@ -274,8 +273,27 @@ public class MzIdentMlReader implements PsmReader {
                 Double deltaMass = modType.getMonoisotopicMassDelta();
                 List<CVParamType> modTypes = modType.getCvParam();
 
-                int index = modType.getLocation() - 1;
-                ModificationMatch modificationMatch = new ModificationMatch(deltaMass);
+                int position = modType.getLocation() - 1;
+                ModAttachment modAttachment;
+                if (position < 0) {
+
+                    modAttachment = ModAttachment.N_TERM;
+                    position = 0;
+                } else if (position == peptideType.getPeptideSequence().length()) {
+
+                    modAttachment = ModAttachment.C_TERM;
+                    position = peptideMatch.size() - 1;
+                } else {
+
+                    modAttachment = ModAttachment.SIDE_CHAIN;
+                }
+
+                ModificationMatch modificationMatch = new ModificationMatch(
+                        deltaMass,
+                        peptideMatch.getSymbol(position),
+                        position,
+                        modAttachment
+                );
 
                 if (!modTypes.isEmpty()) {
 
@@ -284,15 +302,12 @@ public class MzIdentMlReader implements PsmReader {
                     else throw new IllegalStateException("Cannot find a modification for " + modTypes.get(0).getName());
                 }
 
-                if (index < 0) {
+                if (modAttachment == ModAttachment.N_TERM || modAttachment == ModAttachment.C_TERM) {
 
-                    peptideMatch.addModificationMatch(ModAttachment.N_TERM, modificationMatch);
-                } else if (index == peptideType.getPeptideSequence().length()) {
-
-                    peptideMatch.addModificationMatch(ModAttachment.C_TERM, modificationMatch);
+                    peptideMatch.addModificationMatch(modAttachment, modificationMatch);
                 } else {
 
-                    peptideMatch.addModificationMatch(index, modificationMatch);
+                    peptideMatch.addModificationMatch(position, modificationMatch);
                 }
             }
 

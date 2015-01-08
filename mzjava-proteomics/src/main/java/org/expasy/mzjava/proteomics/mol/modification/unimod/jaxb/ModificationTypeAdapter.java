@@ -76,17 +76,14 @@ public class ModificationTypeAdapter extends XmlAdapter<ModT, UnimodMod> {
 
     private final UnimodMod.Builder builder = new UnimodMod.Builder();
 
-    private final TIntObjectMap<String> interimNameMap = new TIntObjectHashMap<String>(980); //code_name in xml file
+    private final TIntObjectMap<String> interimNameMap = new TIntObjectHashMap<>(980); //code_name in xml file
 
     public ModificationTypeAdapter() {
 
         try {
 
             parseUnimodTables();
-        } catch (XMLStreamException e) {
-
-            throw new IllegalStateException(e);
-        } catch (IOException e) {
+        } catch (XMLStreamException | IOException e) {
 
             throw new IllegalStateException(e);
         }
@@ -99,9 +96,11 @@ public class ModificationTypeAdapter extends XmlAdapter<ModT, UnimodMod> {
 
         Multimap<TObjectIntMap<Atom>, String> neutralLossMap = HashMultimap.create();
         Multimap<TObjectIntMap<Atom>, String> precursorLossMap = HashMultimap.create();
+        List<String> sites = new ArrayList<>();
         for(SpecificityT specificity : v.getSpecificity()){
 
             String site = specificity.getSite();
+            sites.add(site);
             for(NeutralLossT neutralLoss : specificity.getNeutralLoss()){
 
                 neutralLossMap.put(extractComposition(neutralLoss), site);
@@ -119,6 +118,7 @@ public class ModificationTypeAdapter extends XmlAdapter<ModT, UnimodMod> {
                 setInterimName(interimNameMap.get(recordId)).
                 setFullName(v.getFullName()).
                 setComposition(atomCounterMap).
+                setSites(sites).
                 setNeutralLosses(makeLossList(neutralLossMap)).
                 setPrecursorNeutralLosses(makeLossList(precursorLossMap)).
                 build();
@@ -131,11 +131,11 @@ public class ModificationTypeAdapter extends XmlAdapter<ModT, UnimodMod> {
         if(lossMap.isEmpty()) return Collections.emptyList();
 
         Set<TObjectIntMap<Atom>> keySet = lossMap.keySet();
-        List<NeutralLoss> neutralLosses = new ArrayList<NeutralLoss>(keySet.size());
+        List<NeutralLoss> neutralLosses = new ArrayList<>(keySet.size());
 
         for(TObjectIntMap<Atom> composition : keySet) {
 
-            Set<String> sites = new HashSet<String>(lossMap.get(composition));
+            Set<String> sites = new HashSet<>(lossMap.get(composition));
             neutralLosses.add(new NeutralLoss(composition, 0, sites));
         }
 
@@ -154,7 +154,7 @@ public class ModificationTypeAdapter extends XmlAdapter<ModT, UnimodMod> {
 
     private TObjectIntMap<Atom> extractComposition(CompositionT compositionT) {
 
-        TObjectIntMap<Atom> atomCounterMap = new TObjectIntHashMap<Atom>();
+        TObjectIntMap<Atom> atomCounterMap = new TObjectIntHashMap<>();
 
         for(ElemRefT elementRef : compositionT.getElement()) {
 

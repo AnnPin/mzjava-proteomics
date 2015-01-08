@@ -1,0 +1,127 @@
+<msms_pipeline_analysis date="2013-10-16T16:59:51.3551379-04:00" name="IM_NK_bRP_Velos" summary_xml="" xmlns="http://regis-web.systemsbiology.net/pepXML">
+    <analysis_summary analysis="IM_NK_bRP_Velos" time="2012-08-03T16:47:09.5260613-04:00" version="">
+        <summary>
+            <search_summary>
+                This pep.xml file represents modifications as the mass of the mod and not as the mass of the mod plus the
+                amino acid
+
+                ================================================================================
+
+                Search name: IM_NK_bRP_Velos
+                Search description: -
+                Search date: 08/03/2012 16:47:09
+
+                ================================================================================
+
+                The pipeline tree:
+                ------------------
+
+                |-(0) Spectrum Files
+                |-(1) Spectrum Selector
+                |-(2) Non-Fragment Filter
+                |-(3) Spectrum Properties Filter
+                |-(4) Top N Peaks Filter
+                |-(5) Mascot
+                |-(6) Percolator
+                |-(7) SEQUEST
+                |-(8) Percolator
+            </search_summary>
+        </summary>
+    </analysis_summary>
+    <msms_run_summary base_name="G:\Human Proteome\Human Proteome_2\IM_NK_bRP_Velos\IM_NK_bRP_Velos.msf" raw_data_type=".msf" raw_data=".msf" msManufacturer="" msModel="" msIonization="" msMassAnalyzer="" msDetector="">
+        <sample_enzyme name="Trypsin" description="Trypsin" fidelity="specific" />
+        <search_summary base_name="G:\Human Proteome\Human Proteome_2\IM_NK_bRP_Velos\IM_NK_bRP_Velos.msf" search_engine="MASCOT" precursor_mass_type="monoisotopic" fragment_mass_type="monoisotopic" search_id="1">
+            <search_database local_path="" database_name="2" type="AA" />
+            <parameter name="Database" value="Human_RefSeq50" />
+            <parameter name="DecoySearch" value="True" />
+            <parameter name="DefaultFalseDiscoveryRateCalculator" value="ECD78FF9-3CF5-4AF6-A7D1-250925C55BA7" />
+            <parameter name="DefaultRelaxedScoreThreshold" value="20" />
+            <parameter name="DefaultStrictScoreThreshold" value="30" />
+            <parameter name="DynMod_1" value="Acetyl (Protein N-term)" />
+            <parameter name="DynMod_2" value="Oxidation (M)" />
+            <parameter name="DynMod_3" value="Gln-&gt;pyro-Glu (N-term Q)" />
+            <parameter name="DynModification_1" value="Oxidation / +15.995 Da (M)" />
+            <parameter name="DynTerminalModification_1" value="Acetyl / +42.011 Da (Protein N-Terminus)" />
+            <parameter name="DynTerminalModification_2" value="Gln-&gt;pyro-Glu / -17.027 Da (Any N-Terminus)" />
+            <parameter name="Enzyme" value="Trypsin" />
+            <parameter name="ErrorTolerantSearch" value="False" />
+            <parameter name="FastaDatabase" value="2" />
+            <parameter name="FileSize" value="500" />
+            <parameter name="FragmentTolerance" value="0.05 Da" />
+            <parameter name="Instrument" value="ESI-FTICR" />
+            <parameter name="IonSerieA" value="False" />
+            <parameter name="IonSerieB" value="True" />
+            <parameter name="IonSerieC" value="False" />
+            <parameter name="IonSerieD" value="False" />
+            <parameter name="IonSerieV" value="False" />
+            <parameter name="IonSerieW" value="False" />
+            <parameter name="IonSerieX" value="False" />
+            <parameter name="IonSerieY" value="True" />
+            <parameter name="IonSerieZ" value="False" />
+            <parameter name="MascotServerURL" value="http://integratedanalysis.tzo.com:180/mascot/" />
+            <parameter name="MissedCleavages" value="2" />
+            <parameter name="NumberOfSubmitAttemps" value="20" />
+            <parameter name="PeptideCutOffScore" value="1" />
+            <parameter name="PeptidesWithoutProteinsCutOffScore" value="1" />
+            <parameter name="PeptideTolerance" value="10 ppm" />
+            <parameter name="ProteinCutOffScore" value="0" />
+            <parameter name="ProteinRelevanceFactor" value="0" />
+            <parameter name="SignificanceHigh" value="0.01" />
+            <parameter name="SignificanceMiddle" value="0.05" />
+            <parameter name="Static_1" value="Carbamidomethyl / +57.021 Da (C)" />
+            <parameter name="Static_X" value="MascotXValue / +111.000 Da (X)" />
+            <parameter name="StaticMod_2" value="Carbamidomethyl (C)" />
+            <parameter name="SubsequentSearchSubmitTimeInterval" value="90" />
+            <parameter name="Taxonomy" value="All entries" />
+            <parameter name="UseAveragePrecursorMass" value="False" />
+            <parameter name="UseMudPitScoring" value="False" />
+            <parameter name="UseNeutralAIons" value="False" />
+            <parameter name="UseNeutralBIons" value="True" />
+            <parameter name="UseNeutralYIons" value="True" />
+            <parameter name="UseNeutralZIons" value="False" />
+            <parameter name="Username" value="Pandey_Lab" />
+            <parameter name="UsernameWebServer" value="" />
+        </search_summary>
+        <spectrum_query spectrum="NK_RPLC_D1.raw31" start_scan="691" end_scan="691" retention_time_sec="13.10237" activation_method="CID" precursor_intensity="10945.2763671875" precursor_neutral_mass="1152.5165270809375" assumed_charge="2" index="32">
+            <search_result search_id="1">
+                <search_hit hit_rank="1" peptide="KAMEGAGTDEK" protein="71773329" num_tot_proteins="2" num_matched_ions="7" calc_neutral_pep_mass="1152.5165270809375" massdiff="0" protein_descr="annexin A6 isoform 1 [Homo sapiens]" protein_mw="75.825580304660065" calc_pI="5.60498046875">
+                    <alternative_protein protein="302129652" protein_descr="annexin A6 isoform 2 [Homo sapiens]" protein_mw="72.3779495246601" />
+                    <modification_info modified_peptide="KAmEGAGTDEK">
+                        <mod_aminoacid_mass position="3" mass="15.994915" />
+                    </modification_info>
+                    <search_score name="IonScore" value="62.5" />
+                    <search_score name="Exp Value" value="3.9363892763324449E-06" />
+                </search_hit>
+            </search_result>
+        </spectrum_query>
+        <spectrum_query spectrum="NK_RPLC_D1.raw33" start_scan="702" end_scan="702" retention_time_sec="13.23359" activation_method="CID" precursor_intensity="16263.3720703125" precursor_neutral_mass="1129.5494860653125" assumed_charge="2" index="34">
+            <search_result search_id="1">
+                <search_hit hit_rank="1" peptide="QKAEADKNDK" protein="153792590" num_tot_proteins="3" num_matched_ions="8" calc_neutral_pep_mass="1129.5494860653125" massdiff="0" protein_descr="heat shock protein HSP 90-alpha isoform 1 [Homo sapiens]" protein_mw="98.099481534660114" calc_pI="5.16064453125">
+                    <alternative_protein protein="154146191" protein_descr="heat shock protein HSP 90-alpha isoform 2 [Homo sapiens]" protein_mw="84.606685214660033" />
+                    <alternative_protein protein="20149594" protein_descr="heat shock protein HSP 90-beta [Homo sapiens]" protein_mw="83.212105924660008" />
+                    <modification_info modified_peptide="qKAEADKNDK" mod_nterm_mass="-17.026549" />
+                    <search_score name="IonScore" value="60.84" />
+                    <search_score name="Exp Value" value="9.7660366629040692E-06" />
+                </search_hit>
+            </search_result>
+        </spectrum_query>
+        <spectrum_query spectrum="NK_RPLC_D1.raw34" start_scan="712" end_scan="716" retention_time_sec="13.357775" activation_method="CID" precursor_intensity="41857.39453125" precursor_neutral_mass="1252.5702380184375" assumed_charge="2" index="35">
+            <search_result search_id="1">
+                <search_hit hit_rank="1" peptide="QRDEKDEHGR" protein="118601081" num_tot_proteins="1" num_matched_ions="8" calc_neutral_pep_mass="1252.5702380184375" massdiff="0" protein_descr="heterogeneous nuclear ribonucleoprotein U-like protein 2 [Homo sapiens]" protein_mw="85.052172494660311" calc_pI="4.90673828125">
+                    <modification_info modified_peptide="QRDEKDEHGr" mod_cterm_mass="17.026549" />
+                    <search_score name="IonScore" value="69.11" />
+                    <search_score name="Exp Value" value="1.0740093272636073E-06" />
+                </search_hit>
+            </search_result>
+        </spectrum_query>
+        <spectrum_query spectrum="NK_RPLC_D1.raw41" start_scan="763" end_scan="763" retention_time_sec="13.915605" activation_method="CID" precursor_intensity="27682.572265625" precursor_neutral_mass="1041.48735227625" assumed_charge="2" index="42">
+            <search_result search_id="1">
+                <search_hit hit_rank="1" peptide="NDTSXEYKK" protein="71773329" num_tot_proteins="2" num_matched_ions="6" calc_neutral_pep_mass="1041.48735227625" massdiff="0" protein_descr="annexin A6 isoform 1 [Homo sapiens]" protein_mw="75.825580304660065" calc_pI="5.60498046875">
+                    <alternative_protein protein="302129652" protein_descr="annexin A6 isoform 2 [Homo sapiens]" protein_mw="72.3779495246601" />
+                    <search_score name="IonScore" value="40.32" />
+                    <search_score name="Exp Value" value="0.00065956613461375449" />
+                </search_hit>
+            </search_result>
+        </spectrum_query>
+    </msms_run_summary>
+</msms_pipeline_analysis>

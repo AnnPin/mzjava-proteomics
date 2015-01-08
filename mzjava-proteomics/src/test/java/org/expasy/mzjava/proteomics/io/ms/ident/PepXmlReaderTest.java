@@ -31,6 +31,7 @@ import com.google.common.base.Optional;
 import junit.framework.TestCase;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
@@ -65,8 +66,7 @@ public class PepXmlReaderTest extends TestCase {
 
         final String expectedPeptide = "ATLEEAEGESGVEDDAATGSSNK";
 
-        final SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier();
-        expectedIdentifier.setSpectrum("chludwig_B1103_063.03375.03375.2");
+        final SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier("chludwig_B1103_063.03375.03375.2");
         expectedIdentifier.addScanNumber(new ScanNumberDiscrete(1729));
         expectedIdentifier.setPrecursorNeutralMass(2345.94580078125);
         expectedIdentifier.setAssumedCharge(2);
@@ -75,7 +75,7 @@ public class PepXmlReaderTest extends TestCase {
 
         final PeptideMatch expectedPeptideMatch = new PeptideMatch(expectedPeptide);
         double mass = 166.9980- AminoAcid.valueOf('S').getMassOfMonomer();
-        expectedPeptideMatch.addModificationMatch(9, new ModificationMatch(mass));
+        expectedPeptideMatch.addModificationMatch(9, new ModificationMatch(mass, expectedPeptideMatch.getSymbol(9), 9, ModAttachment.SIDE_CHAIN));
         expectedPeptideMatch.setRank(1);
         expectedPeptideMatch.setNumMatchedIons(33);
         expectedPeptideMatch.setTotalNumIons(44);

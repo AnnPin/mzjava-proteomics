@@ -23,7 +23,7 @@ public class PeptideFragmenterFactory {
 
     }
 
-    public static PeptideFragmenter newSequestPeptideFragmenter() {
+    public static PeptideFragmenter newSequestPeptideFragmenter(PeakList.Precision precision) {
 
         Set<IonType> mainIonTypes = EnumSet.of(IonType.b, IonType.y);
         Set<IonType> bIonTypes = EnumSet.of(IonType.b);
@@ -47,6 +47,6 @@ public class PeptideFragmenterFactory {
                         EnumSet.allOf(AminoAcid.class), bIonTypes, 10.0)
         );
 
-        return new PeptideFragmenter(peakGenerators, PeakList.Precision.DOUBLE);
+        return new PeptideFragmenter(peakGenerators, precision);
     }
 }

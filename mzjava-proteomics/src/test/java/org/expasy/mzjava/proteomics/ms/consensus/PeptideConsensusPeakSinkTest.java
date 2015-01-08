@@ -28,7 +28,7 @@
 package org.expasy.mzjava.proteomics.ms.consensus;
 
 /**
- * @author Oliver Horlacher
+ * @author Markus Muller
  * @version sqrt -1
  */
 public class PeptideConsensusPeakSinkTest {

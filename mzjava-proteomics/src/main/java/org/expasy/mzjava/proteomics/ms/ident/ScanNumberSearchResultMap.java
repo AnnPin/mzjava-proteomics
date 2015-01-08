@@ -40,7 +40,7 @@ import java.util.*;
  */
 public class ScanNumberSearchResultMap extends SearchResultMap {
 
-    private final Map<String, TIntObjectMap<List<PeptideMatch>>> fileMap = new HashMap<String, TIntObjectMap<List<PeptideMatch>>>();
+    private final Map<String, TIntObjectMap<List<PeptideMatch>>> fileMap = new HashMap<>();
 
     @Override
     public List<PeptideMatch> getResults(MsnSpectrum spectrum) {
@@ -70,7 +70,7 @@ public class ScanNumberSearchResultMap extends SearchResultMap {
         TIntObjectMap<List<PeptideMatch>> indexMap = fileMap.get(file);
         if(indexMap == null) {
 
-            indexMap = new TIntObjectHashMap<List<PeptideMatch>>();
+            indexMap = new TIntObjectHashMap<>();
             fileMap.put(file, indexMap);
         }
 
@@ -78,7 +78,7 @@ public class ScanNumberSearchResultMap extends SearchResultMap {
         List<PeptideMatch> resultsForIndex = indexMap.get(scanNumber);
         if(resultsForIndex == null) {
 
-            resultsForIndex = new ArrayList<PeptideMatch>(2);
+            resultsForIndex = new ArrayList<>(2);
             indexMap.put(scanNumber, resultsForIndex);
         }
         resultsForIndex.add(searchResult);

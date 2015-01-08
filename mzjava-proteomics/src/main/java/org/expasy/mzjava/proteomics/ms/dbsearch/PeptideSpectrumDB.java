@@ -285,8 +285,9 @@ public class PeptideSpectrumDB {
          * The intensity of the backbone ions is 50 and the intensity of the neutral loss ions is set to 10
          *
          * @return dsl with method to build the PeptideSpectrumDB
+         * @param precision
          */
-        EndDSL generateSequestCidSpectra();
+        EndDSL generateSequestCidSpectra(PeakList.Precision precision);
 
         /**
          * Set the precision of the spectra and ion types that are generated when a theoretical spectrum is created.
@@ -472,9 +473,9 @@ public class PeptideSpectrumDB {
         }
 
         @Override
-        public EndDSL generateSequestCidSpectra() {
+        public EndDSL generateSequestCidSpectra(PeakList.Precision precision) {
 
-            peptideFragmenter = PeptideFragmenterFactory.newSequestPeptideFragmenter();
+            peptideFragmenter = PeptideFragmenterFactory.newSequestPeptideFragmenter(precision);
 
             processorChain = new PeakProcessorChain<PepFragAnnotation>(
                     new BinnedSpectrumFilter<PepFragAnnotation>(100.5, 2000.5, 1.0005, BinnedSpectrumFilter.IntensityMode.HIGHEST))

@@ -27,6 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodManager;
@@ -54,7 +55,7 @@ import static org.mockito.Mockito.mock;
  */
 public class MzIdentMlReaderTest {
 
-    private final Map<SpectrumIdentifier, List<PeptideMatch>> searchResultMap = new HashMap<SpectrumIdentifier, List<PeptideMatch>>();
+    private final Map<SpectrumIdentifier, List<PeptideMatch>> searchResultMap = new HashMap<>();
 
     PSMReaderCallback insertIdResultCB = new PSMReaderCallback() {
         @Override
@@ -64,7 +65,7 @@ public class MzIdentMlReaderTest {
             if (searchResultMap.containsKey(identifier)) {
                 results = searchResultMap.get(identifier);
             } else {
-                results = new ArrayList<PeptideMatch>();
+                results = new ArrayList<>();
                 searchResultMap.put(identifier, results);
             }
 
@@ -84,9 +85,9 @@ public class MzIdentMlReaderTest {
         reader.parse(fr, callback);
 
         SpectrumIdentifier identifier1 = newIdentifier("348: Scan 881 (rt=13.2621) [\\\\wzw.tum.de\\ipag\\Data\\MS_Data\\PIPELINE\\Thermo_LTQ_ORBITRAP_XL\\raw\\290709_Pepmix4_HCD.RAW]",
-                881, 795.7248, 1562.6445077846, 2, 347);
+                881, 795.7248, 1562.6445077846, 2, 347, "Pepmix4_HCD.RAW.-1_0.mgf");
         SpectrumIdentifier identifier2 = newIdentifier("518: Scan 1085 (rt=16.1531) [\\\\wzw.tum.de\\ipag\\Data\\MS_Data\\PIPELINE\\Thermo_LTQ_ORBITRAP_XL\\raw\\290709_Pepmix4_HCD.RAW]",
-                1085, 969.1855, 1737.8237077846, 2, 517);
+                1085, 969.1855, 1737.8237077846, 2, 517, "Pepmix4_HCD.RAW.-1_0.mgf");
 
         Modification oxidation = UnimodManager.getModification("Oxidation").get();
         Modification phospho = UnimodManager.getModification("Phospho").get();
@@ -220,9 +221,9 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(searchResultMap.size(), 286);
 
         SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
-        Assert.assertEquals(541, sp1.getIndex());
-        Assert.assertEquals(3, sp1.getAssumedCharge());
-        Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass(), 0.0001);
+        Assert.assertEquals(541, (int)sp1.getIndex().get());
+        Assert.assertEquals(3, (int)sp1.getAssumedCharge().get());
+        Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass().get(), 0.0001);
 
         List<PeptideMatch> results = searchResultMap.get(sp1);
         Assert.assertEquals(6, results.size());
@@ -276,9 +277,9 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(searchResultMap.size(), 286);
 
         SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
-        Assert.assertEquals(541, sp1.getIndex());
-        Assert.assertEquals(3, sp1.getAssumedCharge());
-        Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass(), 0.0001);
+        Assert.assertEquals(541, (int)sp1.getIndex().get());
+        Assert.assertEquals(3, (int)sp1.getAssumedCharge().get());
+        Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass().get(), 0.0001);
 
         List<PeptideMatch> results = searchResultMap.get(sp1);
         Assert.assertEquals(6, results.size());
@@ -308,9 +309,9 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(196, searchResultMap.size());
 
         SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
-        Assert.assertEquals(541, sp1.getIndex());
-        Assert.assertEquals(3, sp1.getAssumedCharge());
-        Assert.assertEquals(2512.1758646769, sp1.getPrecursorNeutralMass(), 0.0000001);
+        Assert.assertEquals(541, (int)sp1.getIndex().get());
+        Assert.assertEquals(3, (int)sp1.getAssumedCharge().get());
+        Assert.assertEquals(2512.1758646769, sp1.getPrecursorNeutralMass().get(), 0.0000001);
 
 
         List<PeptideMatch> results = searchResultMap.get(sp1);
@@ -337,9 +338,9 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(1415, searchResultMap.size());
 
         SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
-        Assert.assertEquals(541, sp1.getIndex());
-        Assert.assertEquals(3, sp1.getAssumedCharge());
-        Assert.assertEquals(2512.1758645479936, sp1.getPrecursorNeutralMass(), 0.000000000001);
+        Assert.assertEquals(541, (int)sp1.getIndex().get());
+        Assert.assertEquals(3, (int)sp1.getAssumedCharge().get());
+        Assert.assertEquals(2512.1758645479936, sp1.getPrecursorNeutralMass().get(), 0.000000000001);
 
         List<PeptideMatch> results = searchResultMap.get(sp1);
         Assert.assertEquals(2, results.size());
@@ -380,15 +381,15 @@ public class MzIdentMlReaderTest {
         return searchResult;
     }
 
-    private SpectrumIdentifier newIdentifier(String spectrum, int scanNumber, double retentionTimeSeconds, double precursorNeutralMass, int assumedCharge, int index) {
+    private SpectrumIdentifier newIdentifier(String spectrum, int scanNumber, double retentionTimeSeconds, double precursorNeutralMass, int assumedCharge, int index, String spectrumFile) {
 
-        SpectrumIdentifier identifier = new SpectrumIdentifier();
-        identifier.setSpectrum(spectrum);
+        SpectrumIdentifier identifier = new SpectrumIdentifier(spectrum);
         identifier.addScanNumber(scanNumber);
         identifier.addRetentionTime(retentionTimeSeconds, TimeUnit.SECOND);
         identifier.setPrecursorNeutralMass(precursorNeutralMass);
         identifier.setAssumedCharge(assumedCharge);
         identifier.setIndex(index);
+        identifier.setSpectrumFile(spectrumFile);
 
         return identifier;
     }
@@ -425,7 +426,7 @@ public class MzIdentMlReaderTest {
 
         public ModificationMatch getModMatch() {
 
-            ModificationMatch modMatch = new ModificationMatch(mass);
+            ModificationMatch modMatch = new ModificationMatch(mass, AminoAcid.S, index, ModAttachment.SIDE_CHAIN);
             modMatch.addPotentialModification(mod);
 
             return modMatch;

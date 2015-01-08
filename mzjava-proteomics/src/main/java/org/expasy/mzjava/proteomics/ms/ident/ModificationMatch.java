@@ -27,7 +27,6 @@
  */
 package org.expasy.mzjava.proteomics.ms.ident;
 
-import com.google.common.base.Optional;
 import org.expasy.mzjava.core.ms.Tolerance;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
@@ -41,29 +40,28 @@ import java.util.List;
  * Class to hold information on modifications that were found for a PSM. Each modification
  * match has the measured mass shift and a list of 0 or more candidate Modifications.
  *
- *
  * @author Oliver Horlacher
  * @version sqrt -1
  */
 public class ModificationMatch {
 
-    private double massShift;
-    private final List<Modification> modificationCandidates = new ArrayList<Modification>();
-    private final Optional<AminoAcid> residue;
-    private final Optional<Integer> position;
-    private final Optional<ModAttachment> modAttachment;
+    private final double massShift;
+    private final List<Modification> modificationCandidates = new ArrayList<>();
+    private final AminoAcid residue;
+    private final int position;
+    private final ModAttachment modAttachment;
 
     /**
      * Create a ModificationMatch given a mass shift
      *
      * @param massShift the modifications mass (negative if loss)
      */
-    public ModificationMatch(double massShift) {
+    public ModificationMatch(double massShift, AminoAcid residue, Integer position, ModAttachment modAttachment) {
 
         this.massShift = massShift;
-        residue = Optional.absent();
-        position = Optional.absent();
-        modAttachment = Optional.absent();
+        this.residue = residue;
+        this.position = position;
+        this.modAttachment = modAttachment;
     }
 
     /**
@@ -72,83 +70,13 @@ public class ModificationMatch {
      *
      * @param modification the modification
      */
-    public ModificationMatch(Modification modification) {
+    public ModificationMatch(Modification modification, AminoAcid residue, int position, ModAttachment modAttachment) {
 
         this.massShift = modification.getMolecularMass();
-        modificationCandidates.add(modification);
-        residue = Optional.absent();
-        position = Optional.absent();
-        modAttachment = Optional.absent();
-    }
-
-    /**
-     * Create a ModificationMatch given a side chain modification and its position in a peptide. The massShift is set from
-     * the modifications mass.
-     *
-     * @param position position of modification (0..L-1)
-     * @param aa amino acid carrying modification
-     * @param modification the modification
-     */
-    public ModificationMatch(int position, AminoAcid aa, Modification modification) {
-
-        this.massShift = modification.getMolecularMass();
-        this.modAttachment = Optional.of(ModAttachment.SIDE_CHAIN);
-
-        this.position = Optional.of(position);
-        this.residue = Optional.of(aa);
-
-        modificationCandidates.add(modification);
-    }
-
-    /**
-     * Create a ModificationMatch given a terminus modification and its position in a peptide. The massShift is set from
-     * the modifications mass.
-     *
-     * @param modAttachment the modifications attachment
-     * @param modification the modification
-     */
-    public ModificationMatch(ModAttachment modAttachment, Modification modification) {
-
-        this.massShift = modification.getMolecularMass();
-        this.modAttachment = Optional.of(modAttachment);
-
-        this.residue = Optional.absent();
-        this.position = Optional.absent();
-
-        modificationCandidates.add(modification);
-    }
-
-    /**
-     * Create a ModificationMatch given a side chain modification and its position in a peptide. The massShift is set from
-     * the modifications mass.
-     *
-     * @param position position of modification (0..L-1)
-     * @param aa amino acid carrying modification
-     * @param modMass the modification
-     */
-    public ModificationMatch(int position, AminoAcid aa, double modMass) {
-
-        this.massShift = modMass;
-        this.modAttachment = Optional.of(ModAttachment.SIDE_CHAIN);
-
-        this.position = Optional.of(position);
-        this.residue = Optional.of(aa);
-    }
-
-    /**
-     * Create a ModificationMatch given a terminus modification and its position in a peptide. The massShift is set from
-     * the modifications mass.
-     *
-     * @param modAttachment the modifications attachment
-     * @param modMass the modification
-     */
-    public ModificationMatch(ModAttachment modAttachment, double modMass) {
-
-        this.massShift = modMass;
-        this.modAttachment = Optional.of(modAttachment);
-
-        this.residue = Optional.absent();
-        this.position = Optional.absent();
+        this.modificationCandidates.add(modification);
+        this.residue = residue;
+        this.position = position;
+        this.modAttachment = modAttachment;
     }
 
     /**
@@ -188,20 +116,16 @@ public class ModificationMatch {
         return true;
     }
 
-    public Optional<AminoAcid> getResidue() {
+    public AminoAcid getResidue() {
         return residue;
     }
 
-    public Optional<Integer> getPosition() {
+    public int getPosition() {
         return position;
     }
 
-    public Optional<ModAttachment> getModAttachment() {
+    public ModAttachment getModAttachment() {
         return modAttachment;
-    }
-
-    public void setMassShift(double massShift) {
-        this.massShift = massShift;
     }
 
     @Override
@@ -209,10 +133,10 @@ public class ModificationMatch {
 
         if (modificationCandidates.isEmpty()) {
 
-            return Double.toString(massShift);
+            return residue + " : " + Double.toString(massShift);
         } else {
 
-            return Double.toString(massShift) + ":" + modificationCandidates;
+            return residue + " : " + Double.toString(massShift) + ":" + modificationCandidates;
         }
     }
 

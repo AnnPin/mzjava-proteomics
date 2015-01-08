@@ -4,6 +4,7 @@ import com.google.common.base.Optional;
 import com.google.common.collect.Lists;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.core.mol.NumericMass;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
@@ -86,7 +87,7 @@ public class PepXmlWriterTest {
         pm.setRejected(false);
         pm.setMassDiff(0.008);
         Modification mod = new Modification("phospho", new NumericMass(79.966));
-        pm.addModificationMatch(9, new ModificationMatch(mod));
+        pm.addModificationMatch(9, new ModificationMatch(mod, pm.getSymbol(9), 9, ModAttachment.SIDE_CHAIN));
 
         pm.addScore("hyperscore" , 123.4);
         pm.addScore("nextscore" , 72);
@@ -206,7 +207,7 @@ public class PepXmlWriterTest {
         pm.setRejected(false);
         pm.setMassDiff(0.008);
         Modification mod = new Modification("phospho", new NumericMass(79.966));
-        pm.addModificationMatch(9, new ModificationMatch(mod));
+        pm.addModificationMatch(9, new ModificationMatch(mod, pm.getSymbol(9), 9, ModAttachment.SIDE_CHAIN));
 
         pm.addScore("hyperscore" , 123.4);
         pm.addScore("nextscore" , 72);
@@ -385,7 +386,7 @@ public class PepXmlWriterTest {
         pm.setRejected(false);
         pm.setMassDiff(0.008);
         Modification mod = new Modification("phospho", new NumericMass(79.966));
-        pm.addModificationMatch(9, new ModificationMatch(mod));
+        pm.addModificationMatch(9, new ModificationMatch(mod, pm.getSymbol(9), 9, ModAttachment.SIDE_CHAIN));
 
         pm.addScore("hyperscore" , 123.4);
         pm.addScore("nextscore" , 72);
@@ -408,7 +409,7 @@ public class PepXmlWriterTest {
         pm.setNumMissedCleavages(0);
         pm.setRejected(false);
         pm.setMassDiff(0.008);
-        pm.addModificationMatch(11, new ModificationMatch(mod));
+        pm.addModificationMatch(11, new ModificationMatch(mod, pm.getSymbol(9), 9, ModAttachment.SIDE_CHAIN));
 
         pm.addScore("hyperscore" , 145.7);
         pm.addScore("nextscore" , 44.9);
@@ -638,7 +639,7 @@ public class PepXmlWriterTest {
         pm.setRejected(false);
         pm.setMassDiff(0.008);
         Modification mod = new Modification("phospho", new NumericMass(79.966));
-        pm.addModificationMatch(9, new ModificationMatch(mod));
+        pm.addModificationMatch(9, new ModificationMatch(mod, pm.getSymbol(9), 9, ModAttachment.SIDE_CHAIN));
 
         pm.addScore("hyperscore" , 145.7);
         pm.addScore("nextscore" , 44.9);

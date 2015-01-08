@@ -69,8 +69,7 @@ public class SpectrumIdentifierTest {
 
     private SpectrumIdentifier newIdentifier(String spectrum, int scanNumber, double retentionTimeSeconds, double precursorNeutralMass, int assumedCharge, int index) {
 
-        SpectrumIdentifier identifier = new SpectrumIdentifier();
-        identifier.setSpectrum(spectrum);
+        SpectrumIdentifier identifier = new SpectrumIdentifier(spectrum);
         identifier.addScanNumber(scanNumber);
         identifier.addRetentionTime(retentionTimeSeconds, TimeUnit.SECOND);
         identifier.setPrecursorNeutralMass(precursorNeutralMass);

@@ -27,6 +27,8 @@
  */
 package org.expasy.mzjava.proteomics.ms.ident;
 
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.junit.Assert;
@@ -45,8 +47,8 @@ public class ModificationMatchTest {
     public void testSet() throws Exception {
 
         Set<ModificationMatch> set = new HashSet<ModificationMatch>();
-        ModificationMatch modMatch1 = new ModificationMatch(0.1);
-        ModificationMatch modMatch2 = new ModificationMatch(0.1 + 0.0009);
+        ModificationMatch modMatch1 = new ModificationMatch(0.1, AminoAcid.S, 12, ModAttachment.SIDE_CHAIN);
+        ModificationMatch modMatch2 = new ModificationMatch(0.1 + 0.0009, AminoAcid.S, 12, ModAttachment.SIDE_CHAIN);
 
         Assert.assertEquals(true, set.add(modMatch1));
         Assert.assertEquals(1, set.size());
@@ -60,8 +62,8 @@ public class ModificationMatchTest {
     @Test
     public void testHashCode() throws Exception {
 
-        ModificationMatch modMatch1 = new ModificationMatch(0.1);
-        ModificationMatch modMatch2 = new ModificationMatch(0.1);
+        ModificationMatch modMatch1 = new ModificationMatch(0.1, AminoAcid.S, 12, ModAttachment.SIDE_CHAIN);
+        ModificationMatch modMatch2 = new ModificationMatch(0.1, AminoAcid.S, 12, ModAttachment.SIDE_CHAIN);
 
         Assert.assertEquals(true, modMatch1.equals(modMatch2));
         Assert.assertEquals(modMatch1.hashCode(), modMatch2.hashCode());
@@ -70,7 +72,7 @@ public class ModificationMatchTest {
     @Test
     public void testIsWithinTolerance() throws Exception {
 
-        ModificationMatch match = new ModificationMatch(79.9+0.5);
+        ModificationMatch match = new ModificationMatch(79.9+0.5, AminoAcid.S, 12, ModAttachment.SIDE_CHAIN);
         match.addPotentialModification(Modification.parseModification("HPO3"));
         match.addPotentialModification(Modification.parseModification("O3S"));
         Assert.assertEquals(true, match.isWithinTolerance(new AbsoluteTolerance(0.6)));

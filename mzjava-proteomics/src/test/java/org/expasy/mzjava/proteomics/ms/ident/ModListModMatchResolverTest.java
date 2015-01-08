@@ -30,6 +30,8 @@ package org.expasy.mzjava.proteomics.ms.ident;
 import com.google.common.base.Optional;
 import com.google.common.collect.Lists;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodManager;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodMod;
@@ -116,6 +118,6 @@ public class ModListModMatchResolverTest {
 
     private ModificationMatch newModMatch(double mass) {
 
-        return new ModificationMatch(mass);
+        return new ModificationMatch(mass, AminoAcid.S, 12, ModAttachment.SIDE_CHAIN);
     }
 }

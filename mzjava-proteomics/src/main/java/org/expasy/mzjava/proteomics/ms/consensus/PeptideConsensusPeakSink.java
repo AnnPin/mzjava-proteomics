@@ -39,7 +39,7 @@ import java.util.List;
  * Peak filter that retains peaks that are within tolerance of a peak in the theoretical spectrum or peaks
  * that have a mergedPeakCount that is >= absoluteMinPeakCount && >= peakFraction*consensusSize.
  *
- * @author Oliver Horlacher
+ * @author Markus Muller
  * @version sqrt -1
  */
 public class PeptideConsensusPeakSink implements PeakSink<PepLibPeakAnnotation> {
@@ -47,11 +47,14 @@ public class PeptideConsensusPeakSink implements PeakSink<PepLibPeakAnnotation> 
     private final int minPeakCount;
     private final ConsensusSpectrum<PepLibPeakAnnotation> consensus;
 
-    public PeptideConsensusPeakSink(PeptideConsensusSpectrum consensus, int minPeakCount) {
+    public PeptideConsensusPeakSink(PeptideConsensusSpectrum consensus, double peakFraction, int minPeakCount) {
 
         this.consensus = consensus;
-        this.minPeakCount = minPeakCount;
-        //todo put in fraction
+
+        int calculatedPeakCount = Math.max(minPeakCount, (int) Math.floor(consensus.nrOfMembers() * peakFraction));
+        if (consensus.nrOfMembers()==1)
+            calculatedPeakCount = 1;
+        this.minPeakCount = calculatedPeakCount;
     }
 
     @Override

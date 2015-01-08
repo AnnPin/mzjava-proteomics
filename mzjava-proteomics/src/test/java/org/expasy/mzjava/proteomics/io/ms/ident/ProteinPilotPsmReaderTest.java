@@ -3,6 +3,8 @@ package org.expasy.mzjava.proteomics.io.ms.ident;
 import com.google.common.base.Optional;
 import org.expasy.mzjava.core.mol.AtomicSymbol;
 import org.expasy.mzjava.core.mol.Composition;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
@@ -86,11 +88,10 @@ public class ProteinPilotPsmReaderTest {
 
         reader.parse(new File(getClass().getResource("MS10GE_part_PeptideSummary.txt").getFile()), callback);
 
-        SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier();
+        SpectrumIdentifier expectedIdentifier = new SpectrumIdentifier("1.1.1.4285.2");
         expectedIdentifier.setAssumedCharge(2);
         expectedIdentifier.addRetentionTime(21.1751, TimeUnit.MINUTE);
         expectedIdentifier.setPrecursorNeutralMass(900.4577026);
-        expectedIdentifier.setSpectrum("1.1.1.4285.2");
 
         PeptideMatch expectedPeptideMatch = new PeptideMatch("ADIDVSGPK");
         expectedPeptideMatch.setRank(0);
@@ -113,8 +114,8 @@ public class ProteinPilotPsmReaderTest {
 
         PeptideMatch expectedPeptideMatch = new PeptideMatch("LEGDLTGPSVDVEVPDVELECPDAK");
         Composition.Builder builder = new Composition.Builder(AtomicSymbol.C, -2).add(AtomicSymbol.H, -2).add(AtomicSymbol.O, -2);
-        expectedPeptideMatch.addModificationMatch(10, new ModificationMatch(new Modification("Asp->Gly", builder.build())));
-        expectedPeptideMatch.addModificationMatch(20, new ModificationMatch(new Modification("Methylthio", new Composition.Builder(AtomicSymbol.C).add(AtomicSymbol.H, 2).add(AtomicSymbol.S).build())));
+        expectedPeptideMatch.addModificationMatch(10, new ModificationMatch(new Modification("Asp->Gly", builder.build()), AminoAcid.A, 12, ModAttachment.SIDE_CHAIN));
+        expectedPeptideMatch.addModificationMatch(20, new ModificationMatch(new Modification("Methylthio", new Composition.Builder(AtomicSymbol.C).add(AtomicSymbol.H, 2).add(AtomicSymbol.S).build()), AminoAcid.M, 12, ModAttachment.SIDE_CHAIN));
 
         Assert.assertEquals(expectedPeptideMatch, actualPeptideMatch.get());
     }

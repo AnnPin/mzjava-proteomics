@@ -59,7 +59,6 @@ import static org.expasy.mzjava.proteomics.io.ms.ident.pepxml.v117.MsmsPipelineA
 import static org.expasy.mzjava.proteomics.io.ms.ident.pepxml.v117.MsmsPipelineAnalysis.MsmsRunSummary.SpectrumQuery;
 
 /**
- * @author Oliver Horlacher
  * @author Markus Muller
  * @version 1.0
  */
@@ -113,7 +112,6 @@ public class PepXmlReader implements PsmReader {
         };
     }
 
-    //review having a builder and setters is contradictory
     public void setProjectName(String projectName) {
         this.projectName = projectName;
     }
@@ -237,8 +235,7 @@ public class PepXmlReader implements PsmReader {
 
             for (SpectrumQuery query : msmsRunSummary.getSpectrumQuery()) {
 
-                SpectrumIdentifier identifier = new SpectrumIdentifier();
-                identifier.setSpectrum(query.getSpectrum());
+                SpectrumIdentifier identifier = new SpectrumIdentifier(query.getSpectrum());
                 int startScan = (int) query.getStartScan();
                 int endScan = (int) query.getEndScan();
                 if (startScan >= endScan) identifier.addScanNumber(new ScanNumberDiscrete(startScan));
@@ -256,7 +253,7 @@ public class PepXmlReader implements PsmReader {
                     for (SpectrumQuery.SearchResult.SearchHit searchHit : result.getSearchHit()) {
 
                         String peptideSequence = searchHit.getPeptide().toUpperCase();
-                        boolean discardSeq = peptideSequence.contains("B") || peptideSequence.contains("J")  //review what if I want to read these?
+                        boolean discardSeq = peptideSequence.contains("B") || peptideSequence.contains("J")
                                 || peptideSequence.contains("O") || peptideSequence.contains("U")
                                 || peptideSequence.contains("X") || peptideSequence.contains("Z");
 
@@ -305,7 +302,6 @@ public class PepXmlReader implements PsmReader {
         }
 
         readAnalysisResult(searchHit, peptideMatch);
-        System.out.println(peptideMatch.toString()); //review
         callback.resultRead(spectrumMapper.apply(identifier), peptideMatchMapper.apply(peptideMatch));
     }
 
@@ -335,13 +331,13 @@ public class PepXmlReader implements PsmReader {
                 if (aaModifMap.containsKey(aa)) {
                     for (Modification modif : aaModifMap.get(aa)) {
                         if (modifMassNumericTol.withinTolerance(modif.getMolecularMass(),massDiff)) {
-                            peptideMatch.addModificationMatch(modPos, modifMatchMapper.apply(new ModificationMatch(modPos,aa,modif)));
+                            peptideMatch.addModificationMatch(modPos, modifMatchMapper.apply(new ModificationMatch(modif,aa,modPos,ModAttachment.SIDE_CHAIN)));
                             matched = true;
                         }
                     }
                 }
                 if (!matched)
-                    peptideMatch.addModificationMatch(modPos, modifMatchMapper.apply(new ModificationMatch(modPos,aa,massDiff)));
+                    peptideMatch.addModificationMatch(modPos, modifMatchMapper.apply(new ModificationMatch(massDiff,aa,modPos,ModAttachment.SIDE_CHAIN)));
             }
         }
         if (modInfo.getModNtermMass() != null) {
@@ -351,28 +347,29 @@ public class PepXmlReader implements PsmReader {
             if (termModifMap.containsKey(ModAttachment.N_TERM)) {
                 for (Modification modif : termModifMap.get(ModAttachment.N_TERM)) {
                     if (modifMassNumericTol.withinTolerance(modif.getMolecularMass(),massDiff)) {
-                        peptideMatch.addModificationMatch(ModAttachment.N_TERM, modifMatchMapper.apply(new ModificationMatch(ModAttachment.N_TERM,modif)));
+                        peptideMatch.addModificationMatch(ModAttachment.N_TERM, modifMatchMapper.apply(new ModificationMatch(modif,peptideMatch.getSymbol(0),0,ModAttachment.N_TERM)));
                         matched = true;
                     }
                 }
             }
             if (!matched)
-                peptideMatch.addModificationMatch(ModAttachment.N_TERM, modifMatchMapper.apply(new ModificationMatch(ModAttachment.N_TERM,massDiff)));
+                peptideMatch.addModificationMatch(ModAttachment.N_TERM, modifMatchMapper.apply(new ModificationMatch(massDiff,peptideMatch.getSymbol(0),0,ModAttachment.N_TERM)));
         }
         if (modInfo.getModCtermMass() != null) {
 
             double massDiff = modInfo.getModCtermMass() - PeriodicTable.H_MASS * 2 + PeriodicTable.O_MASS;
             boolean matched = false;
+            int modPos = peptideMatch.size() - 1;
             if (termModifMap.containsKey(ModAttachment.C_TERM)) {
                 for (Modification modif : termModifMap.get(ModAttachment.C_TERM)) {
                     if (modifMassNumericTol.withinTolerance(modif.getMolecularMass(), massDiff)) {
-                        peptideMatch.addModificationMatch(ModAttachment.C_TERM, modifMatchMapper.apply(new ModificationMatch(ModAttachment.C_TERM, modif)));
+                        peptideMatch.addModificationMatch(ModAttachment.C_TERM, modifMatchMapper.apply(new ModificationMatch(modif,peptideMatch.getSymbol(modPos),modPos,ModAttachment.C_TERM)));
                         matched = true;
                     }
                 }
             }
             if (!matched)
-                peptideMatch.addModificationMatch(ModAttachment.C_TERM, modifMatchMapper.apply(new ModificationMatch(ModAttachment.C_TERM,massDiff)));
+                peptideMatch.addModificationMatch(ModAttachment.C_TERM, modifMatchMapper.apply(new ModificationMatch(massDiff,peptideMatch.getSymbol(modPos),modPos,ModAttachment.C_TERM)));
         }
     }
 
@@ -418,6 +415,8 @@ public class PepXmlReader implements PsmReader {
 
         protected Tolerance modifMassNumericTol;
 
+        protected String projectName;
+
         protected Builder() {
             aaModifMap = new HashMap<>();
 
@@ -454,7 +453,7 @@ public class PepXmlReader implements PsmReader {
                 }
             };
         }
-        //review this should be in the PepXmlClass
+
         public static Builder getBuilder() {
             return new Builder();
         }
@@ -519,7 +518,7 @@ public class PepXmlReader implements PsmReader {
             Preconditions.checkNotNull(peptideMatchMapper);
 
             PepXmlReader pepXmlReader = new PepXmlReader();
-            pepXmlReader.modifMatchMapper = modifMatchMapper;         //review can be replaced by pepXmlReader.modifMatchMapper = modifMatchMapper;
+            pepXmlReader.setModifMatchMapper(modifMatchMapper);
             pepXmlReader.setPeptideMatchMapper(peptideMatchMapper);
             pepXmlReader.setAaModifMap(aaModifMap);
             pepXmlReader.setTermModifMap(termModifMap);
