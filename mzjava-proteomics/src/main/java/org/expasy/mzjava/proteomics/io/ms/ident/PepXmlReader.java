@@ -158,7 +158,7 @@ public class PepXmlReader implements PsmReader {
             @Override
             public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
 
-                searchResultMap.put(identifier, searchResult);
+            searchResultMap.put(identifier, searchResult);
             }
         });
     }
