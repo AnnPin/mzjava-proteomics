@@ -552,6 +552,8 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
                 consensus.trimToSize();
             }
 
+            consensus.setStatus(spectra.size() == 1 ? PeptideConsensusSpectrum.Status.SINGLETON : PeptideConsensusSpectrum.Status.NORMAL);
+
             return consensus;
         }
 
