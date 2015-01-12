@@ -777,7 +777,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
                         .setConsensusParameters(0.2, 0.2,AbstractMergePeakFilter.IntensityMode.MEAN_ALL_INTENSITY)
                 .setAnnotationParameters(new AbsoluteTolerance(0.2), new PeptideFragmenter(peakGeneratorList, PeakList.Precision.DOUBLE))
                 .setFilterParameters(0.2, 2)
-                .buildConsensus(peptide, spectra, Collections.<String>emptySet());
+                .buildConsensus(2, peptide, spectra, Collections.<String>emptySet());
 
         Assert.assertEquals(consensusSpectrum.size(), 8);
 

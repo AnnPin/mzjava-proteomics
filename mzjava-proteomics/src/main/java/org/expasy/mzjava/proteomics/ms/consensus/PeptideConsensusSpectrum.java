@@ -509,7 +509,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
             return this;
         }
 
-        public PeptideConsensusSpectrum buildConsensus(Peptide peptide, Collection<? extends PeakList<PeakAnnotation>> spectra, Set<String> proteinAccessionNumbers) {
+        public PeptideConsensusSpectrum buildConsensus(int charge, Peptide peptide, Collection<? extends PeakList<PeakAnnotation>> spectra, Set<String> proteinAccessionNumbers) {
 
             checkNotNull(peptide);
             checkNotNull(spectra);
@@ -524,10 +524,9 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
             }
 
             PeptideConsensusSpectrum consensus = new PeptideConsensusSpectrum(peptide, precision, memberIDs, proteinAccessionNumbers);
-            consensus.setPrecursor(calculatePrecursor(peptide, spectra));
+            consensus.setPrecursor(calculatePrecursor(charge, peptide, spectra));
             consensus.setSpectrumSource(spectrumSource);
 
-            int charge = consensus.getPrecursor().getCharge();
             PeptideSpectrum theoreticalSpectrum = fragmenter.fragment(peptide, charge);
 
             PeptideFragmentAnnotator fragmentAnnotator = new PeptideFragmentAnnotator(fragmentTolerance, theoreticalSpectrum);
@@ -556,24 +555,16 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
             return consensus;
         }
 
-        private Peak calculatePrecursor(Peptide peptide, Collection<? extends PeakList> spectra) {
+        private Peak calculatePrecursor(int charge, Peptide peptide, Collection<? extends PeakList> spectra) {
 
-            double meanIntensity = 0.0;
-            double meanMz = 0.0;
+            double sumIntensity = 0.0;
 
-            int n = 0;
-
-            int charge = -1;
             for (PeakList pl : spectra) {
-                n++;
-                double delta = pl.getPrecursor().getMz() - meanMz;
-                meanMz += delta / n;
-                delta = pl.getPrecursor().getIntensity() - meanIntensity;
-                meanIntensity += delta / n;
-                charge = pl.getPrecursor().getCharge();
+
+                sumIntensity += pl.getPrecursor().getIntensity();
             }
 
-            return new Peak(peptide.calculateMz(charge), meanIntensity, charge);
+            return new Peak(peptide.calculateMz(charge), sumIntensity, charge);
         }
 
         private static class MergePeakFilter extends AbstractMergePeakFilter<PeakAnnotation, PepLibPeakAnnotation> {
