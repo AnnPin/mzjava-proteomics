@@ -89,4 +89,10 @@ public class PepLibPeakAnnotation extends LibPeakAnnotation {
                 ", fragmentAnnotation=" + fragmentAnnotation +
                 '}';
     }
+
+    @Override
+    public int getCharge() {
+
+        return fragmentAnnotation == null ? super.getCharge() : fragmentAnnotation.getCharge();
+    }
 }
