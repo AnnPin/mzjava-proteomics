@@ -33,6 +33,7 @@ import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodManager;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
+import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
 import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
 import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.ModificationType;
@@ -261,6 +262,58 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(1, result.getProteinMatches().size());
         Assert.assertEquals("YFL021W", result.getProteinMatches().get(0).getAccession());
         Assert.assertEquals("SearchDB_1", result.getProteinMatches().get(0).getSearchDatabase().get());
+
+
+
+
+    }
+
+
+    @Test
+    public void testACandSearchDbMultiProt() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("MSGF_chludwig_B1103_079.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        Assert.assertEquals(1415, searchResultMap.size());
+        SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01660.01660.3");
+        Assert.assertEquals(437, (int)sp1.getIndex().get());
+        Assert.assertEquals(3, (int)sp1.getAssumedCharge().get());
+        Assert.assertEquals(2756.2109597, sp1.getPrecursorNeutralMass().get(), 0.0001);
+
+        List<PeptideMatch> results = searchResultMap.get(sp1);
+        Assert.assertEquals(2, results.size());
+
+        // check first sequence
+        PeptideMatch pepMatch1 = results.get(0);
+        Assert.assertEquals("VKQFANSNNNNNDSGNNNQGDYVTK", pepMatch1.toSymbolString());
+        Assert.assertEquals(1, pepMatch1.getRank());
+
+        // check second sequence
+        PeptideMatch pepMatch2 = results.get(1);
+        Assert.assertEquals("YLIPSHISKLTINNVNKSKSVNK", pepMatch2.toSymbolString());
+        Assert.assertEquals(2, pepMatch2.getRank());
+
+        // check modifs
+        Assert.assertEquals(2, pepMatch2.getModificationCount());
+        List<ModificationMatch> modifs = pepMatch2.getModifications(EnumSet.of(ModAttachment.SIDE_CHAIN));
+        Assert.assertEquals(2, modifs.size());
+        Assert.assertEquals("S : 79.96633092500001:[Phospho:HO3P]", modifs.get(0).toString());
+
+        // check size of protein matches
+        List<PeptideProteinMatch> ppm = pepMatch2.getProteinMatches();
+        Assert.assertEquals(10, ppm.size());
+
+        // check first and last entries
+        Assert.assertEquals("YBL100W-B", ppm.get(0).getAccession());
+        Assert.assertEquals(566, ppm.get(0).getStart());
+        Assert.assertEquals("YOR343W-B", ppm.get(9).getAccession());
+        Assert.assertEquals(566, ppm.get(0).getStart());
+        Assert.assertEquals("SearchDB_1", ppm.get(9).getSearchDatabase().get());
 
     }
 

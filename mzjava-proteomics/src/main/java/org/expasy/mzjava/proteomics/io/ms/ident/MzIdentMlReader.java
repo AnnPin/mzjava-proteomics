@@ -41,7 +41,9 @@ import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
 import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
-import org.xml.sax.*;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.XMLReaderFactory;
 
 import javax.xml.bind.JAXBContext;
@@ -225,15 +227,24 @@ public class MzIdentMlReader implements PsmReader {
 
         peptideIDProteinMap = new HashMap<>();
         for (PeptideEvidenceType entry : peptideProteinMap) {
+
             if (peptideIDProteinMap.containsKey(entry.getPeptideRef())) {
-                List<String[]> acs = peptideIDProteinMap.get(entry.getPeptideRef());
-                if (!acs.contains(entry.getDBSequenceRef())) {
-                    acs.add(protIDACMap.get(entry.getDBSequenceRef()));
+                List<String[]> acAndSearchDbs = peptideIDProteinMap.get(entry.getPeptideRef());
+                String[] acAndSearchDbsToAdd = protIDACMap.get(entry.getDBSequenceRef());
+                // add only new AC and searchDatabase (is this really necessary?? There is no such a case till now..)
+                boolean alreadyThere = false;
+                for(String[] oneEntry: acAndSearchDbs){
+                    if(acAndSearchDbsToAdd[0] == oneEntry[0] && acAndSearchDbsToAdd[1] == oneEntry[1]){
+                        alreadyThere = true;
+                        break;
+                    }
                 }
+                if(!alreadyThere) acAndSearchDbs.add(acAndSearchDbsToAdd);
+
             } else {
-                List<String[]> acs = new ArrayList<>();
-                acs.add(protIDACMap.get(entry.getDBSequenceRef()));
-                peptideIDProteinMap.put(entry.getPeptideRef(), acs);
+                List<String[]> acAndSearchDbs = new ArrayList<>();
+                acAndSearchDbs.add(protIDACMap.get(entry.getDBSequenceRef()));
+                peptideIDProteinMap.put(entry.getPeptideRef(), acAndSearchDbs);
             }
         }
     }

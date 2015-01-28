@@ -45,7 +45,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * Peptides that are at the N-term or C-term have "-" as the previous or next amino acid.
  * "?" indicates that the amino acid is unknown
  * <p/>
- * The previous and next AA are warapped in com.google.common.base.Optional so that it is
+ * The previous and next AA are wrapped in com.google.common.base.Optional so that it is
  * possible to differentiate between an unknown AA and when the information is not provided.
  *
  * @author Oliver Horlacher
