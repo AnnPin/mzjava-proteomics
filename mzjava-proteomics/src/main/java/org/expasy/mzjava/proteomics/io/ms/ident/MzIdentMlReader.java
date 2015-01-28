@@ -234,7 +234,7 @@ public class MzIdentMlReader implements PsmReader {
                 // add only new AC and searchDatabase (is this really necessary?? There is no such a case till now..)
                 boolean alreadyThere = false;
                 for(String[] oneEntry: acAndSearchDbs){
-                    if(acAndSearchDbsToAdd[0] == oneEntry[0] && acAndSearchDbsToAdd[1] == oneEntry[1]){
+                    if(acAndSearchDbsToAdd[0].equals(oneEntry[0]) && acAndSearchDbsToAdd[1].equals(oneEntry[1])){
                         alreadyThere = true;
                         break;
                     }
