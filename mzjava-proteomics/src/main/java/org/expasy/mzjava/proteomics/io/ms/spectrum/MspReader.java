@@ -165,7 +165,7 @@ public class MspReader extends MsLibReader {
                 modResolver = new UnimodModificationResolver();
 
             if(annotationResolver == null)
-                annotationResolver = new SkipAnnotationResolver();
+                annotationResolver = new MspAnnotationResolver();
 
             if (commentParser == null)
                 commentParser = new MspCommentParser();

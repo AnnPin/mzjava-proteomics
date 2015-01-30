@@ -33,7 +33,7 @@ public class SptxtWriterTest {
 
     public List<PeptideSpectrum> setup(PeakList.Precision prec) throws ParseException {
 
-        List<PeptideSpectrum> spectra = new ArrayList<PeptideSpectrum>();
+        List<PeptideSpectrum> spectra = new ArrayList<>();
 
 
         //Spectrum 0
@@ -176,7 +176,7 @@ public class SptxtWriterTest {
 
         //Spectrum 0
         Peptide peptide = Peptide.parse("AAAAYIYEAVNK");
-        MsnSpectrum spectrum = new MsnSpectrum(precision);
+        MsnSpectrum<PepFragAnnotation> spectrum = new MsnSpectrum<>(precision);
         spectrum.setSpectrumIndex(0);
         spectrum.setPrecursor(new Peak(1283.674, 6955, 1));
 
@@ -196,7 +196,7 @@ public class SptxtWriterTest {
                 .addModification(19, mockMod("Carbamidomethyl", 57.02146))
                 .build();
 
-        spectrum = new MsnSpectrum(precision);
+        spectrum = new MsnSpectrum<>(precision);
         spectrum.setPrecursor(new Peak(1152.985, 6955, 2));
         spectrum.addSorted(new double[]{256.64 - 0.05}, new double[]{317.0});
         spectrum.addAnnotation(0, makeFragAnnotation(IonType.b, 2, 5, 0, new NumericMass(-17), peptide));

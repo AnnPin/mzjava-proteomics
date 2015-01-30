@@ -30,15 +30,16 @@ package org.expasy.mzjava.proteomics.io.ms.spectrum;
 import com.google.common.base.Preconditions;
 import org.expasy.mzjava.core.io.ms.spectrum.PeakListPrecisionFormat;
 import org.expasy.mzjava.core.mol.MassCalculator;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
-import org.expasy.mzjava.proteomics.mol.Peptide;
-import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
 
 import java.io.IOException;
 import java.io.Writer;
 import java.text.NumberFormat;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -74,7 +75,7 @@ public abstract class AbstractSptxtWriter {
         this.intensityFormat = intensityFormat;
     }
 
-    public void write(PeakList<? extends PeakAnnotation> peakList, Peptide peptide, List<String> proteinAccessionNumbers) throws IOException {
+    public void write(PeakList<? extends PeakAnnotation> peakList, Peptide peptide, Collection<String> proteinAccessionNumbers) throws IOException {
 
         writeHeader(peakList, peptide, writer, proteinAccessionNumbers);
         writePeaks(peakList, writer);
@@ -100,7 +101,7 @@ public abstract class AbstractSptxtWriter {
 
     protected abstract String formatAnnotations(int peakIndex, PeakList<? extends PeakAnnotation> peakList) throws IOException;
 
-    private void writeHeader(PeakList peakList, Peptide peptide, Writer writer, List<String> proteinAccessionNumbers) throws IOException {
+    private void writeHeader(PeakList peakList, Peptide peptide, Writer writer, Collection<String> proteinAccessionNumbers) throws IOException {
 
         Preconditions.checkArgument(peakList.getPrecursor().getChargeList().length == 1, "The sptxt format can only represent a single charge for a precursor");
 
@@ -121,8 +122,7 @@ public abstract class AbstractSptxtWriter {
         writer.write("\n");
     }
 
-
-    private String toProteinString(List<String> accessionNumbers) {
+    private String toProteinString(Collection<String> accessionNumbers) {
 
         if(accessionNumbers.isEmpty()) return "unknown";
 
@@ -138,7 +138,7 @@ public abstract class AbstractSptxtWriter {
         return buff.toString();
     }
 
-    protected void writeComment(PeakList peakList, Peptide peptide, Writer writer, List<String> proteinAccessionNumbers) throws IOException {
+    protected void writeComment(PeakList peakList, Peptide peptide, Writer writer, Collection<String> proteinAccessionNumbers) throws IOException {
 
         writer.write("Comment: Mz_exact=");
         writer.write(formatMz((peptide.getMolecularMass() + (peakList.getPrecursor().getCharge() * MassCalculator.PROTON_MASS)) / peakList.getPrecursor().getCharge()));

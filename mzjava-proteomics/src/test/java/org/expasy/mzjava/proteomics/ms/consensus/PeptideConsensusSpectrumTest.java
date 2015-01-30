@@ -28,6 +28,7 @@
 package org.expasy.mzjava.proteomics.ms.consensus;
 
 import com.google.common.base.Optional;
+import com.google.common.collect.Sets;
 import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
@@ -510,16 +511,16 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
 
         PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),new HashSet<UUID>());
 
-        Assert.assertEquals(Collections.<String>emptyList(), spectrum.getProteinAccessionNumbers());
+        Assert.assertEquals(Collections.<String>emptySet(), spectrum.getProteinAccessionNumbers());
 
         spectrum.addProteinAccessionNumbers("ACC1");
-        Assert.assertEquals(Collections.singletonList("ACC1"), spectrum.getProteinAccessionNumbers());
+        Assert.assertEquals(Collections.singleton("ACC1"), spectrum.getProteinAccessionNumbers());
 
         spectrum.addProteinAccessionNumbers(Collections.singleton("ACC2"));
-        Assert.assertEquals(Arrays.asList("ACC1", "ACC2"), spectrum.getProteinAccessionNumbers());
+        Assert.assertEquals(Sets.newLinkedHashSet(Arrays.asList("ACC1", "ACC2")), spectrum.getProteinAccessionNumbers());
 
         spectrum.clearProteinAccessionNumber();
-        Assert.assertEquals(Collections.<String>emptyList(), spectrum.getProteinAccessionNumbers());
+        Assert.assertEquals(Collections.<String>emptySet(), spectrum.getProteinAccessionNumbers());
     }
 
     @Test(expected = UnsupportedOperationException.class)
@@ -527,13 +528,13 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
 
         PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),new HashSet<UUID>());
 
-        Assert.assertEquals(Collections.<String>emptyList(), spectrum.getProteinAccessionNumbers());
+        Assert.assertEquals(Collections.<String>emptySet(), spectrum.getProteinAccessionNumbers());
 
         spectrum.addProteinAccessionNumbers("ACC1");
-        Assert.assertEquals(Collections.singletonList("ACC1"), spectrum.getProteinAccessionNumbers());
+        Assert.assertEquals(Collections.singleton("ACC1"), spectrum.getProteinAccessionNumbers());
 
         spectrum.addProteinAccessionNumbers(Collections.singleton("ACC2"));
-        Assert.assertEquals(Arrays.asList("ACC1", "ACC2"), spectrum.getProteinAccessionNumbers());
+        Assert.assertEquals(Sets.newLinkedHashSet(Arrays.asList("ACC1", "ACC2")), spectrum.getProteinAccessionNumbers());
 
         spectrum.getProteinAccessionNumbers().clear();
     }
@@ -594,7 +595,6 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         Assert.assertEquals(copy.getAnnotations(1).get(0),libPeakAnnotation2);
         Assert.assertEquals(copy.getAnnotations(2).get(0),libPeakAnnotation3);
 
-        PepFragAnnotation pepFragAnnotation4 = new PepFragAnnotation(IonType.y,1, PeptideFragment.parse("PEPTIDE", FragmentType.REVERSE));
         PepLibPeakAnnotation libPeakAnnotation4 = new PepLibPeakAnnotation(1,0.0,0.0, Optional.of(pepFragAnnotation1));
 
         PeptideConsensusSpectrum consensus2 = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),100, PeakList.Precision.DOUBLE,new HashSet<UUID>());

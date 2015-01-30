@@ -27,7 +27,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
     public enum Status {UNKNOWN, SINGLETON, NORMAL, INQUORATE_UNCONFIRMED, CONFLICTING_ID, IMPURE, DECOY}
 
     private Peptide peptide;
-    private final List<String> proteinAccessionNumbers = new ArrayList<>();  //review why not a set?
+    private final Set<String> proteinAccessionNumbers = new LinkedHashSet<>();
 
     private String comment = "";
     private Status status = Status.UNKNOWN;
@@ -243,9 +243,9 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
      * @return an unmodifiable list containing the protein accession numbers associated with the peptide
      * tha this LibrarySpectrum represents
      */
-    public List<String> getProteinAccessionNumbers() {
+    public Set<String> getProteinAccessionNumbers() {
 
-        return Collections.unmodifiableList(proteinAccessionNumbers);
+        return Collections.unmodifiableSet(proteinAccessionNumbers);
     }
 
     @Override
