@@ -236,6 +236,7 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(3.66372467650576e-5, result.getScore("OMSSA:evalue"), 1.0e-10);
         Assert.assertEquals(2.33283965393554e-9, result.getScore("OMSSA:pvalue"), 1.0e-15);
         Assert.assertTrue(result.containsProtein("YFL021W"));
+        Assert.assertEquals(PeptideProteinMatch.HitType.TARGET, result.getProteinMatches().get(0).getHitType());
 
     }
 
@@ -262,9 +263,7 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(1, result.getProteinMatches().size());
         Assert.assertEquals("YFL021W", result.getProteinMatches().get(0).getAccession());
         Assert.assertEquals("SearchDB_1", result.getProteinMatches().get(0).getSearchDatabase().get());
-
-
-
+        Assert.assertEquals(PeptideProteinMatch.HitType.TARGET, result.getProteinMatches().get(0).getHitType());
 
     }
 
@@ -314,6 +313,28 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals("YOR343W-B", ppm.get(9).getAccession());
         Assert.assertEquals(566, ppm.get(0).getStart());
         Assert.assertEquals("SearchDB_1", ppm.get(9).getSearchDatabase().get());
+
+    }
+
+    @Test
+    public void testHitType() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("MSGF_chludwig_B1103_079.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        // load and check data from Decoy hit
+        SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01617.01617.3");
+        List<PeptideMatch> results = searchResultMap.get(sp1);
+        Assert.assertEquals(PeptideProteinMatch.HitType.DECOY, results.get(1).getProteinMatches().get(0).getHitType());
+
+        // load and check data from Target hit
+        SpectrumIdentifier sp2 = getSpectrumIdentifier("chludwig_B1103_079.01894.01894.3");
+        List<PeptideMatch> results2 = searchResultMap.get(sp2);
+        Assert.assertEquals(PeptideProteinMatch.HitType.TARGET, results2.get(0).getProteinMatches().get(0).getHitType());
 
     }
 

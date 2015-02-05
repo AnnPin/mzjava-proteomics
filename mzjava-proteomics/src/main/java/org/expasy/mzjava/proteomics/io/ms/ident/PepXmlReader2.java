@@ -212,12 +212,12 @@ public class PepXmlReader2 implements PsmReader {
 
     private PeptideProteinMatch newProteinMatch(AlternativeProtein protein) {
 
-        return new PeptideProteinMatch(protein.getProtein(), Optional.<String>absent(), Optional.fromNullable(protein.getPeptidePrevAa()), Optional.fromNullable(protein.getPeptideNextAa()));
+        return new PeptideProteinMatch(protein.getProtein(), Optional.<String>absent(), Optional.fromNullable(protein.getPeptidePrevAa()), Optional.fromNullable(protein.getPeptideNextAa()), PeptideProteinMatch.HitType.UNKNOWN);
     }
 
     private PeptideProteinMatch newProteinMatch(SearchHit searchHit) {
 
-        return new PeptideProteinMatch(searchHit.getProtein(), Optional.<String>absent(), Optional.fromNullable(searchHit.getPeptidePrevAa()), Optional.fromNullable(searchHit.getPeptideNextAa()));
+        return new PeptideProteinMatch(searchHit.getProtein(), Optional.<String>absent(), Optional.fromNullable(searchHit.getPeptidePrevAa()), Optional.fromNullable(searchHit.getPeptideNextAa()), PeptideProteinMatch.HitType.UNKNOWN);
     }
 
     private void copyModInfo(PeptideMatch peptideMatch, ModificationInfo modInfo) {

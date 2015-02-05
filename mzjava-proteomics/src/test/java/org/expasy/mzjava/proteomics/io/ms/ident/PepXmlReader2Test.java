@@ -89,7 +89,7 @@ public class PepXmlReader2Test extends TestCase {
         expectedPeptideMatch.addScore("hyperscore", 123.4);
         expectedPeptideMatch.addScore("expect", 7.4E-12);
 
-        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("YLR196W",  Optional.<String>absent(), Optional.of("A"), Optional.of("K")));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("YLR196W",  Optional.<String>absent(), Optional.of("A"), Optional.of("K"), PeptideProteinMatch.HitType.UNKNOWN));
 
         verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
     }
@@ -135,7 +135,7 @@ public class PepXmlReader2Test extends TestCase {
         expectedPeptideMatch.addScore("hyperscore", 123.4);
         expectedPeptideMatch.addScore("expect", 7.4E-12);
 
-        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.<String>absent(), Optional.of("A"), Optional.of("K")));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.<String>absent(), Optional.of("A"), Optional.of("K"), PeptideProteinMatch.HitType.UNKNOWN));
 
         verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
     }
@@ -170,8 +170,8 @@ public class PepXmlReader2Test extends TestCase {
         expectedPeptideMatch.addScore("IonScore", 62.5);
         expectedPeptideMatch.addScore("Exp Value", 3.9363892763324449E-06);
 
-        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("71773329",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent()));
-        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("302129652",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent()));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("71773329",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("302129652",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
 
         verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
 
@@ -196,9 +196,9 @@ public class PepXmlReader2Test extends TestCase {
         expectedPeptideMatch.addScore("IonScore", 60.84);
         expectedPeptideMatch.addScore("Exp Value", 9.7660366629040692E-06);
 
-        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("153792590",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent()));
-        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("154146191",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent()));
-        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("20149594",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent()));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("153792590",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("154146191",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("20149594",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
 
         verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
 
@@ -222,7 +222,7 @@ public class PepXmlReader2Test extends TestCase {
         expectedPeptideMatch.addScore("IonScore", 69.11);
         expectedPeptideMatch.addScore("Exp Value", 1.0740093272636073E-06);
 
-        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("118601081",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent()));
+        expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("118601081",  Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
 
         verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
 

@@ -53,6 +53,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
  */
 public class PeptideProteinMatch {
 
+    public enum HitType {TARGET, DECOY, UNKNOWN}
+
+    private final HitType hitType;
     private final String accession;
     private final Optional<String> searchDatabase;
     private final Optional<String> previousAA;
@@ -85,9 +88,11 @@ public class PeptideProteinMatch {
      *                   previous amino acid is unknown use "?" and if the AA information is not given use Optional.absent
      * @param nextAA     the next amino acid if the peptide is at the C-Term of the protein use "-", if the
      *                   next amino acid is unknown use "?" and if the AA information is not given use Optional.absent
+     * @param hitType   indicate what kind of hit it was. It can be: {TARGET, DECOY, UNKNOWN}
      */
-    public PeptideProteinMatch(String accession, Optional<String> searchDatabase, Optional<String> previousAA, Optional<String> nextAA) {
+    public PeptideProteinMatch(String accession, Optional<String> searchDatabase, Optional<String> previousAA, Optional<String> nextAA, HitType hitType) {
 
+        checkNotNull(hitType);
         checkNotNull(searchDatabase);
         checkNotNull(accession);
         checkNotNull(previousAA);
@@ -106,6 +111,7 @@ public class PeptideProteinMatch {
         this.nextAA = nextAA;
         this.start = -1;
         this.end = -1;
+        this.hitType = hitType;
     }
 
     /**
@@ -123,8 +129,8 @@ public class PeptideProteinMatch {
      * @param start      the start position of the peptide within the protein
      * @param end        the end position of the peptide within the protein
      */
-    public PeptideProteinMatch(String accession, Optional<String> searchDatabase, Optional<String> previousAA, Optional<String> nextAA, int start, int end) {
-        this(accession, searchDatabase, previousAA, nextAA);
+    public PeptideProteinMatch(String accession, Optional<String> searchDatabase, Optional<String> previousAA, Optional<String> nextAA, int start, int end, HitType hitType) {
+        this(accession, searchDatabase, previousAA, nextAA, hitType);
 
         checkArgument(start >= 0);
         checkArgument(end > start);
@@ -206,6 +212,15 @@ public class PeptideProteinMatch {
     public int getEnd() {
 
         return end;
+    }
+
+    /**
+     * Returns the HitType. It can be: {TARGET, DECOY, UNKNOWN}
+     *
+     * @return the HitType. It can be: {TARGET, DECOY, UNKNOWN}
+     */
+    public HitType getHitType() {
+        return hitType;
     }
 
     /**

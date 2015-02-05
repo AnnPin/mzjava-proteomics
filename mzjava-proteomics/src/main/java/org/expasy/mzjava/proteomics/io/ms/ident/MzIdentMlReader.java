@@ -327,7 +327,8 @@ public class MzIdentMlReader implements PsmReader {
                 PeptideEvidenceType peptideEvidenceType = peptideIDPositionMap.get(peptideRef);
                 List<String[]> references = peptideIDProteinMap.get(peptideRef);
                 for (String[] acAndRef : references) {
-                    peptideMatch.addProteinMatch(new PeptideProteinMatch(acAndRef[0], Optional.fromNullable(acAndRef[1]), Optional.fromNullable(peptideEvidenceType.getPre()), Optional.fromNullable(peptideEvidenceType.getPost()), peptideEvidenceType.getStart(), peptideEvidenceType.getEnd()));
+                    PeptideProteinMatch.HitType hitType = (peptideEvidenceType.isIsDecoy())?(PeptideProteinMatch.HitType.DECOY):(PeptideProteinMatch.HitType.TARGET);
+                    peptideMatch.addProteinMatch(new PeptideProteinMatch(acAndRef[0], Optional.fromNullable(acAndRef[1]), Optional.fromNullable(peptideEvidenceType.getPre()), Optional.fromNullable(peptideEvidenceType.getPost()), peptideEvidenceType.getStart(), peptideEvidenceType.getEnd(), hitType));
                 }
             }
 

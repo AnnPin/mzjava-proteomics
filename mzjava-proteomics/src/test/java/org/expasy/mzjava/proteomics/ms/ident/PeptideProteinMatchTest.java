@@ -41,7 +41,7 @@ public class PeptideProteinMatchTest {
     @Test
     public void testDatabaseSource() throws Exception {
 
-        PeptideProteinMatch match = new PeptideProteinMatch("ACC1", Optional.of("SwissProt"), Optional.of("A"), Optional.of("R"), 1, 5);
+        PeptideProteinMatch match = new PeptideProteinMatch("ACC1", Optional.of("SwissProt"), Optional.of("A"), Optional.of("R"), 1, 5, PeptideProteinMatch.HitType.UNKNOWN);
 
         Assert.assertEquals("SwissProt", match.getSearchDatabase().get());
         Assert.assertEquals("A", match.getPreviousAA().get());
@@ -49,6 +49,7 @@ public class PeptideProteinMatchTest {
         Assert.assertEquals("ACC1", match.getAccession());
         Assert.assertEquals(1, match.getStart());
         Assert.assertEquals(5, match.getEnd());
+        Assert.assertEquals(PeptideProteinMatch.HitType.UNKNOWN, match.getHitType());
 
     }
 
@@ -56,7 +57,7 @@ public class PeptideProteinMatchTest {
     @Test
     public void testStartAndEnd() throws Exception {
 
-        PeptideProteinMatch match = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 1, 5);
+        PeptideProteinMatch match = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 1, 5, PeptideProteinMatch.HitType.TARGET);
 
         Assert.assertEquals(Optional.absent(), match.getSearchDatabase());
         Assert.assertEquals("A", match.getPreviousAA().get());
@@ -64,13 +65,14 @@ public class PeptideProteinMatchTest {
         Assert.assertEquals("ACC1", match.getAccession());
         Assert.assertEquals(1, match.getStart());
         Assert.assertEquals(5, match.getEnd());
+        Assert.assertEquals(PeptideProteinMatch.HitType.TARGET, match.getHitType());
 
     }
 
     @Test
     public void testNTermAndCTerm() throws Exception {
 
-        PeptideProteinMatch match = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"));
+        PeptideProteinMatch match = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), PeptideProteinMatch.HitType.DECOY);
 
         Assert.assertEquals("A", match.getPreviousAA().get());
         Assert.assertEquals("R", match.getNextAA().get());
@@ -79,11 +81,11 @@ public class PeptideProteinMatchTest {
         Assert.assertEquals(false, match.isNTerm());
         Assert.assertEquals(false, match.isCTerm());
 
-        match = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("-"), Optional.of("R"));
+        match = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("-"), Optional.of("R"), PeptideProteinMatch.HitType.DECOY);
         Assert.assertEquals(true, match.isNTerm());
         Assert.assertEquals(false, match.isCTerm());
 
-        match = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("-"));
+        match = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("-"), PeptideProteinMatch.HitType.DECOY);
         Assert.assertEquals(false, match.isNTerm());
         Assert.assertEquals(true, match.isCTerm());
     }
@@ -91,11 +93,11 @@ public class PeptideProteinMatchTest {
     @Test
     public void testEqualsAndHash() throws Exception {
 
-        PeptideProteinMatch match1 = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"));
-        PeptideProteinMatch match2 = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("R"), Optional.of("T"));
-        PeptideProteinMatch match3 = new PeptideProteinMatch("ACC2", Optional.<String>absent(), Optional.of("A"), Optional.of("R"));
+        PeptideProteinMatch match1 = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), PeptideProteinMatch.HitType.DECOY);
+        PeptideProteinMatch match2 = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("R"), Optional.of("T"), PeptideProteinMatch.HitType.DECOY);
+        PeptideProteinMatch match3 = new PeptideProteinMatch("ACC2", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), PeptideProteinMatch.HitType.DECOY);
 
-        PeptideProteinMatch match1Again = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"));
+        PeptideProteinMatch match1Again = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), PeptideProteinMatch.HitType.UNKNOWN);
 
         Assert.assertEquals(true, match1.equals(match1Again));
         Assert.assertEquals(true, match1Again.equals(match1));
@@ -111,11 +113,11 @@ public class PeptideProteinMatchTest {
     @Test
     public void testEqualsAndHashWithPositions() throws Exception {
 
-        PeptideProteinMatch match1 = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 1, 5);
-        PeptideProteinMatch match2 = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 2, 8);
-        PeptideProteinMatch match3 = new PeptideProteinMatch("ACC2", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 2, 8);
+        PeptideProteinMatch match1 = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 1, 5, PeptideProteinMatch.HitType.UNKNOWN);
+        PeptideProteinMatch match2 = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 2, 8, PeptideProteinMatch.HitType.UNKNOWN);
+        PeptideProteinMatch match3 = new PeptideProteinMatch("ACC2", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 2, 8, PeptideProteinMatch.HitType.UNKNOWN);
 
-        PeptideProteinMatch match1Again = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 1, 5);
+        PeptideProteinMatch match1Again = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 1, 5, PeptideProteinMatch.HitType.UNKNOWN);
 
         Assert.assertEquals(true, match1.equals(match1Again));
         Assert.assertEquals(true, match1Again.equals(match1));
@@ -131,14 +133,14 @@ public class PeptideProteinMatchTest {
     @Test(expected=IllegalArgumentException.class)
     public void testConstructorInvalidStart() throws Exception {
 
-        PeptideProteinMatch matchNotValid = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), -1, 5);
+        PeptideProteinMatch matchNotValid = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), -1, 5, PeptideProteinMatch.HitType.UNKNOWN);
         matchNotValid.getAccession();
     }
 
     @Test(expected=IllegalArgumentException.class)
     public void testConstructorInvalidEnd() throws Exception {
 
-        PeptideProteinMatch matchNotValid = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 10, 5);
+        PeptideProteinMatch matchNotValid = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), 10, 5, PeptideProteinMatch.HitType.UNKNOWN);
         matchNotValid.getAccession();
     }
 
