@@ -307,7 +307,6 @@ public class MzIdentMlReader implements PsmReader {
                 );
 
                 if (!modTypes.isEmpty()) {
-
                     Optional<Modification> modOpt = modResolver.resolve(modTypes.get(0).getName());
                     if (modOpt.isPresent()) modificationMatch.addPotentialModification(modOpt.get());
                     else throw new IllegalStateException("Cannot find a modification for " + modTypes.get(0).getName());

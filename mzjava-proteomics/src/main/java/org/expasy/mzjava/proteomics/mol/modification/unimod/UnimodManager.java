@@ -30,9 +30,9 @@ package org.expasy.mzjava.proteomics.mol.modification.unimod;
 
 import com.google.common.base.Optional;
 import org.expasy.mzjava.core.mol.Weighable;
+import org.expasy.mzjava.core.ms.Tolerance;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.jaxb.UnimodT;
-import org.expasy.mzjava.core.ms.Tolerance;
 import org.xml.sax.*;
 import org.xml.sax.helpers.XMLReaderFactory;
 
@@ -41,6 +41,9 @@ import javax.xml.bind.JAXBElement;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
 import javax.xml.transform.sax.SAXSource;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.*;
 
@@ -60,11 +63,45 @@ public class UnimodManager {
     private final Map<String, UnimodMod> interimNameToModMap = new HashMap<String, UnimodMod>();
     private final List<UnimodMod> modificationList = new ArrayList<UnimodMod>();
 
+    private static String unimodPath = null;
 
-    private UnimodManager() {
 
+    private UnimodManager(){
+
+        // if static variable not set, we try to get it from property
+        if(unimodPath == null){
+            unimodPath = System.getProperty("org.expasy.mzjava.core.mol.modification.unimod.unimod_data");
+        }
+
+        // if variable is still not set, we get the file within the MzJava package
+        if(unimodPath == null){
+            unimodPath = getClass().getResource("unimod.xml").getPath();
+        }
+
+        parseUnimodXml(unimodPath);
+    }
+
+
+    public static UnimodManager getInstance() {
+
+        if(INSTANCE == null) {
+
+            INSTANCE = new UnimodManager();
+        }
+        return INSTANCE;
+    }
+
+
+    /**
+     *  parse the unimod xml file
+     *
+     * @param unimodPath the path to the unimod.xml file
+     * @return
+     */
+    private void parseUnimodXml(String unimodPath){
         try {
-            InputStream in = getClass().getResourceAsStream(System.getProperty("org.expasy.mzjava.core.mol.modification.unimod.unimod_data", "unimod.xml"));
+
+            InputStream in = new FileInputStream(new File(unimodPath));
 
             Class<UnimodT> docClass = UnimodT.class;
 
@@ -85,6 +122,10 @@ public class UnimodManager {
                 interimNameToModMap.put(mod.getInterimName(),  mod);
                 modificationList.add(mod);
             }
+
+        } catch (FileNotFoundException e) {
+
+            throw new IllegalStateException("Could not find unimod.xml", e);
         } catch (JAXBException e) {
 
             throw new IllegalStateException("Could not read unimod.xml", e);
@@ -109,14 +150,6 @@ public class UnimodManager {
         });
     }
 
-    public static UnimodManager getInstance() {
-
-        if(INSTANCE == null) {
-
-            INSTANCE = new UnimodManager();
-        }
-        return INSTANCE;
-    }
 
     /**
      * Get the modification for the name.
@@ -217,5 +250,14 @@ public class UnimodManager {
     public List<UnimodMod> getModificationList() {
 
         return Collections.unmodifiableList(modificationList);
+    }
+
+    /**
+     * Set static variable unimodPath to your local unimod.xml file version
+     *
+     * @param unimodPath path to an unimod.xml file
+     */
+    public static void setUnimodPath(String unimodPath) {
+        UnimodManager.unimodPath = unimodPath;
     }
 }

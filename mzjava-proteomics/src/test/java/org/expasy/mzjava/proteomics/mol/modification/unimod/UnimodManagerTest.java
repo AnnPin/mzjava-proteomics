@@ -100,4 +100,15 @@ public class UnimodManagerTest {
         List<UnimodMod> mods = manager.getModificationList();
         mods.clear();
     }
+
+    @Test
+    public void testStaticUnimodPath() throws Exception {
+        String localUnimodPath = getClass().getResource("unimod.xml").getPath();
+
+        UnimodManager.setUnimodPath(localUnimodPath);
+        UnimodMod mod = UnimodManager.getModification("Phospho").get();
+
+        Assert.assertEquals("Phospho", mod.getLabel());
+    }
+
 }
