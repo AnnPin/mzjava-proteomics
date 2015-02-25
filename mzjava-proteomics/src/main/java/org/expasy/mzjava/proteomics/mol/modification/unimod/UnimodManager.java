@@ -68,17 +68,21 @@ public class UnimodManager {
 
     private UnimodManager(){
 
+        String unimodPathTmp = null;
+
         // if static variable not set, we try to get it from property
-        if(unimodPath == null){
-            unimodPath = System.getProperty("org.expasy.mzjava.core.mol.modification.unimod.unimod_data");
+        if(unimodPath != null){
+            parseUnimodXml(unimodPath);
+        }else{
+            unimodPathTmp = System.getProperty("org.expasy.mzjava.core.mol.modification.unimod.unimod_data");
         }
 
-        // if variable is still not set, we get the file within the MzJava package
-        if(unimodPath == null){
-            unimodPath = getClass().getResource("unimod.xml").getPath();
+        // if variable is not in property, we get the unimod.xml from the MzJava package
+        if(unimodPathTmp == null){
+            unimodPathTmp = getClass().getResource("unimod.xml").getPath();
         }
 
-        parseUnimodXml(unimodPath);
+        parseUnimodXml(unimodPathTmp);
     }
 
 
