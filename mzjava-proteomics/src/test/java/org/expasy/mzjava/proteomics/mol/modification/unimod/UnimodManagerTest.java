@@ -109,6 +109,9 @@ public class UnimodManagerTest {
         UnimodMod mod = UnimodManager.getModification("Phospho").get();
 
         Assert.assertEquals("Phospho", mod.getLabel());
+
+        // make sure to use the one from the classpath after this test
+        UnimodManager.setUnimodPath(null);
     }
 
 }
