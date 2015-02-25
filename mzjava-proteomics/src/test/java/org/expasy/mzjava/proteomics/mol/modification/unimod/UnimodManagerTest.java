@@ -101,17 +101,17 @@ public class UnimodManagerTest {
         mods.clear();
     }
 
-//    @Test
-//    public void testStaticUnimodPath() throws Exception {
-//        String localUnimodPath = getClass().getResource("unimod.xml").getPath();
-//
-//        UnimodManager.setUnimodPath(localUnimodPath);
-//        UnimodMod mod = UnimodManager.getModification("Phospho").get();
-//
-//        // make sure to use the one from the classpath after this test
-//        UnimodManager.setUnimodPath(null);
-//
-//        Assert.assertEquals("Phospho", mod.getLabel());
-//    }
+    @Test
+    public void testStaticUnimodPath() throws Exception {
+        String localUnimodPath = getClass().getResource("unimod.xml").getPath();
+
+        UnimodManager.setUnimodPath(localUnimodPath);
+        UnimodMod mod = UnimodManager.getModification("Phospho").get();
+
+        // make sure to use the one from the classpath after this test
+        UnimodManager.setUnimodPath(null);
+
+        Assert.assertEquals("Phospho", mod.getLabel());
+    }
 
 }

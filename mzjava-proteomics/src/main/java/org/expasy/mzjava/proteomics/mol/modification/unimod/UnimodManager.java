@@ -41,7 +41,6 @@ import javax.xml.bind.JAXBElement;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
 import javax.xml.transform.sax.SAXSource;
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
@@ -68,21 +67,20 @@ public class UnimodManager {
 
     private UnimodManager(){
 
-        String unimodPathTmp = null;
+        String unimodPropertyPath = System.getProperty("org.expasy.mzjava.core.mol.modification.unimod.unimod_data");
 
-        // if static variable not set, we try to get it from property
-        if(unimodPath != null){
-            parseUnimodXml(unimodPath);
-        }else{
-            unimodPathTmp = System.getProperty("org.expasy.mzjava.core.mol.modification.unimod.unimod_data");
+        try {
+            // first we try static variable, then property and last local unimod.xml
+            if (unimodPath != null) {
+                parseUnimodXml(new FileInputStream(unimodPath));
+            } else if(unimodPropertyPath != null){
+                parseUnimodXml(new FileInputStream(unimodPropertyPath));
+            }else{
+                parseUnimodXml(getClass().getResourceAsStream("unimod.xml"));
+            }
+        }catch(FileNotFoundException e){
+            throw new IllegalStateException("Could not find unimod.xml", e);
         }
-
-        // if variable is not in property, we get the unimod.xml from the MzJava package
-        if(unimodPathTmp == null){
-            unimodPathTmp = getClass().getResource("unimod.xml").getPath();
-        }
-
-        parseUnimodXml(unimodPathTmp);
     }
 
 
@@ -99,13 +97,11 @@ public class UnimodManager {
     /**
      *  parse the unimod xml file
      *
-     * @param unimodPath the path to the unimod.xml file
+     * @param unimodInputStream the path to the unimod.xml file
      * @return
      */
-    private void parseUnimodXml(String unimodPath){
+    private void parseUnimodXml(InputStream unimodInputStream){
         try {
-
-            InputStream in = new FileInputStream(new File(unimodPath));
 
             Class<UnimodT> docClass = UnimodT.class;
 
@@ -113,7 +109,7 @@ public class UnimodManager {
             XMLReader reader = XMLReaderFactory.createXMLReader();
             reader.setFeature("http://apache.org/xml/features/allow-java-encodings", true);
 
-            InputSource is = new InputSource(in);
+            InputSource is = new InputSource(unimodInputStream);
             SAXSource ss = new SAXSource(reader, is);
 
             JAXBContext jc = JAXBContext.newInstance(packageName);
@@ -127,9 +123,6 @@ public class UnimodManager {
                 modificationList.add(mod);
             }
 
-        } catch (FileNotFoundException e) {
-
-            throw new IllegalStateException("Could not find unimod.xml", e);
         } catch (JAXBException e) {
 
             throw new IllegalStateException("Could not read unimod.xml", e);
