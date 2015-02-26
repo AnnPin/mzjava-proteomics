@@ -27,9 +27,12 @@
  */
 package org.expasy.mzjava.proteomics.mol.modification.unimod;
 
+import org.expasy.mzjava.core.mol.Composition;
+import org.expasy.mzjava.core.ms.AbsoluteTolerance;
+import org.expasy.mzjava.core.ms.Tolerance;
+import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.NeutralLoss;
-import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -37,6 +40,7 @@ import java.text.ParseException;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author Oliver Horlacher
@@ -99,6 +103,43 @@ public class UnimodManagerTest {
 
         List<UnimodMod> mods = manager.getModificationList();
         mods.clear();
+    }
+
+    @Test
+    public void test_getModifications_withAA() throws Exception {
+        double mass = Composition.parseComposition("CH2").getMolecularMass();
+        Tolerance tol = new AbsoluteTolerance(0.01);
+        Set<String> aas = new HashSet<>(Arrays.asList(new String[]{AminoAcid.S.getSymbol()}));
+
+        List<Modification> modifs = UnimodManager.getModifications(mass,tol,aas);
+
+        Assert.assertEquals(modifs.size(),2);
+        Assert.assertEquals(modifs.get(0).toString(),"Methyl:CH2");
+        Assert.assertEquals(modifs.get(1).toString(),"Ser->Thr:CH2");
+
+        aas = new HashSet<>(Arrays.asList(new String[]{AminoAcid.K.getSymbol()}));
+
+        modifs = UnimodManager.getModifications(mass,tol,aas);
+
+        Assert.assertEquals(modifs.size(),1);
+        Assert.assertEquals(modifs.get(0).toString(),"Methyl:CH2");
+
+        mass = Composition.parseComposition("O").getMolecularMass();
+        aas = new HashSet<>();
+        for (AminoAcid aa : AminoAcid.values()) {
+            aas.add(aa.getSymbol());
+        }
+
+        modifs = UnimodManager.getModifications(mass,tol,aas);
+
+        Assert.assertEquals(modifs.size(),3);
+
+        mass = Composition.parseComposition("C2H2O").getMolecularMass();
+        aas = new HashSet<>(Arrays.asList(new String[]{"N-term"}));
+
+        modifs = UnimodManager.getModifications(mass,tol,aas);
+
+        Assert.assertEquals(modifs.size(),1);
     }
 
     @Test

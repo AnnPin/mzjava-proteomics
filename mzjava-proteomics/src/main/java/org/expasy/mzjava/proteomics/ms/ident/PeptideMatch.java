@@ -777,6 +777,8 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      */
     public boolean containsProtein(String proteinAcs) {
 
+        if (proteinMatches.isEmpty()) return false;
+
         for (PeptideProteinMatch proteinMatch : proteinMatches) {
 
             if (proteinMatch.getAccession().equals(proteinAcs))
@@ -796,7 +798,40 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      */
     public boolean containsProteinMatch(String regex) {
 
+        if (proteinMatches.isEmpty()) return false;
+
         Pattern pattern = Pattern.compile(regex);
+        return containsProteinMatch(pattern);
+    }
+
+    /**
+     * Returns true if this PeptideMatch contains only ProteinMatch's that have an accession
+     * in which the <code>regex</code> pattern can be found.
+     *
+     * @param regex the regex pattern
+     * @return Returns true if this PeptideMatch contains a ProteinMatch that has an accession
+     * in which the <code>regex</code> pattern can be found, false otherwise
+     */
+    public boolean containsOnlyProteinMatch(String regex) {
+
+        if (proteinMatches.isEmpty()) return false;
+
+        Pattern pattern = Pattern.compile(regex);
+        return containsOnlyProteinMatch(pattern);
+    }
+
+    /**
+     * Returns true if this PeptideMatch contains a ProteinMatch that has an accession
+     * in which the <code>regex</code> pattern can be found.
+     *
+     * @param pattern the regex pattern
+     * @return Returns true if this PeptideMatch contains a ProteinMatch that has an accession
+     * in which the <code>regex</code> pattern can be found, false otherwise
+     */
+    public boolean containsProteinMatch(Pattern pattern) {
+
+        if (proteinMatches.isEmpty()) return false;
+
         for (PeptideProteinMatch proteinMatch : proteinMatches) {
 
             Matcher matcher = pattern.matcher(proteinMatch.getAccession());
@@ -805,5 +840,28 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
             }
         }
         return false;
+    }
+
+
+    /**
+     * Returns true if this PeptideMatch contains only ProteinMatch's that have an accession
+     * in which the <code>regex</code> pattern can be found.
+     *
+     * @param pattern the regex pattern
+     * @return Returns true if this PeptideMatch contains only ProteinMatch's that has an accession
+     * in which the <code>regex</code> pattern can be found, false otherwise
+     */
+    public boolean containsOnlyProteinMatch(Pattern pattern) {
+
+        if (proteinMatches.isEmpty()) return false;
+
+        for (PeptideProteinMatch proteinMatch : proteinMatches) {
+
+            Matcher matcher = pattern.matcher(proteinMatch.getAccession());
+            if (!matcher.find()) {
+                return false;
+            }
+        }
+        return true;
     }
 }

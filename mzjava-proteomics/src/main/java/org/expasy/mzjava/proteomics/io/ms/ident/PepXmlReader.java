@@ -30,6 +30,7 @@ package org.expasy.mzjava.proteomics.io.ms.ident;
 import com.google.common.base.Function;
 import com.google.common.base.Optional;
 import com.google.common.base.Preconditions;
+import org.expasy.mzjava.core.mol.MassCalculator;
 import org.expasy.mzjava.core.mol.PeriodicTable;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.expasy.mzjava.core.ms.Tolerance;
@@ -243,6 +244,9 @@ public class PepXmlReader implements PsmReader {
 
                 identifier.setAssumedCharge(intValue(query.getAssumedCharge()));
                 identifier.setPrecursorNeutralMass(query.getPrecursorNeutralMass());
+                if (identifier.getAssumedCharge().isPresent() && identifier.getPrecursorNeutralMass().isPresent()) {
+                    identifier.setPrecursorMz(identifier.getPrecursorNeutralMass().get()/identifier.getAssumedCharge().get()+ MassCalculator.PROTON_MASS);
+                }
                 identifier.setIndex((int) query.getIndex());
                 if (query.getPrecursorIntensity() != null)
                     identifier.setPrecursorIntensity(query.getPrecursorIntensity());

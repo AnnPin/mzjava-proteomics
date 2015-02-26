@@ -27,6 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.ms.ident;
 
+import com.google.common.base.Optional;
 import gnu.trove.map.TObjectDoubleMap;
 import gnu.trove.map.hash.TObjectDoubleHashMap;
 import org.expasy.mzjava.core.mol.SymbolSequence;
@@ -42,6 +43,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import java.util.*;
+import java.util.regex.Pattern;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -361,5 +363,31 @@ public class PeptideMatchTest {
         PeptideMatch peptideMatch = new PeptideMatch(AminoAcid.J);
 
         peptideMatch.getScore("e");
+    }
+
+    @Test
+    public void test_containsProtein() {
+        PeptideMatch peptideMatch = new PeptideMatch(AminoAcid.C);
+
+        PeptideProteinMatch match1 = new PeptideProteinMatch("P00001", Optional.<String>absent(),Optional.<String>absent(),Optional.<String>absent(), PeptideProteinMatch.HitType.DECOY);
+        PeptideProteinMatch match2 = new PeptideProteinMatch("DECOY_P00001", Optional.<String>absent(),Optional.<String>absent(),Optional.<String>absent(), PeptideProteinMatch.HitType.DECOY);
+        PeptideProteinMatch match3 = new PeptideProteinMatch("P00002", Optional.<String>absent(),Optional.<String>absent(),Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN);
+
+        peptideMatch.addProteinMatch(match1);
+        peptideMatch.addProteinMatch(match2);
+        peptideMatch.addProteinMatch(match3);
+
+        Assert.assertTrue(peptideMatch.containsProtein("P00001"));
+        Assert.assertTrue(peptideMatch.containsProtein("P00002"));
+        Assert.assertFalse(peptideMatch.containsProtein("P00003"));
+
+        Assert.assertTrue(peptideMatch.containsProteinMatch("^P0.*"));
+        Assert.assertFalse(peptideMatch.containsOnlyProteinMatch("^P00"));
+
+        Pattern decoyPattern = Pattern.compile("DECOY_");
+
+        Assert.assertTrue(peptideMatch.containsProteinMatch(decoyPattern));
+        Assert.assertFalse(peptideMatch.containsOnlyProteinMatch(decoyPattern));
+
     }
 }

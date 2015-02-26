@@ -172,6 +172,26 @@ public class UnimodManager {
         return getInstance().doGetModifications(mass, tolerance);
     }
 
+    public static List<Modification> getModifications(final double mass, final Tolerance tolerance, final Set<String> aminoAcids) {
+
+        List<Modification> modifs = getInstance().doGetModifications(mass, tolerance);
+
+        List<Modification> matchedModifs = new ArrayList<>();
+        for (Modification modif : modifs) {
+            UnimodMod uniMod = (UnimodMod) modif;
+
+
+            for (String aa : aminoAcids) {
+                if (uniMod.getSites().contains(aa)) {
+                    matchedModifs.add(modif);
+                    break;
+                }
+            }
+        }
+
+        return matchedModifs;
+    }
+
     /**
      * Get all modifications at the given mass.
      *

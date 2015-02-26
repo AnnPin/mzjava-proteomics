@@ -29,6 +29,7 @@ package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import com.google.common.base.Optional;
 import junit.framework.TestCase;
+import org.expasy.mzjava.core.mol.MassCalculator;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
@@ -70,6 +71,7 @@ public class PepXmlReaderTest extends TestCase {
         expectedIdentifier.addScanNumber(new ScanNumberDiscrete(1729));
         expectedIdentifier.setPrecursorNeutralMass(2345.94580078125);
         expectedIdentifier.setAssumedCharge(2);
+        expectedIdentifier.setPrecursorMz(expectedIdentifier.getPrecursorNeutralMass().get()/expectedIdentifier.getAssumedCharge().get()+ MassCalculator.PROTON_MASS);
         expectedIdentifier.setIndex(1);
 
 
