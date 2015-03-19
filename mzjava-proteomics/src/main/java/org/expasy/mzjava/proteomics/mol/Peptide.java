@@ -38,6 +38,7 @@ import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author Oliver Horlacher
@@ -112,6 +113,13 @@ public class Peptide extends AminoAcidSequence implements Weighable {
     public Peptide(List<AminoAcid> residues, Multimap<Integer, Modification> sideChainModMap, Multimap<ModAttachment, Modification> termModMap) {
 
         super(residues, sideChainModMap, termModMap);
+
+        mass = calculateMass();
+    }
+
+    public Peptide(Peptide peptide, Set<AminoAcid> oldAAs, AminoAcid newAa) {
+
+        super(peptide, oldAAs, newAa);
 
         mass = calculateMass();
     }
@@ -316,5 +324,10 @@ public class Peptide extends AminoAcidSequence implements Weighable {
             throw new IllegalStateException("molecular mass cannot be calculated for peptides that have ambiguous amino acids. The peptide is " + toString() + " which contains " + getAmbiguousAminoAcids());
 
         return mass;
+    }
+
+    public Peptide replace(Set<AminoAcid> oldAAs, AminoAcid newAa){
+
+        return new Peptide(this, oldAAs, newAa);
     }
 }

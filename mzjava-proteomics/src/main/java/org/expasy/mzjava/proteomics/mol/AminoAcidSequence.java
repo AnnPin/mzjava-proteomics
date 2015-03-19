@@ -137,6 +137,37 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         hasAmbiguousAA = hasAmbiguousAA();
     }
 
+    /**
+     * Constructor that copies the source AminoAcidSequence and replaces any amino acids in oldAAs
+     * with newAA.
+     *
+     * @param src           the AminoAcidSequence from which to copy the sequence and modifications
+     * @param oldAAs        set containing the old amino acids
+     * @param newAA         the new amino acid
+     */
+    public AminoAcidSequence(final AminoAcidSequence src, Set<AminoAcid> oldAAs, AminoAcid newAA) {
+
+        Preconditions.checkNotNull(src);
+        Preconditions.checkNotNull(newAA);
+        Preconditions.checkNotNull(oldAAs);
+
+        final int size = src.size();
+        if (size <= 0) throw new IllegalStateException("Peptides cannot be empty");
+        aminoAcids = new AminoAcid[size];
+
+        System.arraycopy(src.aminoAcids, 0, aminoAcids, 0, aminoAcids.length);
+        for (int i = 0; i < aminoAcids.length; i++) {
+
+            AminoAcid aa = aminoAcids[i];
+            if(oldAAs.contains(aa))
+                aminoAcids[i] = newAA;
+        }
+
+        this.sideChainModMap = copySideChainModifications(0, size, src.sideChainModMap);
+        this.termModMap = copyTermModifications(src, 0, size, src.termModMap);
+        hasAmbiguousAA = hasAmbiguousAA();
+    }
+
     private Map<ModAttachment, List<Modification>> copyTermModifications(AminoAcidSequence src, int fromInclusive, int toExclusive, Map<ModAttachment, List<Modification>> srcTermModMap) {
 
         if (srcTermModMap == null)
