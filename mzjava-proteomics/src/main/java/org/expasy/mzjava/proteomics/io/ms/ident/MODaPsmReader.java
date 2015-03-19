@@ -1,7 +1,11 @@
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import com.google.common.base.Optional;
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.Multimap;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
+import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
 import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
@@ -12,6 +16,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.logging.Logger;
+import java.util.regex.Pattern;
 
 /**
  * @author Markus Muller
@@ -30,9 +35,22 @@ public class MODaPsmReader implements PsmReader {
     protected String readFile;
     protected List<PeptideMatch> psmBuffer;
     protected SpectrumIdentifier spectrumIdentifier;
+    protected List<AminoAcid> fixedModResidues;
+    protected Multimap<Integer, Modification> sideChainFixedModMap;
+    protected Multimap<ModAttachment, Modification> termFixedModMap;
+    protected Pattern excludeProteinPattern = null;
+    protected Pattern includeProteinPattern = null;
 
 
-    public MODaPsmReader() {
+
+    public MODaPsmReader(List<AminoAcid> fixedModResidues,
+                         Multimap<Integer, Modification> sideChainFixedModMap,
+                         Multimap<ModAttachment, Modification> termFixedModMap) {
+
+        this.fixedModResidues = new ArrayList<>(fixedModResidues);
+        this.sideChainFixedModMap = ArrayListMultimap.create(sideChainFixedModMap);
+        this.termFixedModMap = ArrayListMultimap.create(termFixedModMap);
+
         sequenceBuffer = new ArrayList<>();
         modifPosBuffer = new ArrayList<>();
         modifMassBuffer = new ArrayList<>();
@@ -42,6 +60,44 @@ public class MODaPsmReader implements PsmReader {
         lineNr = 0;
         readFile = null;
         spectrumIdentifier = null;
+    }
+
+    public MODaPsmReader() {
+
+        this.fixedModResidues = new ArrayList<>();
+        this.sideChainFixedModMap = ArrayListMultimap.create();
+        this.termFixedModMap = ArrayListMultimap.create();
+
+        sequenceBuffer = new ArrayList<>();
+        modifPosBuffer = new ArrayList<>();
+        modifMassBuffer = new ArrayList<>();
+        psmBuffer = new ArrayList<>();
+        nrOfSpectrumFields = 0;
+        nrOfPSMFields =0;
+        lineNr = 0;
+        readFile = null;
+        spectrumIdentifier = null;
+    }
+
+    private void clear() {
+        sequenceBuffer.clear();
+        modifPosBuffer.clear();
+        modifMassBuffer.clear();
+        psmBuffer.clear();
+        nrOfSpectrumFields = 0;
+        nrOfPSMFields =0;
+        lineNr = 0;
+        readFile = null;
+        spectrumIdentifier = null;
+    }
+
+    public  void setExcludeProteinPattern(Pattern excludeProteinPattern) {
+        this.excludeProteinPattern = excludeProteinPattern;
+    }
+
+
+    public  void setIncludeProteinPattern(Pattern includeProteinPattern) {
+        this.includeProteinPattern = includeProteinPattern;
     }
 
     @Override
@@ -66,6 +122,7 @@ public class MODaPsmReader implements PsmReader {
                 if (!((line.charAt(0)>='1' && line.charAt(0)<='9') || line.startsWith(">>"))) continue;
 
                 if (line.startsWith(">>")) {
+                    filterPSMList();
                     setRanks();
                     submit(callback);
 
@@ -83,6 +140,8 @@ public class MODaPsmReader implements PsmReader {
         } catch (IOException e) {
 
         }
+
+        clear();
     }
 
     private void setRanks() {
@@ -105,6 +164,22 @@ public class MODaPsmReader implements PsmReader {
             }
             psm.setRank(rank);
         }
+    }
+
+    private void filterPSMList() {
+
+        List<PeptideMatch> tmpBuffer = new ArrayList<>(psmBuffer);
+
+        for (PeptideMatch psm : psmBuffer) {
+            if (excludeProteinPattern!=null) {
+                if (psm.containsOnlyProteinMatch(excludeProteinPattern)) tmpBuffer.remove(psm);
+            }
+            if (includeProteinPattern!=null) {
+                if (!psm.containsOnlyProteinMatch(includeProteinPattern)) tmpBuffer.remove(psm);
+            }
+        }
+
+        psmBuffer = tmpBuffer;
     }
 
     private void submit(PSMReaderCallback callback) {
@@ -211,13 +286,43 @@ public class MODaPsmReader implements PsmReader {
             peptideMatch.addScore("MODaProbability", Double.parseDouble(fields[3]));
             peptideMatch.addScore("charge", identifier.getAssumedCharge().get());
 
+            if (!termFixedModMap.isEmpty()) {
+                if (termFixedModMap.containsKey(ModAttachment.N_TERM)) {
+                    peptideMatch.addModificationMatch(ModAttachment.N_TERM,termFixedModMap.get(ModAttachment.N_TERM).iterator().next());
+                }
+                if (termFixedModMap.containsKey(ModAttachment.C_TERM)) {
+                    peptideMatch.addModificationMatch(ModAttachment.C_TERM, termFixedModMap.get(ModAttachment.C_TERM).iterator().next());
+                }
+            }
+
+            if (!sideChainFixedModMap.isEmpty()) {
+                for (int i=0;i<sequenceBuffer.size();i++) {
+                    AminoAcid aa = sequenceBuffer.get(i);
+                    for (int j=0;j<fixedModResidues.size();j++) {
+                        if (fixedModResidues.get(j).equals(aa)){
+                            peptideMatch.addModificationMatch(i,sideChainFixedModMap.get(j).iterator().next());
+                            break;
+                        }
+                    }
+                }
+            }
+
             double massDiff = identifier.getPrecursorNeutralMass().get() - peptideMatch.toPeptide().getMolecularMass();
 
-            // works only for one modif per peptide
             peptideMatch.setMassDiff(massDiff);
+
+            double intModifMass = 0.0;
+            for (int i = 0; i < modifMassBuffer.size(); i++) {
+
+                intModifMass += modifMassBuffer.get(i);
+            }
+
+            double delta = 0.0;
+            if (modifMassBuffer.size()>0) delta =(massDiff-intModifMass)/modifMassBuffer.size();
+
             for (int i = 0; i < modifPosBuffer.size(); i++) {
 
-                peptideMatch.addModificationMatch(modifPosBuffer.get(i), massDiff);
+                peptideMatch.addModificationMatch(modifPosBuffer.get(i), modifMassBuffer.get(i)+delta);
             }
 
             peptideMatch.addProteinMatch(peptideProteinMatch);
@@ -281,6 +386,11 @@ public class MODaPsmReader implements PsmReader {
                     modifPosBuffer.add(seqPos);
                     startMass = i+1;
                     sign = 1;
+                } else if (i==peptideInfo.length()-1) {
+                    if (ch>='0' && ch<='9'){
+                        int modifMass = sign*Integer.parseInt(peptideInfo.substring(startMass,i+1));
+                        modifMassBuffer.add(modifMass);
+                    }
                 }
             } catch (IllegalArgumentException e) {
 

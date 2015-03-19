@@ -5,6 +5,8 @@ import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import org.expasy.mzjava.core.mol.NumericMass;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.ModificationMatchResolver;
@@ -14,7 +16,9 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 /**
  * @author Markus Muller
@@ -200,6 +204,123 @@ public class MODaPsmReaderTest {
         Assert.assertEquals(reader.modifPosBuffer.size(),1);
         Assert.assertEquals(reader.modifPosBuffer.get(0).intValue(),3);
         Assert.assertEquals(reader.modifMassBuffer.get(0).intValue(),-18);
+
+        peptInfo = "Q-17ESDD-18EVEK+14";
+
+        reader.parsePeptideInfo(peptInfo);
+
+        Assert.assertEquals(9,reader.sequenceBuffer.size());
+        Assert.assertEquals(reader.sequenceBuffer.get(0), AminoAcid.Q);
+        Assert.assertEquals(reader.sequenceBuffer.get(1), AminoAcid.E);
+        Assert.assertEquals(reader.sequenceBuffer.get(2), AminoAcid.S);
+        Assert.assertEquals(reader.sequenceBuffer.get(3), AminoAcid.D);
+        Assert.assertEquals(reader.sequenceBuffer.get(4), AminoAcid.D);
+        Assert.assertEquals(reader.sequenceBuffer.get(5), AminoAcid.E);
+        Assert.assertEquals(reader.sequenceBuffer.get(6), AminoAcid.V);
+        Assert.assertEquals(reader.sequenceBuffer.get(7), AminoAcid.E);
+        Assert.assertEquals(reader.sequenceBuffer.get(8), AminoAcid.K);
+        Assert.assertEquals(reader.modifPosBuffer.size(),3);
+        Assert.assertEquals(reader.modifPosBuffer.get(0).intValue(),0);
+        Assert.assertEquals(reader.modifPosBuffer.get(1).intValue(),4);
+        Assert.assertEquals(reader.modifPosBuffer.get(2).intValue(),8);
+        Assert.assertEquals(reader.modifMassBuffer.get(0).intValue(),-17);
+        Assert.assertEquals(reader.modifMassBuffer.get(1).intValue(),-18);
+        Assert.assertEquals(14,reader.modifMassBuffer.get(2).intValue());
+    }
+
+    @Test
+    public void testMultipleModifs(){
+        String line = "1977.8880	1.3708	42	0.2759	R.YPIEH+16GIVTNW+14DDMEK+2.T	TEST_PROTEIN	1050~1065";
+        MODaPsmReader reader = new MODaPsmReader();
+
+        SpectrumIdentifier identifier = new SpectrumIdentifier("");
+        identifier.setPrecursorNeutralMass(1979.2588);
+        identifier.setAssumedCharge(2);
+
+        PeptideMatch peptideMatch= reader.readPSM(line,identifier);
+
+        Assert.assertEquals(1977.8880,peptideMatch.getNeutralPeptideMass(),0.00001);
+        Assert.assertEquals(33.37078,peptideMatch.getMassDiff(),0.00001);
+        Assert.assertEquals("YPIEHGIVTNWDDMEK",peptideMatch.toPeptide(modificationMatchResolver).toSymbolString());
+        Assert.assertEquals(3,peptideMatch.getModificationCount());
+        Assert.assertEquals(0, peptideMatch.getModifications(0, ModAttachment.termSet).size());
+        Assert.assertEquals(0,peptideMatch.getModifications(0,ModAttachment.sideChainSet).size());
+        Assert.assertEquals(1,peptideMatch.getModifications(4,ModAttachment.sideChainSet).size());
+        Assert.assertEquals(16.0+1.3708/3,peptideMatch.getModifications(4,ModAttachment.sideChainSet).get(0).getMassShift(),0.00001);
+        Assert.assertEquals(1,peptideMatch.getModifications(10, ModAttachment.sideChainSet).size());
+        Assert.assertEquals(14.0+1.3708/3,peptideMatch.getModifications(10,ModAttachment.sideChainSet).get(0).getMassShift(),0.00001);
+        Assert.assertEquals(1,peptideMatch.getModifications(15, ModAttachment.sideChainSet).size());
+        Assert.assertEquals(2.0+1.3708/3,peptideMatch.getModifications(15,ModAttachment.sideChainSet).get(0).getMassShift(),0.00001);
+    }
+
+    @Test
+    public void testParsePeptideInfoWithFixedModif() {
+
+        List<AminoAcid> fixedModResidues = new ArrayList<>();
+        fixedModResidues.add(AminoAcid.C);
+        Multimap<Integer, Modification> sideChainFixedModMap = ArrayListMultimap.create();
+        sideChainFixedModMap.put(0, Modification.parseModification("H3C2NO"));
+        Multimap<ModAttachment, Modification> termFixedModMap = ArrayListMultimap.create();
+
+        MODaPsmReader reader = new MODaPsmReader(fixedModResidues,sideChainFixedModMap,termFixedModMap);
+
+        String line = "1611.6021\t0.0161\t21\t0.0539\tK.TCVADESAENCDK+114.S\tsp|P02768\t76~88";
+
+        SpectrumIdentifier identifier = new SpectrumIdentifier("");
+        identifier.setPrecursorNeutralMass(1611.6183);
+        identifier.setAssumedCharge(2);
+
+        PeptideMatch peptideMatch= reader.readPSM(line,identifier);
+
+        Assert.assertEquals(1611.6021,peptideMatch.getNeutralPeptideMass(),0.00001);
+        Assert.assertEquals(114.04712780,peptideMatch.getMassDiff(),0.0000001);
+        Assert.assertEquals("TCVADESAENCDK",peptideMatch.toPeptide(modificationMatchResolver).toSymbolString());
+        Assert.assertEquals(3,peptideMatch.getModificationCount());
+        Assert.assertEquals(0, peptideMatch.getModifications(0, ModAttachment.termSet).size());
+        Assert.assertEquals(0,peptideMatch.getModifications(0,ModAttachment.sideChainSet).size());
+        Assert.assertEquals(1,peptideMatch.getModifications(1,ModAttachment.sideChainSet).size());
+        Assert.assertEquals(57.021464,peptideMatch.getModifications(1,ModAttachment.sideChainSet).get(0).getMassShift(),0.00001);
+        Assert.assertEquals(1,peptideMatch.getModifications(10, ModAttachment.sideChainSet).size());
+        Assert.assertEquals(57.021464,peptideMatch.getModifications(10,ModAttachment.sideChainSet).get(0).getMassShift(),0.00001);
+        Assert.assertEquals(1,peptideMatch.getModifications(12, ModAttachment.sideChainSet).size());
+        double massDiff = 1611.6183-2*57.021464- Peptide.parse("TCVADESAENCDK").getMolecularMass();
+        Assert.assertEquals(massDiff,peptideMatch.getModifications(12,ModAttachment.sideChainSet).get(0).getMassShift(),0.00001);
+    }
+
+    @Test
+    public void testParsePeptideInfoWithFixedModif2() {
+
+        List<AminoAcid> fixedModResidues = new ArrayList<>();
+        fixedModResidues.add(AminoAcid.C);
+        Multimap<Integer, Modification> sideChainFixedModMap = ArrayListMultimap.create();
+        sideChainFixedModMap.put(0, Modification.parseModification("H3C2NO"));
+        Multimap<ModAttachment, Modification> termFixedModMap = ArrayListMultimap.create();
+        termFixedModMap.put(ModAttachment.N_TERM, Modification.parseModification("H2C2O"));
+
+        MODaPsmReader reader = new MODaPsmReader(fixedModResidues,sideChainFixedModMap,termFixedModMap);
+
+        String line = "1653.612665\t0.0161\t21\t0.0539\tK.TCVADESAENCDK+114.S\tsp|P02768\t76~88";
+
+        SpectrumIdentifier identifier = new SpectrumIdentifier("");
+        identifier.setPrecursorNeutralMass(1611.6183+42.010565);
+        identifier.setAssumedCharge(2);
+
+        PeptideMatch peptideMatch= reader.readPSM(line,identifier);
+
+        Assert.assertEquals(1611.6021+42.010565,peptideMatch.getNeutralPeptideMass(),0.00001);
+        Assert.assertEquals(114.04712780,peptideMatch.getMassDiff(),0.00001);
+        Assert.assertEquals("TCVADESAENCDK",peptideMatch.toPeptide(modificationMatchResolver).toSymbolString());
+        Assert.assertEquals(4,peptideMatch.getModificationCount());
+        Assert.assertEquals(1,peptideMatch.getModifications(0,ModAttachment.termSet).size());
+        Assert.assertEquals(42.010565,peptideMatch.getModifications(ModAttachment.termSet).get(0).getMassShift(),0.00001);
+        Assert.assertEquals(0,peptideMatch.getModifications(0,ModAttachment.sideChainSet).size());
+        Assert.assertEquals(1,peptideMatch.getModifications(1,ModAttachment.sideChainSet).size());
+        Assert.assertEquals(57.021464,peptideMatch.getModifications(1,ModAttachment.sideChainSet).get(0).getMassShift(),0.00001);
+        Assert.assertEquals(1,peptideMatch.getModifications(10, ModAttachment.sideChainSet).size());
+        Assert.assertEquals(57.021464,peptideMatch.getModifications(10,ModAttachment.sideChainSet).get(0).getMassShift(),0.00001);
+        Assert.assertEquals(1,peptideMatch.getModifications(12, ModAttachment.sideChainSet).size());
+        double massDiff = 1611.6183-2*57.021464- Peptide.parse("TCVADESAENCDK").getMolecularMass();
+        Assert.assertEquals(massDiff,peptideMatch.getModifications(12,ModAttachment.sideChainSet).get(0).getMassShift(),0.00001);
     }
 
     @Test
