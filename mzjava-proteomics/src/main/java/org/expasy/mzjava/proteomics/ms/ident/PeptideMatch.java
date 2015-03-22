@@ -770,6 +770,15 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     }
 
     /**
+     * Convert this PeptideMatch to a peptide containing only the bare peptide sequence.
+     *
+     * @return the peptide
+     */
+    public Peptide toBarePeptide() {
+
+        return new Peptide(sequence);
+    }
+    /**
      * Returns true if this PeptideMatch contains the <code>proteinAcs</code> protein accession, false otherwise.
      *
      * @param proteinAcs the protein accession to test
