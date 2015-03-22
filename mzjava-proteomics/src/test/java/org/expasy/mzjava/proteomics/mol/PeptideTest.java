@@ -1152,4 +1152,20 @@ public class PeptideTest {
         assertEquals(3, peptide.getModificationCount(ModAttachment.N_TERM));
         assertEquals(7, peptide.getModificationCount(ModAttachment.C_TERM));
     }
+
+    @Test
+    public void testReplace() throws Exception {
+
+        Peptide peptide = Peptide.parse("ISL");
+        Assert.assertEquals(Peptide.parse("JSJ"), peptide.replace(EnumSet.of(AminoAcid.I, AminoAcid.L), AminoAcid.J));
+
+        Modification mod = mockMod("mod", 45);
+        peptide = new PeptideBuilder("AALAYIYEAVNK")
+                .addModification(5, mod)
+                .build();
+
+        Assert.assertEquals(new PeptideBuilder("AAJAYJYEAVNK")
+                .addModification(5, mod)
+                .build(), peptide.replace(EnumSet.of(AminoAcid.I, AminoAcid.L), AminoAcid.J));
+    }
 }
