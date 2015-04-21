@@ -36,7 +36,6 @@ import org.expasy.mzjava.core.ms.spectrum.FragmentType;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.hadoop.io.MockDataInput;
 import org.expasy.mzjava.hadoop.io.MockDataOutput;
-import org.expasy.mzjava.proteomics.hadoop.io.PeptideConsensusSpectrumValue;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.mol.PeptideFragment;
 import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
