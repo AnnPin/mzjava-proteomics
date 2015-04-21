@@ -86,7 +86,7 @@ public class PeptideConsensusSpectrumReader extends AbstractPeakListReader<PepLi
         double simScoreStdev = in.readDouble();
         double precursorMzMean = in.readDouble();
         double precursorMzStdev = in.readDouble();
-        ArrayList<UUID> memberIds = readArray(uuidReader, new ArrayList<UUID>(), in);
+        List<UUID> memberIds = readArray(uuidReader, new ArrayList<UUID>(), in);
         peptide = peptideReader.read(in);
         List<String> accessionNumbers = readStringArray(new ArrayList<String>(), in);
         URI source = URI.create(in.readString());

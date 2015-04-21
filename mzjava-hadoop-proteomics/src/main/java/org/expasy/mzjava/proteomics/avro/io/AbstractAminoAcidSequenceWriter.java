@@ -30,18 +30,14 @@ package org.expasy.mzjava.proteomics.avro.io;
 import org.apache.avro.Schema;
 import org.apache.avro.io.Encoder;
 import org.expasy.mzjava.avro.io.AbstractAvroWriter;
-import org.expasy.mzjava.proteomics.avro.io.ModificationWriter;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
+import org.expasy.mzjava.proteomics.mol.AminoAcidSequence;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationList;
-import org.expasy.mzjava.proteomics.mol.AminoAcidSequence;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.EnumSet;
-import java.util.List;
+import java.util.*;
 
 /**
  * @author Oliver Horlacher
@@ -65,7 +61,7 @@ public abstract class AbstractAminoAcidSequenceWriter<O extends AminoAcidSequenc
         out.writeArrayStart();
         out.setItemCount(sequence.getModificationCount(ModAttachment.SIDE_CHAIN));
 
-        EnumSet<ModAttachment> sideChain = EnumSet.of(ModAttachment.SIDE_CHAIN);
+        Set<ModAttachment> sideChain = EnumSet.of(ModAttachment.SIDE_CHAIN);
         for(int index : sequence.getModificationIndexes(sideChain)) {
 
             for(Modification mod : sequence.getModificationsAt(index, sideChain)) {
