@@ -366,8 +366,7 @@ public class MODaPsmReader implements PsmReader {
                 String line = psmFileReader.readLine();
                 lineNr++;
 
-                if (line.isEmpty()) continue;
-                if (!((line.charAt(0)>='1' && line.charAt(0)<='9') || line.startsWith(">>"))) continue;
+                if (line==null || line.isEmpty() || !((line.charAt(0)>='1' && line.charAt(0)<='9') || line.startsWith(">>"))) continue;
 
                 if (line.startsWith(">>")) {
                     setRanks();
