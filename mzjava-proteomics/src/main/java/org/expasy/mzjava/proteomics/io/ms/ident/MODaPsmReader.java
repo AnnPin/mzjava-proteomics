@@ -366,7 +366,7 @@ public class MODaPsmReader implements PsmReader {
                 String line = psmFileReader.readLine();
                 lineNr++;
 
-                if (line==null || line.isEmpty() || !((line.charAt(0)>='1' && line.charAt(0)<='9') || line.startsWith(">>"))) continue;
+                if (line==null || line.isEmpty()) continue;
 
                 if (line.startsWith(">>")) {
                     setRanks();
@@ -374,7 +374,7 @@ public class MODaPsmReader implements PsmReader {
 
                     spectrumIdentifier = spectrumInfoParser.parse(line);
 
-                } else {
+                } else if (line.charAt(0)>='1' && line.charAt(0)<='9') {
                     peptideMatch = psmInfoParser.parse(line,spectrumIdentifier);
 
                     if (spectrumIdentifier!=null && peptideMatch!=null)
