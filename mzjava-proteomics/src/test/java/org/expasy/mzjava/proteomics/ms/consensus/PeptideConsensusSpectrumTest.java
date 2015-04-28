@@ -610,9 +610,9 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
     public void test() {
         Peptide peptide = Peptide.parse("CERV");
 
-        Set<MsnSpectrum<PeakAnnotation>> spectra = new HashSet<>();
+        Set<MsnSpectrum> spectra = new HashSet<>();
 
-        MsnSpectrum<PeakAnnotation> spectrum = new MsnSpectrum<>();
+        MsnSpectrum spectrum = new MsnSpectrum();
         spectrum.add(103.50, 10.0);    //unknown
         spectrum.add(104.02, 12.0);    //b1
         spectrum.add(371.15, 23.0);    //b3-18.011
@@ -625,7 +625,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         spectrum.setId(UUID.randomUUID());
         spectra.add(spectrum);
 
-        MsnSpectrum<PeakAnnotation> spectrum2 = new MsnSpectrum<>();
+        MsnSpectrum spectrum2 = new MsnSpectrum();
         spectrum2.add(103.50, 11.0);    //unknown
         spectrum2.add(104.02, 12.0);    //b1
         spectrum2.add(371.65, 23.0);    //unknown
@@ -636,7 +636,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         spectrum2.setId(UUID.randomUUID());
         spectra.add(spectrum2);
 
-        MsnSpectrum<PeakAnnotation> spectrum3 = new MsnSpectrum<>();
+        MsnSpectrum spectrum3 = new MsnSpectrum();
         spectrum3.add(103.50, 12.0);    //unknown
         spectrum3.add(104.02, 12.0);    //b1
         spectrum3.add(104.60, 23.0);    //unknown
@@ -727,9 +727,9 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
 
         Peptide peptide = Peptide.parse("CERV");
 
-        Set<MsnSpectrum<PeakAnnotation>> spectra = new HashSet<>();
+        Set<MsnSpectrum> spectra = new HashSet<>();
 
-        MsnSpectrum<PeakAnnotation> spectrum = new MsnSpectrum<>();
+        MsnSpectrum spectrum = new MsnSpectrum();
         spectrum.add(103.50, 10.0);    //unknown
         spectrum.add(104.02, 12.0);    //b1
         spectrum.add(371.15, 23.0);    //b3-18.011
@@ -742,7 +742,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         spectrum.setId(UUID.randomUUID());
         spectra.add(spectrum);
 
-        MsnSpectrum<PeakAnnotation> spectrum2 = new MsnSpectrum<>();
+        MsnSpectrum spectrum2 = new MsnSpectrum();
         spectrum2.add(103.50, 11.0);    //unknown
         spectrum2.add(104.02, 12.0);    //b1
         spectrum2.add(371.65, 23.0);    //unknown
@@ -753,7 +753,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         spectrum2.setId(UUID.randomUUID());
         spectra.add(spectrum2);
 
-        MsnSpectrum<PeakAnnotation> spectrum3 = new MsnSpectrum<>();
+        MsnSpectrum spectrum3 = new MsnSpectrum();
         spectrum3.add(103.50, 12.0);    //unknown
         spectrum3.add(104.02, 12.0);    //b1
         spectrum3.add(104.60, 23.0);    //unknown

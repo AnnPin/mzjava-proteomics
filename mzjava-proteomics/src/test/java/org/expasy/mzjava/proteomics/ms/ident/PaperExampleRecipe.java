@@ -82,13 +82,13 @@ public class PaperExampleRecipe {  //review is this in the correct place
 
         //Create an mgf reader that processes the read spectra using the processor chain
         File msFile = new File("C:\\spectra.mgf");
-        MgfReader<PeakAnnotation> reader = new MgfReader<PeakAnnotation>(msFile, Precision.FLOAT, processorChain);
+        MgfReader reader = new MgfReader(msFile, Precision.FLOAT, processorChain);
 
         //Initialize the results writer, step through all the spectra in the file and calculate the xcorr score
         PepXmlWriter resultsWriter = PepXmlWriterBuilder.create(EngineType.CUSTOM, "my_xcorr").build();
         while (reader.hasNext()) {
 
-            MsnSpectrum<PeakAnnotation> querySpectrum = reader.next();
+            MsnSpectrum querySpectrum = reader.next();
             List<PeptideMatch> peptideMatchList = new ArrayList<PeptideMatch>();
             for (PeptideSpectrum theoreticalSpectrum : peptideSpectrumDB.getSpectra(querySpectrum.getPrecursor())) {
 

@@ -30,6 +30,7 @@ package org.expasy.mzjava.proteomics.avro.io;
 import org.apache.avro.Schema;
 import org.apache.avro.io.Decoder;
 import org.expasy.mzjava.avro.io.AbstractAvroReader;
+import org.expasy.mzjava.avro.io.AvroReader;
 import org.expasy.mzjava.avro.io.CompositionReader;
 import org.expasy.mzjava.avro.io.NumericMassReader;
 import org.expasy.mzjava.core.mol.Mass;
@@ -37,6 +38,7 @@ import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.proteomics.mol.PeptideFragment;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
+import org.openide.util.lookup.ServiceProvider;
 
 import java.io.IOException;
 import java.util.List;
@@ -45,6 +47,7 @@ import java.util.List;
  * @author Oliver Horlacher
  * @version 1.0
  */
+@ServiceProvider(service=AvroReader.class)
 public class PepFragAnnotationReader extends AbstractAvroReader<PepFragAnnotation> {
 
     private final PeptideFragmentReader peptideReader = new PeptideFragmentReader();

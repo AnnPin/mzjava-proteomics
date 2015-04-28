@@ -1,10 +1,11 @@
 package org.expasy.mzjava.proteomics.ms.fragment;
 
-import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
-import org.expasy.mzjava.core.ms.spectrum.IonType;
-import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
+import org.expasy.mzjava.core.ms.peaklist.DoubleConstantPeakList;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.core.ms.spectrum.IonType;
+import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -37,7 +38,7 @@ public class AnnotatingSpectrumRecipe {
         PeptideFragmentAnnotator annotator = new PeptideFragmentAnnotator(fragmenter, new AbsoluteTolerance(0.1));
 
         // the spectrum to annotate
-        MsnSpectrum spectrum = new MsnSpectrum(PeakList.Precision.DOUBLE_CONSTANT);
+        PeakList<PepFragAnnotation> spectrum = new DoubleConstantPeakList<>(1);
 
         double[] mzs = new double[] {234.1454, 321.1773, 322.1428, 330.1658, 353.1497, 359.1742, 365.1893, 365.219, 378.5135,
                 402.6949, 402.718, 434.2426, 434.27, 434.2711, 439.2058, 456.2456, 471.2636, 491.2805, 508.2191, 553.2644,

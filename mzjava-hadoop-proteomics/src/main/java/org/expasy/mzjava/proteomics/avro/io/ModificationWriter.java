@@ -30,10 +30,12 @@ package org.expasy.mzjava.proteomics.avro.io;
 import org.apache.avro.Schema;
 import org.apache.avro.io.Encoder;
 import org.expasy.mzjava.avro.io.AbstractAvroWriter;
+import org.expasy.mzjava.avro.io.AvroWriter;
 import org.expasy.mzjava.avro.io.CompositionWriter;
 import org.expasy.mzjava.avro.io.NumericMassWriter;
 import org.expasy.mzjava.core.mol.Mass;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
+import org.openide.util.lookup.ServiceProvider;
 
 import java.io.IOException;
 import java.util.List;
@@ -42,6 +44,7 @@ import java.util.List;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
+@ServiceProvider(service=AvroWriter.class)
 public class ModificationWriter extends AbstractAvroWriter<Modification> {
 
     public ModificationWriter() {

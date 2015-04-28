@@ -29,9 +29,10 @@ package org.expasy.mzjava.proteomics.avro.io;
 
 import org.apache.avro.Schema;
 import org.apache.avro.io.Decoder;
-import org.expasy.mzjava.proteomics.avro.io.AbstractAminoAcidSequenceReader;
-import org.expasy.mzjava.proteomics.mol.PeptideBuilder;
+import org.expasy.mzjava.avro.io.AvroReader;
 import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.mol.PeptideBuilder;
+import org.openide.util.lookup.ServiceProvider;
 
 import java.io.IOException;
 import java.util.List;
@@ -40,6 +41,7 @@ import java.util.List;
  * @author Oliver Horlacher
  * @version 1.0
  */
+@ServiceProvider(service=AvroReader.class)
 public class PeptideReader extends AbstractAminoAcidSequenceReader<Peptide> {
 
     @Override

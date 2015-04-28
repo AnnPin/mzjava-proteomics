@@ -5,8 +5,10 @@ import com.google.common.collect.Lists;
 import org.apache.avro.Schema;
 import org.apache.avro.io.Decoder;
 import org.expasy.mzjava.avro.io.AbstractAvroReader;
+import org.expasy.mzjava.avro.io.AvroReader;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
+import org.openide.util.lookup.ServiceProvider;
 
 import java.io.IOException;
 import java.util.List;
@@ -15,6 +17,7 @@ import java.util.List;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
+@ServiceProvider(service=AvroReader.class)
 public class PepLibPeakAnnotationReader extends AbstractAvroReader<PepLibPeakAnnotation> {
 
     private final PepFragAnnotationReader pepFragAnnotationReader = new PepFragAnnotationReader();

@@ -1,5 +1,6 @@
 package org.expasy.mzjava.proteomics.ms.fragment;
 
+import org.expasy.mzjava.core.ms.peaklist.DoublePeakList;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.mol.PeptideFragment;
@@ -34,7 +35,7 @@ public class PeptideFragmentAnnotatorTest {
 
         PeptideFragmentAnnotator annotator = new PeptideFragmentAnnotator(fragmenter, new AbsoluteTolerance(0.1));
 
-        MsnSpectrum<PepFragAnnotation> peaklist = newMsnSpectrum();
+        PeakList<PepFragAnnotation> peaklist = newMsnSpectrum();
         PeakList<PepFragAnnotation> annotatedSpectrum = annotator.annotate(peaklist, Peptide.parse("CERVILAS"), 1);
 
         Assert.assertEquals(expectedAnnotatedMsnSpectrum(), annotatedSpectrum);
@@ -49,8 +50,8 @@ public class PeptideFragmentAnnotatorTest {
 
         PeptideFragmentAnnotator annotator = new PeptideFragmentAnnotator(fragmenter, new AbsoluteTolerance(0.1));
 
-        MsnSpectrum<PepFragAnnotation> peaklist = newMsnSpectrum();
-        Spectrum<PepFragAnnotation> annotatedSpectrum = annotator.annotate(peaklist, Peptide.parse("CERVILAS"), 1);
+        PeakList<PepFragAnnotation> peaklist = newMsnSpectrum();
+        PeakList<PepFragAnnotation> annotatedSpectrum = annotator.annotate(peaklist, Peptide.parse("CERVILAS"), 1);
 
         Assert.assertEquals(expectedAnnotatedMsnSpectrum(), annotatedSpectrum);
     }
@@ -73,9 +74,9 @@ public class PeptideFragmentAnnotatorTest {
         return spectrum;
     }
 
-    public static <A extends PeakAnnotation> MsnSpectrum<A> newMsnSpectrum() {
+    public static <A extends PeakAnnotation> PeakList<A> newMsnSpectrum() {
 
-        MsnSpectrum<A> spectrum = new MsnSpectrum<A>(PeakList.Precision.DOUBLE);
+        PeakList<A> spectrum = new DoublePeakList<>();
 
         double[] mzs = new double[] {104.01646059469999, 106.04986920269998, 177.08698298969998, 233.0590536897,
                 290.17104696870007, 389.16016471570003, 403.2551109477001, 488.22857863070004, 502.3235248627,
@@ -89,9 +90,9 @@ public class PeptideFragmentAnnotatorTest {
         return spectrum;
     }
 
-    private static MsnSpectrum<PepFragAnnotation> expectedAnnotatedMsnSpectrum() {
+    private static PeakList<PepFragAnnotation> expectedAnnotatedMsnSpectrum() {
 
-        MsnSpectrum<PepFragAnnotation> spectrum = new MsnSpectrum<PepFragAnnotation>(PeakList.Precision.DOUBLE);
+        PeakList<PepFragAnnotation> spectrum = new DoublePeakList<>();
 
         double[] mzs = new double[] {104.01646059469999, 106.04986920269998, 177.08698298969998, 233.0590536897,
                 290.17104696870007, 389.16016471570003, 403.2551109477001, 488.22857863070004, 502.3235248627,
