@@ -30,27 +30,24 @@ package org.expasy.mzjava.proteomics.avro.io;
 import com.google.common.base.Optional;
 import org.apache.avro.Schema;
 import org.apache.avro.io.Decoder;
-import org.expasy.mzjava.avro.io.PeakReader;
-import org.expasy.mzjava.avro.io.UUIDReader;
+import org.expasy.mzjava.avro.io.*;
 import org.expasy.mzjava.core.ms.peaklist.Peak;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.peaklist.PeakProcessor;
-import org.expasy.mzjava.avro.io.AbstractPeakListReader;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
+import org.openide.util.lookup.ServiceProvider;
 
 import java.io.IOException;
 import java.net.URI;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * @author Oliver Horlacher
  * @version sqrt -1
  */
+@ServiceProvider(service=AvroReader.class)
 public class PeptideConsensusSpectrumReader extends AbstractPeakListReader<PepLibPeakAnnotation, PeptideConsensusSpectrum> {
 
     private final PeakReader precursorReader = new PeakReader();
@@ -58,6 +55,11 @@ public class PeptideConsensusSpectrumReader extends AbstractPeakListReader<PepLi
     private final UUIDReader uuidReader = new UUIDReader();
 
     private Peptide peptide;
+
+    public PeptideConsensusSpectrumReader() {
+
+        this(Optional.<PeakList.Precision>absent(), Collections.EMPTY_LIST);
+    }
 
     public PeptideConsensusSpectrumReader(Optional<PeakList.Precision> precisionOverride, List<PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation>> peakProcessors) {
 

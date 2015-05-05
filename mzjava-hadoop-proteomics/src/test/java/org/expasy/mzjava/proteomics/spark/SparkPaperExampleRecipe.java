@@ -1,0 +1,89 @@
+package org.expasy.mzjava.proteomics.spark;
+
+import org.apache.spark.SparkConf;
+import org.apache.spark.api.java.JavaPairRDD;
+import org.apache.spark.api.java.JavaRDD;
+import org.apache.spark.api.java.JavaSparkContext;
+import org.apache.spark.api.java.function.PairFunction;
+import org.apache.spark.broadcast.Broadcast;
+import org.expasy.mzjava.core.io.IterativeReaders;
+import org.expasy.mzjava.core.ms.AbsoluteTolerance;
+import org.expasy.mzjava.core.ms.PpmTolerance;
+import org.expasy.mzjava.core.ms.library.DefaultSpectrumLibrary;
+import org.expasy.mzjava.core.ms.library.SpectrumLibrary;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
+import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.core.ms.spectrasim.NdpSimFunc;
+import org.expasy.mzjava.core.ms.spectrasim.SimFunc;
+import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
+import org.expasy.mzjava.proteomics.io.ms.spectrum.SptxtReader;
+import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
+import org.expasy.mzjava.spark.MzJavaSparkUtils;
+import org.expasy.mzjava.utils.function.Procedure;
+import scala.Tuple2;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @author Oliver Horlacher
+ * @version sqrt -1
+ */
+public class SparkPaperExampleRecipe {
+
+    public static void main(String[] args) throws IOException {
+
+        final String libSpectraPath = args[0];
+        final String querySpectraPath = args[1];
+        final String outputPath = args[2];
+
+        final SparkConf conf = new SparkConf()
+                .set("spark.serializer", "org.apache.spark.serializer.KryoSerializer")
+                .set("spark.kryo.registrator", "org.expasy.mzjava.spark.MzJavaKryoRegistrator");
+        final JavaSparkContext sc = new JavaSparkContext(conf);
+
+        final Broadcast<List<PeptideConsensusSpectrum>> libSpectraBroadcast = sc.broadcast(
+                IterativeReaders.toArrayList(new SptxtReader(new File(libSpectraPath), PeakList.Precision.DOUBLE))
+        );
+
+        final PairFunction<MsnSpectrum, MsnSpectrum, List<Tuple2<Double, Peptide>>> libSearchFunction =
+                new PairFunction<MsnSpectrum, MsnSpectrum, List<Tuple2<Double, Peptide>>>() {
+
+                    private transient SimFunc<PepLibPeakAnnotation, PeakAnnotation> simFunc;
+                    private transient SpectrumLibrary<PeptideConsensusSpectrum> library;
+
+                    @Override
+                    public Tuple2<MsnSpectrum, List<Tuple2<Double, Peptide>>> call(final MsnSpectrum querySpectrum)
+                            throws Exception {
+
+                        if (simFunc == null) {
+                            simFunc = new NdpSimFunc<>(0, new AbsoluteTolerance(0.02));
+                            library = new DefaultSpectrumLibrary<>(new PpmTolerance(20), libSpectraBroadcast.getValue());
+                        }
+
+                        final List<Tuple2<Double, Peptide>> peptideMatches = new ArrayList<>();
+                        final Procedure<PeptideConsensusSpectrum> simFuncProcedure = new Procedure<PeptideConsensusSpectrum>() {
+
+                            @Override
+                            public void execute(PeptideConsensusSpectrum libSpectrum) {
+
+                                double score = simFunc.calcSimilarity(libSpectrum, querySpectrum);
+                                if (score > 0.6)
+                                    peptideMatches.add(new Tuple2<>(score, libSpectrum.getPeptide()));
+                            }
+                        };
+                        library.forEach(querySpectrum.getPrecursor(), simFuncProcedure);
+
+                        return new Tuple2<>(querySpectrum, peptideMatches);
+                    }
+                };
+
+        final JavaRDD<MsnSpectrum> querySpectra = MzJavaSparkUtils.msnSpectra(sc, querySpectraPath);
+        final JavaPairRDD<MsnSpectrum, List<Tuple2<Double, Peptide>>> searchResults = querySpectra.mapToPair(libSearchFunction);
+        searchResults.saveAsObjectFile(outputPath);
+    }
+}

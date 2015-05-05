@@ -30,10 +30,14 @@ package org.expasy.mzjava.proteomics.avro.io;
 import com.google.common.base.Optional;
 import org.apache.avro.Schema;
 import org.apache.avro.io.Encoder;
+import org.expasy.mzjava.avro.io.AbstractAvroWriter;
 import org.expasy.mzjava.avro.io.AbstractPeakListWriter;
+import org.expasy.mzjava.avro.io.AvroWriter;
 import org.expasy.mzjava.avro.io.PeakWriter;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
+import org.openide.util.lookup.ServiceProvider;
 
 import java.io.IOException;
 import java.util.List;
@@ -42,10 +46,16 @@ import java.util.List;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
+@ServiceProvider(service=AvroWriter.class)
 public class PeptideSpectrumWriter extends AbstractPeakListWriter<PeptideSpectrum> {
 
     private final PeakWriter peakWriter = new PeakWriter();
     private final PeptideWriter peptideWriter = new PeptideWriter();
+
+    public PeptideSpectrumWriter() {
+
+        this(Optional.<PeakList.Precision>absent());
+    }
 
     public PeptideSpectrumWriter(Optional<PeakList.Precision> precisionOverride) {
 

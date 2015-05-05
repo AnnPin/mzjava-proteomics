@@ -35,10 +35,7 @@ import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
 import org.expasy.mzjava.proteomics.mol.modification.unimod.UnimodModificationResolver;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.Reader;
+import java.io.*;
 import java.net.URI;
 
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -49,6 +46,16 @@ import static com.google.common.base.Preconditions.checkNotNull;
  *  @version sqrt -1
  */
 public class SptxtReader extends MsLibReader {
+
+    public SptxtReader(File file, PeakList.Precision precision) throws IOException {
+
+        this(new FileReader(file), file.toURI(), precision,
+                new PeakProcessorChain<PepLibPeakAnnotation>(),
+                new SkipAnnotationResolver(),
+                new UnimodModificationResolver(),
+                new SpectraStCommentParser()
+        );
+    }
 
     private SptxtReader(Reader reader, final URI spectraSource, PeakList.Precision precision,
                         PeakProcessorChain<PepLibPeakAnnotation> processorChain,
@@ -155,7 +162,7 @@ public class SptxtReader extends MsLibReader {
         public SptxtReader build() throws IOException {
 
             if (processorChain == null)
-                processorChain = new PeakProcessorChain<PepLibPeakAnnotation>();
+                processorChain = new PeakProcessorChain<>();
 
             if(modResolver == null)
                 modResolver = new UnimodModificationResolver();
