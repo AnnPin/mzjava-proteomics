@@ -61,7 +61,7 @@ public class PeptideSpectrumReader extends AbstractPeakListReader<PepFragAnnotat
 
     public PeptideSpectrumReader(){
 
-        this(Optional.<PeakList.Precision>absent(), Collections.EMPTY_LIST);
+        super(new PepFragAnnotationReader[]{new PepFragAnnotationReader()}, Optional.<PeakList.Precision>absent(), Collections.EMPTY_LIST);
     }
 
     public PeptideSpectrumReader(Optional<PeakList.Precision> precisionOverride, List<PeakProcessor<PepFragAnnotation, PepFragAnnotation>> peakProcessors) {

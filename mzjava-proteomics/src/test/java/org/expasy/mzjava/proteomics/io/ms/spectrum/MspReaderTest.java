@@ -91,7 +91,7 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Pept
         spectrum = reader.next();
         precursor = spectrum.getPrecursor();
         Assert.assertEquals("A(Acetyl)AAAAAGAGPEMVR", spectrum.getPeptide().toString());
-        Assert.assertEquals(642.8224, precursor.getMz(), delta);
+        Assert.assertEquals(642.822, precursor.getMz(), delta);
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(2, precursor.getCharge());
 
@@ -105,7 +105,7 @@ public class MspReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Pept
         spectrum = reader.next();
         precursor = spectrum.getPrecursor();
         Assert.assertEquals("A(Acetyl)AAAAAGAGPEM(Oxidation)VR", spectrum.getPeptide().toString());
-        Assert.assertEquals(650.8199, precursor.getMz(), delta);
+        Assert.assertEquals(650.82, precursor.getMz(), delta);
         Assert.assertEquals(0.0, precursor.getIntensity(), delta);
         Assert.assertEquals(2, precursor.getCharge());
 

@@ -54,7 +54,7 @@ public class PeptideSpectrumWriter extends AbstractPeakListWriter<PeptideSpectru
 
     public PeptideSpectrumWriter() {
 
-        this(Optional.<PeakList.Precision>absent());
+        super(Optional.<PeakList.Precision>absent(), new PepFragAnnotationWriter());
     }
 
     public PeptideSpectrumWriter(Optional<PeakList.Precision> precisionOverride) {

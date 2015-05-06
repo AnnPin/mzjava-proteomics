@@ -50,7 +50,7 @@ public class SpectraStCommentParser implements SpectraLibCommentParser {
             if(!inQuotes && current == ' ') {
 
                 try {
-                    handled = handle(comment.substring(last, i), builder);
+                    handled = handled | handle(comment.substring(last, i), builder);
                 } catch (Exception e) {
 
                     throw new IllegalStateException("Comment [" + comment + "] is not a valid comment.", e);
@@ -60,6 +60,15 @@ public class SpectraStCommentParser implements SpectraLibCommentParser {
 
                 inQuotes = !inQuotes;
             }
+        }
+
+        if(inQuotes)
+            throw new IllegalStateException("Unclosed Quotes in : " + comment);
+        try {
+            handled = handled | handle(comment.substring(last, length), builder);
+        } catch (Exception e) {
+
+            throw new IllegalStateException("Comment [" + comment + "] is not a valid comment.", e);
         }
 
         return handled;

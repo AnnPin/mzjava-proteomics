@@ -363,4 +363,62 @@ public class SptxtReaderTest extends AbstractReaderTest<PepLibPeakAnnotation, Pe
 
         Assert.assertTrue(errorStr.isEmpty());
     }
+
+    @Test
+    public void testReadMzJava() throws Exception {
+
+        StringReader stringReader = new StringReader(
+                "Name: QQVHVELDVAKPDLTAALK/2\n" +
+                        "LibID: 37\n" +
+                        "MW: 2059.130\n" +
+                        "PrecursorMZ: 1029.565\n" +
+                        "FullName: Q(H-3N-1)QVHVELDVAKPDLTAALK/2\n" +
+                        "Comment: Mz_exact=1029.565 Mz_diff=-0.000 Parent=1029.565 PrecursorIntensity=18086142.391 TotalIonCurrent=8384622.857 Protein=unknown Mods=1/0,Q,H-3N-1\n" +
+                        "NumPeaks: 545\n" +
+                        "110.071\t2162.702\t?\n" +
+                        "110.772\t13.040\t?\n" +
+                        "111.071\t147.754\t?\n" +
+                        "112.250\t11.768\tb1/-0.21\n" +
+                        "114.331\t10.139\t?\n" +
+                        "114.672\t20.676\t?\n" +
+                        "115.087\t1.916\t?\n" +
+                        "117.669\t2.548\t?\n" +
+                        "119.038\t11.434\t?\n" +
+                        "120.531\t0.240\tb2^2/0.02\n" +
+                        "123.337\t21.392\t?\n" +
+                        "125.261\t11.627\t?\n" +
+                        "125.492\t9.430\t?\n" +
+                        "129.102\t684.884\t?\n" +
+                        "130.091\t241.950\t?\n" +
+                        "130.427\t11.885\ty2^2/0.17\n" +
+                        "135.155\t1.813\t?\n" +
+                        "136.066\t10.428\t?\n" +
+                        "137.889\t1.097\t?\n" +
+                        "139.147\t19.586\t?\n" +
+                        "139.491\t1.837\t?\n" +
+                        "139.885\t12.411\t?\n" +
+                        "141.803\t34.402\t?\n" +
+                        "143.100\t2.487\t?\n" +
+                        "145.097\t16.833\t?\n" +
+                        "146.838\t18.821\ty1/0.27\n" +
+                        "147.113\t663.818\t?\n" +
+                        "148.078\t3.555\t?\n" +
+                        "151.335\t10.715\t?\n" +
+                        "151.937\t1.183\t?\n" +
+                        "152.776\t23.524\t?\n" +
+                        "155.117\t111.389\t?\n" +
+                        "155.827\t1.188\t?\n" +
+                        "156.819\t1.680\t?\n" +
+                        "157.133\t70.264\t?\n" +
+                        "166.061\t49.939\ty3^2/0.06\n");
+
+        SptxtReader reader = SptxtReader.newBuilder(stringReader, new URIBuilder("www.expasy.ch", "test").build(), PeakList.Precision.DOUBLE)
+                .useSpectraStAnnotationResolver()
+                .build();
+
+        Assert.assertEquals(true, reader.hasNext());
+
+        PeptideConsensusSpectrum spectrum = reader.next();
+        Assert.assertEquals(Peptide.parse("Q(H-3N-1)QVHVELDVAKPDLTAALK"), spectrum.getPeptide());
+    }
 }

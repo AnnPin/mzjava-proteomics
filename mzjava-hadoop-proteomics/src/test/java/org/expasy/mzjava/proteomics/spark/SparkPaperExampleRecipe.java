@@ -42,6 +42,8 @@ public class SparkPaperExampleRecipe {
         final String outputPath = args[2];
 
         final SparkConf conf = new SparkConf()
+                .setAppName("Spark lib search")
+                .setMaster("local[3]")
                 .set("spark.serializer", "org.apache.spark.serializer.KryoSerializer")
                 .set("spark.kryo.registrator", "org.expasy.mzjava.spark.MzJavaKryoRegistrator");
         final JavaSparkContext sc = new JavaSparkContext(conf);
@@ -50,14 +52,14 @@ public class SparkPaperExampleRecipe {
                 IterativeReaders.toArrayList(new SptxtReader(new File(libSpectraPath), PeakList.Precision.DOUBLE))
         );
 
-        final PairFunction<MsnSpectrum, MsnSpectrum, List<Tuple2<Double, Peptide>>> libSearchFunction =
-                new PairFunction<MsnSpectrum, MsnSpectrum, List<Tuple2<Double, Peptide>>>() {
+        final PairFunction<MsnSpectrum, String, List<Tuple2<Double, Peptide>>> libSearchFunction =
+                new PairFunction<MsnSpectrum, String, List<Tuple2<Double, Peptide>>>() {
 
                     private transient SimFunc<PepLibPeakAnnotation, PeakAnnotation> simFunc;
                     private transient SpectrumLibrary<PeptideConsensusSpectrum> library;
 
                     @Override
-                    public Tuple2<MsnSpectrum, List<Tuple2<Double, Peptide>>> call(final MsnSpectrum querySpectrum)
+                    public Tuple2<String, List<Tuple2<Double, Peptide>>> call(final MsnSpectrum querySpectrum)
                             throws Exception {
 
                         if (simFunc == null) {
@@ -78,12 +80,12 @@ public class SparkPaperExampleRecipe {
                         };
                         library.forEach(querySpectrum.getPrecursor(), simFuncProcedure);
 
-                        return new Tuple2<>(querySpectrum, peptideMatches);
+                        return new Tuple2<>(querySpectrum.getId() + ":" + querySpectrum.getComment(), peptideMatches);
                     }
                 };
 
         final JavaRDD<MsnSpectrum> querySpectra = MzJavaSparkUtils.msnSpectra(sc, querySpectraPath);
-        final JavaPairRDD<MsnSpectrum, List<Tuple2<Double, Peptide>>> searchResults = querySpectra.mapToPair(libSearchFunction);
-        searchResults.saveAsObjectFile(outputPath);
+        final JavaPairRDD<String, List<Tuple2<Double, Peptide>>> searchResults = querySpectra.mapToPair(libSearchFunction);
+        searchResults.saveAsTextFile(outputPath);
     }
 }

@@ -2,8 +2,21 @@ package org.expasy.mzjava.proteomics.hadoop;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.conf.Configured;
+import org.apache.hadoop.fs.FileSystem;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.io.RawComparator;
+import org.apache.hadoop.io.WritableComparator;
+import org.apache.hadoop.mapred.JobContext;
+import org.apache.hadoop.mapreduce.Job;
 import org.apache.hadoop.mapreduce.Mapper;
 import org.apache.hadoop.mapreduce.Reducer;
+import org.apache.hadoop.mapreduce.lib.input.SequenceFileInputFormat;
+import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
+import org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat;
+import org.apache.hadoop.util.Tool;
+import org.apache.hadoop.util.ToolRunner;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.expasy.mzjava.core.ms.Tolerance;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
@@ -16,9 +29,11 @@ import org.expasy.mzjava.proteomics.ms.spectrum.PeptideSpectrum;
 import org.expasy.mzjava.utils.URIBuilder;
 
 import java.io.IOException;
+import java.io.Serializable;
 import java.net.URI;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.logging.Logger;
 
 import static org.expasy.mzjava.core.ms.peaklist.PeakList.Precision.FLOAT;
 import static org.expasy.mzjava.core.ms.peaklist.peakfilter.AbstractMergePeakFilter.IntensityMode.SUM_INTENSITY;
@@ -27,9 +42,77 @@ import static org.expasy.mzjava.core.ms.peaklist.peakfilter.AbstractMergePeakFil
  * @author Oliver Horlacher
  * @version sqrt -1
  */
-public class HadoopPaperExampleRecipe {
+public class HadoopPaperExampleRecipe extends Configured implements Tool {
 
-    public class PeptideMapper extends Mapper<SpectrumKey, PeptideSpectrum, Peptide, PeptideSpectrum> {
+    private static final Logger LOGGER = Logger.getLogger(HadoopPaperExampleRecipe.class.getName());
+
+    public static void main(String[] args) throws Exception {
+
+        int exitCode = ToolRunner.run(new HadoopPaperExampleRecipe(), args);
+        System.exit(exitCode);
+    }
+
+    // Hadoop needs to be configured to use the MzJava serialization by adding
+    // org.expasy.mzjava.hadoop.io.MzJavaSerialization to the io.serializations property in the configuration.
+    @Override
+    public int run(String[] args) throws Exception {
+
+        Configuration configuration = getConf();
+        configuration.set("io.serializations", "org.apache.hadoop.io.serializer.WritableSerialization,org.apache.hadoop.io.serializer.avro.AvroSpecificSerialization,org.apache.hadoop.io.serializer.avro.AvroReflectSerialization,org.expasy.mzjava.hadoop.io.MzJavaSerialization");
+        configuration.setClass(JobContext.KEY_COMPARATOR, DefaultRawComparator.class, RawComparator.class);
+
+        String queryFile = args[0];
+        String outputPath = args[1];
+
+        Job job = Job.getInstance(configuration, "Hadoop Example");
+        job.setJarByClass(getClass());
+        job.setInputFormatClass(SequenceFileInputFormat.class);
+        SequenceFileInputFormat.addInputPath(job, new Path(queryFile));
+
+        job.setOutputFormatClass(SequenceFileOutputFormat.class);
+        Path outputDir = new Path(outputPath);
+        FileOutputFormat.setOutputPath(job, outputDir);
+
+        job.setMapperClass(PeptideMapper.class);
+        job.setMapOutputKeyClass(Peptide.class);
+        job.setMapOutputValueClass(PeptideSpectrum.class);
+
+        job.setReducerClass(ConsensusReducer.class);
+        job.setOutputKeyClass(SpectrumKey.class);
+        job.setOutputValueClass(PeptideConsensusSpectrum.class);
+
+        FileSystem fs = FileSystem.get(configuration);
+        fs.delete(outputDir, true);
+
+        if (job.waitForCompletion(true)) {
+
+            return 0;
+        } else {
+
+            LOGGER.severe("wait for completion returned false");
+            return 1;
+        }
+    }
+
+    public static final class DefaultRawComparator implements RawComparator<Object>, Serializable {
+        @Override
+        public int compare(byte[] b1, int s1, int l1, byte[] b2, int s2, int l2) {
+
+            return WritableComparator.compareBytes(b1, s1, l1, b2, s2, l2);
+        }
+
+        @Override
+        public int compare(Object o1, Object o2) {
+
+            throw new RuntimeException("Object comparison not supported");
+        }
+    }
+
+    /**
+     * @author Oliver Horlacher
+     * @version sqrt -1
+     */
+    public static class PeptideMapper extends Mapper<SpectrumKey, PeptideSpectrum, Peptide, PeptideSpectrum> {
 
         @Override
         protected void map(SpectrumKey key, PeptideSpectrum value, Context context) throws IOException, InterruptedException {
@@ -38,7 +121,11 @@ public class HadoopPaperExampleRecipe {
         }
     }
 
-    public class ConsensusReducer extends Reducer<Peptide, PeptideSpectrum, SpectrumKey, PeptideConsensusSpectrum> {
+    /**
+     * @author Oliver Horlacher
+     * @version sqrt -1
+     */
+    public static class ConsensusReducer extends Reducer<Peptide, PeptideSpectrum, SpectrumKey, PeptideConsensusSpectrum> {
 
         private Tolerance tolerance;
         private PeptideFragmenter fragmenter;
@@ -57,7 +144,7 @@ public class HadoopPaperExampleRecipe {
 
             final Multimap<Integer, PeakList> chargeMap = ArrayListMultimap.create();
 
-            for(PeptideSpectrum spectrum : values) {
+            for (PeptideSpectrum spectrum : values) {
 
                 chargeMap.put(spectrum.getPrecursor().getCharge(), spectrum);
             }
@@ -76,7 +163,4 @@ public class HadoopPaperExampleRecipe {
             }
         }
     }
-
-    // Hadoop needs to be configured to use the MzJava serialization by adding
-    // org.expasy.mzjava.hadoop.io.MzJavaSerialization to the io.serializations property in the configuration.
 }
