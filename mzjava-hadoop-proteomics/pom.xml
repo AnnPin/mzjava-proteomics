@@ -3,19 +3,13 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <packaging>pom</packaging>
 
     <name>MzJava Hadoop Proteomics</name>
-
-    <description></description>
-    <modules>
-        <module>../../jpl2-dev-oliver/mzjava-hadoop-oliver</module>
-    </modules>
 
     <parent>
         <artifactId>mzjava</artifactId>
         <groupId>org.expasy.mzjava</groupId>
-        <version>1.0.1-SNAPSHOT</version>
+        <version>1.1.0</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
 
