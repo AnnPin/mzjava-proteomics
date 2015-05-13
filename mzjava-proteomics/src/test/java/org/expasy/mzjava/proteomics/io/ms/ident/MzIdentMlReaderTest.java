@@ -371,6 +371,79 @@ public class MzIdentMlReaderTest {
 
     }
 
+    @Test
+    public void testPeptidePosition2() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("F001303.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        Assert.assertEquals(searchResultMap.size(), 8502);
+
+        SpectrumIdentifier sp1 = getSpectrumIdentifier("20140811_REFERENCESAMPLE_RFamp_switch_1.9071.9071.2");
+        Assert.assertEquals(5812, (int) sp1.getIndex().get());
+        Assert.assertEquals(2, (int) sp1.getAssumedCharge().get());
+        Assert.assertEquals(687.367467, sp1.getPrecursorNeutralMass().get(), 0.0001);
+
+        List<PeptideMatch> results = searchResultMap.get(sp1);
+        Assert.assertEquals(1, results.size());
+        PeptideMatch result = results.get(0);
+        Assert.assertEquals(3, result.getProteinMatches().size());
+
+        // check positions and info of first protein
+        PeptideProteinMatch ppm1 = result.getProteinMatches().get(0);
+        Assert.assertEquals("APAF_MOUSE", ppm1.getAccession());
+        Assert.assertEquals(769, ppm1.getStart());
+        Assert.assertEquals(773, ppm1.getEnd());
+        Assert.assertEquals("SDB_SwissProt_ID", ppm1.getSearchDatabase().get());
+
+        // check positions and info of last protein
+        PeptideProteinMatch ppm2 = result.getProteinMatches().get(2);
+        Assert.assertEquals("GBB2_MOUSE", ppm2.getAccession());
+        Assert.assertEquals(210, ppm2.getStart());
+        Assert.assertEquals(214, ppm2.getEnd());
+        Assert.assertEquals("SDB_SwissProt_ID", ppm2.getSearchDatabase().get());
+
+    }
+
+    @Test
+    public void testPeptidePosition3() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("F001303.mzid").getFile()));
+
+        MzIdentMlReader reader = new MzIdentMlReader();
+
+        searchResultMap.clear();
+        reader.parse(fr, insertIdResultCB);
+
+        Assert.assertEquals(searchResultMap.size(), 8502);
+
+        // check second spectrum
+        SpectrumIdentifier sp2 = getSpectrumIdentifier("20140811_REFERENCESAMPLE_RFamp_switch_1.10716.10716.2");
+        List<PeptideMatch> results2 = searchResultMap.get(sp2);
+
+        Assert.assertEquals(1, results2.size());
+        PeptideMatch result = results2.get(0);
+        Assert.assertEquals(2, result.getProteinMatches().size());
+
+        // check positions and info of first protein
+        PeptideProteinMatch ppm1 = result.getProteinMatches().get(0);
+        Assert.assertEquals("HNRPF_MOUSE", ppm1.getAccession());
+        Assert.assertEquals(180, ppm1.getStart());
+        Assert.assertEquals(185, ppm1.getEnd());
+        Assert.assertEquals("SDB_SwissProt_ID", ppm1.getSearchDatabase().get());
+
+        // check positions and info of second protein
+        PeptideProteinMatch ppm2 = result.getProteinMatches().get(1);
+        Assert.assertEquals("HNRPF_MOUSE", ppm2.getAccession());
+        Assert.assertEquals(82, ppm2.getStart());
+        Assert.assertEquals(87, ppm2.getEnd());
+        Assert.assertEquals("SDB_SwissProt_ID", ppm2.getSearchDatabase().get());
+
+    }
 
 
     @Test

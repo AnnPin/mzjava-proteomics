@@ -75,7 +75,7 @@ public class MzIdentMlReader implements PsmReader {
     private Map<String, PeptideType> peptideRefMap = null;
     // the first position of the String corresponds to the AC, the second to the databaseRef
     private Map<String, List<String[]>> peptideIDProteinMap = null;
-    private Map<String, PeptideEvidenceType> peptideIDPositionMap = null;
+    private Map<String, List<PeptideEvidenceType>> peptideIDPositionMap = null;
 
     private final ModificationResolver modResolver;
 
@@ -177,6 +177,8 @@ public class MzIdentMlReader implements PsmReader {
                 int index = extractInteger(idResult.getSpectrumID());
                 String title = idResultCVParamMap.getString(TITLE_CV, "");
 
+
+
                 for (SpectrumIdentificationItemType idItem : idResult.getSpectrumIdentificationItem()) {
 
                     CVParamMap idItemCVParamMap = convertToCVMap(idItem.getParamGroup());
@@ -199,7 +201,7 @@ public class MzIdentMlReader implements PsmReader {
                     }
                     peptideMatch.setRank(idItem.getRank());
                     peptideMatch.setMassDiff(idItem.getExperimentalMassToCharge() - idItem.getCalculatedMassToCharge());
-                    peptideMatch.setRejected(! idItem.isPassThreshold());
+                    peptideMatch.setRejected(!idItem.isPassThreshold());
 
                     callback.resultRead(identifier, peptideMatch);
                 }
@@ -230,17 +232,7 @@ public class MzIdentMlReader implements PsmReader {
 
             if (peptideIDProteinMap.containsKey(entry.getPeptideRef())) {
                 List<String[]> acAndSearchDbs = peptideIDProteinMap.get(entry.getPeptideRef());
-                String[] acAndSearchDbsToAdd = protIDACMap.get(entry.getDBSequenceRef());
-                // add only new AC and searchDatabase (is this really necessary?? There is no such a case till now..)
-                boolean alreadyThere = false;
-                for(String[] oneEntry: acAndSearchDbs){
-                    if(acAndSearchDbsToAdd[0].equals(oneEntry[0]) && acAndSearchDbsToAdd[1].equals(oneEntry[1])){
-                        alreadyThere = true;
-                        break;
-                    }
-                }
-                if(!alreadyThere) acAndSearchDbs.add(acAndSearchDbsToAdd);
-
+                acAndSearchDbs.add(protIDACMap.get(entry.getDBSequenceRef()));
             } else {
                 List<String[]> acAndSearchDbs = new ArrayList<>();
                 acAndSearchDbs.add(protIDACMap.get(entry.getDBSequenceRef()));
@@ -259,7 +251,13 @@ public class MzIdentMlReader implements PsmReader {
 
         peptideIDPositionMap = new HashMap<>();
         for (PeptideEvidenceType entry : peptideEvidences) {
-            peptideIDPositionMap.put(entry.getPeptideRef(), entry);
+            if(peptideIDPositionMap.containsKey(entry.getPeptideRef())){
+                peptideIDPositionMap.get(entry.getPeptideRef()).add(entry);
+            }else {
+                List<PeptideEvidenceType> newList = new ArrayList<>();
+                newList.add(entry);
+                peptideIDPositionMap.put(entry.getPeptideRef(), newList);
+            }
         }
     }
 
@@ -323,14 +321,21 @@ public class MzIdentMlReader implements PsmReader {
 
             if (peptideIDProteinMap != null && peptideIDProteinMap.containsKey(peptideRef)) {
 
-                PeptideEvidenceType peptideEvidenceType = peptideIDPositionMap.get(peptideRef);
+                List<PeptideEvidenceType> peptideEvidenceTypeList = peptideIDPositionMap.get(peptideRef);
                 List<String[]> references = peptideIDProteinMap.get(peptideRef);
-                for (String[] acAndRef : references) {
+
+                if(peptideEvidenceTypeList.size() != references.size()) throw new IllegalStateException("number of peptide evidences is incoherent");
+
+                for(int i=0; i<peptideEvidenceTypeList.size(); i++){
+
+                    String[] acAndRef = references.get(i);
+                    PeptideEvidenceType peptideEvidenceType = peptideEvidenceTypeList.get(i);
                     PeptideProteinMatch.HitType hitType = peptideEvidenceType.isIsDecoy() ? PeptideProteinMatch.HitType.DECOY : PeptideProteinMatch.HitType.TARGET;
                     peptideMatch.addProteinMatch(new PeptideProteinMatch(acAndRef[0], Optional.fromNullable(acAndRef[1]), Optional.fromNullable(peptideEvidenceType.getPre()), Optional.fromNullable(peptideEvidenceType.getPost()), peptideEvidenceType.getStart(), peptideEvidenceType.getEnd(), hitType));
-                }
-            }
 
+                }
+
+            }
             return peptideMatch;
         } else {
 
