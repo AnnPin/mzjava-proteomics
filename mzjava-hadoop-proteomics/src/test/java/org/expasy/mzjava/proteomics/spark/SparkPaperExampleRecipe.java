@@ -101,6 +101,6 @@ public class SparkPaperExampleRecipe {
     }
     //</SNIP>
 
-    // ## $RELATED$ ##
-    // See $HadoopPaperExampleRecipe$ for an example that uses Apache Spark
+// ## $RELATED$ ##
+// See $HadoopPaperExampleRecipe$ for an example that uses Apache Spark
 }

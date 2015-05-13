@@ -175,6 +175,6 @@ public class HadoopPaperExampleRecipe extends Configured implements Tool {
     }
     //</SNIP>
 
-    // ## $RELATED$ ##
-    // See $SparkPaperExampleRecipe$ for an example that uses Apache Spark
+// ## $RELATED$ ##
+// See $SparkPaperExampleRecipe$ for an example that uses Apache Spark
 }
