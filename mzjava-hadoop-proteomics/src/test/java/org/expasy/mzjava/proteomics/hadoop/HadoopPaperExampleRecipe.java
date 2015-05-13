@@ -42,76 +42,18 @@ import static org.expasy.mzjava.core.ms.peaklist.peakfilter.AbstractMergePeakFil
  * @author Oliver Horlacher
  * @version sqrt -1
  */
+// # $RECIPE$ $NUMBER$ - Building a spectrum library using Hadoop #
+//
+// ## $PROBLEM$ ##
+// You want to create a spectrum library using Hadoop
+//
+// ## $SOLUTION$ ##
 public class HadoopPaperExampleRecipe extends Configured implements Tool {
 
     private static final Logger LOGGER = Logger.getLogger(HadoopPaperExampleRecipe.class.getName());
 
-    public static void main(String[] args) throws Exception {
-
-        int exitCode = ToolRunner.run(new HadoopPaperExampleRecipe(), args);
-        System.exit(exitCode);
-    }
-
-    // Hadoop needs to be configured to use the MzJava serialization by adding
-    // org.expasy.mzjava.hadoop.io.MzJavaSerialization to the io.serializations property in the configuration.
-    @Override
-    public int run(String[] args) throws Exception {
-
-        Configuration configuration = getConf();
-        configuration.set("io.serializations", "org.apache.hadoop.io.serializer.WritableSerialization,org.apache.hadoop.io.serializer.avro.AvroSpecificSerialization,org.apache.hadoop.io.serializer.avro.AvroReflectSerialization,org.expasy.mzjava.hadoop.io.MzJavaSerialization");
-        configuration.setClass(JobContext.KEY_COMPARATOR, DefaultRawComparator.class, RawComparator.class);
-
-        String queryFile = args[0];
-        String outputPath = args[1];
-
-        Job job = Job.getInstance(configuration, "Hadoop Example");
-        job.setJarByClass(getClass());
-        job.setInputFormatClass(SequenceFileInputFormat.class);
-        SequenceFileInputFormat.addInputPath(job, new Path(queryFile));
-
-        job.setOutputFormatClass(SequenceFileOutputFormat.class);
-        Path outputDir = new Path(outputPath);
-        FileOutputFormat.setOutputPath(job, outputDir);
-
-        job.setMapperClass(PeptideMapper.class);
-        job.setMapOutputKeyClass(Peptide.class);
-        job.setMapOutputValueClass(PeptideSpectrum.class);
-
-        job.setReducerClass(ConsensusReducer.class);
-        job.setOutputKeyClass(SpectrumKey.class);
-        job.setOutputValueClass(PeptideConsensusSpectrum.class);
-
-        FileSystem fs = FileSystem.get(configuration);
-        fs.delete(outputDir, true);
-
-        if (job.waitForCompletion(true)) {
-
-            return 0;
-        } else {
-
-            LOGGER.severe("wait for completion returned false");
-            return 1;
-        }
-    }
-
-    public static final class DefaultRawComparator implements RawComparator<Object>, Serializable {
-        @Override
-        public int compare(byte[] b1, int s1, int l1, byte[] b2, int s2, int l2) {
-
-            return WritableComparator.compareBytes(b1, s1, l1, b2, s2, l2);
-        }
-
-        @Override
-        public int compare(Object o1, Object o2) {
-
-            throw new RuntimeException("Object comparison not supported");
-        }
-    }
-
-    /**
-     * @author Oliver Horlacher
-     * @version sqrt -1
-     */
+// The Mapper class which maps peptide spectra that are read from a sequence file to a peptide spectrum key value pair.
+    //<SNIP>
     public static class PeptideMapper extends Mapper<SpectrumKey, PeptideSpectrum, Peptide, PeptideSpectrum> {
 
         @Override
@@ -120,11 +62,11 @@ public class HadoopPaperExampleRecipe extends Configured implements Tool {
             context.write(value.getPeptide(), value);
         }
     }
+    //</SNIP>
 
-    /**
-     * @author Oliver Horlacher
-     * @version sqrt -1
-     */
+// The reducer class which creates consensus spectra for each peptide. If a peptide has spectra which have
+// more than one precursor charge one consensus spectrum is emitted for each charge.
+    //<SNIP>
     public static class ConsensusReducer extends Reducer<Peptide, PeptideSpectrum, SpectrumKey, PeptideConsensusSpectrum> {
 
         private Tolerance tolerance;
@@ -163,4 +105,76 @@ public class HadoopPaperExampleRecipe extends Configured implements Tool {
             }
         }
     }
+    //</SNIP>
+
+// Code to configure Hadoop
+    //<SNIP>
+    public static void main(String[] args) throws Exception {
+
+        int exitCode = ToolRunner.run(new HadoopPaperExampleRecipe(), args);
+        System.exit(exitCode);
+    }
+
+    @Override
+    public int run(String[] args) throws Exception {
+
+        Configuration configuration = getConf();
+        //This line configures to Hadoop to use the MzJava serialization as well as the default Hadoop serialization
+        configuration.set("io.serializations", "org.apache.hadoop.io.serializer.WritableSerialization,org.apache.hadoop.io.serializer.avro.AvroSpecificSerialization,org.apache.hadoop.io.serializer.avro.AvroReflectSerialization,org.expasy.mzjava.hadoop.io.MzJavaSerialization");
+        //This line configures Hadoop to use the DefaultRawComparator to sort the keys
+        configuration.setClass(JobContext.KEY_COMPARATOR, DefaultRawComparator.class, RawComparator.class);
+
+        String queryFile = args[0];
+        String outputPath = args[1];
+
+        Job job = Job.getInstance(configuration, "Hadoop Example");
+        job.setJarByClass(getClass());
+        job.setInputFormatClass(SequenceFileInputFormat.class);
+        SequenceFileInputFormat.addInputPath(job, new Path(queryFile));
+
+        job.setOutputFormatClass(SequenceFileOutputFormat.class);
+        Path outputDir = new Path(outputPath);
+        FileOutputFormat.setOutputPath(job, outputDir);
+
+        job.setMapperClass(PeptideMapper.class);
+        job.setMapOutputKeyClass(Peptide.class);
+        job.setMapOutputValueClass(PeptideSpectrum.class);
+
+        job.setReducerClass(ConsensusReducer.class);
+        job.setOutputKeyClass(SpectrumKey.class);
+        job.setOutputValueClass(PeptideConsensusSpectrum.class);
+
+        FileSystem fs = FileSystem.get(configuration);
+        fs.delete(outputDir, true);
+
+        if (job.waitForCompletion(true)) {
+
+            return 0;
+        } else {
+
+            LOGGER.severe("wait for completion returned false");
+            return 1;
+        }
+    }
+
+    /**
+     * Comparator for that is used by hadoop to compare the peptide keys
+     */
+    public static final class DefaultRawComparator implements RawComparator<Object>, Serializable {
+        @Override
+        public int compare(byte[] b1, int s1, int l1, byte[] b2, int s2, int l2) {
+
+            return WritableComparator.compareBytes(b1, s1, l1, b2, s2, l2);
+        }
+
+        @Override
+        public int compare(Object o1, Object o2) {
+
+            throw new RuntimeException("Object comparison not supported");
+        }
+    }
+    //</SNIP>
+
+    // ## $RELATED$ ##
+    // See $SparkPaperExampleRecipe$ for an example that uses Apache Spark
 }

@@ -33,8 +33,15 @@ import java.util.List;
  * @author Oliver Horlacher
  * @version sqrt -1
  */
+// # $RECIPE$ $NUMBER$ - Spark Spectrum Library Search #
+//
+// ## $PROBLEM$ ##
+// You want to run a spectrum library search using Apache Spark
+//
+// ## $SOLUTION$ ##
 public class SparkPaperExampleRecipe {
 
+    //<SNIP>
     public static void main(String[] args) throws IOException {
 
         final String libSpectraPath = args[0];
@@ -44,14 +51,16 @@ public class SparkPaperExampleRecipe {
         final SparkConf conf = new SparkConf()
                 .setAppName("Spark lib search")
                 .setMaster("local[3]")
-                .set("spark.serializer", "org.apache.spark.serializer.KryoSerializer")
-                .set("spark.kryo.registrator", "org.expasy.mzjava.spark.MzJavaKryoRegistrator");
+                .set("spark.serializer", "org.apache.spark.serializer.KryoSerializer")              //Configure Spark to use Kryo serialization
+                .set("spark.kryo.registrator", "org.expasy.mzjava.spark.MzJavaKryoRegistrator");    //Configure Spark to use the MzJavaKryoRegistrator to register classes
         final JavaSparkContext sc = new JavaSparkContext(conf);
 
+        //Read the spectrum library and broadcast it to all nodes
         final Broadcast<List<PeptideConsensusSpectrum>> libSpectraBroadcast = sc.broadcast(
                 IterativeReaders.toArrayList(new SptxtReader(new File(libSpectraPath), PeakList.Precision.DOUBLE))
         );
 
+        //Set up the function that performs the library search
         final PairFunction<MsnSpectrum, String, List<Tuple2<Double, Peptide>>> libSearchFunction =
                 new PairFunction<MsnSpectrum, String, List<Tuple2<Double, Peptide>>>() {
 
@@ -84,8 +93,14 @@ public class SparkPaperExampleRecipe {
                     }
                 };
 
+        // Read the query spectrum from a Hadoop sequence file
         final JavaRDD<MsnSpectrum> querySpectra = MzJavaSparkUtils.msnSpectra(sc, querySpectraPath);
+        // Perform the library search
         final JavaPairRDD<String, List<Tuple2<Double, Peptide>>> searchResults = querySpectra.mapToPair(libSearchFunction);
         searchResults.saveAsTextFile(outputPath);
     }
+    //</SNIP>
+
+    // ## $RELATED$ ##
+    // See $HadoopPaperExampleRecipe$ for an example that uses Apache Spark
 }
