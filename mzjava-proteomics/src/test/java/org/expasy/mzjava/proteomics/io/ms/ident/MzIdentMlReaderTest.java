@@ -93,69 +93,69 @@ public class MzIdentMlReaderTest {
         Modification oxidation = UnimodManager.getModification("Oxidation").get();
         Modification phospho = UnimodManager.getModification("Phospho").get();
         Mockito.verify(callback).resultRead(identifier1,
-                newSearchResult(1, "TGMGSGSAGKEGGPFK",
+                newSearchResult(1, "TGMGSGSAGKEGGPFK", false,
                         4.384999999729189E-4, 110.12, 1.63907907206418E-10, 98.52,
                         new ExpectedModMatch(2, 15.994915, oxidation),
                         new ExpectedModMatch(4, 79.966331, phospho)
                 )
         );
         Mockito.verify(callback).resultRead(identifier1,
-                newSearchResult(2, "TGMGSGSAGKEGGPFK",
+                newSearchResult(2, "TGMGSGSAGKEGGPFK", false,
                         4.384999999729189E-4, 91.67, 1.14709636939896E-8, 1.41,
                         new ExpectedModMatch(2, 15.994915, oxidation),
                         new ExpectedModMatch(6, 79.966331, phospho)
                 ));
         Mockito.verify(callback).resultRead(identifier1,
-                newSearchResult(3, "TGMGSGSAGKEGGPFK",
+                newSearchResult(3, "TGMGSGSAGKEGGPFK",false,
                         4.384999999729189E-4, 78.49, 2.38561251922769E-7, 0.07,
                         new ExpectedModMatch(0, 79.966331, phospho),
                         new ExpectedModMatch(2, 15.994915, oxidation)
                 )
         );
         Mockito.verify(callback).resultRead(identifier2,
-                newSearchResult(1, "ETTTSPKKYYLAEK",
+                newSearchResult(1, "ETTTSPKKYYLAEK",false,
                         5.609999999478532E-4, 82.79, 1.44128730991053E-7, 48.88,
                         new ExpectedModMatch(2, 79.966331, phospho)
                 )
         );
         Mockito.verify(callback).resultRead(identifier2,
-                newSearchResult(2, "ETTTSPKKYYLAEK",
+                newSearchResult(2, "ETTTSPKKYYLAEK",false,
                         5.609999999478532E-4, 82.79, 1.44128730991053E-7, 48.88,
                         new ExpectedModMatch(1, 79.966331, phospho)
                 )
         );
         Mockito.verify(callback).resultRead(identifier2,
-                newSearchResult(3, "ETTTSPKKYYLAEK",
+                newSearchResult(3, "ETTTSPKKYYLAEK",false,
                         5.609999999478532E-4, 69.24, 3.26400310199501E-6, 2.16,
                         new ExpectedModMatch(3, 79.966331, phospho)
                 )
         );
         Mockito.verify(callback).resultRead(identifier2,
-                newSearchResult(4, "ETTTSPKKYYLAEK",
+                newSearchResult(4, "ETTTSPKKYYLAEK",false,
                         5.609999999478532E-4, 55.0, 8.66464078886136E-5, 0.08,
                         new ExpectedModMatch(4, 79.966331, phospho)
                 )
         );
         Mockito.verify(callback).resultRead(identifier2,
-                newSearchResult(5, "ETTTSPKKYYLAEK",
+                newSearchResult(5, "ETTTSPKKYYLAEK",true,
                         5.609999999478532E-4, 5.43, 7.84784763754403, 0.0,
                         new ExpectedModMatch(8, 79.966331, phospho)
                 )
         );
         Mockito.verify(callback).resultRead(identifier2,
-                newSearchResult(6, "NVTNNLKSLEAQAEK",
+                newSearchResult(6, "NVTNNLKSLEAQAEK",true,
                         -0.003040000000055443, 1.92, 17.6096434544863,
                         new ExpectedModMatch(7, 79.966331, phospho)
                 )
         );
         Mockito.verify(callback).resultRead(identifier2,
-                newSearchResult(7, "NVTNNLKSLEAQAEK",
+                newSearchResult(7, "NVTNNLKSLEAQAEK",true,
                         -0.003040000000055443, 1.92, 17.6096434544863,
                         new ExpectedModMatch(2, 79.966331, phospho)
                 )
         );
         Mockito.verify(callback).resultRead(identifier2,
-                newSearchResult(8, "IYVWKGKGATKAEK",
+                newSearchResult(8, "IYVWKGKGATKAEK",true,
                         -9.344999999711945E-4, 1.27, 20.4526959804358,
                         new ExpectedModMatch(1, 79.966331, phospho),
                         new ExpectedModMatch(9, 79.966331, phospho)
@@ -222,8 +222,8 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(searchResultMap.size(), 286);
 
         SpectrumIdentifier sp1 = getSpectrumIdentifier("chludwig_B1103_079.01905.01905.3");
-        Assert.assertEquals(541, (int)sp1.getIndex().get());
-        Assert.assertEquals(3, (int)sp1.getAssumedCharge().get());
+        Assert.assertEquals(541, (int) sp1.getIndex().get());
+        Assert.assertEquals(3, (int) sp1.getAssumedCharge().get());
         Assert.assertEquals(2509.15117, sp1.getPrecursorNeutralMass().get(), 0.0001);
 
         List<PeptideMatch> results = searchResultMap.get(sp1);
@@ -316,6 +316,7 @@ public class MzIdentMlReaderTest {
 
     }
 
+
     @Test
     public void testHitType() throws Exception {
 
@@ -369,6 +370,8 @@ public class MzIdentMlReaderTest {
         Assert.assertTrue(result.containsProtein("YFL021W"));
 
     }
+
+
 
     @Test
     public void testTandem() throws Exception {
@@ -431,13 +434,14 @@ public class MzIdentMlReaderTest {
         Assert.assertEquals(0.0, result.getScore("MS-GF:PepQValue"), 0.00001);
     }
 
-    private PeptideMatch newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue, ExpectedModMatch... modMatches) {
+    private PeptideMatch newSearchResult(int rank, String seq, boolean isRejected, double massDiff, double ionscore, double expectationValue, ExpectedModMatch... modMatches) {
 
         PeptideMatch matchBuilder = new PeptideMatch(seq);
         matchBuilder.setRank(rank);
         matchBuilder.setMassDiff(massDiff);
         matchBuilder.addScore("Mascot:expectation value", expectationValue);
         matchBuilder.addScore("Mascot:score", ionscore);
+        matchBuilder.setRejected(isRejected);
 
         for (ExpectedModMatch expectedModMatch : modMatches) {
 
@@ -447,9 +451,9 @@ public class MzIdentMlReaderTest {
         return matchBuilder;
     }
 
-    private PeptideMatch newSearchResult(int rank, String seq, double massDiff, double ionscore, double expectationValue, double mdScore, ExpectedModMatch... expectedModMatches) {
+    private PeptideMatch newSearchResult(int rank, String seq, boolean isRejected, double massDiff, double ionscore, double expectationValue, double mdScore, ExpectedModMatch... expectedModMatches) {
 
-        PeptideMatch searchResult = newSearchResult(rank, seq, massDiff, ionscore, expectationValue, expectedModMatches);
+        PeptideMatch searchResult = newSearchResult(rank, seq, isRejected, massDiff, ionscore, expectationValue, expectedModMatches);
         searchResult.addScore("Mascot:delta score", mdScore);
 
         return searchResult;

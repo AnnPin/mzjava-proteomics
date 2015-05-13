@@ -199,7 +199,7 @@ public class MzIdentMlReader implements PsmReader {
                     }
                     peptideMatch.setRank(idItem.getRank());
                     peptideMatch.setMassDiff(idItem.getExperimentalMassToCharge() - idItem.getCalculatedMassToCharge());
-                    peptideMatch.setRejected(false);
+                    peptideMatch.setRejected(! idItem.isPassThreshold());
 
                     callback.resultRead(identifier, peptideMatch);
                 }
