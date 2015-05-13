@@ -44,9 +44,9 @@ public class MODaPsmReader implements PsmReader {
             String[] fields = getTabValues(line);
 
             if (fields.length!=nrOfPSMFields) {
-                String errorMsg = "Possibly corrupted file " + readFile + " on line " + lineNr + ". ";
+                String errorMsg = getErrorMessage("");
                 LOGGER.warning(errorMsg);
-                throw new RuntimeException(errorMsg);
+                throw new CorruptedPSMFileException(errorMsg);
             }
 
             try {
@@ -57,8 +57,8 @@ public class MODaPsmReader implements PsmReader {
 
                 PeptideMatch peptideMatch = new PeptideMatch(peptideInfoParser.getSequence());
                 peptideMatch.setNeutralPeptideMass(neutralMass);
-                peptideMatch.addScore("MODaScore", Double.parseDouble(fields[2]));
-                peptideMatch.addScore("MODaProbability", Double.parseDouble(fields[3]));
+                peptideMatch.addScore(MODA_SCORE, Double.parseDouble(fields[2]));
+                peptideMatch.addScore(MODA_PROB, Double.parseDouble(fields[3]));
                 peptideMatch.addScore("charge", identifier.getAssumedCharge().get());
 
                 addFixedModifs(peptideMatch);
@@ -73,9 +73,9 @@ public class MODaPsmReader implements PsmReader {
 
             } catch (NumberFormatException e) {
 
-                String errorMsg = "Possibly corrupted file " + readFile + " on line " + lineNr + ". " + e.getMessage();
+                String errorMsg = getErrorMessage(e.getMessage());
                 LOGGER.warning(errorMsg);
-                throw new RuntimeException(errorMsg);
+                throw new CorruptedPSMFileException(errorMsg);
             }
         }
 
@@ -113,9 +113,9 @@ public class MODaPsmReader implements PsmReader {
             int sepIndex = fields[6].indexOf('~');
 
             if (sepIndex<0) {
-                String errorMsg = "Possibly corrupted file " + readFile + " on line " + lineNr + ". ";
+                String errorMsg = getErrorMessage("");
                 LOGGER.warning(errorMsg);
-                throw new RuntimeException(errorMsg);
+                throw new CorruptedPSMFileException(errorMsg);
             }
 
             int startPos = Integer.parseInt(fields[6].substring(0, sepIndex));
@@ -167,29 +167,37 @@ public class MODaPsmReader implements PsmReader {
                 char ch = peptideInfo.charAt(i);
                 try {
                     if (ch>='A' && ch<='Z') {
-                        if (prevCh>='0' && prevCh<='9'){
-                            int modifMass = sign*Integer.parseInt(peptideInfo.substring(startMass,i));
-                            modifMassBuffer.add(modifMass);
-                        }
                         sequenceBuffer.add(AminoAcid.valueOf(Character.toString(ch)));
                         seqPos++;
-                    } else if (ch=='-') {
-                        modifPosBuffer.add(seqPos);
-                        startMass = i+1;
-                        sign = -1;
-                    } else if (ch=='+') {
-                        modifPosBuffer.add(seqPos);
-                        startMass = i+1;
-                        sign = 1;
-                    } else if (i==peptideInfo.length()-1 && ch>='0' && ch<='9') {
+                    }
+
+                    if (ch>='A' && ch<='Z' && prevCh>='0' && prevCh<='9'){
+                        int modifMass = sign*Integer.parseInt(peptideInfo.substring(startMass,i));
+                        modifMassBuffer.add(modifMass);
+                    }
+
+                    if (i==peptideInfo.length()-1 && ch>='0' && ch<='9') {
                         int modifMass = sign*Integer.parseInt(peptideInfo.substring(startMass,i+1));
                         modifMassBuffer.add(modifMass);
                     }
+
+                    if (ch=='-') {
+                        modifPosBuffer.add(seqPos);
+                        startMass = i+1;
+                        sign = -1;
+                    }
+
+                    if (ch=='+') {
+                        modifPosBuffer.add(seqPos);
+                        startMass = i+1;
+                        sign = 1;
+                    }
+
                 } catch (IllegalArgumentException e) {
 
-                    String errorMsg = "Possibly corrupted file " + readFile + " on line " + lineNr + ". " + e.getMessage();
+                    String errorMsg = getErrorMessage(e.getMessage());
                     LOGGER.warning(errorMsg);
-                    throw new RuntimeException(errorMsg);
+                    throw new CorruptedPSMFileException(errorMsg);
                 }
 
                 prevCh = ch;
@@ -243,9 +251,9 @@ public class MODaPsmReader implements PsmReader {
             String[] fields = getTabValues(line);
 
             if (fields.length<nrOfSpectrumFields) {
-                String errorMsg = "Possibly corrupted file " + readFile + " on line " + lineNr + ". ";
+                String errorMsg = getErrorMessage("");
                 LOGGER.warning(errorMsg);
-                throw new RuntimeException(errorMsg);
+                throw new CorruptedPSMFileException(errorMsg);
             }
 
 
@@ -268,9 +276,9 @@ public class MODaPsmReader implements PsmReader {
                 return identifier;
             } catch (NumberFormatException e) {
 
-                String errorMsg = "Possibly corrupted file " + readFile + " on line " + lineNr + ". " + e.getMessage();
+                String errorMsg = getErrorMessage(e.getMessage());
                 LOGGER.warning(errorMsg);
-                throw new RuntimeException(errorMsg);
+                throw new CorruptedPSMFileException(errorMsg);
             }
         }
 
@@ -297,7 +305,9 @@ public class MODaPsmReader implements PsmReader {
     }
 
 
-    private final static Logger LOGGER = Logger.getLogger(MODaPsmReader.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(MODaPsmReader.class.getName());
+    public static final String MODA_SCORE = "MODaScore";
+    public static final String MODA_PROB = "MODaProbability";
 
     protected int lineNr;
     protected String readFile;
@@ -360,8 +370,6 @@ public class MODaPsmReader implements PsmReader {
             BufferedReader psmFileReader
                     = new BufferedReader(new FileReader(file));
 
-            PeptideMatch peptideMatch;
-
             while (psmFileReader.ready()) {
                 String line = psmFileReader.readLine();
                 lineNr++;
@@ -375,17 +383,15 @@ public class MODaPsmReader implements PsmReader {
                     spectrumIdentifier = spectrumInfoParser.parse(line);
 
                 } else if (line.charAt(0)>='1' && line.charAt(0)<='9') {
-                    peptideMatch = psmInfoParser.parse(line,spectrumIdentifier);
+                    psmBuffer.add(psmInfoParser.parse(line,spectrumIdentifier));
 
-                    if (spectrumIdentifier!=null && peptideMatch!=null)
-                        psmBuffer.add(peptideMatch);
                 }
             }
 
             psmFileReader.close();
 
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new CorruptedPSMFileException(e.getMessage());
         }
 
         clear();
@@ -398,15 +404,16 @@ public class MODaPsmReader implements PsmReader {
         Collections.sort(psmBuffer, new Comparator<PeptideMatch>() {
             @Override
             public int compare(PeptideMatch peptideMatch1, PeptideMatch peptideMatch2) {
-                return -Double.compare(peptideMatch1.getScore("MODaScore"), peptideMatch2.getScore("MODaScore"));
+                // decreasing order
+                return Double.compare(peptideMatch2.getScore(MODA_SCORE),peptideMatch1.getScore(MODA_SCORE));
             }
         });
 
         int rank = 0;
-        double prevScore = psmBuffer.get(0).getScore("MODaScore")+1;
+        double prevScore = psmBuffer.get(0).getScore(MODA_SCORE)+1;
         for (PeptideMatch psm : psmBuffer) {
-            if (Double.compare(psm.getScore("MODaScore"),prevScore)<0) {
-                prevScore = psm.getScore("MODaScore");
+            if (Double.compare(psm.getScore(MODA_SCORE),prevScore)<0) {
+                prevScore = psm.getScore(MODA_SCORE);
                 rank++;
             }
             psm.setRank(rank);
@@ -444,6 +451,12 @@ public class MODaPsmReader implements PsmReader {
 
         return fields;
     }
+
+    private String getErrorMessage(String exceptionMsg) {
+        return  "Possibly corrupted file " + readFile + " on line " + lineNr + ". " + exceptionMsg;
+    }
+
+
 
     @Override
     public void parse(InputStream inputStream, PSMReaderCallback callback) {

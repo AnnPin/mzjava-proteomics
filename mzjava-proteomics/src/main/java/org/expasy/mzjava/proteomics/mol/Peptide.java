@@ -131,9 +131,9 @@ public class Peptide extends AminoAcidSequence implements Weighable {
             return -1;
         } else {
 
-            final double mass = calculateMonomerMassSum() + PeriodicTable.H_MASS * 2 + PeriodicTable.O_MASS;
-            Preconditions.checkState(mass > 0);
-            return mass;
+            final double peptMass = calculateMonomerMassSum() + PeriodicTable.H_MASS * 2 + PeriodicTable.O_MASS;
+            Preconditions.checkState(peptMass > 0);
+            return peptMass;
         }
     }
 
@@ -153,7 +153,7 @@ public class Peptide extends AminoAcidSequence implements Weighable {
      * @return the Peptide
      * @throws PeptideParseException if s is not a valid string
      */
-    public static Peptide parse(String s) throws PeptideParseException {
+    public static Peptide parse(String s)  {
 
         return PeptideParser.getInstance().parsePeptide(s);
     }
@@ -167,7 +167,7 @@ public class Peptide extends AminoAcidSequence implements Weighable {
      * @return the Peptide
      * @throws PeptideParseException if s is not a valid string
      */
-    public static Peptide parse(String s, ModificationResolver modResolver) throws PeptideParseException {
+    public static Peptide parse(String s, ModificationResolver modResolver) {
 
         return PeptideParser.getInstance().parsePeptide(s, modResolver);
     }
