@@ -36,7 +36,7 @@ public enum Protease implements CleavageSiteFinder {
     CHYMOTRYPSIN_FYL(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[FYL]|[^P]"))),
     CHYMOTRYPSIN_HIGH_SPEC(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[FY]|[^P] or W|[^MP]"))),
     CHYMOTRYPSIN_LOW_SPEC(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[FLY]|[^P] or W|[^MP] or M|[^PY] or H|[^DMPW]"))),
-    ENTEROKINASE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[DN][DN][DN]K|X"))),
+    ENTEROKINASE(new CleavageSiteFinderImpl(new CleavageSiteMatcher("[DE][DE][DE]K|X"))),
     LYS_C(new CleavageSiteFinderImpl(new CleavageSiteMatcher("K|X"))),
     ARG_C(new CleavageSiteFinderImpl(new CleavageSiteMatcher("R|X"))),
     CNBR(new CleavageSiteFinderImpl(new CleavageSiteMatcher("M|X", Optional.<Modification>absent(), Optional.of(Modification.parseModification("C-1H-4S-1(+)"))))),
