@@ -39,7 +39,7 @@ public class MspCommentParser extends SpectraStCommentParser {
     @Override
     protected boolean parseUnknownCommentTag(String tag, String value, LibrarySpectrumBuilder builder) {
 
-        if("Mz_exact".equals(tag)) parseMzExact(value, builder);
+        if("Parent".equals(tag)) parseMzExact(value, builder);
         return false;
     }
 

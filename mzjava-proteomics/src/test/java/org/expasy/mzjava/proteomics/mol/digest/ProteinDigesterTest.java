@@ -38,6 +38,19 @@ public class ProteinDigesterTest {
     }
 
     @Test
+    public void testDigestionEnterokinase() {
+
+        Protein prot = new Protein("AC", "RESADEDKTNIDDKALAEEEKR");
+
+        List<Peptide> digests = new ProteinDigester.Builder(Protease.ENTEROKINASE).build().digest(prot);
+
+        Assert.assertEquals(3, digests.size());
+        Assert.assertEquals("RESADEDK", digests.get(0).toSymbolString());
+        Assert.assertEquals("TNIDDKALAEEEK", digests.get(1).toSymbolString());
+        Assert.assertEquals("R", digests.get(2).toSymbolString());
+    }
+
+    @Test
     public void testDigestionWithContainer() {
 
         Protein prot = new Protein("ACC1", "RESALYTNIKALASKR");

@@ -56,7 +56,7 @@ import static com.google.common.base.Preconditions.*;
 public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<PeptideMatch> {
 
     private int rank;
-    private final List<AminoAcid> sequence = new ArrayList<AminoAcid>();
+    private final List<AminoAcid> sequence = new ArrayList<>();
     private int numMatchedIons = -1;
     private int totalNumIons = -1;
     private double massDiff;
@@ -64,10 +64,10 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     private boolean rejected;
     private final ListMultimap<Integer, ModificationMatch> sideChainMatchMap = ArrayListMultimap.create();
     private final ListMultimap<ModAttachment, ModificationMatch> termMatchMap = ArrayListMultimap.create();
-    private List<PeptideProteinMatch> proteinMatches = new ArrayList<PeptideProteinMatch>();
+    private List<PeptideProteinMatch> proteinMatches = new ArrayList<>();
     private Optional<Double> neutralPeptideMass;
 
-    private final TObjectDoubleMap<String> scoreMap = new TObjectDoubleHashMap<String>();
+    private final TObjectDoubleMap<String> scoreMap = new TObjectDoubleHashMap<>();
 
     private transient final ModificationMatchResolver modificationMatchResolver = new ModificationMatchResolver() {
         @Override
@@ -154,7 +154,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
         List<String> proteinIds = peptideSpectrum.getProteinAccessionNumbers();
         if (!proteinIds.isEmpty()) {
 
-            proteinMatches = new ArrayList<PeptideProteinMatch>();
+            proteinMatches = new ArrayList<>();
 
             for (String proteinId : proteinIds) {
 
@@ -351,7 +351,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
 
         checkNotNull(proteinMatch);
 
-        if (proteinMatches == null) proteinMatches = new ArrayList<PeptideProteinMatch>();
+        if (proteinMatches == null) proteinMatches = new ArrayList<>();
         this.proteinMatches.add(proteinMatch);
     }
 
@@ -365,7 +365,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
 
         if (matchCollection == null || matchCollection.isEmpty()) return;
 
-        if (this.proteinMatches == null) this.proteinMatches = new ArrayList<PeptideProteinMatch>();
+        if (this.proteinMatches == null) this.proteinMatches = new ArrayList<>();
         this.proteinMatches.addAll(matchCollection);
     }
 
@@ -671,14 +671,13 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      */
     public List<ModificationMatch> getModifications(Set<ModAttachment> attachments) {
 
-        List<ModificationMatch> foundMods = new ArrayList<ModificationMatch>();
+        List<ModificationMatch> foundMods = new ArrayList<>();
 
         if (attachments.contains(ModAttachment.N_TERM)) foundMods.addAll(termMatchMap.get(ModAttachment.N_TERM));
         if (attachments.contains(ModAttachment.C_TERM)) foundMods.addAll(termMatchMap.get(ModAttachment.C_TERM));
         if (attachments.contains(ModAttachment.SIDE_CHAIN)) {
 
             Set<Integer> indexes = sideChainMatchMap.keySet();
-            indexes.removeAll(EnumSet.allOf(ModAttachment.class));
             for (Integer index : indexes) {
 
                 foundMods.addAll(sideChainMatchMap.get(index));
@@ -701,7 +700,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
 
         Preconditions.checkElementIndex(index, size());
 
-        List<ModificationMatch> foundMods = new ArrayList<ModificationMatch>();
+        List<ModificationMatch> foundMods = new ArrayList<>();
 
         if (attachments.contains(ModAttachment.SIDE_CHAIN))
             foundMods.addAll(sideChainMatchMap.get(index));
@@ -769,6 +768,15 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
         return new Peptide(sequence, sideChainModMap, termModMap);
     }
 
+    /**
+     * Convert this PeptideMatch to a peptide containing only the bare peptide sequence.
+     *
+     * @return the peptide
+     */
+    public Peptide toBarePeptide() {
+
+        return new Peptide(sequence);
+    }
     /**
      * Returns true if this PeptideMatch contains the <code>proteinAcs</code> protein accession, false otherwise.
      *

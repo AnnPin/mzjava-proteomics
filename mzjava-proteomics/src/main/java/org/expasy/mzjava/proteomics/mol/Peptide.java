@@ -38,6 +38,7 @@ import org.expasy.mzjava.proteomics.mol.modification.Modification;
 import org.expasy.mzjava.proteomics.mol.modification.ModificationResolver;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author Oliver Horlacher
@@ -116,6 +117,13 @@ public class Peptide extends AminoAcidSequence implements Weighable {
         mass = calculateMass();
     }
 
+    public Peptide(Peptide peptide, Set<AminoAcid> oldAAs, AminoAcid newAa) {
+
+        super(peptide, oldAAs, newAa);
+
+        mass = calculateMass();
+    }
+
     private double calculateMass() {
 
         if (hasAmbiguousAminoAcids()) {
@@ -123,9 +131,9 @@ public class Peptide extends AminoAcidSequence implements Weighable {
             return -1;
         } else {
 
-            final double mass = calculateMonomerMassSum() + PeriodicTable.H_MASS * 2 + PeriodicTable.O_MASS;
-            Preconditions.checkState(mass > 0);
-            return mass;
+            final double peptMass = calculateMonomerMassSum() + PeriodicTable.H_MASS * 2 + PeriodicTable.O_MASS;
+            Preconditions.checkState(peptMass > 0);
+            return peptMass;
         }
     }
 
@@ -145,7 +153,7 @@ public class Peptide extends AminoAcidSequence implements Weighable {
      * @return the Peptide
      * @throws PeptideParseException if s is not a valid string
      */
-    public static Peptide parse(String s) throws PeptideParseException {
+    public static Peptide parse(String s)  {
 
         return PeptideParser.getInstance().parsePeptide(s);
     }
@@ -159,7 +167,7 @@ public class Peptide extends AminoAcidSequence implements Weighable {
      * @return the Peptide
      * @throws PeptideParseException if s is not a valid string
      */
-    public static Peptide parse(String s, ModificationResolver modResolver) throws PeptideParseException {
+    public static Peptide parse(String s, ModificationResolver modResolver) {
 
         return PeptideParser.getInstance().parsePeptide(s, modResolver);
     }
@@ -316,5 +324,10 @@ public class Peptide extends AminoAcidSequence implements Weighable {
             throw new IllegalStateException("molecular mass cannot be calculated for peptides that have ambiguous amino acids. The peptide is " + toString() + " which contains " + getAmbiguousAminoAcids());
 
         return mass;
+    }
+
+    public Peptide replace(Set<AminoAcid> oldAAs, AminoAcid newAa){
+
+        return new Peptide(this, oldAAs, newAa);
     }
 }

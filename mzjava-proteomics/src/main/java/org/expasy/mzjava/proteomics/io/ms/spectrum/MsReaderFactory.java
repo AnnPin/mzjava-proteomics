@@ -7,7 +7,6 @@ import org.expasy.mzjava.core.io.ms.spectrum.MzxmlReader;
 import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
 import org.expasy.mzjava.core.io.IterativeReader;
 
 import java.io.File;
@@ -26,19 +25,19 @@ public class MsReaderFactory {
 
     }
 
-    public static IterativeReader<MsnSpectrum<PeakAnnotation>> newMsnSpectraReader(File file, PeakList.Precision precision) throws IOException {
+    public static IterativeReader<MsnSpectrum> newMsnSpectraReader(File file, PeakList.Precision precision) throws IOException {
 
         String extension = Files.getFileExtension(file.getName()).toLowerCase();
 
         if ("dta".equals(extension)) {
 
-            return new DtaReader<PeakAnnotation>(file, precision);
+            return new DtaReader(file, precision);
         } else if ("mgf".equals(extension)) {
 
-            return new MgfReader<PeakAnnotation>(file, precision);
+            return new MgfReader(file, precision);
         } else if ("mzxml".equals(extension)) {
 
-            return new MzxmlReader<PeakAnnotation>(file, precision);
+            return new MzxmlReader(file, precision);
         } else {
 
             throw new IllegalStateException("Do not have a reader that can read " + extension + " files");

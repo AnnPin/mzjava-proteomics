@@ -55,7 +55,7 @@ import java.util.regex.Pattern;
  * @author Oliver Horlacher
  * @version 1.0
  */
-public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<A, MsnSpectrum<A>> {
+public final class DtaReader extends AbstractMsReader<PeakAnnotation, MsnSpectrum> {
 
     private static final Pattern PAT_PREC =
             Pattern.compile("(" + RegexConstants.REAL + ")\\s+("
@@ -72,15 +72,15 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
 
     public DtaReader(Reader reader, PeakList.Precision precision) throws IOException {
 
-        this(reader, URI.create("unknown"), precision, new PeakProcessorChain<A>());
+        this(reader, URI.create("unknown"), precision, new PeakProcessorChain<>());
     }
 
     public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision) throws IOException {
 
-        this(reader, spectraSource, precision, new PeakProcessorChain<A>());
+        this(reader, spectraSource, precision, new PeakProcessorChain<>());
     }
 
-    public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<A> processorChain) throws IOException {
+    public DtaReader(Reader reader, URI spectraSource, PeakList.Precision precision, PeakProcessorChain<PeakAnnotation> processorChain) throws IOException {
 
         super(reader, spectraSource, precision, processorChain);
     }
@@ -92,7 +92,7 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
     }
 
     @Override
-    protected MsnSpectrum<A> parseNextEntry(ParseContext context) throws IOException {
+    protected MsnSpectrum parseNextEntry(ParseContext context) throws IOException {
 
         List<String> buffer;
 
@@ -112,7 +112,7 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
 
         Matcher matcher = PAT_PREC.matcher(precursorBuffer);
 
-        MsnSpectrum<A> spectrum = new MsnSpectrum<A>(precision);
+        MsnSpectrum spectrum = new MsnSpectrum(precision);
         spectrum.setSpectrumIndex(context.getNumberOfParsedEntry());
         spectrum.addScanNumber(spectrum.getSpectrumIndex() + 1);
         spectrum.setSpectrumSource(context.getSource());
@@ -172,7 +172,7 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
         LineNumberReader contextReader = getContext().getCurrentReader();
         String line;
 
-        List<String> buf = new ArrayList<String>();
+        List<String> buf = new ArrayList<>();
 
         while ((line = contextReader.readLine()) != null) {
 
@@ -197,7 +197,7 @@ public final class DtaReader<A extends PeakAnnotation> extends AbstractMsReader<
      * @inheritDoc
      */
     @Override
-    public MsnSpectrum<A> next() throws IOException {
+    public MsnSpectrum next() throws IOException {
 
         return super.next();
     }

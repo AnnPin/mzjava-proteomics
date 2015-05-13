@@ -153,9 +153,9 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         spectrumSource = src.spectrumSource;
     }
 
-    public static Builder builder() {
+    public static BuilderOld builder() {
 
-        return new Builder();
+        return new BuilderOld();
     }
 
     @Override
@@ -311,14 +311,14 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
      * @author Markus Muller
      * @version 0.0
      */
-    public static class Builder extends AbstractConsensusSpectrumBuilder<PepLibPeakAnnotation, Builder, PeptideConsensusSpectrum> {
+    public static class BuilderOld extends AbstractConsensusSpectrumBuilder<PepLibPeakAnnotation, BuilderOld, PeptideConsensusSpectrum> {
 
         private Peptide peptide;
         private Precision precision;
         private PeptideFragmenter fragmenter;
         private URI spectrumSource;
 
-        protected Builder() {
+        protected BuilderOld() {
 
             peptide = null;
             precision = Precision.DOUBLE;
@@ -326,25 +326,25 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         }
 
 
-        public Builder peptide(Peptide peptide) {
+        public BuilderOld peptide(Peptide peptide) {
 
             this.peptide = peptide;
             return this;
         }
 
-        public Builder precision(Precision precision) {
+        public BuilderOld precision(Precision precision) {
 
             this.precision = precision;
             return this;
         }
 
-        public Builder fragmenter(PeptideFragmenter fragmenter) {
+        public BuilderOld fragmenter(PeptideFragmenter fragmenter) {
 
             this.fragmenter = fragmenter;
             return this;
         }
 
-        public Builder uri(URI spectrumSource) {
+        public BuilderOld uri(URI spectrumSource) {
 
             this.spectrumSource = spectrumSource;
             return this;
@@ -450,15 +450,15 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
     public static interface FilterParametersSetter {
 
-        Builder2 setFilterParameters(double peakFraction, int minPeakCount);
+        Builder setFilterParameters(double peakFraction, int minPeakCount);
     }
 
     public static ConsensusParametersSetter builder(Precision precision, URI spectrumSource) {
 
-        return new Builder2(precision, spectrumSource);
+        return new Builder(precision, spectrumSource);
     }
 
-    public static class Builder2 implements ConsensusParametersSetter, AnnotationParametersSetter, FilterParametersSetter {
+    public static class Builder implements ConsensusParametersSetter, AnnotationParametersSetter, FilterParametersSetter {
 
         private final Precision precision;
         private final URI spectrumSource;
@@ -473,7 +473,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         private int minPeakCount;
         private double peakFraction;
 
-        private Builder2(Precision precision, URI spectrumSource) {
+        private Builder(Precision precision, URI spectrumSource) {
 
             this.precision = precision;
             this.spectrumSource = spectrumSource;
@@ -502,14 +502,14 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         }
 
         @Override
-        public Builder2 setFilterParameters(double peakFraction, int minPeakCount) {
+        public Builder setFilterParameters(double peakFraction, int minPeakCount) {
 
             this.minPeakCount = minPeakCount;
             this.peakFraction = peakFraction;
             return this;
         }
 
-        public PeptideConsensusSpectrum buildConsensus(int charge, Peptide peptide, Collection<? extends PeakList<PeakAnnotation>> spectra, Set<String> proteinAccessionNumbers) {
+        public <A extends PeakAnnotation, S extends PeakList<A>> PeptideConsensusSpectrum buildConsensus(int charge, Peptide peptide, Collection<S> spectra, Set<String> proteinAccessionNumbers) {
 
             checkNotNull(peptide);
             checkNotNull(spectra);
@@ -518,7 +518,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
             if (spectra.isEmpty())
                 throw new IllegalStateException("Attempting to build a consensus from spectra collection that is empty");
 
-            for (PeakList<PeakAnnotation> spectrum : spectra) {
+            for (S spectrum : spectra) {
 
                 memberIDs.add(spectrum.getId());
             }
@@ -531,14 +531,14 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
             PeptideFragmentAnnotator fragmentAnnotator = new PeptideFragmentAnnotator(fragmentTolerance, theoreticalSpectrum);
 
-            MergePeakFilter mergePeakFilter = new MergePeakFilter(maxMzDiff, maxMzClusterWidth, intensityMode, spectra.size());
+            MergePeakFilter<A> mergePeakFilter = new MergePeakFilter<>(maxMzDiff, maxMzClusterWidth, intensityMode, spectra.size());
 
             PeptideConsensusPeakSink peakFilter = new PeptideConsensusPeakSink(consensus, peakFraction, minPeakCount);
             fragmentAnnotator.setSink(peakFilter);
 
             if (spectra.size() > 1) {
 
-                PeakListMerger<PeakAnnotation> peakListMerger = new PeakListMerger<>();
+                PeakListMerger<A> peakListMerger = new PeakListMerger<>();
                 mergePeakFilter.setSink(fragmentAnnotator);
                 peakListMerger.setSink(mergePeakFilter);
                 peakListMerger.merge(spectra);
@@ -569,7 +569,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
             return new Peak(peptide.calculateMz(charge), sumIntensity, charge);
         }
 
-        private static class MergePeakFilter extends AbstractMergePeakFilter<PeakAnnotation, PepLibPeakAnnotation> {
+        private static class MergePeakFilter<A extends PeakAnnotation> extends AbstractMergePeakFilter<A, PepLibPeakAnnotation> {
 
             public MergePeakFilter(double mzMaxDiff, double maxMzClusterWidth, IntensityMode intCombMeth, int totSpectrumCount) {
 

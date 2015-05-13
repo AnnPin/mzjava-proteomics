@@ -123,4 +123,30 @@ public class SpectraStCommentParserTest {
         verify(builder).addProteinAccessionNumber("sp|P55011|S12A2_HUMAN Solute carrier family 12 member 2 [Homo sapiens]");
         verifyNoMoreInteractions(builder);
     }
+
+    @Test
+    public void testParseMzJavaComment() throws Exception {
+
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
+
+        SpectraStCommentParser parser = new SpectraStCommentParser();
+
+        String comment = "Mz_exact=1029.565 Mz_diff=-0.000 Parent=1029.565 PrecursorIntensity=18086142.391 TotalIonCurrent=8384622.857 Protein=unknown Mods=1/0,Q,H-3N-1";
+        parser.parseComment(comment, builder);
+
+        verify(builder).addProteinAccessionNumber("unknown");
+        verify(builder).addMod(0, "H-3N-1");
+        verifyNoMoreInteractions(builder);
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testUnclosed() throws Exception {
+
+        LibrarySpectrumBuilder builder = mock(LibrarySpectrumBuilder.class);
+
+        SpectraStCommentParser parser = new SpectraStCommentParser();
+
+        String comment = "Mz_exact=1029.565 Mz_diff=\"-0.000 Parent=1029.565 PrecursorIntensity=18086142.391 TotalIonCurrent=8384622.857 Protein=unknown Mods=1/0,Q,H-3N-1";
+        parser.parseComment(comment, builder);
+    }
 }

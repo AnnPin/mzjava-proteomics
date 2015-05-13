@@ -28,10 +28,10 @@
 package org.expasy.mzjava.proteomics.io.ms.spectrum;
 
 import org.expasy.mzjava.core.io.ms.spectrum.AbstractReaderTest;
+import org.expasy.mzjava.core.ms.peaklist.Peak;
+import org.expasy.mzjava.core.ms.peaklist.PeakAnnotation;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
-import org.expasy.mzjava.core.ms.peaklist.Peak;
-import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -42,17 +42,17 @@ import java.io.FileReader;
  * @author Oliver Horlacher
  * @version 1.0
  */
-public class DtaReaderTest2 extends AbstractReaderTest<PepFragAnnotation, MsnSpectrum<PepFragAnnotation>> {
+public class DtaReaderTest2 extends AbstractReaderTest<PeakAnnotation, MsnSpectrum> {
 
     @Test
     public void test() throws Exception {
 
         FileReader fr = new FileReader(new File(getClass().getResource("dta_test.dta").getFile()));
 
-        DtaReader<PepFragAnnotation> reader = new DtaReader<PepFragAnnotation>(fr, PeakList.Precision.DOUBLE);
+        DtaReader reader = new DtaReader(fr, PeakList.Precision.DOUBLE);
 
         Peak precursor;
-        MsnSpectrum<PepFragAnnotation> spectrum;
+        MsnSpectrum spectrum;
         double delta = 0.000001;
 
         //Spectrum 0
