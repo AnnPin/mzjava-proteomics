@@ -27,6 +27,11 @@
  */
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
+import com.google.common.base.Optional;
+import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
+import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.ModificationType;
+import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.PeptideType;
+import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.SequenceCollectionType;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
@@ -35,10 +40,6 @@ import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
 import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
-import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
-import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.ModificationType;
-import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.PeptideType;
-import org.expasy.mzjava.proteomics.io.ms.ident.mzidentml.v110.SequenceCollectionType;
 import org.junit.Assert;
 import org.junit.Test;
 import org.mockito.Mockito;
@@ -229,7 +230,7 @@ public class MzIdentMlReaderTest {
         List<PeptideMatch> results = searchResultMap.get(sp1);
         Assert.assertEquals(6, results.size());
         PeptideMatch result = results.get(0);
-        Assert.assertEquals(1, result.getRank());
+        Assert.assertEquals(Optional.of(1), result.getRank());
         Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
         Assert.assertEquals(1, result.getModificationCount());
         Assert.assertEquals(79.966331, result.getModifications(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
@@ -290,12 +291,12 @@ public class MzIdentMlReaderTest {
         // check first sequence
         PeptideMatch pepMatch1 = results.get(0);
         Assert.assertEquals("VKQFANSNNNNNDSGNNNQGDYVTK", pepMatch1.toSymbolString());
-        Assert.assertEquals(1, pepMatch1.getRank());
+        Assert.assertEquals(Optional.of(1), pepMatch1.getRank());
 
         // check second sequence
         PeptideMatch pepMatch2 = results.get(1);
         Assert.assertEquals("YLIPSHISKLTINNVNKSKSVNK", pepMatch2.toSymbolString());
-        Assert.assertEquals(2, pepMatch2.getRank());
+        Assert.assertEquals(Optional.of(2), pepMatch2.getRank());
 
         // check modifs
         Assert.assertEquals(2, pepMatch2.getModificationCount());
@@ -359,7 +360,7 @@ public class MzIdentMlReaderTest {
         List<PeptideMatch> results = searchResultMap.get(sp1);
         Assert.assertEquals(6, results.size());
         PeptideMatch result = results.get(0);
-        Assert.assertEquals(1, result.getRank());
+        Assert.assertEquals(Optional.of(1), result.getRank());
         Assert.assertEquals(286, result.getProteinMatches().get(0).getStart());
         Assert.assertEquals(309, result.getProteinMatches().get(0).getEnd());
         Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
@@ -467,7 +468,7 @@ public class MzIdentMlReaderTest {
         List<PeptideMatch> results = searchResultMap.get(sp1);
         Assert.assertEquals(results.size(), 2);
         PeptideMatch result = results.get(0);
-        Assert.assertEquals(result.getRank(), 1);
+        Assert.assertEquals(Optional.of(1), result.getRank());
         Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
         Assert.assertEquals(1, result.getModificationCount());
         Assert.assertEquals(79.966, result.getModifications(2, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
@@ -495,7 +496,7 @@ public class MzIdentMlReaderTest {
         List<PeptideMatch> results = searchResultMap.get(sp1);
         Assert.assertEquals(2, results.size());
         PeptideMatch result = results.get(0);
-        Assert.assertEquals(1, result.getRank());
+        Assert.assertEquals(Optional.of(1), result.getRank());
         Assert.assertEquals("IKSSTSVQSSATPPSNTSSNPDIK", result.toSymbolString());
         Assert.assertEquals(1, result.getModificationCount());
         Assert.assertEquals(79.96633092500001, result.getModifications(3, EnumSet.allOf(ModAttachment.class)).get(0).getMassShift(), 0.00000001);
@@ -510,11 +511,11 @@ public class MzIdentMlReaderTest {
     private PeptideMatch newSearchResult(int rank, String seq, boolean isRejected, double massDiff, double ionscore, double expectationValue, ExpectedModMatch... modMatches) {
 
         PeptideMatch matchBuilder = new PeptideMatch(seq);
-        matchBuilder.setRank(rank);
-        matchBuilder.setMassDiff(massDiff);
+        matchBuilder.setRank(Optional.fromNullable(rank));
+        matchBuilder.setMassDiff(Optional.fromNullable(massDiff));
         matchBuilder.addScore("Mascot:expectation value", expectationValue);
         matchBuilder.addScore("Mascot:score", ionscore);
-        matchBuilder.setRejected(isRejected);
+        matchBuilder.setRejected(Optional.fromNullable(isRejected));
 
         for (ExpectedModMatch expectedModMatch : modMatches) {
 

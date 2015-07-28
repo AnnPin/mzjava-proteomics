@@ -27,6 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.ms.ident;
 
+import com.google.common.base.Optional;
 import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
@@ -59,7 +60,7 @@ public class ScanNumberSearchResultMapTest {
         identifier.addScanNumber(new ScanNumberDiscrete(11));
 
         PeptideMatch peptideMatch = new PeptideMatch("IDRSIRP");
-        peptideMatch.setMassDiff(0.0186289359999);
+        peptideMatch.setMassDiff(Optional.fromNullable(0.0186289359999));
 
         searchResultMap.put(identifier, peptideMatch);
 

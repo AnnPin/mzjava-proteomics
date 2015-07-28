@@ -79,13 +79,13 @@ public class PepXmlWriterTest {
 
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
-        pm.setRank(1);
+        pm.setRank(Optional.fromNullable(1));
         pm.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
-        pm.setNumMatchedIons(33);
-        pm.setTotalNumIons(44);
-        pm.setNumMissedCleavages(0);
-        pm.setRejected(false);
-        pm.setMassDiff(0.008);
+        pm.setNumMatchedIons(Optional.fromNullable(33));
+        pm.setTotalNumIons(Optional.fromNullable(44));
+        pm.setNumMissedCleavages(Optional.fromNullable(0));
+        pm.setRejected(Optional.fromNullable(false));
+        pm.setMassDiff(Optional.fromNullable(0.008));
         Modification mod = new Modification("phospho", new NumericMass(79.966));
         pm.addModificationMatch(9, new ModificationMatch(mod, pm.getSymbol(9), 9, ModAttachment.SIDE_CHAIN));
 
@@ -111,13 +111,13 @@ public class PepXmlWriterTest {
 
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
 
-        pm.setRank(1);
+        pm.setRank(Optional.fromNullable(1));
         pm.addProteinMatch(new PeptideProteinMatch("YDL084W", Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
-        pm.setNumMatchedIons(37);
-        pm.setTotalNumIons(52);
-        pm.setNumMissedCleavages(0);
-        pm.setRejected(false);
-        pm.setMassDiff(0.008);
+        pm.setNumMatchedIons(Optional.fromNullable(37));
+        pm.setTotalNumIons(Optional.fromNullable(52));
+        pm.setNumMissedCleavages(Optional.fromNullable(0));
+        pm.setRejected(Optional.fromNullable(false));
+        pm.setMassDiff(Optional.fromNullable(0.008));
 
         pm.addScore("hyperscore" , 145.7);
         pm.addScore("nextscore" , 44.9);
@@ -199,13 +199,13 @@ public class PepXmlWriterTest {
 
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
-        pm.setRank(1);
+        pm.setRank(Optional.fromNullable(1));
         pm.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
-        pm.setNumMatchedIons(33);
-        pm.setTotalNumIons(44);
-        pm.setNumMissedCleavages(0);
-        pm.setRejected(false);
-        pm.setMassDiff(0.008);
+        pm.setNumMatchedIons(Optional.fromNullable(33));
+        pm.setTotalNumIons(Optional.fromNullable(44));
+        pm.setNumMissedCleavages(Optional.fromNullable(0));
+        pm.setRejected(Optional.fromNullable(false));
+        pm.setMassDiff(Optional.fromNullable(0.008));
         Modification mod = new Modification("phospho", new NumericMass(79.966));
         pm.addModificationMatch(9, new ModificationMatch(mod, pm.getSymbol(9), 9, ModAttachment.SIDE_CHAIN));
 
@@ -231,13 +231,13 @@ public class PepXmlWriterTest {
 
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
 
-        pm.setRank(1);
+        pm.setRank(Optional.fromNullable(1));
         pm.addProteinMatch(new PeptideProteinMatch("YDL084W", Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
-        pm.setNumMatchedIons(37);
-        pm.setTotalNumIons(52);
-        pm.setNumMissedCleavages(0);
-        pm.setRejected(false);
-        pm.setMassDiff(0.008);
+        pm.setNumMatchedIons(Optional.fromNullable(37));
+        pm.setTotalNumIons(Optional.fromNullable(52));
+        pm.setNumMissedCleavages(Optional.fromNullable(0));
+        pm.setRejected(Optional.fromNullable(false));
+        pm.setMassDiff(Optional.fromNullable(0.008));
 
         pm.addScore("hyperscore" , 145.7);
         pm.addScore("nextscore" , 44.9);
@@ -261,13 +261,13 @@ public class PepXmlWriterTest {
 
         pm = new PeptideMatch("AAEAGETGAATSATEGDAGDK");
 
-        pm.setRank(1);
+        pm.setRank(Optional.fromNullable(1));
         pm.addProteinMatch(new PeptideProteinMatch("XPS084W", Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
-        pm.setNumMatchedIons(27);
-        pm.setTotalNumIons(32);
-        pm.setNumMissedCleavages(0);
-        pm.setRejected(false);
-        pm.setMassDiff(0.008);
+        pm.setNumMatchedIons(Optional.fromNullable(27));
+        pm.setTotalNumIons(Optional.fromNullable(32));
+        pm.setNumMissedCleavages(Optional.fromNullable(0));
+        pm.setRejected(Optional.fromNullable(false));
+        pm.setMassDiff(Optional.fromNullable(0.008));
 
         pm.addScore("hyperscore" , 145.7);
         pm.addScore("nextscore" , 44.9);
@@ -378,13 +378,13 @@ public class PepXmlWriterTest {
 
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
-        pm.setRank(1);
+        pm.setRank(Optional.fromNullable(1));
         pm.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
-        pm.setNumMatchedIons(33);
-        pm.setTotalNumIons(44);
-        pm.setNumMissedCleavages(0);
-        pm.setRejected(false);
-        pm.setMassDiff(0.008);
+        pm.setNumMatchedIons(Optional.fromNullable(33));
+        pm.setTotalNumIons(Optional.fromNullable(44));
+        pm.setNumMissedCleavages(Optional.fromNullable(0));
+        pm.setRejected(Optional.fromNullable(false));
+        pm.setMassDiff(Optional.fromNullable(0.008));
         Modification mod = new Modification("phospho", new NumericMass(79.966));
         pm.addModificationMatch(9, new ModificationMatch(mod, pm.getSymbol(9), 9, ModAttachment.SIDE_CHAIN));
 
@@ -402,13 +402,13 @@ public class PepXmlWriterTest {
 
         pm = new PeptideMatch("AAEAGETGAATSATEGDNNNNTAAGDK");
 
-        pm.setRank(1);
+        pm.setRank(Optional.fromNullable(1));
         pm.addProteinMatch(new PeptideProteinMatch("YDL084W", Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
-        pm.setNumMatchedIons(37);
-        pm.setTotalNumIons(52);
-        pm.setNumMissedCleavages(0);
-        pm.setRejected(false);
-        pm.setMassDiff(0.008);
+        pm.setNumMatchedIons(Optional.fromNullable(37));
+        pm.setTotalNumIons(Optional.fromNullable(52));
+        pm.setNumMissedCleavages(Optional.fromNullable(0));
+        pm.setRejected(Optional.fromNullable(false));
+        pm.setMassDiff(Optional.fromNullable(0.008));
         pm.addModificationMatch(11, new ModificationMatch(mod, pm.getSymbol(9), 9, ModAttachment.SIDE_CHAIN));
 
         pm.addScore("hyperscore" , 145.7);
@@ -425,13 +425,13 @@ public class PepXmlWriterTest {
 
         pm = new PeptideMatch("AAEAGETGAATSATEGDAGDK");
 
-        pm.setRank(1);
+        pm.setRank(Optional.fromNullable(1));
         pm.addProteinMatch(new PeptideProteinMatch("XPS084W", Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
-        pm.setNumMatchedIons(27);
-        pm.setTotalNumIons(32);
-        pm.setNumMissedCleavages(0);
-        pm.setRejected(false);
-        pm.setMassDiff(0.008);
+        pm.setNumMatchedIons(Optional.fromNullable(27));
+        pm.setTotalNumIons(Optional.fromNullable(32));
+        pm.setNumMissedCleavages(Optional.fromNullable(0));
+        pm.setRejected(Optional.fromNullable(false));
+        pm.setMassDiff(Optional.fromNullable(0.008));
 
         pm.addScore("hyperscore" , 143.7);
         pm.addScore("nextscore" , 44.9);
@@ -631,13 +631,13 @@ public class PepXmlWriterTest {
 
         PeptideMatch pm = new PeptideMatch("ATLEEAEGESGVEDDAATGSSNK");
 
-        pm.setRank(1);
+        pm.setRank(Optional.fromNullable(1));
         pm.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
-        pm.setNumMatchedIons(33);
-        pm.setTotalNumIons(44);
-        pm.setNumMissedCleavages(0);
-        pm.setRejected(false);
-        pm.setMassDiff(0.008);
+        pm.setNumMatchedIons(Optional.fromNullable(33));
+        pm.setTotalNumIons(Optional.fromNullable(44));
+        pm.setNumMissedCleavages(Optional.fromNullable(0));
+        pm.setRejected(Optional.fromNullable(false));
+        pm.setMassDiff(Optional.fromNullable(0.008));
         Modification mod = new Modification("phospho", new NumericMass(79.966));
         pm.addModificationMatch(9, new ModificationMatch(mod, pm.getSymbol(9), 9, ModAttachment.SIDE_CHAIN));
 

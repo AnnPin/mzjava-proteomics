@@ -199,9 +199,9 @@ public class MzIdentMlReader implements PsmReader {
                             peptideMatch.addScore(cvScoreMap.get(cv), idItemCVParamMap.getDouble(cv, Double.NaN));
                         }
                     }
-                    peptideMatch.setRank(idItem.getRank());
-                    peptideMatch.setMassDiff(idItem.getExperimentalMassToCharge() - idItem.getCalculatedMassToCharge());
-                    peptideMatch.setRejected(!idItem.isPassThreshold());
+                    peptideMatch.setRank(Optional.fromNullable(idItem.getRank()));
+                    peptideMatch.setMassDiff(Optional.fromNullable(idItem.getExperimentalMassToCharge() - idItem.getCalculatedMassToCharge()));
+                    peptideMatch.setRejected(Optional.fromNullable(!idItem.isPassThreshold()));
 
                     callback.resultRead(identifier, peptideMatch);
                 }

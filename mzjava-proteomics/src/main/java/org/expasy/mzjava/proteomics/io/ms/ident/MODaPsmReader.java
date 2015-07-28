@@ -64,7 +64,7 @@ public class MODaPsmReader implements PsmReader {
                 addFixedModifs(peptideMatch);
 
                 double massDiff = identifier.getPrecursorNeutralMass().get() - peptideMatch.toPeptide().getMolecularMass();
-                peptideMatch.setMassDiff(massDiff);
+                peptideMatch.setMassDiff(Optional.fromNullable(massDiff));
                 peptideInfoParser.addModifs(peptideMatch, massDiff);
 
                 peptideMatch.addProteinMatch(readProteinMatch(fields));
@@ -416,7 +416,7 @@ public class MODaPsmReader implements PsmReader {
                 prevScore = psm.getScore(MODA_SCORE);
                 rank++;
             }
-            psm.setRank(rank);
+            psm.setRank(Optional.fromNullable(rank));
         }
     }
 

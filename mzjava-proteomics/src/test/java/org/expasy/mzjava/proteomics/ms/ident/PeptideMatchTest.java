@@ -193,7 +193,7 @@ public class PeptideMatchTest {
     public void testToPeptide() throws Exception {
 
         PeptideMatch peptideMatch = new PeptideMatch(AminoAcid.C, AminoAcid.E, AminoAcid.R, AminoAcid.V);
-        peptideMatch.setNumMissedCleavages(0);
+        peptideMatch.setNumMissedCleavages(Optional.fromNullable(0));
 
         ModificationMatch modNTerm = makeMod("nTerm", AtomicSymbol.H);
         ModificationMatch mod0 = makeMod("mod0", AtomicSymbol.He);
@@ -263,17 +263,17 @@ public class PeptideMatchTest {
     public void testCompare() throws Exception {
 
         PeptideMatch peptideMatch = new PeptideMatch(AminoAcid.C);
-        peptideMatch.setRank(12);
+        peptideMatch.setRank(Optional.fromNullable(12));
 
         PeptideMatch match = new PeptideMatch();
 
-        match.setRank(1);
+        match.setRank(Optional.fromNullable(1));
         Assert.assertEquals(1, peptideMatch.compareTo(match));
 
-        match.setRank(12);
+        match.setRank(Optional.fromNullable(12));
         Assert.assertEquals(0, peptideMatch.compareTo(match));
 
-        match.setRank(55);
+        match.setRank(Optional.fromNullable(55));
         Assert.assertEquals(-1, peptideMatch.compareTo(match));
     }
 
@@ -281,13 +281,13 @@ public class PeptideMatchTest {
     public void testCompare2() throws Exception {
 
         PeptideMatch match12 = new PeptideMatch(AminoAcid.C);
-        match12.setRank(12);
+        match12.setRank(Optional.fromNullable(12));
 
         PeptideMatch match1 = new PeptideMatch(AminoAcid.N);
-        match1.setRank(1);
+        match1.setRank(Optional.fromNullable(1));
 
         PeptideMatch match55 = new PeptideMatch(AminoAcid.O);
-        match55.setRank(12);
+        match55.setRank(Optional.fromNullable(12));
 
 
         List<PeptideMatch> list = new ArrayList<PeptideMatch>(3);
@@ -321,7 +321,7 @@ public class PeptideMatchTest {
         peptideMatch.addModificationMatch(3, mod3);
         peptideMatch.addModificationMatch(ModAttachment.C_TERM, modCTerm);
 
-        Assert.assertEquals("PeptideMatch{rank=0, rejected=false, massDiff=0.0, numMatchedIons=-1, numMissedCleavages=-1, totalNumIons=-1, peptide=(H)_C(He)E(Li, Be)RV(B)_(C)}", peptideMatch.toString());
+        Assert.assertEquals("PeptideMatch{rank=Optional.absent(), rejected=Optional.absent(), massDiff=Optional.absent(), numMatchedIons=Optional.absent(), numMissedCleavages=Optional.absent(), totalNumIons=Optional.absent(), peptide=(H)_C(He)E(Li, Be)RV(B)_(C)}", peptideMatch.toString());
     }
 
     @Test(expected = NullPointerException.class)

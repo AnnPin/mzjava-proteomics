@@ -169,8 +169,8 @@ public class ProteinPilotPsmReader extends AbstractPsmCsvReader {
         double deltaMass = results.getDouble("dMass");
         double score = results.getDouble("Sc");
 
-        peptideMatch.setRank(0);
-        peptideMatch.setMassDiff(deltaMass);
+        peptideMatch.setRank(Optional.fromNullable(0));
+        peptideMatch.setMassDiff(Optional.fromNullable(deltaMass));
 
         peptideMatch.addScore("score", score);
     }

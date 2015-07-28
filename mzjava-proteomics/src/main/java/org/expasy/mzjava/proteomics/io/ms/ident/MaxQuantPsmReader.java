@@ -170,11 +170,9 @@ public class MaxQuantPsmReader extends AbstractPsmCsvReader {
     @Override
     protected void setValues(PeptideMatch peptideMatch, ResultSet results) throws SQLException {
 
-        peptideMatch.setRank(0);
-
-        peptideMatch.setMassDiff(results.getDouble("Mass Error [ppm]"));
-        peptideMatch.setNumMissedCleavages(results.getInt("Missed cleavages"));
-        peptideMatch.setTotalNumIons(results.getInt("Number of Matches"));
+        peptideMatch.setMassDiff(Optional.fromNullable(results.getDouble("Mass Error [ppm]")));
+        peptideMatch.setNumMissedCleavages(Optional.fromNullable(results.getInt("Missed cleavages")));
+        peptideMatch.setTotalNumIons(Optional.fromNullable(results.getInt("Number of Matches")));
         peptideMatch.addScore("score", results.getDouble("Score"));
         peptideMatch.addScore("delta-score", results.getDouble("Delta score"));
     }

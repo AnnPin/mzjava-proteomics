@@ -94,9 +94,10 @@ public class ProteinPilotPsmReaderTest {
         expectedIdentifier.setPrecursorNeutralMass(900.4577026);
 
         PeptideMatch expectedPeptideMatch = new PeptideMatch("ADIDVSGPK");
-        expectedPeptideMatch.setRank(0);
-        expectedPeptideMatch.setNumMissedCleavages(-1);
-        expectedPeptideMatch.setMassDiff(0.00235074);
+        expectedPeptideMatch.setRank(Optional.fromNullable(0));
+        Optional<Integer> absentVal= Optional.absent();
+        expectedPeptideMatch.setNumMissedCleavages(absentVal);
+        expectedPeptideMatch.setMassDiff(Optional.fromNullable(0.00235074));
         expectedPeptideMatch.addScore("score", 14);
 
         Mockito.verify(callback, times(1)).resultRead(expectedIdentifier, expectedPeptideMatch);

@@ -73,12 +73,12 @@ public class PepXmlReaderTest extends TestCase {
         final PeptideMatch expectedPeptideMatch = new PeptideMatch(expectedPeptide);
         double mass = 166.9980 - AminoAcid.valueOf('S').getMassOfMonomer();
         expectedPeptideMatch.addModificationMatch(9, new ModificationMatch(mass, AminoAcid.S, 9, ModAttachment.SIDE_CHAIN));
-        expectedPeptideMatch.setRank(1);
-        expectedPeptideMatch.setNumMatchedIons(33);
-        expectedPeptideMatch.setTotalNumIons(44);
-        expectedPeptideMatch.setMassDiff(0.0080);
-        expectedPeptideMatch.setNumMissedCleavages(0);
-        expectedPeptideMatch.setRejected(false);
+        expectedPeptideMatch.setRank(Optional.of(1));
+        expectedPeptideMatch.setNumMatchedIons(Optional.of(33));
+        expectedPeptideMatch.setTotalNumIons(Optional.of(44));
+        expectedPeptideMatch.setMassDiff(Optional.of(0.0080));
+        expectedPeptideMatch.setNumMissedCleavages(Optional.of(0));
+        expectedPeptideMatch.setRejected(Optional.of(false));
         expectedPeptideMatch.addScore("ascore", 0.0);
         expectedPeptideMatch.addScore("bscore", 9.7);
         expectedPeptideMatch.addScore("nextscore", 72.0);
@@ -119,12 +119,12 @@ public class PepXmlReaderTest extends TestCase {
         ModificationMatch modificationMatch = new ModificationMatch(mass, AminoAcid.S, 9, ModAttachment.SIDE_CHAIN);
         modificationMatch.addPotentialModification(Modification.parseModification("HPO3"));
         expectedPeptideMatch.addModificationMatch(9, modificationMatch);
-        expectedPeptideMatch.setRank(1);
-        expectedPeptideMatch.setNumMatchedIons(33);
-        expectedPeptideMatch.setTotalNumIons(44);
-        expectedPeptideMatch.setMassDiff(0.0080);
-        expectedPeptideMatch.setNumMissedCleavages(0);
-        expectedPeptideMatch.setRejected(false);
+        expectedPeptideMatch.setRank(Optional.of(1));
+        expectedPeptideMatch.setNumMatchedIons(Optional.of(33));
+        expectedPeptideMatch.setTotalNumIons(Optional.of(44));
+        expectedPeptideMatch.setMassDiff(Optional.of(0.0080));
+        expectedPeptideMatch.setNumMissedCleavages(Optional.of(0));
+        expectedPeptideMatch.setRejected(Optional.of(false));
         expectedPeptideMatch.addScore("ascore", 0.0);
         expectedPeptideMatch.addScore("bscore", 9.7);
         expectedPeptideMatch.addScore("nextscore", 72.0);
@@ -163,10 +163,10 @@ public class PepXmlReaderTest extends TestCase {
 
         PeptideMatch expectedPeptideMatch = new PeptideMatch(expectedPeptide);
         expectedPeptideMatch.addModificationMatch(2, new ModificationMatch(15.994915, AminoAcid.M, 2, ModAttachment.SIDE_CHAIN));
-        expectedPeptideMatch.setRank(1);
-        expectedPeptideMatch.setNumMatchedIons(7);
-        expectedPeptideMatch.setMassDiff(0.0);
-        expectedPeptideMatch.setRejected(false);
+        expectedPeptideMatch.setRank(Optional.of(1));
+        expectedPeptideMatch.setNumMatchedIons(Optional.of(7));
+        expectedPeptideMatch.setMassDiff(Optional.of(0.0));
+        expectedPeptideMatch.setRejected(Optional.of(false));
         expectedPeptideMatch.addScore("IonScore", 62.5);
         expectedPeptideMatch.addScore("Exp Value", 3.9363892763324449E-06);
 
@@ -189,10 +189,10 @@ public class PepXmlReaderTest extends TestCase {
 
         expectedPeptideMatch = new PeptideMatch(expectedPeptide);
         expectedPeptideMatch.addModificationMatch(ModAttachment.N_TERM, -17.026549);
-        expectedPeptideMatch.setRank(1);
-        expectedPeptideMatch.setNumMatchedIons(8);
-        expectedPeptideMatch.setMassDiff(0.0);
-        expectedPeptideMatch.setRejected(false);
+        expectedPeptideMatch.setRank(Optional.of(1));
+        expectedPeptideMatch.setNumMatchedIons(Optional.of(8));
+        expectedPeptideMatch.setMassDiff(Optional.of(0.0));
+        expectedPeptideMatch.setRejected(Optional.of(false));
         expectedPeptideMatch.addScore("IonScore", 60.84);
         expectedPeptideMatch.addScore("Exp Value", 9.7660366629040692E-06);
 
@@ -215,10 +215,10 @@ public class PepXmlReaderTest extends TestCase {
 
         expectedPeptideMatch = new PeptideMatch(expectedPeptide);
         expectedPeptideMatch.addModificationMatch(ModAttachment.C_TERM, 17.026549);
-        expectedPeptideMatch.setRank(1);
-        expectedPeptideMatch.setNumMatchedIons(8);
-        expectedPeptideMatch.setMassDiff(0.0);
-        expectedPeptideMatch.setRejected(false);
+        expectedPeptideMatch.setRank(Optional.of(1));
+        expectedPeptideMatch.setNumMatchedIons(Optional.of(8));
+        expectedPeptideMatch.setMassDiff(Optional.of(0.0));
+        expectedPeptideMatch.setRejected(Optional.of(false));
         expectedPeptideMatch.addScore("IonScore", 69.11);
         expectedPeptideMatch.addScore("Exp Value", 1.0740093272636073E-06);
 

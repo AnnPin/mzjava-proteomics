@@ -55,17 +55,17 @@ import static com.google.common.base.Preconditions.*;
  */
 public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<PeptideMatch> {
 
-    private int rank;
+    private Optional<Integer> rank = Optional.absent();
     private final List<AminoAcid> sequence = new ArrayList<>();
-    private int numMatchedIons = -1;
-    private int totalNumIons = -1;
-    private double massDiff;
-    private int numMissedCleavages = -1;
-    private boolean rejected;
+    private Optional<Integer> numMatchedIons = Optional.absent();
+    private Optional<Integer> totalNumIons = Optional.absent();
+    private Optional<Double> massDiff = Optional.absent();
+    private Optional<Integer> numMissedCleavages = Optional.absent();
+    private Optional<Boolean> rejected = Optional.absent();
     private final ListMultimap<Integer, ModificationMatch> sideChainMatchMap = ArrayListMultimap.create();
     private final ListMultimap<ModAttachment, ModificationMatch> termMatchMap = ArrayListMultimap.create();
     private List<PeptideProteinMatch> proteinMatches = new ArrayList<>();
-    private Optional<Double> neutralPeptideMass;
+    private Optional<Double> neutralPeptideMass = Optional.absent();
 
     private final TObjectDoubleMap<String> scoreMap = new TObjectDoubleHashMap<>();
 
@@ -217,7 +217,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @return the rank of this PeptideMatch
      */
-    public int getRank() {
+    public Optional<Integer> getRank() {
 
         return rank;
     }
@@ -227,7 +227,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @param rank the rank of the PeptideMatch
      */
-    public void setRank(int rank) {
+    public void setRank(Optional<Integer> rank) {
 
         this.rank = rank;
     }
@@ -237,7 +237,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @return the number of ions that are were matched
      */
-    public int getNumMatchedIons() {
+    public Optional<Integer> getNumMatchedIons() {
 
         return numMatchedIons;
     }
@@ -247,7 +247,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @param numMatchedIons the number of ions tha twere matched
      */
-    public void setNumMatchedIons(int numMatchedIons) {
+    public void setNumMatchedIons(Optional<Integer> numMatchedIons) {
 
         this.numMatchedIons = numMatchedIons;
     }
@@ -257,7 +257,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @return the total number of ions that were generated for the Peptide
      */
-    public int getTotalNumIons() {
+    public Optional<Integer> getTotalNumIons() {
 
         return totalNumIons;
     }
@@ -267,7 +267,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @param totalNumIons the total number of ions
      */
-    public void setTotalNumIons(int totalNumIons) {
+    public void setTotalNumIons(Optional<Integer> totalNumIons) {
 
         this.totalNumIons = totalNumIons;
     }
@@ -277,7 +277,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @return the difference between the theoretical and experimental mass
      */
-    public double getMassDiff() {
+    public Optional<Double> getMassDiff() {
 
         return massDiff;
     }
@@ -287,7 +287,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @param massDiff the mass difference
      */
-    public void setMassDiff(double massDiff) {
+    public void setMassDiff(Optional<Double> massDiff) {
 
         this.massDiff = massDiff;
     }
@@ -297,7 +297,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @return the number of missed cleavages that the Peptide contains
      */
-    public int getNumMissedCleavages() {
+    public Optional<Integer> getNumMissedCleavages() {
 
         return numMissedCleavages;
     }
@@ -307,7 +307,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @param numMissedCleavages the number of missed cleavages
      */
-    public void setNumMissedCleavages(int numMissedCleavages) {
+    public void setNumMissedCleavages(Optional<Integer> numMissedCleavages) {
 
         this.numMissedCleavages = numMissedCleavages;
     }
@@ -317,7 +317,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @return true if this PeptideMatch was rejected, false otherwise
      */
-    public boolean isRejected() {
+    public Optional<Boolean> isRejected() {
 
         return rejected;
     }
@@ -327,7 +327,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
      *
      * @param rejected boolean to indicate wether the peptide was rejected or not
      */
-    public void setRejected(boolean rejected) {
+    public void setRejected(Optional<Boolean> rejected) {
 
         this.rejected = rejected;
     }
@@ -455,11 +455,11 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
 
         PeptideMatch that = (PeptideMatch) o;
 
-        return Double.compare(that.massDiff, massDiff) == 0 &&
-                numMatchedIons == that.numMatchedIons &&
-                numMissedCleavages == that.numMissedCleavages &&
-                rank == that.rank && rejected == that.rejected &&
-                totalNumIons == that.totalNumIons &&
+        return Double.compare(that.massDiff.or(0.0), massDiff.or(0.0)) == 0 &&
+                numMatchedIons.equals(that.numMatchedIons) &&
+                numMissedCleavages.equals(that.numMissedCleavages) &&
+                rank.equals(that.rank) && rejected.equals(that.rejected) &&
+                totalNumIons.equals(that.totalNumIons) &&
                 sideChainMatchMap.equals(that.sideChainMatchMap) &&
                 termMatchMap.equals(that.termMatchMap) &&
                 scoreMap.equals(that.scoreMap) &&
@@ -471,14 +471,14 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
 
         int result;
         long temp;
-        result = rank;
+        result = rank.or(-1);
         result = 31 * result + sequence.hashCode();
-        result = 31 * result + numMatchedIons;
-        result = 31 * result + totalNumIons;
-        temp = massDiff != +0.0d ? Double.doubleToLongBits(massDiff) : 0L;
+        result = 31 * result + numMatchedIons.or(-1);
+        result = 31 * result + totalNumIons.or(-1);
+        temp = massDiff.or(0.0) != +0.0d ? Double.doubleToLongBits(massDiff.or(0.0)) : 0L;
         result = 31 * result + (int) (temp ^ (temp >>> 32));
-        result = 31 * result + numMissedCleavages;
-        result = 31 * result + (rejected ? 1 : 0);
+        result = 31 * result + numMissedCleavages.or(-1);
+        result = 31 * result + (rejected.or(Boolean.FALSE) ? 1 : 0);
         result = 31 * result + sideChainMatchMap.hashCode();
         result = 31 * result + scoreMap.hashCode();
         return result;
@@ -487,7 +487,7 @@ public class PeptideMatch implements SymbolSequence<AminoAcid>, Comparable<Pepti
     @Override
     public int compareTo(PeptideMatch o) {
 
-        return Double.compare(rank, o.rank);
+        return Double.compare(rank.or(-1), o.rank.or(-1));
     }
 
     @Override

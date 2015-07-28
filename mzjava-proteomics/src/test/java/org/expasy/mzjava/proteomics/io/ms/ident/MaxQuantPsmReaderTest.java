@@ -70,12 +70,11 @@ public class MaxQuantPsmReaderTest {
         expectedIdentifier.setPrecursorNeutralMass(2260.9881);
 
         PeptideMatch expectedPeptideMatch = new PeptideMatch("AAANFFSASCVPCADQSSFPK");
-        expectedPeptideMatch.setRank(0);
-        expectedPeptideMatch.setNumMissedCleavages(0);
-        expectedPeptideMatch.setTotalNumIons(25);
+        expectedPeptideMatch.setNumMissedCleavages(Optional.of(0));
+        expectedPeptideMatch.setTotalNumIons(Optional.of(25));
         expectedPeptideMatch.addScore("score", 96.848);
         expectedPeptideMatch.addScore("delta-score", 68.299);
-        expectedPeptideMatch.setMassDiff(0.046076);
+        expectedPeptideMatch.setMassDiff(Optional.of(0.046076));
 
         Mockito.verify(callback, times(1)).resultRead(expectedIdentifier, expectedPeptideMatch);
     }

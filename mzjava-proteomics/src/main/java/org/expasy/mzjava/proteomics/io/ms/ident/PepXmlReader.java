@@ -160,12 +160,16 @@ public class PepXmlReader implements PsmReader {
             return;
 
         PeptideMatch peptideMatch = new PeptideMatch(peptideSequence);
-        peptideMatch.setRank((int) searchHit.getHitRank());
-        peptideMatch.setNumMatchedIons(intValue(searchHit.getNumMatchedIons(), -1));
-        peptideMatch.setTotalNumIons(intValue(searchHit.getTotNumIons(), -1));
-        peptideMatch.setMassDiff(parseDouble(searchHit.getMassdiff()));
-        peptideMatch.setNumMissedCleavages(intValue(searchHit.getNumMissedCleavages(), -1));
-        peptideMatch.setRejected(parseBoolean(searchHit.getIsRejected()));
+        peptideMatch.setRank(Optional.fromNullable((int) searchHit.getHitRank()));
+
+        Integer numMatchedIons = (searchHit.getNumMatchedIons() != null) ? searchHit.getNumMatchedIons().intValue() : null;
+        peptideMatch.setNumMatchedIons(Optional.fromNullable(numMatchedIons));
+        Integer totNumIons = (searchHit.getTotNumIons() != null) ? searchHit.getTotNumIons().intValue() : null;
+        peptideMatch.setTotalNumIons(Optional.fromNullable(totNumIons));
+        peptideMatch.setMassDiff(Optional.fromNullable(parseDouble(searchHit.getMassdiff())));
+        Integer numMissedCleavages = (searchHit.getNumMissedCleavages() != null) ? searchHit.getNumMissedCleavages().intValue() : null;
+        peptideMatch.setNumMissedCleavages(Optional.fromNullable(numMissedCleavages));
+        peptideMatch.setRejected(Optional.fromNullable(parseBoolean(searchHit.getIsRejected())));
         peptideMatch.addProteinMatch(newProteinMatch(searchHit));
         for (AlternativeProtein protein : searchHit.getAlternativeProtein()) {
 

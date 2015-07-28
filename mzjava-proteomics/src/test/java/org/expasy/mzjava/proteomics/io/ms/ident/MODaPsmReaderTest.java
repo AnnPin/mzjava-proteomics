@@ -127,7 +127,7 @@ public class MODaPsmReaderTest {
 
 
         Assert.assertEquals(peptideMatch.getNeutralPeptideMass(),760.3902,0.0000001);
-        Assert.assertEquals(peptideMatch.getMassDiff(),760.3974-peptideMatch.toPeptide().getMolecularMass(),0.0000001);
+        Assert.assertEquals(peptideMatch.getMassDiff().get(),760.3974-peptideMatch.toPeptide().getMolecularMass(),0.0000001);
         Assert.assertEquals(peptideMatch.getProteinMatches().size(),1);
         Assert.assertEquals(peptideMatch.getProteinMatches().get(0).getAccession(),"sp|Q5T5P2");
         Assert.assertEquals(peptideMatch.getProteinMatches().get(0).getStart(),1420);
@@ -275,7 +275,7 @@ public class MODaPsmReaderTest {
         PeptideMatch peptideMatch = psmInfoParser.parse(line,identifier);
 
         Assert.assertEquals(1977.8880,peptideMatch.getNeutralPeptideMass(),0.00001);
-        Assert.assertEquals(33.37078,peptideMatch.getMassDiff(),0.00001);
+        Assert.assertEquals(33.37078,peptideMatch.getMassDiff().get(),0.00001);
         Assert.assertEquals("YPIEHGIVTNWDDMEK",peptideMatch.toPeptide(modificationMatchResolver).toSymbolString());
         Assert.assertEquals(3,peptideMatch.getModificationCount());
         Assert.assertEquals(0, peptideMatch.getModifications(0, ModAttachment.termSet).size());
@@ -310,7 +310,7 @@ public class MODaPsmReaderTest {
 
 
         Assert.assertEquals(1611.6021,peptideMatch.getNeutralPeptideMass(),0.00001);
-        Assert.assertEquals(114.04712780,peptideMatch.getMassDiff(),0.0000001);
+        Assert.assertEquals(114.04712780,peptideMatch.getMassDiff().get(),0.0000001);
         Assert.assertEquals("TCVADESAENCDK",peptideMatch.toPeptide(modificationMatchResolver).toSymbolString());
         Assert.assertEquals(3,peptideMatch.getModificationCount());
         Assert.assertEquals(0, peptideMatch.getModifications(0, ModAttachment.termSet).size());
@@ -347,7 +347,7 @@ public class MODaPsmReaderTest {
 
 
         Assert.assertEquals(1611.6021+42.010565,peptideMatch.getNeutralPeptideMass(),0.00001);
-        Assert.assertEquals(114.04712780,peptideMatch.getMassDiff(),0.00001);
+        Assert.assertEquals(114.04712780,peptideMatch.getMassDiff().get(),0.00001);
         Assert.assertEquals("TCVADESAENCDK",peptideMatch.toPeptide(modificationMatchResolver).toSymbolString());
         Assert.assertEquals(4,peptideMatch.getModificationCount());
         Assert.assertEquals(1,peptideMatch.getModifications(0,ModAttachment.termSet).size());
@@ -377,11 +377,11 @@ public class MODaPsmReaderTest {
         int cnt1 = 0;
         int cnt2 = 0;
         for (PeptideMatch psm : psms) {
-            if (psm.getRank()==1) {
+            if (psm.getRank().get()==1) {
                 Assert.assertEquals(psm.getScore("MODaScore"), 8, 0.000001);
                 cnt1++;
             }
-            if (psm.getRank()==2) {
+            if (psm.getRank().get()==2) {
                 Assert.assertEquals(psm.getScore("MODaScore"), 5, 0.000001);
                 cnt2++;
             }
@@ -395,7 +395,7 @@ public class MODaPsmReaderTest {
 
         cnt1 = 0;
         for (PeptideMatch psm : psms) {
-            if (psm.getRank()==1) {
+            if (psm.getRank().get()==1) {
                 Assert.assertEquals(psm.getScore("MODaScore"), 17, 0.000001);
                 cnt1++;
             }
@@ -411,19 +411,19 @@ public class MODaPsmReaderTest {
         int cnt3 = 0;
         int cnt4 = 0;
         for (PeptideMatch psm : psms) {
-            if (psm.getRank()==1) {
+            if (psm.getRank().get()==1) {
                 Assert.assertEquals(psm.getScore("MODaScore"), 18, 0.000001);
                 cnt1++;
             }
-            if (psm.getRank()==2) {
+            if (psm.getRank().get()==2) {
                 Assert.assertEquals(psm.getScore("MODaScore"), 14, 0.000001);
                 cnt2++;
             }
-            if (psm.getRank()==3) {
+            if (psm.getRank().get()==3) {
                 Assert.assertEquals(psm.getScore("MODaScore"), 13, 0.000001);
                 cnt3++;
             }
-            if (psm.getRank()==4) {
+            if (psm.getRank().get()==4) {
                 Assert.assertEquals(psm.getScore("MODaScore"), 11, 0.000001);
                 cnt4++;
             }

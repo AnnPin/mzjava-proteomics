@@ -289,12 +289,12 @@ public class PepXmlWriter {
 
         searchHit.setPeptide(peptide.toSymbolString());
         searchHit.setCalcNeutralPepMass((float) peptide.getMolecularMass());
-        searchHit.setHitRank(peptideMatch.getRank());
-        searchHit.setNumMatchedIons(BigInteger.valueOf(peptideMatch.getNumMatchedIons()));
-        searchHit.setTotNumIons(BigInteger.valueOf(peptideMatch.getTotalNumIons()));
-        searchHit.setMassdiff(String.valueOf((float)peptideMatch.getMassDiff()));
-        searchHit.setNumMissedCleavages(BigInteger.valueOf(peptideMatch.getNumMissedCleavages()));
-        searchHit.setIsRejected( (peptideMatch.isRejected()) ? BigInteger.ONE : BigInteger.ZERO);
+        searchHit.setHitRank(peptideMatch.getRank().get());
+        searchHit.setNumMatchedIons(BigInteger.valueOf(peptideMatch.getNumMatchedIons().get()));
+        searchHit.setTotNumIons(BigInteger.valueOf(peptideMatch.getTotalNumIons().get()));
+        searchHit.setMassdiff(String.valueOf(peptideMatch.getMassDiff().get()));
+        searchHit.setNumMissedCleavages(BigInteger.valueOf(peptideMatch.getNumMissedCleavages().get()));
+        searchHit.setIsRejected( (peptideMatch.isRejected().get()) ? BigInteger.ONE : BigInteger.ZERO);
 
         List<PeptideProteinMatch> proteins = peptideMatch.getProteinMatches();
 
