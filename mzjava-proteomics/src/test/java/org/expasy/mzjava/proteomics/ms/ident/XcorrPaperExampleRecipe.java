@@ -60,36 +60,40 @@ import static org.expasy.mzjava.core.ms.peaklist.peakfilter.BinnedSpectrumFilter
  * @author Markus Muller
  * @version 1.0.0
  */
-public class PaperExampleRecipe {  //review is this in the correct place
-
+// # $RECIPE$ $NUMBER$ - SEQUEST database search #
+//
+// ## $PROBLEM$ ##
+// You want to use MzJava to calculate the xcorr
+//
+// ## $SOLUTION$ ##
+public class XcorrPaperExampleRecipe {
+    //<SNIP>
     public static void main(String[] args) throws Exception {
 
-        //Create a database to store the digested peptides and cache theoretical spectra.
-        PeptideSpectrumDB peptideSpectrumDB = PeptideSpectrumDB.newBuilder().setPrecursorTolerance(new PpmTolerance(10))
+        // Create a database to store the digested peptides and cache theoretical spectra.
+        PeptideSpectrumDB peptideSpectrumDB = PeptideSpectrumDB.newBuilder()
+                .setPrecursorTolerance(new PpmTolerance(10))
                 .setProteinSource(new File("C:\\proteins.fasta")).digestWith(Protease.TRYPSIN).retainPeptidesOfLength(6, 60)
                 .setMissedCleavagesTo(2).generateSequestCidSpectra(Precision.DOUBLE).build();
 
-        //Create a similarity function for calculating the peptide spectrum match score
-        SimFunc<PepFragAnnotation, PeakAnnotation> simFunc = new DpSimFunc<PepFragAnnotation, PeakAnnotation>(2, new AbsoluteTolerance(0.6));
+        // Create an mgf reader that processes the read spectra using a peak processor
+        // that processes experimental spectra so that the xcorr score can be calculated
+        MgfReader reader = new MgfReader(new File("C:\\spectra.mgf"), Precision.FLOAT, new PeakProcessorChain<>()
+                .add(new NPeaksFilter<>(200))
+                .add(new SqrtTransformer<>())
+                .add(new HighestPeakPerBinNormalizer<>(200, 50.0))
+                .add(new BinnedSpectrumFilter<>(100.5, 2000.5, 1.0005, IntensityMode.HIGHEST))
+                .add(new ContrastEnhancingTransformer<>(75.0)));
 
-        //Create a peak processor chain that processes experimental spectra so that the xcorr score can be calculated
-        PeakProcessorChain<PeakAnnotation> processorChain = new PeakProcessorChain<PeakAnnotation>()
-                .add(new NPeaksFilter<PeakAnnotation>(200))
-                .add(new SqrtTransformer<PeakAnnotation>())
-                .add(new HighestPeakPerBinNormalizer<PeakAnnotation>(200, 50.0))
-                .add(new BinnedSpectrumFilter<PeakAnnotation>(100.5, 2000.5, 1.0005, IntensityMode.HIGHEST))
-                .add(new ContrastEnhancingTransformer<PeakAnnotation>(75.0));
+        // Create a similarity function for calculating the peptide spectrum match score
+        SimFunc<PepFragAnnotation, PeakAnnotation> simFunc = new DpSimFunc<>(2, new AbsoluteTolerance(0.6));
 
-        //Create an mgf reader that processes the read spectra using the processor chain
-        File msFile = new File("C:\\spectra.mgf");
-        MgfReader reader = new MgfReader(msFile, Precision.FLOAT, processorChain);
-
-        //Initialize the results writer, step through all the spectra in the file and calculate the xcorr score
+        // Initialize the results writer, step through all the spectra in the file and calculate the xcorr score
         PepXmlWriter resultsWriter = PepXmlWriterBuilder.create(EngineType.CUSTOM, "my_xcorr").build();
         while (reader.hasNext()) {
 
             MsnSpectrum querySpectrum = reader.next();
-            List<PeptideMatch> peptideMatchList = new ArrayList<PeptideMatch>();
+            List<PeptideMatch> peptideMatchList = new ArrayList<>();
             for (PeptideSpectrum theoreticalSpectrum : peptideSpectrumDB.getSpectra(querySpectrum.getPrecursor())) {
 
                 double score = 4.890205e-05 * simFunc.calcSimilarity(theoreticalSpectrum, querySpectrum) + 0.874;
@@ -100,4 +104,5 @@ public class PaperExampleRecipe {  //review is this in the correct place
         reader.close();
         resultsWriter.write(new File("C:\\results.pep.xml"));
     }
+    //</SNIP>
 }

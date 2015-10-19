@@ -56,7 +56,7 @@ public class AAMassCalculator extends MassCalculator {
     private AAMassCalculator() {
 
         // Source: Computational Methods for Mass Spectrometry Proteomics p.134
-        ionTypeCompositionMassMap = new HashMap<IonType, Composition>();
+        ionTypeCompositionMassMap = new HashMap<>();
                                                                                                  //N-term    C-term
         ionTypeCompositionMassMap.put(IonType.a, Composition.parseComposition("C-1O-1H(+)"));    //[H]       [C-1O-1]
         ionTypeCompositionMassMap.put(IonType.b, Composition.parseComposition("H(+)"));         //[H]

@@ -101,11 +101,11 @@ public class CreatingMsReaderRecipe {
         mzxmlFilename = getClass().getResource(mzxmlFilename).getFile();
         //</SKIP>
 
-        // default constructor strictly checks for inconsistences
+        // default constructor strictly checks for inconsistencies
         MzxmlReader reader = new MzxmlReader(new File(mzxmlFilename), PeakList.Precision.DOUBLE);
 
         // we can then add/remove ConsistencyCheck
-        reader.removeConsistencyChecks(EnumSet.complementOf(EnumSet.of(MzxmlReader.ConsistencyCheck.TOTAL_ION_CURRENT)));
+        reader.removeConsistencyChecks(EnumSet.of(MzxmlReader.ConsistencyCheck.TOTAL_ION_CURRENT));
         //</SNIP>
 
         Assert.assertNotNull(reader);

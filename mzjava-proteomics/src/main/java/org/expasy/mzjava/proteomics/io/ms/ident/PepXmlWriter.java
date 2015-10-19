@@ -45,7 +45,7 @@ import static org.expasy.mzjava.proteomics.io.ms.ident.PepXmlWriterBuilder.creat
  * This Writer writes peptide identifications in PepXML format.
  *
  * Use PepXmlWriterBuilder to make instances of this class,
- * add peptide identifications by calling method add(spectrum, peptideMatchs),
+ * add peptide identifications by calling method add(spectrum, peptideMatches),
  * and write to a OutputStream or a file.
  *
  * @author fnikitin

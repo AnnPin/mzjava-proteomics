@@ -68,7 +68,7 @@ public class MsLibReader extends AbstractMsReader<PepLibPeakAnnotation, PeptideC
         this.modResolver = modResolver;
 
         PeptideConsensusSpectrum.Status[] values = PeptideConsensusSpectrum.Status.values();
-        statusMap = new HashMap<String, PeptideConsensusSpectrum.Status>(values.length);
+        statusMap = new HashMap<>(values.length);
         for(PeptideConsensusSpectrum.Status status : values) {
 
             statusMap.put(status.toString().toLowerCase(), status);

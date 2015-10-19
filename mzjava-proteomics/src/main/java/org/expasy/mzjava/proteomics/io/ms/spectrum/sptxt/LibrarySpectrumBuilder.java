@@ -51,16 +51,16 @@ public class LibrarySpectrumBuilder {
     private double precursorMz;
     private int precursorCharge;
     private String peptideSequence;
-    private final List<String> nTermModList = new ArrayList<String>();
-    private final List<String> cTermModList = new ArrayList<String>();
+    private final List<String> nTermModList = new ArrayList<>();
+    private final List<String> cTermModList = new ArrayList<>();
     private final Multimap<Integer, String> sideChainModMap = ArrayListMultimap.create();
     private final PeptideBuilder peptideBuilder = new PeptideBuilder();
     private String comment = "";
     private PeptideConsensusSpectrum.Status status = PeptideConsensusSpectrum.Status.UNKNOWN;
     private final TDoubleArrayList mzList = new TDoubleArrayList();
     private final TDoubleArrayList intensityList = new TDoubleArrayList();
-    private final Set<String> proteinAccessionNumbers = new HashSet<String>();
-    private final List<String> annotationList = new ArrayList<String>();
+    private final Set<String> proteinAccessionNumbers = new HashSet<>();
+    private final List<String> annotationList = new ArrayList<>();
 
     public void clear() {
 
