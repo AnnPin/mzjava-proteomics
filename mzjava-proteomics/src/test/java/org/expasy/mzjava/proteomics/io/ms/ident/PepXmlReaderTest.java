@@ -140,6 +140,17 @@ public class PepXmlReaderTest extends TestCase {
         verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
     }
 
+    public void testFixedModif() throws Exception {
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("fixed_modif.pep.xml").getFile()));
+
+        PSMReaderCallback callback = mock(PSMReaderCallback.class);
+
+        PepXmlReader reader = new PepXmlReader(PepXmlReader.ModMassStorage.AA_MASS_PLUS_MOD_MASS, false);
+        reader.parse(fr, callback);
+
+    }
+
     public void testDirectModRepresentation() throws Exception {
 
         InputStream fr = new FileInputStream(new File(getClass().getResource("pep_xml_direct_mod.pep.xml").getFile()));

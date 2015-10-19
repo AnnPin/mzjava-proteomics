@@ -296,6 +296,25 @@ public class AminoAcidSequenceTest {
         Assert.assertEquals(Arrays.asList(cTerm), sequence.getModificationsAt(7, EnumSet.of(ModAttachment.C_TERM)));
     }
 
+
+    @Test
+    public void testGetModificationsAt2() throws Exception {
+
+        final Modification mod = mockMod("mod", 7);
+        final Modification nTerm = mockMod("n_term", 56);
+
+        Multimap<Integer, Modification> sidechainModMap = ArrayListMultimap.create();
+        sidechainModMap.put(7, mod);
+
+        Multimap<ModAttachment, Modification> termModMap = ArrayListMultimap.create();
+        termModMap.put(ModAttachment.N_TERM, nTerm);
+
+        AminoAcidSequence sequence = new MockAminoAcidSequence(Arrays.asList(C, E, R, V, I, L, A, S), sidechainModMap, termModMap);
+
+        Assert.assertEquals(Arrays.asList(mod), sequence.getModificationsAt(7, ModAttachment.all));
+        Assert.assertTrue(sequence.getModificationsAt(7, ModAttachment.cTermSet).isEmpty());
+    }
+
     @Test
     public void testGetModificationsForAttachment() throws Exception {
 

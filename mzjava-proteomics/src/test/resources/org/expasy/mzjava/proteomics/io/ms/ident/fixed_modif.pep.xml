@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<msms_pipeline_analysis xmlns="http://regis-web.systemsbiology.net/pepXML" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://regis-web.systemsbiology.net/pepXML http://cp-mascot:8000/mascot/xmlns/schema/pepXML_v18/pepXML_v18.xsd" date="2015-07-15T13:50:44Z" summary_xml="F079994.xml">
+    <msms_run_summary base_name="" raw_data_type="" raw_data="">
+        <sample_enzyme name="Arg-C" description="" fidelity="specific" independent="0">
+        <specificity sense="C" min_spacing="1" cut="R" no_cut="P" />
+        </sample_enzyme>
+        <search_summary base_name="http://cp-mascot:8000/mascot/cgi/master_results.pl?file=../data/20150521/F079994.dat" search_engine="MASCOT" precursor_mass_type="monoisotopic" fragment_mass_type="monoisotopic" out_data_type="" out_data="" search_id="1">
+            <search_database local_path="/local/mascot-2.4//sequence/S_cerevisiae_D/current/S_cerevisiae_D_20121108.fasta" database_name="S_cerevisiae_D" database_release_identifier="S_cerevisiae_D_20121108.fasta" size_in_db_entries="15596" size_of_residues="7066586" type="AA" />
+            <enzymatic_search_constraint enzyme="Arg-C" max_num_internal_cleavages="2" min_number_termini="2" />
+            <aminoacid_modification aminoacid="K" massdiff="+42.0106" mass="170.105528" variable="Y" binary="N" description="Acetyl (K)" />
+            <aminoacid_modification aminoacid="K" massdiff="+28.0313" mass="156.126263" variable="Y" binary="N" description="Dimethyl (K)" />
+            <aminoacid_modification aminoacid="K" massdiff="+14.0157" mass="142.110613" variable="Y" binary="N" description="Methyl (K)" />
+            <aminoacid_modification aminoacid="K" massdiff="+42.0470" mass="170.141913" variable="Y" binary="N" description="Trimethyl (K)" />
+            <aminoacid_modification aminoacid="C" massdiff="+57.0220" mass="160.0312" variable="N" binary="Y" description="CAM (C)" />
+            <terminal_modification terminus="n" massdiff="+56.0262" mass="57.034040035" variable="N" protein_terminus="" description="Propionyl (N-term)" />
+        </search_summary>
+        <spectrum_query spectrum="9420: Scan 14546 (rt=63.7073) [D:\MSData\All\QEx2_003892.raw]" start_scan="0" end_scan="0" precursor_neutral_mass="1902.057528" assumed_charge="2" search_specification="intensity(78045.4300) scans(14546) rawscans(sn14546) rtinseconds(3822.4394) index(9419)" index="8564">
+            <search_result search_id="1">
+                <search_hit hit_rank="1" peptide="LILPGELAKHAVSEGTR" peptide_prev_aa="R" peptide_next_aa="A" protein="H2B1_YEAST" num_tot_proteins="2" num_matched_ions="12" calc_neutral_pep_mass="1902.057434" massdiff="+0.0001" num_missed_cleavages="0" is_rejected="0" protein_descr="sp|P02293|H2B1_YEAST Histone H2B.1 OS=Saccharomyces cerevisiae (strain ATCC 204508 / S288c) GN=HTB1 PE=1 SV=2" protein_mw="14300">
+                    <alternative_protein protein="H2B2_YEAST" protein_descr="sp|P02294|H2B2_YEAST Histone H2B.2 OS=Saccharomyces cerevisiae (strain ATCC 204508 / S288c) GN=HTB2 PE=1 SV=2" protein_mw="14285" />
+                    <modification_info>
+                        <mod_aminoacid_mass position="9" mass="184.121178" />
+                    </modification_info>
+                    <search_score name="ionscore" value="101.38" />
+                    <search_score name="identityscore" value="25" />
+                    <search_score name="homologyscore" value="21" />
+                    <search_score name="expect" value="5.3e-10" />
+                </search_hit>
+                <search_hit hit_rank="2" peptide="IIIGRKDHSHQRKCR" peptide_prev_aa="R" peptide_next_aa="L" protein="YD327_YEAST" num_tot_proteins="1" num_matched_ions="2" calc_neutral_pep_mass="1902.048218" massdiff="+0.0093" num_missed_cleavages="2" is_rejected="0" protein_descr="sp|P87288|YD327_YEAST Putative uncharacterized protein YDR327W OS=Saccharomyces cerevisiae (strain ATCC 204508 / S288c) GN=YDR327W PE=5 SV=1" protein_mw="12351">
+                    <search_score name="ionscore" value="2.29" />
+                    <search_score name="identityscore" value="25" />
+                    <search_score name="homologyscore" value="21" />
+                    <search_score name="expect" value="4.3" />
+                </search_hit>
+            </search_result>
+        </spectrum_query><spectrum_query spectrum="2177: Scan 5617 (rt=24.3841) [D:\MSData\All\QEx2_003892.raw]" start_scan="0" end_scan="0" precursor_neutral_mass="686.407684" assumed_charge="1" search_specification="intensity(618963.8100) scans(5617) rawscans(sn5617) rtinseconds(1463.0438) index(2176)" index="464">
+            <search_result search_id="1">
+                <search_hit hit_rank="1" peptide="NKSVR" peptide_prev_aa="R" peptide_next_aa="S" protein="###REV###THO1_YEAST" num_tot_proteins="1" num_matched_ions="2" calc_neutral_pep_mass="686.407501" massdiff="+0.0002" num_missed_cleavages="0" is_rejected="0" protein_descr="sp|P40040|###REV###THO1_YEAST Reverse sequence, was Protein THO1 OS=Saccharomyces cerevisiae (strain ATCC 204508 / S288c) GN=THO1 PE=1 SV=1" protein_mw="24179">
+                    <modification_info>
+                        <mod_aminoacid_mass position="2" mass="156.126263" />
+                    </modification_info>
+                    <search_score name="ionscore" value="3.32" />
+                    <search_score name="identityscore" value="21" />
+                    <search_score name="homologyscore" value="14" />
+                    <search_score name="expect" value="0.73" />
+                </search_hit>
+                <search_hit hit_rank="2" peptide="QKSVR" peptide_prev_aa="M" peptide_next_aa="V" protein="GIS4_YEAST" num_tot_proteins="1" num_matched_ions="2" calc_neutral_pep_mass="686.407516" massdiff="+0.0002" num_missed_cleavages="0" is_rejected="0" protein_descr="sp|Q04233|GIS4_YEAST Protein GIS4 OS=Saccharomyces cerevisiae (strain ATCC 204508 / S288c) GN=GIS4 PE=1 SV=1" protein_mw="87143">
+                    <modification_info>
+                        <mod_aminoacid_mass position="2" mass="142.110613" />
+                    </modification_info>
+                    <search_score name="ionscore" value="3.32" />
+                    <search_score name="identityscore" value="21" />
+                    <search_score name="homologyscore" value="14" />
+                    <search_score name="expect" value="0.73" />
+                </search_hit>
+            </search_result>
+        </spectrum_query>
+    </msms_run_summary>
+</msms_pipeline_analysis>

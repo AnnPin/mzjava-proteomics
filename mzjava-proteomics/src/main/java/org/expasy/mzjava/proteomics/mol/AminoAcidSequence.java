@@ -598,10 +598,10 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
 
         if (termModMap != null) {
 
-            if (index <= 0 && attachments.contains(ModAttachment.N_TERM)) {
+            if (index <= 0 && attachments.contains(ModAttachment.N_TERM) && termModMap.containsKey(ModAttachment.N_TERM)) {
 
                 foundMods = createAndAddModifications(foundMods, termModMap.get(ModAttachment.N_TERM));
-            } else if (index >= size() - 1 && attachments.contains(ModAttachment.C_TERM)) {
+            } else if (index >= size() - 1 && attachments.contains(ModAttachment.C_TERM) && termModMap.containsKey(ModAttachment.C_TERM)) {
 
                 foundMods = createAndAddModifications(foundMods, termModMap.get(ModAttachment.C_TERM));
             }
