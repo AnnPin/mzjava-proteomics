@@ -35,6 +35,8 @@ import org.codehaus.jackson.JsonFactory;
 import org.codehaus.jackson.JsonGenerator;
 import org.codehaus.jackson.util.DefaultPrettyPrinter;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
+import org.expasy.mzjava.core.ms.spectrum.RetentionTimeDiscrete;
+import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.utils.URIBuilder;
@@ -82,6 +84,7 @@ public class PeptideConsensusSpectrumWriterTest {
         spectrum.add(12.93234579876, 145.258741256354125);
         spectrum.add(58.92698543776, 145.258741256354125);
         spectrum.add(152.956783276, 145.258741256354125);
+        spectrum.setRetentionTime(Optional.of(new RetentionTimeDiscrete(100.0, TimeUnit.SECOND)));
 
         PeptideConsensusSpectrumWriter writer = new PeptideConsensusSpectrumWriter(Optional.<PeakList.Precision>absent());
 
@@ -142,6 +145,11 @@ public class PeptideConsensusSpectrumWriterTest {
                 "  \"source\" : \"software://www.expasy.org/liberator\",\n" +
                 "  \"comment\" : \"comment\",\n" +
                 "  \"status\" : \"NORMAL\",\n" +
+                "  \"retentionTime\" : {\n" +
+                "    \"org.expasy.mzjava_avro.core.ms.spectrum.RetentionTimeDiscrete\" : {\n" +
+                "      \"time\" : 100.0\n" +
+                "    }\n" +
+                "  },\n" +
                 "  \"id\" : {\n" +
                 "    \"mostSignificantBits\" : 6881239458523073728,\n" +
                 "    \"leastSignificantBits\" : -6090640400048236173\n" +
@@ -341,6 +349,18 @@ public class PeptideConsensusSpectrumWriterTest {
                 "      \"namespace\" : \"org.expasy.mzjava.proteomics.ms.consensus\",\n" +
                 "      \"symbols\" : [ \"UNKNOWN\", \"SINGLETON\", \"NORMAL\", \"INQUORATE_UNCONFIRMED\", \"CONFLICTING_ID\", \"IMPURE\", \"DECOY\" ]\n" +
                 "    }\n" +
+                "  }, {\n" +
+                "    \"name\" : \"retentionTime\",\n" +
+                "    \"type\" : [ {\n" +
+                "      \"type\" : \"record\",\n" +
+                "      \"name\" : \"RetentionTimeDiscrete\",\n" +
+                "      \"namespace\" : \"org.expasy.mzjava_avro.core.ms.spectrum\",\n" +
+                "      \"doc\" : \"Retention time in seconds\",\n" +
+                "      \"fields\" : [ {\n" +
+                "        \"name\" : \"time\",\n" +
+                "        \"type\" : \"double\"\n" +
+                "      } ]\n" +
+                "    }, \"int\" ]\n" +
                 "  }, {\n" +
                 "    \"name\" : \"id\",\n" +
                 "    \"type\" : \"java.util.UUID\"\n" +

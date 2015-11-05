@@ -36,12 +36,12 @@ public class PepXmlReader implements PsmReader {
 
     public enum ModMassStorage {MOD_MASS, AA_MASS_PLUS_MOD_MASS}
 
-    private final ModMassStorage modMassStorage;
-    private final boolean discardAmbiguous;
-    private final ModificationMatchResolver modMatchResolver;
+    protected final ModMassStorage modMassStorage;
+    protected final boolean discardAmbiguous;
+    protected final ModificationMatchResolver modMatchResolver;
 
-    private static final BitSet UNKNOWN_AA = new BitSet();
-    private static final ModificationMatchResolver CONSTANT_RESOLVER = new ModificationMatchResolver() {
+    protected static final BitSet UNKNOWN_AA = new BitSet();
+    protected static final ModificationMatchResolver CONSTANT_RESOLVER = new ModificationMatchResolver() {
 
         @Override
         public Optional<Modification> resolve(ModificationMatch modificationMatch) {
@@ -102,7 +102,7 @@ public class PepXmlReader implements PsmReader {
         }
     }
 
-    private void parse(XMLStreamReader xsr, Optional<String> xmlFileName, PSMReaderCallback callback) throws XMLStreamException, JAXBException {
+    protected void parse(XMLStreamReader xsr, Optional<String> xmlFileName, PSMReaderCallback callback) throws XMLStreamException, JAXBException {
 
         JAXBContext jc = JAXBContext.newInstance(SpectrumQuery.class);
         Unmarshaller unmarshaller = jc.createUnmarshaller();
@@ -141,7 +141,7 @@ public class PepXmlReader implements PsmReader {
         xsr.close();
     }
 
-    private void addScanNumber(SpectrumIdentifier identifier, int startScan, int endScan) {
+    protected void addScanNumber(SpectrumIdentifier identifier, int startScan, int endScan) {
 
         if (startScan == endScan) {
 
@@ -152,7 +152,7 @@ public class PepXmlReader implements PsmReader {
         }
     }
 
-    private void processSearchHit(PSMReaderCallback callback, SpectrumIdentifier identifier, SearchHit searchHit) {
+    protected void processSearchHit(PSMReaderCallback callback, SpectrumIdentifier identifier, SearchHit searchHit) {
 
         String peptideSequence = searchHit.getPeptide();
 
@@ -177,7 +177,7 @@ public class PepXmlReader implements PsmReader {
         }
 
         ModificationInfo modInfo = searchHit.getModificationInfo();
-        if (modInfo != null) copyModInfo(peptideMatch, modInfo);
+        copyModInfo(peptideMatch, modInfo);
 
         for (NameValueType searchScore : searchHit.getSearchScore()) {
 
@@ -190,7 +190,7 @@ public class PepXmlReader implements PsmReader {
         callback.resultRead(identifier, peptideMatch);
     }
 
-    private boolean containsUnknownAA(String peptideSequence) {
+    protected boolean containsUnknownAA(String peptideSequence) {
 
         for(int i = 0, size = peptideSequence.length(); i < size; i++){
 
@@ -201,7 +201,7 @@ public class PepXmlReader implements PsmReader {
         return false;
     }
 
-    private void readAnalysisResult(SearchHit searchHit, PeptideMatch searchResult) {
+    protected void readAnalysisResult(SearchHit searchHit, PeptideMatch searchResult) {
 
         for (AnalysisResult analysisResult : searchHit.getAnalysisResult()) {
 
@@ -214,17 +214,19 @@ public class PepXmlReader implements PsmReader {
         }
     }
 
-    private PeptideProteinMatch newProteinMatch(AlternativeProtein protein) {
+    protected PeptideProteinMatch newProteinMatch(AlternativeProtein protein) {
 
         return new PeptideProteinMatch(protein.getProtein(), Optional.<String>absent(), Optional.fromNullable(protein.getPeptidePrevAa()), Optional.fromNullable(protein.getPeptideNextAa()), PeptideProteinMatch.HitType.UNKNOWN);
     }
 
-    private PeptideProteinMatch newProteinMatch(SearchHit searchHit) {
+    protected PeptideProteinMatch newProteinMatch(SearchHit searchHit) {
 
         return new PeptideProteinMatch(searchHit.getProtein(), Optional.<String>absent(), Optional.fromNullable(searchHit.getPeptidePrevAa()), Optional.fromNullable(searchHit.getPeptideNextAa()), PeptideProteinMatch.HitType.UNKNOWN);
     }
 
-    private void copyModInfo(PeptideMatch peptideMatch, ModificationInfo modInfo) {
+    protected void copyModInfo(PeptideMatch peptideMatch, ModificationInfo modInfo) {
+
+        if (modInfo == null) return;
 
         if (modInfo.getModAminoacidMass() != null) {
             for (ModAminoacidMass modAaMass : modInfo.getModAminoacidMass()) {
@@ -247,14 +249,14 @@ public class PepXmlReader implements PsmReader {
         }
     }
 
-    private void resolveMod(ModificationMatch modMatch) {
+    protected void resolveMod(ModificationMatch modMatch) {
 
         Optional<Modification> modOpt = modMatchResolver.resolve(modMatch);
         if(modOpt.isPresent())
             modMatch.addPotentialModification(modOpt.get());
     }
 
-    private double adjustMass(Double mass, AminoAcid residue) {
+    protected double adjustMass(Double mass, AminoAcid residue) {
 
         switch (modMassStorage) {
 
@@ -267,7 +269,7 @@ public class PepXmlReader implements PsmReader {
         }
     }
 
-    private double adjustMass(Double mass, ModAttachment modAttachment) {
+    protected double adjustMass(Double mass, ModAttachment modAttachment) {
 
         if(modMassStorage == ModMassStorage.MOD_MASS)
             return mass;
@@ -284,22 +286,22 @@ public class PepXmlReader implements PsmReader {
         }
     }
 
-    private int intValue(BigInteger integer, int missingValue) {
+    protected int intValue(BigInteger integer, int missingValue) {
 
         return integer == null ? missingValue : integer.intValue();
     }
 
-    private double parseDouble(String number) {
+    protected double parseDouble(String number) {
 
         return number.startsWith("+-") ? Double.parseDouble(number.substring(2)) : Double.parseDouble(number);
     }
 
-    private boolean parseBoolean(BigInteger value) {
+    protected boolean parseBoolean(BigInteger value) {
 
         return value != null && value.intValue() == 1;
     }
 
-    private static class NamespaceRewriteDelegate extends StreamReaderDelegate {
+    protected static class NamespaceRewriteDelegate extends StreamReaderDelegate {
 
         public NamespaceRewriteDelegate(XMLStreamReader reader) {
 

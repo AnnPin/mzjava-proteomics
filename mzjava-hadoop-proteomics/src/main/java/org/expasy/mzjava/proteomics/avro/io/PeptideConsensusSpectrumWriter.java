@@ -28,12 +28,10 @@
 package org.expasy.mzjava.proteomics.avro.io;
 
 import com.google.common.base.Optional;
+import com.google.common.collect.Lists;
 import org.apache.avro.Schema;
 import org.apache.avro.io.Encoder;
-import org.expasy.mzjava.avro.io.AbstractPeakListWriter;
-import org.expasy.mzjava.avro.io.AvroWriter;
-import org.expasy.mzjava.avro.io.PeakWriter;
-import org.expasy.mzjava.avro.io.UUIDWriter;
+import org.expasy.mzjava.avro.io.*;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.openide.util.lookup.ServiceProvider;
@@ -48,9 +46,10 @@ import java.util.List;
 @ServiceProvider(service=AvroWriter.class)
 public class PeptideConsensusSpectrumWriter extends AbstractPeakListWriter<PeptideConsensusSpectrum> {
 
-    private final PeakWriter peakWriter = new PeakWriter();
-    private final PeptideWriter peptideWriter = new PeptideWriter();
-    private static final UUIDWriter uuidWriter = new UUIDWriter();
+    protected final PeakWriter peakWriter = new PeakWriter();
+    protected final PeptideWriter peptideWriter = new PeptideWriter();
+    protected final UUIDWriter uuidWriter = new UUIDWriter();
+    protected final RetentionTimeDiscreteWriter rtWriter = new RetentionTimeDiscreteWriter();
 
     public PeptideConsensusSpectrumWriter() {
 
@@ -89,6 +88,8 @@ public class PeptideConsensusSpectrumWriter extends AbstractPeakListWriter<Pepti
         out.writeString(spectrum.getComment());
         out.writeEnum(spectrum.getStatus().ordinal());
 
+        writeOptional(rtWriter,spectrum.getRetentionTime(),out);
+
         super.writePeakList(spectrum, out);
     }
 
@@ -108,6 +109,7 @@ public class PeptideConsensusSpectrumWriter extends AbstractPeakListWriter<Pepti
         fields.add(createSchemaField("source", Schema.create(Schema.Type.STRING)));
         fields.add(createSchemaField("comment", Schema.create(Schema.Type.STRING)));
         fields.add(createSchemaField("status", createEnumSchema(PeptideConsensusSpectrum.Status.class, PeptideConsensusSpectrum.Status.values())));
+        fields.add(createSchemaField("retentionTime", Schema.createUnion(Lists.newArrayList(rtWriter.createSchema(),Schema.create(Schema.Type.INT) ))));
 
         super.createRecordFields(fields);
     }

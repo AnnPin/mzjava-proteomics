@@ -34,6 +34,7 @@ import org.expasy.mzjava.core.ms.peaklist.PeakProcessor;
 import org.expasy.mzjava.core.ms.peaklist.peaktransformer.SqrtTransformer;
 import org.expasy.mzjava.core.ms.spectrum.FragmentType;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
+import org.expasy.mzjava.core.ms.spectrum.RetentionTimeDiscrete;
 import org.expasy.mzjava.hadoop.io.MockDataInput;
 import org.expasy.mzjava.hadoop.io.MockDataOutput;
 import org.expasy.mzjava.proteomics.mol.Peptide;
@@ -57,8 +58,8 @@ public class PeptideConsensusSpectrumValueTest {
     private final String base64 = "AAQEBgBmZmZm5qmqQAAAAAAAuIFABAh0ZXN0mpmZmZmZ6T+amZmZmZnJP1K4HoXrqapAexSuR+F6\n" +
             "hD8E9fONqvCY84mMAaeGvf/v1uzPuQG6iLr2/8ebr3flos3j/9nN16gBABIICgIUIiYoABoAAgYC\n" +
             "TwICAk8CAAAABgZJTlMQUElSNTIzNDYIYWRmaABGc29mdHdhcmU6Ly93d3cuZXhwYXN5Lm9yZy9s\n" +
-            "aWJlcmF0b3IAAAIEAAoE4XoUrkexbUAAAAAAAMBVQAIAGJqZmZmZmbk/AAAAAAAACEACAOF6FK5H\n" +
-            "K4JAAAAAAACAR0ACACq4HoXrUbi+PwAAAAAAABRAAAwAAgIGKAAaAAAAAAAAAAAAAAAAAAA=";
+            "aWJlcmF0b3IAAAICBAAKBOF6FK5HsW1AAAAAAADAVUACABiamZmZmZm5PwAAAAAAAAhAAgDhehSu\n" +
+            "RyuCQAAAAAAAgEdAAgAquB6F61G4vj8AAAAAAAAUQAAMAAICBigAGgAAAAAAAAAAAAAAAAAA";
 
     @Test
     public void testWrite() throws Exception {
@@ -80,6 +81,7 @@ public class PeptideConsensusSpectrumValueTest {
         spectrum.add(581.41, 47);
         spectrum.addAnnotation(1, new PepLibPeakAnnotation(21, 0.12, 5, Optional.of(new PepFragAnnotation(IonType.y, 1, Peptide.parse("LAS")))));
         spectrum.addProteinAccessionNumbers("INS", "PIR52346", "adfh");
+        spectrum.setRetentionTime(Optional.<RetentionTimeDiscrete>absent());
 
         MockDataOutput out = new MockDataOutput(512);
         PeptideConsensusSpectrumValue value = new PeptideConsensusSpectrumValue(
@@ -140,6 +142,7 @@ public class PeptideConsensusSpectrumValueTest {
         assertEquals(0, fragAnnotation.getIsotopeCount());
 
         assertEquals(Sets.newLinkedHashSet(Arrays.asList("INS", "PIR52346", "adfh")), spectrum.getProteinAccessionNumbers());
+        assertFalse(spectrum.getRetentionTime().isPresent());
     }
 
     @Test
@@ -183,9 +186,11 @@ public class PeptideConsensusSpectrumValueTest {
         assertEquals(spectrum.getSimScoreStdev(),0.2,0.0000001);
 
         assertTrue(spectrum.getName().equals("test"));
-        assertEquals(spectrum.getMemberIds().size(),2);
+        assertEquals(spectrum.getMemberIds().size(), 2);
         assertTrue(spectrum.getMemberIds().contains(UUID.fromString("3baf371f-ff67-421d-aba8-649801c6574d")));
         assertTrue(spectrum.getMemberIds().contains(UUID.fromString("b9f6199c-7d5e-4305-a330-26a480085e6c")));
+
+        assertFalse(spectrum.getRetentionTime().isPresent());
     }
 
     @Test
@@ -224,5 +229,7 @@ public class PeptideConsensusSpectrumValueTest {
         assertEquals(0.1, annotation.getMzStd(), 0.00001);
         assertEquals(3, annotation.getIntensityStd(), 0.01);
         assertEquals(false, annotation.getOptFragmentAnnotation().isPresent());
+
+        assertFalse(spectrum.getRetentionTime().isPresent());
     }
 }

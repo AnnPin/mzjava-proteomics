@@ -28,12 +28,14 @@
 package org.expasy.mzjava.proteomics.avro.io;
 
 import com.google.common.base.Optional;
+import com.google.common.collect.Lists;
 import org.apache.avro.Schema;
 import org.apache.avro.io.Decoder;
 import org.expasy.mzjava.avro.io.*;
 import org.expasy.mzjava.core.ms.peaklist.Peak;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.peaklist.PeakProcessor;
+import org.expasy.mzjava.core.ms.spectrum.RetentionTimeDiscrete;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
@@ -50,9 +52,10 @@ import java.util.*;
 @ServiceProvider(service=AvroReader.class)
 public class PeptideConsensusSpectrumReader extends AbstractPeakListReader<PepLibPeakAnnotation, PeptideConsensusSpectrum> {
 
-    private final PeakReader precursorReader = new PeakReader();
-    private final PeptideReader peptideReader = new PeptideReader();
-    private final UUIDReader uuidReader = new UUIDReader();
+    protected final PeakReader precursorReader = new PeakReader();
+    protected final PeptideReader peptideReader = new PeptideReader();
+    protected final UUIDReader uuidReader = new UUIDReader();
+    protected final RetentionTimeDiscreteReader rtReader = new RetentionTimeDiscreteReader();
 
     private Peptide peptide;
 
@@ -95,19 +98,22 @@ public class PeptideConsensusSpectrumReader extends AbstractPeakListReader<PepLi
         String comment = in.readString();
         PeptideConsensusSpectrum.Status status = PeptideConsensusSpectrum.Status.values()[in.readEnum()];
 
+        Optional<RetentionTimeDiscrete> retentionTime = readOptional(rtReader, in);
+
         PeptideConsensusSpectrum spectrum = super.read(in);
 
         spectrum.setPrecursor(precursor);
         spectrum.setMsLevel(msLevel);
         spectrum.setName(name);
-        spectrum.setScoreStats(simScoreMean,simScoreStdev);
-        spectrum.setPrecursorStats(precursorMzMean,precursorMzStdev);
+        spectrum.setScoreStats(simScoreMean, simScoreStdev);
+        spectrum.setPrecursorStats(precursorMzMean, precursorMzStdev);
         spectrum.addMemberIds(memberIds);
         spectrum.setPeptide(peptide);
         spectrum.addProteinAccessionNumbers(accessionNumbers);
         spectrum.setSpectrumSource(source);
         spectrum.setComment(comment);
         spectrum.setStatus(status);
+        spectrum.setRetentionTime(retentionTime);
 
         return spectrum;
     }
@@ -128,6 +134,7 @@ public class PeptideConsensusSpectrumReader extends AbstractPeakListReader<PepLi
         fields.add(createSchemaField("source", Schema.create(Schema.Type.STRING)));
         fields.add(createSchemaField("comment", Schema.create(Schema.Type.STRING)));
         fields.add(createSchemaField("status", createEnumSchema(PeptideConsensusSpectrum.Status.class, PeptideConsensusSpectrum.Status.values())));
+        fields.add(createSchemaField("retentionTime", Schema.createUnion(Lists.newArrayList(rtReader.createSchema(),Schema.create(Schema.Type.INT) ))));
 
         super.createRecordFields(fields);
     }
