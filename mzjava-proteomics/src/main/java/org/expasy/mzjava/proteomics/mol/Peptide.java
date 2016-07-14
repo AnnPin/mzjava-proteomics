@@ -45,7 +45,8 @@ import java.util.Set;
  * @author fnikitin
  * @version 1.0
  */
-public class Peptide extends AminoAcidSequence implements Weighable {
+public class
+        Peptide extends AminoAcidSequence implements Weighable {
 
     private final double mass;
 
