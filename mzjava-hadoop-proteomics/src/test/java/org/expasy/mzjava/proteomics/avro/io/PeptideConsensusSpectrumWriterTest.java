@@ -315,8 +315,7 @@ public class PeptideConsensusSpectrumWriterTest {
                 "              \"org.expasy.mzjava_avro.proteomics.ms.spectrum.PepFragAnnotation\" : {\n" +
                 "                \"ionType\" : \"y\",\n" +
                 "                \"isotopeComposition\" : {\n" +
-                "                  \"composition\" : {\n" +
-                "                  }\n" +
+                "                  \"composition\" : { }\n" +
                 "                },\n" +
                 "                \"charge\" : 2,\n" +
                 "                \"peptideFragment\" : {\n" +

@@ -31,6 +31,7 @@ import com.google.common.base.Optional;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
+import org.expasy.mzjava.core.mol.NumericMass;
 import org.expasy.mzjava.core.mol.SymbolSequence;
 import org.expasy.mzjava.core.mol.AtomicSymbol;
 import org.expasy.mzjava.core.mol.Composition;
@@ -1168,4 +1169,39 @@ public class PeptideTest {
                 .addModification(5, mod)
                 .build(), peptide.replace(EnumSet.of(AminoAcid.I, AminoAcid.L), AminoAcid.J));
     }
+
+    @Test
+    public void testComposition() {
+
+        Optional<Composition> comp = Peptide.parse("ALMAMATER").getComposition();
+
+        Assert.assertTrue(comp.isPresent());
+        Assert.assertEquals(Composition.parseComposition("C40H72N12O13S2"), comp.get());
+
+        Peptide peptide = new PeptideBuilder()
+                .parseAndAdd("ALMAMATER")
+                .addModification(2, new Modification("Oxid", Composition.parseComposition("O")))
+                .addModification(6,new Modification("Phospho",Composition.parseComposition("PO4")))
+                .addModification(ModAttachment.N_TERM, new Modification("Acet", Composition.parseComposition("C2OH2")))
+                .build();
+
+        comp = peptide.getComposition();
+
+        Assert.assertTrue(comp.isPresent());
+        Assert.assertEquals(Composition.parseComposition("C42H74N12O19PS2"), comp.get());
+
+
+        peptide = new PeptideBuilder()
+                .parseAndAdd("ALMAMATER")
+                .addModification(2, new Modification("Oxid", new NumericMass(15.998)))
+                .addModification(6,new Modification("Phospho",Composition.parseComposition("PO4")))
+                .addModification(ModAttachment.N_TERM, new Modification("Acet", Composition.parseComposition("C2OH2")))
+                .build();
+
+        comp = peptide.getComposition();
+
+        Assert.assertFalse(comp.isPresent());
+    }
+
+
 }
