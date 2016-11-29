@@ -149,17 +149,18 @@ public class BiomlPsmReader implements PsmReader {
                         }
 
                         Optional<String> previousAA;
-                        if (domainType.getPre().length() < 2) {
+                        int last = domainType.getPre().length() - 1;
+                        if (domainType.getPre().isEmpty() || domainType.getPre().charAt(last) == '[') {
                             previousAA = Optional.absent();
                         } else {
-                            previousAA = Optional.of(domainType.getPre().substring(1));
+                            previousAA = Optional.of(domainType.getPre().substring(last));
                         }
 
                         Optional<String> nextAA;
-                        if (domainType.getPost().length() < 2) {
+                        if (domainType.getPost().isEmpty() || domainType.getPost().charAt(0) == ']') {
                             nextAA = Optional.absent();
                         } else {
-                            nextAA = Optional.of(domainType.getPost().substring(0, domainType.getPost().length() - 1));
+                            nextAA = Optional.of(domainType.getPost().substring(0, 1));
                         }
 
                         PeptideProteinMatch proteinMatch = new PeptideProteinMatch(
