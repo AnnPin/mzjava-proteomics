@@ -62,6 +62,8 @@ public class BiomlPsmReaderTest {
                 Optional.of("../NCI-60/CCRF-CEM_Database_Peptides.fasta"),
                 Optional.<String>absent(),
                 Optional.<String>absent(),
+                0,
+                15,
                 PeptideProteinMatch.HitType.TARGET
         );
 
@@ -104,6 +106,8 @@ public class BiomlPsmReaderTest {
                 Optional.of("../NCI-60/CCRF-CEM_Database_Peptides.fasta"),
                 Optional.<String>absent(),
                 Optional.<String>absent(),
+                0,
+                22,
                 PeptideProteinMatch.HitType.TARGET
         );
 
@@ -149,6 +153,8 @@ public class BiomlPsmReaderTest {
                 Optional.of("../NCI-60/CCRF-CEM_Database_Pddeptides.fasta"),
                 Optional.<String>absent(),
                 Optional.<String>absent(),
+                0,
+                18,
                 PeptideProteinMatch.HitType.DECOY
         );
 
@@ -191,6 +197,8 @@ public class BiomlPsmReaderTest {
                 Optional.of("../NCI-60/CCRF-CEM_Database_Peptides.fasta"),
                 Optional.<String>absent(),
                 Optional.<String>absent(),
+                0,
+                19,
                 PeptideProteinMatch.HitType.TARGET
         );
 
@@ -233,6 +241,8 @@ public class BiomlPsmReaderTest {
                 Optional.of("../NCI-60/CCRF-CEM_Database_Peptides.fasta"),
                 Optional.<String>absent(),
                 Optional.<String>absent(),
+                0,
+                30,
                 PeptideProteinMatch.HitType.TARGET
         );
         PeptideProteinMatch proteinMatch2= new PeptideProteinMatch(
@@ -240,6 +250,8 @@ public class BiomlPsmReaderTest {
                 Optional.of("../NCI-60/CCRF-CEM_Database_Peptides.fasta"),
                 Optional.<String>absent(),
                 Optional.<String>absent(),
+                0,
+                30,
                 PeptideProteinMatch.HitType.TARGET
         );
 

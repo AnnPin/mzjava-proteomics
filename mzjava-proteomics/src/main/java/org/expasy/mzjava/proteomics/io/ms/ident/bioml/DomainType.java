@@ -26,21 +26,21 @@ import javax.xml.bind.annotation.XmlType;
  *         &lt;element name="aa" type="{}aaType" maxOccurs="unbounded" minOccurs="0"/>
  *       &lt;/sequence>
  *       &lt;attribute name="id" type="{http://www.w3.org/2001/XMLSchema}string" />
- *       &lt;attribute name="start" type="{http://www.w3.org/2001/XMLSchema}byte" />
- *       &lt;attribute name="end" type="{http://www.w3.org/2001/XMLSchema}byte" />
+ *       &lt;attribute name="start" type="{http://www.w3.org/2001/XMLSchema}Integer" />
+ *       &lt;attribute name="end" type="{http://www.w3.org/2001/XMLSchema}Integer" />
  *       &lt;attribute name="expect" type="{http://www.w3.org/2001/XMLSchema}float" />
  *       &lt;attribute name="mh" type="{http://www.w3.org/2001/XMLSchema}float" />
  *       &lt;attribute name="delta" type="{http://www.w3.org/2001/XMLSchema}float" />
  *       &lt;attribute name="hyperscore" type="{http://www.w3.org/2001/XMLSchema}float" />
  *       &lt;attribute name="nextscore" type="{http://www.w3.org/2001/XMLSchema}float" />
  *       &lt;attribute name="y_score" type="{http://www.w3.org/2001/XMLSchema}float" />
- *       &lt;attribute name="y_ions" type="{http://www.w3.org/2001/XMLSchema}byte" />
+ *       &lt;attribute name="y_ions" type="{http://www.w3.org/2001/XMLSchema}Integer" />
  *       &lt;attribute name="b_score" type="{http://www.w3.org/2001/XMLSchema}float" />
- *       &lt;attribute name="b_ions" type="{http://www.w3.org/2001/XMLSchema}byte" />
+ *       &lt;attribute name="b_ions" type="{http://www.w3.org/2001/XMLSchema}Integer" />
  *       &lt;attribute name="pre" type="{http://www.w3.org/2001/XMLSchema}string" />
  *       &lt;attribute name="post" type="{http://www.w3.org/2001/XMLSchema}string" />
  *       &lt;attribute name="seq" type="{http://www.w3.org/2001/XMLSchema}string" />
- *       &lt;attribute name="missed_cleavages" type="{http://www.w3.org/2001/XMLSchema}byte" />
+ *       &lt;attribute name="missed_cleavages" type="{http://www.w3.org/2001/XMLSchema}Integer" />
  *     &lt;/restriction>
  *   &lt;/complexContent>
  * &lt;/complexType>
@@ -60,9 +60,9 @@ public class DomainType {
     @XmlAttribute(name = "id")
     protected String id;
     @XmlAttribute(name = "start")
-    protected Byte start;
+    protected Integer start;
     @XmlAttribute(name = "end")
-    protected Byte end;
+    protected Integer end;
     @XmlAttribute(name = "expect")
     protected Double expect;
     @XmlAttribute(name = "mh")
@@ -76,11 +76,11 @@ public class DomainType {
     @XmlAttribute(name = "y_score")
     protected Double yScore;
     @XmlAttribute(name = "y_ions")
-    protected Byte yIons;
+    protected Integer yIons;
     @XmlAttribute(name = "b_score")
     protected Double bScore;
     @XmlAttribute(name = "b_ions")
-    protected Byte bIons;
+    protected Integer bIons;
     @XmlAttribute(name = "pre")
     protected String pre;
     @XmlAttribute(name = "post")
@@ -88,7 +88,7 @@ public class DomainType {
     @XmlAttribute(name = "seq")
     protected String seq;
     @XmlAttribute(name = "missed_cleavages")
-    protected Byte missedCleavages;
+    protected Integer missedCleavages;
 
     /**
      * Gets the value of the content property.
@@ -149,10 +149,10 @@ public class DomainType {
      * 
      * @return
      *     possible object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public Byte getStart() {
+    public Integer getStart() {
         return start;
     }
 
@@ -161,10 +161,10 @@ public class DomainType {
      * 
      * @param value
      *     allowed object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public void setStart(Byte value) {
+    public void setStart(Integer value) {
         this.start = value;
     }
 
@@ -173,10 +173,10 @@ public class DomainType {
      * 
      * @return
      *     possible object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public Byte getEnd() {
+    public Integer getEnd() {
         return end;
     }
 
@@ -185,10 +185,10 @@ public class DomainType {
      * 
      * @param value
      *     allowed object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public void setEnd(Byte value) {
+    public void setEnd(Integer value) {
         this.end = value;
     }
 
@@ -341,10 +341,10 @@ public class DomainType {
      * 
      * @return
      *     possible object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public Byte getYIons() {
+    public Integer getYIons() {
         return yIons;
     }
 
@@ -353,10 +353,10 @@ public class DomainType {
      * 
      * @param value
      *     allowed object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public void setYIons(Byte value) {
+    public void setYIons(Integer value) {
         this.yIons = value;
     }
 
@@ -389,10 +389,10 @@ public class DomainType {
      * 
      * @return
      *     possible object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public Byte getBIons() {
+    public Integer getBIons() {
         return bIons;
     }
 
@@ -401,10 +401,10 @@ public class DomainType {
      * 
      * @param value
      *     allowed object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public void setBIons(Byte value) {
+    public void setBIons(Integer value) {
         this.bIons = value;
     }
 
@@ -485,10 +485,10 @@ public class DomainType {
      * 
      * @return
      *     possible object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public Byte getMissedCleavages() {
+    public Integer getMissedCleavages() {
         return missedCleavages;
     }
 
@@ -497,10 +497,10 @@ public class DomainType {
      * 
      * @param value
      *     allowed object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public void setMissedCleavages(Byte value) {
+    public void setMissedCleavages(Integer value) {
         this.missedCleavages = value;
     }
 

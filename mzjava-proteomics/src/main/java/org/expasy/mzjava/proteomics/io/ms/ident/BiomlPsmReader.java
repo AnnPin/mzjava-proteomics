@@ -168,6 +168,8 @@ public class BiomlPsmReader implements PsmReader {
                                 Optional.of(proteinType.getFile().getURL()),
                                 previousAA,
                                 nextAA,
+                                domainType.getStart() - 1,
+                                domainType.getEnd() - 1,
                                 hitType
                         );
                         proteinMatches.add(proteinMatch);
@@ -178,9 +180,10 @@ public class BiomlPsmReader implements PsmReader {
                                 int index = aaType.getAt() - 1;
 
                                 Modification modification = new Modification(
-                                        aaType.getModified().toString(),
-                                        new NumericMass(aaType.getModified())
+                                    aaType.getModified().toString(),
+                                    new NumericMass(aaType.getModified())
                                 );
+                                System.out.println(peptideMatch.getSymbol(index - domainType.getStart() + 1));
 
                                 ModAttachment modAttachment;
                                 if (index == 0 && nTermMods.contains(aaType.getModified())) {
@@ -192,12 +195,13 @@ public class BiomlPsmReader implements PsmReader {
                                     modAttachment = ModAttachment.SIDE_CHAIN;
                                 }
 
-                                peptideMatch.addModificationMatch(index, new ModificationMatch(
+                                peptideMatch.addModificationMatch(index - domainType.getStart() + 1,
+                                    new ModificationMatch(
                                         modification,
-                                        peptideMatch.getSymbol(index),
+                                        peptideMatch.getSymbol(index - domainType.getStart() + 1),
                                         index,
-                                        modAttachment)
-                                );
+                                        modAttachment
+                                ));
                             }
                         }
                     }

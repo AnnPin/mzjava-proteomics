@@ -38,7 +38,7 @@ public class AaType {
     @XmlAttribute(name = "type")
     protected String type;
     @XmlAttribute(name = "at")
-    protected Byte at;
+    protected Integer at;
     @XmlAttribute(name = "modified")
     protected Double modified;
 
@@ -95,10 +95,10 @@ public class AaType {
      * 
      * @return
      *     possible object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public Byte getAt() {
+    public Integer getAt() {
         return at;
     }
 
@@ -107,10 +107,10 @@ public class AaType {
      * 
      * @param value
      *     allowed object is
-     *     {@link Byte }
+     *     {@link Integer }
      *     
      */
-    public void setAt(Byte value) {
+    public void setAt(Integer value) {
         this.at = value;
     }
 
