@@ -183,7 +183,6 @@ public class BiomlPsmReader implements PsmReader {
                                     aaType.getModified().toString(),
                                     new NumericMass(aaType.getModified())
                                 );
-                                System.out.println(peptideMatch.getSymbol(index - domainType.getStart() + 1));
 
                                 ModAttachment modAttachment;
                                 if (index == 0 && nTermMods.contains(aaType.getModified())) {
