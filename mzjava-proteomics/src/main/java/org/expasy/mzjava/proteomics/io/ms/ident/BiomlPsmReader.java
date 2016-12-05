@@ -1,13 +1,10 @@
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.core.mol.NumericMass;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
 import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 import org.expasy.mzjava.proteomics.io.ms.ident.bioml.*;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
-import org.expasy.mzjava.proteomics.mol.modification.Modification;
-import org.expasy.mzjava.proteomics.ms.ident.ModificationMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
 import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch.HitType;
@@ -179,28 +176,14 @@ public class BiomlPsmReader implements PsmReader {
                                 AaType aaType = (AaType) ((JAXBElement) serializable2).getValue();
                                 int index = aaType.getAt() - 1;
 
-                                Modification modification = new Modification(
-                                    aaType.getModified().toString(),
-                                    new NumericMass(aaType.getModified())
-                                );
-
-                                ModAttachment modAttachment;
                                 if (index == 0 && nTermMods.contains(aaType.getModified())) {
-                                    modAttachment = ModAttachment.N_TERM;
+                                    peptideMatch.addModificationMatch(ModAttachment.N_TERM,aaType.getModified());
                                 } else if (index == peptideMatch.toBarePeptide().size() - 1 &&
                                         cTermMods.contains(aaType.getModified())) {
-                                    modAttachment = ModAttachment.C_TERM;
+                                    peptideMatch.addModificationMatch(ModAttachment.C_TERM,aaType.getModified());
                                 } else {
-                                    modAttachment = ModAttachment.SIDE_CHAIN;
+                                    peptideMatch.addModificationMatch(index - domainType.getStart() + 1,aaType.getModified());
                                 }
-
-                                peptideMatch.addModificationMatch(index - domainType.getStart() + 1,
-                                    new ModificationMatch(
-                                        modification,
-                                        peptideMatch.getSymbol(index - domainType.getStart() + 1),
-                                        index,
-                                        modAttachment
-                                ));
                             }
                         }
                     }
@@ -210,6 +193,7 @@ public class BiomlPsmReader implements PsmReader {
                 peptideMatches.get(0).addProteinMatches(proteinMatches);
 
                 callback.resultRead(identifiers.get(0), peptideMatches.get(0));
+                proteinMatches.clear();
             }
         }
     }

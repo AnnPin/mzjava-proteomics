@@ -17,6 +17,9 @@ import org.mockito.Mockito;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
 
 import static org.mockito.Mockito.mock;
 
@@ -259,5 +262,92 @@ public class BiomlPsmReaderTest {
         Assert.assertEquals(reader.getProteinMatches().get(4).getHitType(), proteinMatch1.getHitType());
         Assert.assertEquals(reader.getProteinMatches().get(5), proteinMatch2);
         Assert.assertEquals(reader.getProteinMatches().get(5).getHitType(), proteinMatch2.getHitType());
+    }
+
+
+    @Test
+    public void testParse6() throws Exception {
+        InputStream inputStream = new FileInputStream(new File(getClass().getResource("bioml2.xml").getFile()));
+
+        final List<PeptideMatch> peptideMatches = new ArrayList<>();
+        final List<SpectrumIdentifier> identifiers = new ArrayList<>(); ;
+
+        PSMReaderCallback callback = new PSMReaderCallback() {
+            @Override
+            public void resultRead(SpectrumIdentifier id, PeptideMatch pm) {
+                peptideMatches.add(pm);
+                identifiers.add(id);
+            }
+        };
+
+        BiomlPsmReader reader = new BiomlPsmReader("decoy_");
+        reader.parse(inputStream, callback);
+
+        ScanNumberList scanNumbers = new ScanNumberList();
+        scanNumbers.add(7490);
+        scanNumbers.add(7490);
+
+        SpectrumIdentifier identifier = new SpectrumIdentifier("20161103_06_Y1.7490.7490.2");
+        identifier.addRetentionTime(2342.714106, TimeUnit.SECOND);
+        identifier.addScanNumbers(scanNumbers);
+        identifier.setAssumedCharge(2);
+        identifier.setSpectrumFile("20161103_06_Y1.raw");
+        identifier.setPrecursorNeutralMass(1379.6818);
+
+        Assert.assertEquals(identifier, identifiers.get(0));
+
+        PeptideMatch peptideMatch = new PeptideMatch("INDPTLDISLAK");
+        peptideMatch.setRank(Optional.of(1));
+        peptideMatch.setNumMissedCleavages(Optional.of(0));
+        peptideMatch.addScore("hyperscore", 32.4);
+        peptideMatch.addScore("nextscore", 23.4);
+        peptideMatch.addScore("deltascore", -0.0040);
+        peptideMatch.addScore("evalue", 2.5e-03);
+        peptideMatch.addModificationMatch(4, 79.96633);
+
+        Assert.assertEquals(peptideMatch, peptideMatches.get(0));
+
+        PeptideProteinMatch proteinMatch1 = new PeptideProteinMatch(
+                "decoy_13",
+                Optional.of("/home/mullerm/data/NCCR/20150129_SwissProt_Scere_decoy.fasta"),
+                Optional.of("K"),
+                Optional.of("I"),
+                32,
+                43,
+                PeptideProteinMatch.HitType.DECOY
+        );
+
+        Assert.assertEquals(reader.getProteinMatches().get(0), proteinMatch1);
+        Assert.assertEquals(reader.getProteinMatches().get(0).getHitType(), proteinMatch1.getHitType());
+
+        Pattern p = Pattern.compile("decoy_");
+
+        Assert.assertTrue(peptideMatches.get(0).containsOnlyProteinMatch(p));
+    }
+
+    @Test
+    public void testParse7() throws Exception {
+        InputStream inputStream = new FileInputStream(new File(getClass().getResource("bioml.xml").getFile()));
+
+        final List<PeptideMatch> peptideMatches = new ArrayList<>();
+        final List<SpectrumIdentifier> identifiers = new ArrayList<>(); ;
+
+        PSMReaderCallback callback = new PSMReaderCallback() {
+            @Override
+            public void resultRead(SpectrumIdentifier id, PeptideMatch pm) {
+                peptideMatches.add(pm);
+                identifiers.add(id);
+            }
+        };
+
+        BiomlPsmReader reader = new BiomlPsmReader("decoy_");
+        reader.parse(inputStream, callback);
+
+        Assert.assertEquals(5,peptideMatches.size());
+        Assert.assertEquals(1, peptideMatches.get(0).getProteinMatches().size());
+        Assert.assertEquals(1, peptideMatches.get(1).getProteinMatches().size());
+        Assert.assertEquals(1,peptideMatches.get(2).getProteinMatches().size());
+        Assert.assertEquals(1,peptideMatches.get(3).getProteinMatches().size());
+        Assert.assertEquals(2,peptideMatches.get(4).getProteinMatches().size());
     }
 }
