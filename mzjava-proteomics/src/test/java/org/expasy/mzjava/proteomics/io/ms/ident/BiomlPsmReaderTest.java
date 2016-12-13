@@ -1,11 +1,13 @@
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import com.google.common.base.Optional;
-import org.expasy.mzjava.core.ms.spectrum.ScanNumberList;
-import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
-import org.expasy.mzjava.proteomics.ms.ident.PeptideMatch;
-import org.expasy.mzjava.proteomics.ms.ident.PeptideProteinMatch;
-import org.expasy.mzjava.proteomics.ms.ident.SpectrumIdentifier;
+import com.google.common.collect.Lists;
+import org.expasy.mzjava.core.mol.Composition;
+import org.expasy.mzjava.core.mol.MassCalculator;
+import org.expasy.mzjava.core.ms.AbsoluteTolerance;
+import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
+import org.expasy.mzjava.proteomics.mol.modification.Modification;
+import org.expasy.mzjava.proteomics.ms.ident.*;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -25,7 +27,13 @@ public class BiomlPsmReaderTest {
     private final static String DECOY_TAG = "###REV###";
 
     final List<PeptideMatch> peptideMatches = new ArrayList<>();
-    final List<SpectrumIdentifier> identifiers = new ArrayList<>(); ;
+    final List<SpectrumIdentifier> identifiers = new ArrayList<>();
+
+    final List<String> modificationStrings =
+            Lists.newArrayList("Oxidation:O", "Carbamidomethyl:C2H3NO", "Phospho:HO3P", "Deamidated:H-1N-1O", "Ammonia-loss:H-3N-1", "Acetyl:C2H2O", "Methyl:CH2", "Dimethyl:C2H4", "Trimethyl:C3H6", "Amidated:H-1", "Glu->pyro-Glu:H-2O-1", "Propionyl:C3H4O", "Pyro-carbamidomethyl:C2O");
+
+    ModListModMatchResolver modMatchResolver;
+    ;
 
     PSMReaderCallback callback = new PSMReaderCallback() {
         @Override
@@ -37,34 +45,37 @@ public class BiomlPsmReaderTest {
 
 
     @Before
-    public void setUp() throws Exception  {
+    public void setUp() throws Exception {
+
+        List<Modification> modifications = new ArrayList<>();
+        for (String modString : modificationStrings)
+            modifications.add(Modification.parseModification(modString));
+
+        modMatchResolver = new ModListModMatchResolver(new AbsoluteTolerance(0.015), modifications);
+
+
         InputStream inputStream = new FileInputStream(new File(getClass().getResource("bioml.xml").getFile()));
-        BiomlPsmReader reader = new BiomlPsmReader(DECOY_TAG);
+        BiomlPsmReader reader = new BiomlPsmReader(DECOY_TAG,modMatchResolver);
         reader.parse(inputStream, callback);
     }
 
     @Test
     public void testParse1() throws Exception {
 
-        Assert.assertEquals(identifiers.size(),peptideMatches.size());
-        Assert.assertEquals(5,peptideMatches.size());
+        Assert.assertEquals(identifiers.size(), peptideMatches.size());
+        Assert.assertEquals(5, peptideMatches.size());
 
         Assert.assertEquals(1, peptideMatches.get(0).getProteinMatches().size());
         Assert.assertEquals(1, peptideMatches.get(1).getProteinMatches().size());
-        Assert.assertEquals(1,peptideMatches.get(2).getProteinMatches().size());
-        Assert.assertEquals(1,peptideMatches.get(3).getProteinMatches().size());
-        Assert.assertEquals(2,peptideMatches.get(4).getProteinMatches().size());
+        Assert.assertEquals(1, peptideMatches.get(2).getProteinMatches().size());
+        Assert.assertEquals(1, peptideMatches.get(3).getProteinMatches().size());
+        Assert.assertEquals(2, peptideMatches.get(4).getProteinMatches().size());
 
-        ScanNumberList scanNumbers = new ScanNumberList();
-        scanNumbers.add(8492);
-        scanNumbers.add(8492);
-
-        SpectrumIdentifier identifier = new SpectrumIdentifier("00524_A01_P003819_B0A_A00_R2.8492.8492.3");
-        identifier.addRetentionTime(2486.1217, TimeUnit.SECOND);
-        identifier.addScanNumbers(scanNumbers);
+        SpectrumIdentifier identifier = new SpectrumIdentifier("00524_A01_P003819_B0A_A00_R2.8492.8492.3 File:\"00524_A01_P003819_B0A_A00_R2.raw\", NativeID:\"controllerType=0 controllerNumber=1 scan=8492\" RTINSECONDS=2486.1217 ");
         identifier.setAssumedCharge(3);
-        identifier.setSpectrumFile("00524_A01_P003819_B0A_A00_R2.raw");
-        identifier.setPrecursorNeutralMass(1837.9654);
+        identifier.setName("2577.spectrum");
+        identifier.setIndex(2577);
+        identifier.setPrecursorNeutralMass(1837.96 - MassCalculator.PROTON_MASS);
 
         Assert.assertEquals(identifiers.get(0), identifier);
 
@@ -77,6 +88,7 @@ public class BiomlPsmReaderTest {
         peptideMatch.addScore("evalue", 6.6e-08);
 
         Assert.assertEquals(peptideMatches.get(0), peptideMatch);
+        Assert.assertEquals(0, peptideMatches.get(0).getModificationCount());
 
         PeptideProteinMatch proteinMatch = new PeptideProteinMatch(
                 "mz|P35527|OS=Homo sapiens GN=uc002hxe.4 CR=17 ST=39722094 EN=39728244",
@@ -93,16 +105,12 @@ public class BiomlPsmReaderTest {
 
     @Test
     public void testParse2() throws Exception {
-        ScanNumberList scanNumbers = new ScanNumberList();
-        scanNumbers.add(2314);
-        scanNumbers.add(2314);
 
-        SpectrumIdentifier identifier = new SpectrumIdentifier("00524_A01_P003819_B0A_A00_R2.2314.2314.3");
-        identifier.addRetentionTime(812.4655, TimeUnit.SECOND);
-        identifier.addScanNumbers(scanNumbers);
+        SpectrumIdentifier identifier = new SpectrumIdentifier("00524_A01_P003819_B0A_A00_R2.2314.2314.3 File:\"00524_A01_P003819_B0A_A00_R2.raw\", NativeID:\"controllerType=0 controllerNumber=1 scan=2314\" RTINSECONDS=812.4655 ");
         identifier.setAssumedCharge(3);
-        identifier.setSpectrumFile("00524_A01_P003819_B0A_A00_R2.raw");
-        identifier.setPrecursorNeutralMass(1791.7277);
+        identifier.setName("85.spectrum");
+        identifier.setIndex(85);
+        identifier.setPrecursorNeutralMass(1791.72 - MassCalculator.PROTON_MASS);
 
         Assert.assertEquals(identifiers.get(1), identifier);
 
@@ -131,16 +139,13 @@ public class BiomlPsmReaderTest {
 
     @Test
     public void testParse3() throws Exception {
-        ScanNumberList scanNumbers = new ScanNumberList();
-        scanNumbers.add(11880);
-        scanNumbers.add(11880);
 
-        SpectrumIdentifier identifier = new SpectrumIdentifier("00524_A01_P003819_B0A_A00_R2.11880.11880.4");
-        identifier.addRetentionTime(3459.067, TimeUnit.SECOND);
-        identifier.addScanNumbers(scanNumbers);
+        SpectrumIdentifier identifier = new SpectrumIdentifier("00524_A01_P003819_B0A_A00_R2.11880.11880.4 File:\"00524_A01_P003819_B0A_A00_R2.raw\", NativeID:\"controllerType=0 controllerNumber=1 scan=11880\" RTINSECONDS=3459.067 ");
         identifier.setAssumedCharge(4);
-        identifier.setSpectrumFile("00524_A01_P003819_B0A_A00_R2.raw");
-        identifier.setPrecursorNeutralMass(2240.1366);
+        identifier.setName("3295.spectrum");
+        identifier.setIndex(3295);
+        identifier.setPrecursorNeutralMass(2240.13 - MassCalculator.PROTON_MASS);
+
 
         Assert.assertEquals(identifiers.get(2), identifier);
 
@@ -151,9 +156,10 @@ public class BiomlPsmReaderTest {
         peptideMatch.addScore("nextscore", 16.0);
         peptideMatch.addScore("deltascore", -0.0029);
         peptideMatch.addScore("evalue", 1.3e-08);
-        peptideMatch.addModificationMatch(4, 15.99492);
+        peptideMatch.addModificationMatch(4, new Modification("Oxidation", Composition.parseComposition("O")));
 
-        Assert.assertEquals(peptideMatches.get(2), peptideMatch);
+        Assert.assertEquals(peptideMatches.get(2).getModificationCount(), peptideMatch.getModificationCount());
+        Assert.assertEquals(peptideMatches.get(2).getModifications(4, ModAttachment.sideChainSet).get(0).getMassShift(), peptideMatch.getModifications(4, ModAttachment.sideChainSet).get(0).getMassShift(),0.00001);
 
         PeptideProteinMatch proteinMatch = new PeptideProteinMatch(
                 "###REV###mz|NP_000412|OS=Homo sapiens GN=uc002hvi.3 CR=17 ST=38974369 EN=38978837",
@@ -170,16 +176,12 @@ public class BiomlPsmReaderTest {
 
     @Test
     public void testParse4() throws Exception {
-        ScanNumberList scanNumbers = new ScanNumberList();
-        scanNumbers.add(1737);
-        scanNumbers.add(1737);
-
-        SpectrumIdentifier identifier = new SpectrumIdentifier("00524_A01_P003819_B0A_A00_R2.1737.1737.3");
-        identifier.addRetentionTime(632.114, TimeUnit.SECOND);
-        identifier.addScanNumbers(scanNumbers);
+        SpectrumIdentifier identifier = new SpectrumIdentifier("00524_A01_P003819_B0A_A00_R2.1737.1737.3 File:\"00524_A01_P003819_B0A_A00_R2.raw\", NativeID:\"controllerType=0 controllerNumber=1 scan=1737\" RTINSECONDS=632.114 ");
         identifier.setAssumedCharge(3);
-        identifier.setSpectrumFile("00524_A01_P003819_B0A_A00_R2.raw");
-        identifier.setPrecursorNeutralMass(1947.9016);
+        identifier.setName("9.spectrum");
+        identifier.setIndex(9);
+        identifier.setPrecursorNeutralMass(1947.9 - MassCalculator.PROTON_MASS);
+
 
         Assert.assertEquals(identifiers.get(3), identifier);
 
@@ -208,16 +210,13 @@ public class BiomlPsmReaderTest {
 
     @Test
     public void testParse5() throws Exception {
-        ScanNumberList scanNumbers = new ScanNumberList();
-        scanNumbers.add(3085);
-        scanNumbers.add(3085);
 
-        SpectrumIdentifier identifier = new SpectrumIdentifier("00524_A01_P003819_B0A_A00_R2.3085.3085.3");
-        identifier.addRetentionTime(1032.1499, TimeUnit.SECOND);
-        identifier.addScanNumbers(scanNumbers);
+        SpectrumIdentifier identifier = new SpectrumIdentifier("00524_A01_P003819_B0A_A00_R2.3085.3085.3 File:\"00524_A01_P003819_B0A_A00_R2.raw\", NativeID:\"controllerType=0 controllerNumber=1 scan=3085\" RTINSECONDS=1032.1499 ");
         identifier.setAssumedCharge(3);
-        identifier.setSpectrumFile("00524_A01_P003819_B0A_A00_R2.raw");
-        identifier.setPrecursorNeutralMass(2383.9518);
+        identifier.setName("307.spectrum");
+        identifier.setIndex(307);
+        identifier.setPrecursorNeutralMass(2383.95 - MassCalculator.PROTON_MASS);
+
 
         Assert.assertEquals(identifiers.get(4), identifier);
 
@@ -260,7 +259,8 @@ public class BiomlPsmReaderTest {
         InputStream inputStream = new FileInputStream(new File(getClass().getResource("bioml2.xml").getFile()));
 
         final List<PeptideMatch> peptideMatches2 = new ArrayList<>();
-        final List<SpectrumIdentifier> identifiers2 = new ArrayList<>(); ;
+        final List<SpectrumIdentifier> identifiers2 = new ArrayList<>();
+        ;
 
         PSMReaderCallback callback2 = new PSMReaderCallback() {
             @Override
@@ -270,19 +270,15 @@ public class BiomlPsmReaderTest {
             }
         };
 
-        BiomlPsmReader reader = new BiomlPsmReader("decoy_");
+        BiomlPsmReader reader = new BiomlPsmReader("decoy_",modMatchResolver);
         reader.parse(inputStream, callback2);
 
-        ScanNumberList scanNumbers = new ScanNumberList();
-        scanNumbers.add(7490);
-        scanNumbers.add(7490);
-
-        SpectrumIdentifier identifier = new SpectrumIdentifier("20161103_06_Y1.7490.7490.2");
-        identifier.addRetentionTime(2342.714106, TimeUnit.SECOND);
-        identifier.addScanNumbers(scanNumbers);
+        SpectrumIdentifier identifier = new SpectrumIdentifier("20161103_06_Y1.7490.7490.2 File:\"20161103_06_Y1.raw\", NativeID:\"controllerType=0 controllerNumber=1 scan=7490\" RTINSECONDS=2342.714106 ");
         identifier.setAssumedCharge(2);
-        identifier.setSpectrumFile("20161103_06_Y1.raw");
-        identifier.setPrecursorNeutralMass(1379.6818);
+        identifier.setName("2229.spectrum");
+        identifier.setIndex(2229);
+        identifier.setPrecursorNeutralMass(1379.68 - MassCalculator.PROTON_MASS);
+
 
         Assert.assertEquals(identifier, identifiers2.get(0));
 
@@ -295,7 +291,9 @@ public class BiomlPsmReaderTest {
         peptideMatch.addScore("evalue", 2.5e-03);
         peptideMatch.addModificationMatch(4, 79.96633);
 
-        Assert.assertEquals(peptideMatch, peptideMatches2.get(0));
+        Assert.assertEquals(3, peptideMatches2.size());
+        Assert.assertEquals(2, peptideMatches2.get(0).getProteinMatches().size());
+        Assert.assertEquals(2, peptideMatches2.get(1).getProteinMatches().size());
 
         PeptideProteinMatch proteinMatch1 = new PeptideProteinMatch(
                 "decoy_13",
@@ -307,11 +305,40 @@ public class BiomlPsmReaderTest {
                 PeptideProteinMatch.HitType.DECOY
         );
 
+        PeptideProteinMatch proteinMatch2 = new PeptideProteinMatch(
+                "decoy_14",
+                Optional.of("/home/mullerm/data/NCCR/20150129_SwissProt_Scere_decoy.fasta"),
+                Optional.of("K"),
+                Optional.of("I"),
+                32,
+                43,
+                PeptideProteinMatch.HitType.DECOY
+        );
+
         Assert.assertEquals(peptideMatches2.get(0).getProteinMatches().get(0), proteinMatch1);
+        Assert.assertEquals(peptideMatches2.get(0).getProteinMatches().get(1), proteinMatch2);
+        Assert.assertEquals(peptideMatches2.get(1).getProteinMatches().get(0), proteinMatch1);
+        Assert.assertEquals(peptideMatches2.get(1).getProteinMatches().get(1), proteinMatch2);
 
         Pattern p = Pattern.compile("decoy_");
 
         Assert.assertTrue(peptideMatches2.get(0).containsOnlyProteinMatch(p));
+
+        Assert.assertEquals(1, peptideMatches2.get(0).getModificationCount());
+        Assert.assertEquals(1, peptideMatches2.get(1).getModificationCount());
+        Assert.assertEquals(2, peptideMatches2.get(2).getModificationCount());
+
+        Assert.assertEquals(0, peptideMatches2.get(2).getModifications(ModAttachment.nTermSet).size());
+        Assert.assertEquals(0, peptideMatches2.get(2).getModifications(ModAttachment.cTermSet).size());
+        Assert.assertEquals(2, peptideMatches2.get(2).getModifications(ModAttachment.sideChainSet).size());
+
+        List<ModificationMatch> modificationMatches = peptideMatches2.get(2).getModifications(ModAttachment.sideChainSet);
+        Assert.assertEquals(0, modificationMatches.get(0).getPosition());
+        Assert.assertEquals(3, modificationMatches.get(1).getPosition());
+        Assert.assertEquals(57.02200, modificationMatches.get(0).getMassShift(), 0.000001);
+        Assert.assertEquals(57.02200, modificationMatches.get(1).getMassShift(), 0.000001);
+        Assert.assertEquals("C", modificationMatches.get(0).getResidue().getSymbol());
+        Assert.assertEquals("C", modificationMatches.get(0).getResidue().getSymbol());
     }
 
 }

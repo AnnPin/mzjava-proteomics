@@ -170,7 +170,7 @@
 </GAML:trace>
 </group></group>
 <group id="3295" mh="2240.133690" z="4" rt="3459.067" expect="1.3e-08" label="mz|NP_000412|OS=Homo sapiens GN=uc002hvi.3 CR=17 ST=38974369 EN=38978837" type="model" sumI="4.63" maxI="2550.41" fI="25.5041" act="0" >
-<protein expect="-15.0" id="3295.1" uid="10303601" label="mz|NP_000412|OS=Homo sapiens GN=uc002hvi.3 CR=17 ST=38974369 EN=38978837" sumI="5.05" >
+<protein expect="-15.0" id="3295.1" uid="10303601" label="###REV###mz|NP_000412|OS=Homo sapiens GN=uc002hvi.3 CR=17 ST=38974369 EN=38978837" sumI="5.05" >
 <note label="description">###REV###mz|NP_000412|OS=Homo sapiens GN=uc002hvi.3 CR=17 ST=38974369 EN=38978837</note>
 <file type="peptide" URL="../NCI-60/CCRF-CEM_Database_Peptides.fasta"/>
 <peptide start="1" end="19">
