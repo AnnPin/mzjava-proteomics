@@ -115,32 +115,32 @@ public class PeptideConsensusSpectrumWriterTest {
                 "  \"precursorMzMean\" : 3412.96,\n" +
                 "  \"precursorMzStdev\" : 0.01,\n" +
                 "  \"memberIds\" : [ {\n" +
+                "    \"mostSignificantBits\" : 272555917829435557,\n" +
+                "    \"leastSignificantBits\" : -502732256918155454\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : 2954576207831929,\n" +
+                "    \"leastSignificantBits\" : -7401919710944613243\n" +
+                "  }, {\n" +
                 "    \"mostSignificantBits\" : 6906448715414564879,\n" +
                 "    \"leastSignificantBits\" : -3377628232451089806\n" +
                 "  }, {\n" +
                 "    \"mostSignificantBits\" : 8159020250014517468,\n" +
                 "    \"leastSignificantBits\" : -3276528637398377287\n" +
                 "  }, {\n" +
+                "    \"mostSignificantBits\" : -6464087018820727044,\n" +
+                "    \"leastSignificantBits\" : 9158344342526998714\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : -7477072015556504347,\n" +
+                "    \"leastSignificantBits\" : -4759461241505446441\n" +
+                "  }, {\n" +
                 "    \"mostSignificantBits\" : 6453290794183652199,\n" +
                 "    \"leastSignificantBits\" : -7855891324758780007\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : -2439663895838265701,\n" +
-                "    \"leastSignificantBits\" : 5432637156828437242\n" +
                 "  }, {\n" +
                 "    \"mostSignificantBits\" : -2330906535205672779,\n" +
                 "    \"leastSignificantBits\" : 3380397291928878215\n" +
                 "  }, {\n" +
-                "    \"mostSignificantBits\" : 272555917829435557,\n" +
-                "    \"leastSignificantBits\" : -502732256918155454\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : -6464087018820727044,\n" +
-                "    \"leastSignificantBits\" : 9158344342526998714\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : 2954576207831929,\n" +
-                "    \"leastSignificantBits\" : -7401919710944613243\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : -7477072015556504347,\n" +
-                "    \"leastSignificantBits\" : -4759461241505446441\n" +
+                "    \"mostSignificantBits\" : -2439663895838265701,\n" +
+                "    \"leastSignificantBits\" : 5432637156828437242\n" +
                 "  } ],\n" +
                 "  \"peptide\" : {\n" +
                 "    \"seq\" : [ \"P\", \"E\", \"P\", \"T\", \"I\", \"D\", \"E\" ],\n" +
@@ -240,32 +240,32 @@ public class PeptideConsensusSpectrumWriterTest {
                 "  \"precursorMzMean\" : 3412.96,\n" +
                 "  \"precursorMzStdev\" : 0.01,\n" +
                 "  \"memberIds\" : [ {\n" +
+                "    \"mostSignificantBits\" : 272555917829435557,\n" +
+                "    \"leastSignificantBits\" : -502732256918155454\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : 2954576207831929,\n" +
+                "    \"leastSignificantBits\" : -7401919710944613243\n" +
+                "  }, {\n" +
                 "    \"mostSignificantBits\" : 6906448715414564879,\n" +
                 "    \"leastSignificantBits\" : -3377628232451089806\n" +
                 "  }, {\n" +
                 "    \"mostSignificantBits\" : 8159020250014517468,\n" +
                 "    \"leastSignificantBits\" : -3276528637398377287\n" +
                 "  }, {\n" +
+                "    \"mostSignificantBits\" : -6464087018820727044,\n" +
+                "    \"leastSignificantBits\" : 9158344342526998714\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : -7477072015556504347,\n" +
+                "    \"leastSignificantBits\" : -4759461241505446441\n" +
+                "  }, {\n" +
                 "    \"mostSignificantBits\" : 6453290794183652199,\n" +
                 "    \"leastSignificantBits\" : -7855891324758780007\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : -2439663895838265701,\n" +
-                "    \"leastSignificantBits\" : 5432637156828437242\n" +
                 "  }, {\n" +
                 "    \"mostSignificantBits\" : -2330906535205672779,\n" +
                 "    \"leastSignificantBits\" : 3380397291928878215\n" +
                 "  }, {\n" +
-                "    \"mostSignificantBits\" : 272555917829435557,\n" +
-                "    \"leastSignificantBits\" : -502732256918155454\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : -6464087018820727044,\n" +
-                "    \"leastSignificantBits\" : 9158344342526998714\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : 2954576207831929,\n" +
-                "    \"leastSignificantBits\" : -7401919710944613243\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : -7477072015556504347,\n" +
-                "    \"leastSignificantBits\" : -4759461241505446441\n" +
+                "    \"mostSignificantBits\" : -2439663895838265701,\n" +
+                "    \"leastSignificantBits\" : 5432637156828437242\n" +
                 "  } ],\n" +
                 "  \"peptide\" : {\n" +
                 "    \"seq\" : [ \"P\", \"E\", \"P\", \"T\", \"I\", \"D\", \"E\" ],\n" +
