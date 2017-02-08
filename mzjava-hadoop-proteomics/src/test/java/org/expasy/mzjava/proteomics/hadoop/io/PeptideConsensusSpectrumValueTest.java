@@ -56,7 +56,7 @@ import static org.junit.Assert.*;
 public class PeptideConsensusSpectrumValueTest {
 
     private final String base64 = "AAQEBgBmZmZm5qmqQAAAAAAAuIFABAh0ZXN0mpmZmZmZ6T+amZmZmZnJP1K4HoXrqapAexSuR+F6\n" +
-            "hD8Euoi69v/Hm6935aLN4//ZzdeoAfXzjarwmPOJjAGnhr3/79bsz7kBABIICgIUIiYoABoAAgYC\n" +
+            "hD8E9fONqvCY84mMAaeGvf/v1uzPuQG6iLr2/8ebr3flos3j/9nN16gBABIICgIUIiYoABoAAgYC\n" +
             "TwICAk8CAAAABgZJTlMQUElSNTIzNDYIYWRmaABGc29mdHdhcmU6Ly93d3cuZXhwYXN5Lm9yZy9s\n" +
             "aWJlcmF0b3IAAAICBAAKBOF6FK5HsW1AAAAAAADAVUACABiamZmZmZm5PwAAAAAAAAhAAgDhehSu\n" +
             "RyuCQAAAAAAAgEdAAgAquB6F61G4vj8AAAAAAAAUQAAMAAICBigAGgAAAAAAAAAAAAAAAAAA";
