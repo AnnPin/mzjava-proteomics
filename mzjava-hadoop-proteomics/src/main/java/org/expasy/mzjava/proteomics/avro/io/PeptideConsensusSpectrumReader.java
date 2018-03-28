@@ -134,7 +134,7 @@ public class PeptideConsensusSpectrumReader extends AbstractPeakListReader<PepLi
         fields.add(createSchemaField("source", Schema.create(Schema.Type.STRING)));
         fields.add(createSchemaField("comment", Schema.create(Schema.Type.STRING)));
         fields.add(createSchemaField("status", createEnumSchema(PeptideConsensusSpectrum.Status.class, PeptideConsensusSpectrum.Status.values())));
-        fields.add(createSchemaField("retentionTime", Schema.createUnion(Lists.newArrayList(rtReader.createSchema(),Schema.create(Schema.Type.INT) ))));
+        fields.add(createSchemaField("retentionTime", Schema.createUnion(Lists.newArrayList(rtReader.createSchema(),Schema.create(Schema.Type.NULL)))));
 
         super.createRecordFields(fields);
     }

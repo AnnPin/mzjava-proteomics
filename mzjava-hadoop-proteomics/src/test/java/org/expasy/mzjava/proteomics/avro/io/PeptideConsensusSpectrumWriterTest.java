@@ -34,8 +34,16 @@ import org.apache.avro.io.EncoderFactory;
 import org.codehaus.jackson.JsonFactory;
 import org.codehaus.jackson.JsonGenerator;
 import org.codehaus.jackson.util.DefaultPrettyPrinter;
+import org.expasy.mzjava.core.mol.NumericMass;
+import org.expasy.mzjava.core.ms.spectrum.FragmentType;
+import org.expasy.mzjava.core.ms.spectrum.IonType;
+import org.expasy.mzjava.core.ms.spectrum.RetentionTimeDiscrete;
+import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.mol.PeptideFragment;
 import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
 import org.expasy.mzjava.utils.URIBuilder;
 import org.junit.Assert;
 import org.junit.Test;
@@ -80,128 +88,9 @@ public class PeptideConsensusSpectrumWriterTest {
         spectrum.add(12.93234579876, 145.258741256354125);
         spectrum.add(58.92698543776, 145.258741256354125);
         spectrum.add(152.956783276, 145.258741256354125);
-
-        PeptideConsensusSpectrumWriter writer = new PeptideConsensusSpectrumWriter(Optional.absent());
-
-        StringWriter out = new StringWriter();
-        JsonGenerator gen = new JsonFactory().createJsonGenerator(out);
-        gen.setPrettyPrinter(new DefaultPrettyPrinter());
-        Encoder encoder = EncoderFactory.get().jsonEncoder(writer.createSchema(), gen);
-        writer.write(spectrum, encoder);
-        encoder.flush();
-
-        Assert.assertEquals("{\n" +
-                "  \"precursor\" : {\n" +
-                "    \"polarity\" : \"POSITIVE\",\n" +
-                "    \"charge\" : [ 2 ],\n" +
-                "    \"mz\" : 1789.98765,\n" +
-                "    \"intensity\" : 875.68\n" +
-                "  },\n" +
-                "  \"msLevel\" : 2,\n" +
-                "  \"name\" : \"name\",\n" +
-                "  \"simScoreMean\" : 0.8,\n" +
-                "  \"simScoreStdev\" : 0.2,\n" +
-                "  \"precursorMzMean\" : 3412.96,\n" +
-                "  \"precursorMzStdev\" : 0.01,\n" +
-                "  \"memberIds\" : [ {\n" +
-                "    \"mostSignificantBits\" : 272555917829435557,\n" +
-                "    \"leastSignificantBits\" : -502732256918155454\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : 2954576207831929,\n" +
-                "    \"leastSignificantBits\" : -7401919710944613243\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : 6906448715414564879,\n" +
-                "    \"leastSignificantBits\" : -3377628232451089806\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : 8159020250014517468,\n" +
-                "    \"leastSignificantBits\" : -3276528637398377287\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : -6464087018820727044,\n" +
-                "    \"leastSignificantBits\" : 9158344342526998714\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : -7477072015556504347,\n" +
-                "    \"leastSignificantBits\" : -4759461241505446441\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : 6453290794183652199,\n" +
-                "    \"leastSignificantBits\" : -7855891324758780007\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : -2330906535205672779,\n" +
-                "    \"leastSignificantBits\" : 3380397291928878215\n" +
-                "  }, {\n" +
-                "    \"mostSignificantBits\" : -2439663895838265701,\n" +
-                "    \"leastSignificantBits\" : 5432637156828437242\n" +
-                "  } ],\n" +
-                "  \"peptide\" : {\n" +
-                "    \"seq\" : [ \"P\", \"E\", \"P\", \"T\", \"I\", \"D\", \"E\" ],\n" +
-                "    \"sideChainModMap\" : [ ],\n" +
-                "    \"termModMap\" : [ ]\n" +
-                "  },\n" +
-                "  \"proteinAccessionNumbers\" : [ \"INS\", \"PIR52346\" ],\n" +
-                "  \"source\" : \"software://www.expasy.org/liberator\",\n" +
-                "  \"comment\" : \"comment\",\n" +
-                "  \"status\" : \"NORMAL\",\n" +
-                "  \"id\" : {\n" +
-                "    \"mostSignificantBits\" : 6881239458523073728,\n" +
-                "    \"leastSignificantBits\" : -6090640400048236173\n" +
-                "  },\n" +
-                "  \"precision\" : \"DOUBLE\",\n" +
-                "  \"peaks\" : {\n" +
-                "    \"org.expasy.mzjava_avro.core.ms.peaklist.DoublePeakList\" : {\n" +
-                "      \"peaks\" : [ {\n" +
-                "        \"mz\" : 12.93234579876,\n" +
-                "        \"i\" : 145.2587412563541\n" +
-                "      }, {\n" +
-                "        \"mz\" : 58.92698543776,\n" +
-                "        \"i\" : 145.2587412563541\n" +
-                "      }, {\n" +
-                "        \"mz\" : 152.956783276,\n" +
-                "        \"i\" : 145.2587412563541\n" +
-                "      } ]\n" +
-                "    }\n" +
-                "  }\n" +
-                "}", out.toString().replace("\r", ""));
-    }
-
-    @Test
-    public void testAnnotWrite() throws Exception {
-
-        UUID[] spectraIds = new UUID[]{
-                new UUID(6453290794183652199l, -7855891324758780007l),
-                new UUID(- 2330906535205672779l, 3380397291928878215l),
-                new UUID(- 7477072015556504347l, -4759461241505446441l),
-                new UUID(8159020250014517468l, -3276528637398377287l),
-                new UUID(2954576207831929l, -7401919710944613243l),
-                new UUID(- 6464087018820727044l, 9158344342526998714l),
-                new UUID(272555917829435557l, -502732256918155454l),
-                new UUID(- 2439663895838265701l, 5432637156828437242l),
-                new UUID(6906448715414564879l, -3377628232451089806l)
-        };
-
-        PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),new HashSet<UUID>());
-
-        spectrum.setSpectrumSource(new URIBuilder("www.expasy.org", "liberator").build());
-        spectrum.setComment("comment");
-        spectrum.setStatus(PeptideConsensusSpectrum.Status.NORMAL);
-        spectrum.addMemberIds(Arrays.asList(spectraIds));
-        spectrum.setName("name");
-        spectrum.setPrecursorStats(3412.96, 0.01);
-        spectrum.setScoreStats(0.8, 0.2);
-        spectrum.addProteinAccessionNumbers("INS", "PIR52346");
-        spectrum.setId(UUID.fromString("5f7f12d4-43ab-4cc0-ab79-b2d3647b5973"));
-        spectrum.setMsLevel(2);
-        spectrum.getPrecursor().setValues(1789.98765, 875.68, 2);
-
-        PeptideFragment fragment = PeptideFragment.parse("CAR", FragmentType.INTERNAL);
-        PepFragAnnotation annotation1 = new PepFragAnnotation.Builder(IonType.y, 2, fragment).build();
-        PepFragAnnotation annotation2 = new PepFragAnnotation.Builder(IonType.ay_internal, -2, fragment).addC13(2).setNeutralLoss(new NumericMass(0.001)).build();
-
-        spectrum.add(12.93234579876, 145.258741256354125);
-        spectrum.add(58.92698543776, 145.258741256354125, new PepLibPeakAnnotation(10, 1.0, 10.0));
-        spectrum.add(152.956783276, 145.258741256354125, new PepLibPeakAnnotation(10,1.0, 10.0,Optional.of(annotation1)));
-        spectrum.add(155.956783276, 100.000, new PepLibPeakAnnotation(10,1.0, 10.0,Optional.of(annotation2)));
         spectrum.setRetentionTime(Optional.of(new RetentionTimeDiscrete(100.0, TimeUnit.SECOND)));
 
-        PeptideConsensusSpectrumWriter writer = new PeptideConsensusSpectrumWriter(Optional.<PeakList.Precision>absent());
+        PeptideConsensusSpectrumWriter writer = new PeptideConsensusSpectrumWriter(Optional.absent());
 
         StringWriter out = new StringWriter();
         JsonGenerator gen = new JsonFactory().createJsonGenerator(out);
@@ -265,6 +154,125 @@ public class PeptideConsensusSpectrumWriterTest {
                 "      \"time\" : 100.0\n" +
                 "    }\n" +
                 "  },\n" +
+                "  \"id\" : {\n" +
+                "    \"mostSignificantBits\" : 6881239458523073728,\n" +
+                "    \"leastSignificantBits\" : -6090640400048236173\n" +
+                "  },\n" +
+                "  \"precision\" : \"DOUBLE\",\n" +
+                "  \"peaks\" : {\n" +
+                "    \"org.expasy.mzjava_avro.core.ms.peaklist.DoublePeakList\" : {\n" +
+                "      \"peaks\" : [ {\n" +
+                "        \"mz\" : 12.93234579876,\n" +
+                "        \"i\" : 145.2587412563541\n" +
+                "      }, {\n" +
+                "        \"mz\" : 58.92698543776,\n" +
+                "        \"i\" : 145.2587412563541\n" +
+                "      }, {\n" +
+                "        \"mz\" : 152.956783276,\n" +
+                "        \"i\" : 145.2587412563541\n" +
+                "      } ]\n" +
+                "    }\n" +
+                "  }\n" +
+                "}", out.toString().replace("\r", ""));
+    }
+
+    @Test
+    public void testAnnotWrite() throws Exception {
+
+        UUID[] spectraIds = new UUID[]{
+                new UUID(272555917829435557L, -502732256918155454L),
+                new UUID(2954576207831929L, -7401919710944613243L),
+                new UUID(6906448715414564879L, -3377628232451089806L),
+                new UUID(8159020250014517468L, -3276528637398377287L),
+                new UUID(-6464087018820727044L, 9158344342526998714L),
+                new UUID(-7477072015556504347L, -4759461241505446441L),
+                new UUID(6453290794183652199L, -7855891324758780007L),
+                new UUID(-2330906535205672779L, 3380397291928878215L),
+                new UUID(-2439663895838265701L, 5432637156828437242L)
+        };
+
+        PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),new LinkedHashSet<>(Arrays.asList(spectraIds)));
+
+        spectrum.setSpectrumSource(new URIBuilder("www.expasy.org", "liberator").build());
+        spectrum.setComment("comment");
+        spectrum.setStatus(PeptideConsensusSpectrum.Status.NORMAL);
+        spectrum.setName("name");
+        spectrum.setPrecursorStats(3412.96, 0.01);
+        spectrum.setScoreStats(0.8, 0.2);
+        spectrum.addProteinAccessionNumbers("INS", "PIR52346");
+        spectrum.setId(UUID.fromString("5f7f12d4-43ab-4cc0-ab79-b2d3647b5973"));
+        spectrum.setMsLevel(2);
+        spectrum.getPrecursor().setValues(1789.98765, 875.68, 2);
+
+        PeptideFragment fragment = PeptideFragment.parse("CAR", FragmentType.INTERNAL);
+        PepFragAnnotation annotation1 = new PepFragAnnotation.Builder(IonType.y, 2, fragment).build();
+        PepFragAnnotation annotation2 = new PepFragAnnotation.Builder(IonType.ay_internal, -2, fragment).addC13(2).setNeutralLoss(new NumericMass(0.001)).build();
+
+        spectrum.add(12.93234579876, 145.258741256354125);
+        spectrum.add(58.92698543776, 145.258741256354125, new PepLibPeakAnnotation(10, 1.0, 10.0));
+        spectrum.add(152.956783276, 145.258741256354125, new PepLibPeakAnnotation(10,1.0, 10.0,Optional.of(annotation1)));
+        spectrum.add(155.956783276, 100.000, new PepLibPeakAnnotation(10,1.0, 10.0,Optional.of(annotation2)));
+
+        PeptideConsensusSpectrumWriter writer = new PeptideConsensusSpectrumWriter(Optional.absent());
+
+        StringWriter out = new StringWriter();
+        JsonGenerator gen = new JsonFactory().createJsonGenerator(out);
+        gen.setPrettyPrinter(new DefaultPrettyPrinter());
+        Encoder encoder = EncoderFactory.get().jsonEncoder(writer.createSchema(), gen);
+        writer.write(spectrum, encoder);
+        encoder.flush();
+
+        Assert.assertEquals("{\n" +
+                "  \"precursor\" : {\n" +
+                "    \"polarity\" : \"POSITIVE\",\n" +
+                "    \"charge\" : [ 2 ],\n" +
+                "    \"mz\" : 1789.98765,\n" +
+                "    \"intensity\" : 875.68\n" +
+                "  },\n" +
+                "  \"msLevel\" : 2,\n" +
+                "  \"name\" : \"name\",\n" +
+                "  \"simScoreMean\" : 0.8,\n" +
+                "  \"simScoreStdev\" : 0.2,\n" +
+                "  \"precursorMzMean\" : 3412.96,\n" +
+                "  \"precursorMzStdev\" : 0.01,\n" +
+                "  \"memberIds\" : [ {\n" +
+                "    \"mostSignificantBits\" : 272555917829435557,\n" +
+                "    \"leastSignificantBits\" : -502732256918155454\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : 2954576207831929,\n" +
+                "    \"leastSignificantBits\" : -7401919710944613243\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : 6906448715414564879,\n" +
+                "    \"leastSignificantBits\" : -3377628232451089806\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : 8159020250014517468,\n" +
+                "    \"leastSignificantBits\" : -3276528637398377287\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : -6464087018820727044,\n" +
+                "    \"leastSignificantBits\" : 9158344342526998714\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : -7477072015556504347,\n" +
+                "    \"leastSignificantBits\" : -4759461241505446441\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : 6453290794183652199,\n" +
+                "    \"leastSignificantBits\" : -7855891324758780007\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : -2330906535205672779,\n" +
+                "    \"leastSignificantBits\" : 3380397291928878215\n" +
+                "  }, {\n" +
+                "    \"mostSignificantBits\" : -2439663895838265701,\n" +
+                "    \"leastSignificantBits\" : 5432637156828437242\n" +
+                "  } ],\n" +
+                "  \"peptide\" : {\n" +
+                "    \"seq\" : [ \"P\", \"E\", \"P\", \"T\", \"I\", \"D\", \"E\" ],\n" +
+                "    \"sideChainModMap\" : [ ],\n" +
+                "    \"termModMap\" : [ ]\n" +
+                "  },\n" +
+                "  \"proteinAccessionNumbers\" : [ \"INS\", \"PIR52346\" ],\n" +
+                "  \"source\" : \"software://www.expasy.org/liberator\",\n" +
+                "  \"comment\" : \"comment\",\n" +
+                "  \"status\" : \"NORMAL\",\n" +
+                "  \"retentionTime\" : null,\n" +
                 "  \"id\" : {\n" +
                 "    \"mostSignificantBits\" : 6881239458523073728,\n" +
                 "    \"leastSignificantBits\" : -6090640400048236173\n" +
@@ -543,7 +551,7 @@ public class PeptideConsensusSpectrumWriterTest {
                 "        \"name\" : \"time\",\n" +
                 "        \"type\" : \"double\"\n" +
                 "      } ]\n" +
-                "    }, \"int\" ]\n" +
+                "    }, \"null\" ]\n" +
                 "  }, {\n" +
                 "    \"name\" : \"id\",\n" +
                 "    \"type\" : \"java.util.UUID\"\n" +

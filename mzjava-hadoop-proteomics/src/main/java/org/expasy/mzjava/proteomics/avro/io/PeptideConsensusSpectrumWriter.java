@@ -109,7 +109,7 @@ public class PeptideConsensusSpectrumWriter extends AbstractPeakListWriter<Pepti
         fields.add(createSchemaField("source", Schema.create(Schema.Type.STRING)));
         fields.add(createSchemaField("comment", Schema.create(Schema.Type.STRING)));
         fields.add(createSchemaField("status", createEnumSchema(PeptideConsensusSpectrum.Status.class, PeptideConsensusSpectrum.Status.values())));
-        fields.add(createSchemaField("retentionTime", Schema.createUnion(Lists.newArrayList(rtWriter.createSchema(),Schema.create(Schema.Type.INT) ))));
+        fields.add(createSchemaField("retentionTime", Schema.createUnion(Lists.newArrayList(rtWriter.createSchema(),Schema.create(Schema.Type.NULL)))));
 
         super.createRecordFields(fields);
     }
