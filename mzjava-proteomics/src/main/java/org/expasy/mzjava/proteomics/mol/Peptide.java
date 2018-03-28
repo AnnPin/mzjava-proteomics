@@ -27,8 +27,11 @@
  */
 package org.expasy.mzjava.proteomics.mol;
 
+import com.google.common.base.Optional;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Multimap;
+import org.expasy.mzjava.core.mol.AtomicSymbol;
+import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.core.mol.PeriodicTable;
 import org.expasy.mzjava.core.mol.Weighable;
 import org.expasy.mzjava.core.ms.spectrum.FragmentType;
@@ -45,7 +48,8 @@ import java.util.Set;
  * @author fnikitin
  * @version 1.0
  */
-public class Peptide extends AminoAcidSequence implements Weighable {
+public class
+        Peptide extends AminoAcidSequence implements Weighable {
 
     private final double mass;
 
@@ -330,4 +334,16 @@ public class Peptide extends AminoAcidSequence implements Weighable {
 
         return new Peptide(this, oldAAs, newAa);
     }
+
+    public Optional<Composition> getComposition() {
+
+        Optional<Composition> comp = super.getComposition();
+
+        if (comp.isPresent()) {
+            Composition.Builder builder = new Composition.Builder().add(AtomicSymbol.H,2).add(AtomicSymbol.O,1);
+            return Optional.of(new Composition(comp.get(),builder.build()));
+        } else
+            return comp;
+    }
+
 }

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="bioml" type="biomlType"/>
+  <xs:complexType name="peptideType" mixed="true">
+    <xs:sequence>
+      <xs:element type="domainType" name="domain" maxOccurs="unbounded" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute type="xs:byte" name="start" use="optional"/>
+    <xs:attribute type="xs:byte" name="end" use="optional"/>
+  </xs:complexType>
+  <xs:complexType name="groupType">
+    <xs:sequence>
+      <xs:element type="noteType" name="note" minOccurs="0"/>
+      <xs:element type="proteinType" name="protein" maxOccurs="unbounded" minOccurs="0"/>
+      <xs:element type="groupType" name="group" maxOccurs="unbounded" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute type="xs:string" name="label" use="optional"/>
+    <xs:attribute type="xs:string" name="type" use="optional"/>
+    <xs:attribute type="xs:short" name="id" use="optional"/>
+    <xs:attribute type="xs:float" name="mh" use="optional"/>
+    <xs:attribute type="xs:byte" name="z" use="optional"/>
+    <xs:attribute type="xs:float" name="rt" use="optional"/>
+    <xs:attribute type="xs:float" name="expect" use="optional"/>
+    <xs:attribute type="xs:float" name="sumI" use="optional"/>
+    <xs:attribute type="xs:float" name="maxI" use="optional"/>
+    <xs:attribute type="xs:float" name="fI" use="optional"/>
+    <xs:attribute type="xs:byte" name="act" use="optional"/>
+  </xs:complexType>
+  <xs:complexType name="domainType" mixed="true">
+    <xs:sequence>
+      <xs:element type="aaType" name="aa" maxOccurs="unbounded" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute type="xs:string" name="id" use="optional"/>
+    <xs:attribute type="xs:byte" name="start" use="optional"/>
+    <xs:attribute type="xs:byte" name="end" use="optional"/>
+    <xs:attribute type="xs:float" name="expect" use="optional"/>
+    <xs:attribute type="xs:float" name="mh" use="optional"/>
+    <xs:attribute type="xs:float" name="delta" use="optional"/>
+    <xs:attribute type="xs:float" name="hyperscore" use="optional"/>
+    <xs:attribute type="xs:float" name="nextscore" use="optional"/>
+    <xs:attribute type="xs:float" name="y_score" use="optional"/>
+    <xs:attribute type="xs:byte" name="y_ions" use="optional"/>
+    <xs:attribute type="xs:float" name="b_score" use="optional"/>
+    <xs:attribute type="xs:byte" name="b_ions" use="optional"/>
+    <xs:attribute type="xs:string" name="pre" use="optional"/>
+    <xs:attribute type="xs:string" name="post" use="optional"/>
+    <xs:attribute type="xs:string" name="seq" use="optional"/>
+    <xs:attribute type="xs:byte" name="missed_cleavages" use="optional"/>
+  </xs:complexType>
+  <xs:complexType name="noteType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="label" use="optional"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="proteinType">
+    <xs:sequence>
+      <xs:element type="noteType" name="note"/>
+      <xs:element type="fileType" name="file"/>
+      <xs:element type="peptideType" name="peptide"/>
+    </xs:sequence>
+    <xs:attribute type="xs:float" name="expect" use="optional"/>
+    <xs:attribute type="xs:float" name="id" use="optional"/>
+    <xs:attribute type="xs:int" name="uid" use="optional"/>
+    <xs:attribute type="xs:string" name="label" use="optional"/>
+    <xs:attribute type="xs:float" name="sumI" use="optional"/>
+  </xs:complexType>
+  <xs:complexType name="biomlType">
+    <xs:sequence>
+      <xs:element type="groupType" name="group" maxOccurs="unbounded" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute type="xs:string" name="label"/>
+  </xs:complexType>
+  <xs:complexType name="fileType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="type" use="optional"/>
+        <xs:attribute type="xs:string" name="URL" use="optional"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="aaType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="type" use="optional"/>
+        <xs:attribute type="xs:byte" name="at" use="optional"/>
+        <xs:attribute type="xs:float" name="modified" use="optional"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+</xs:schema>

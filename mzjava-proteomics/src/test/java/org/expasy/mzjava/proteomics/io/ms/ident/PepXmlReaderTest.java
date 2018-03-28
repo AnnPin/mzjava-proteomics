@@ -28,6 +28,8 @@
 package org.expasy.mzjava.proteomics.io.ms.ident;
 
 import com.google.common.base.Optional;
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.Multimap;
 import junit.framework.TestCase;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberDiscrete;
 import org.expasy.mzjava.core.ms.spectrum.ScanNumberInterval;
@@ -42,6 +44,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import static org.mockito.Matchers.any;
@@ -138,6 +141,41 @@ public class PepXmlReaderTest extends TestCase {
         expectedPeptideMatch.addProteinMatch(new PeptideProteinMatch("YLR196W", Optional.<String>absent(), Optional.of("A"), Optional.of("K"), PeptideProteinMatch.HitType.UNKNOWN));
 
         verify(callback).resultRead(expectedIdentifier, expectedPeptideMatch);
+    }
+
+    public void testMultipleRanks() throws Exception {
+
+
+        final Multimap<String,PeptideMatch> results = ArrayListMultimap.create();
+
+        InputStream fr = new FileInputStream(new File(getClass().getResource("pep_xml_4.pep.xml").getFile()));
+
+        PSMReaderCallback callback = new PSMReaderCallback() {
+            @Override
+            public void resultRead(SpectrumIdentifier identifier, PeptideMatch searchResult) {
+
+                results.put(identifier.getSpectrum(),searchResult);
+            }
+        };
+
+        PepXmlReader reader = new PepXmlReader(PepXmlReader.ModMassStorage.AA_MASS_PLUS_MOD_MASS, false);
+        reader.parse(fr, callback);
+
+        Assert.assertEquals(4, results.size());
+
+        Collection<PeptideMatch> psms = results.values();
+
+        for (PeptideMatch psm : psms) {
+            if (psm.getRank().get()==1)
+                Assert.assertEquals(3,psm.getProteinMatches().size());
+            if (psm.getRank().get()==2)
+                Assert.assertEquals(5,psm.getProteinMatches().size());
+            if (psm.getRank().get()==3)
+                Assert.assertEquals(2,psm.getProteinMatches().size());
+            if (psm.getRank().get()==4)
+                Assert.assertEquals(1,psm.getProteinMatches().size());
+        }
+
     }
 
     public void testFixedModif() throws Exception {

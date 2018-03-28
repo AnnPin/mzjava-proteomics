@@ -1,5 +1,6 @@
 package org.expasy.mzjava.proteomics.ms.consensus;
 
+import com.google.common.base.Optional;
 import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.expasy.mzjava.core.ms.Tolerance;
 import org.expasy.mzjava.core.ms.consensus.AbstractConsensusSpectrumBuilder;
@@ -7,6 +8,9 @@ import org.expasy.mzjava.core.ms.consensus.ConsensusSpectrum;
 import org.expasy.mzjava.core.ms.peaklist.*;
 import org.expasy.mzjava.core.ms.peaklist.peakfilter.AbstractMergePeakFilter;
 import org.expasy.mzjava.core.ms.spectrum.LibPeakAnnotation;
+import org.expasy.mzjava.core.ms.spectrum.RetentionTimeDiscrete;
+import org.expasy.mzjava.core.ms.spectrum.RetentionTimeList;
+import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.ms.fragment.PeptideFragmenter;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
@@ -33,6 +37,8 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
     private Status status = Status.UNKNOWN;
 
     private URI spectrumSource;
+
+    private Optional<RetentionTimeDiscrete> retentionTime = Optional.absent();
 
     /**
      * Construct a LibrarySpectrum for the <code>peptide</code>
@@ -105,6 +111,14 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         this.proteinAccessionNumbers.addAll(proteinAccessionNumbers);
     }
 
+    public PeptideConsensusSpectrum(Peptide peptide, Precision precision, Set<UUID> memberIDs, Set<String> proteinAccessionNumbers, RetentionTimeDiscrete retentionTimeDiscrete) {
+
+        this(peptide, precision, memberIDs);
+
+        this.proteinAccessionNumbers.addAll(proteinAccessionNumbers);
+        this.retentionTime = Optional.of(retentionTimeDiscrete);
+    }
+
     /**
      * Construct a Spectrum that has an initial capacity of <code>initialCapacity</code> and a precision
      * of <code>precision</code>
@@ -140,6 +154,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         status = src.status;
         proteinAccessionNumbers.addAll(src.proteinAccessionNumbers);
         spectrumSource = src.spectrumSource;
+        retentionTime = src.retentionTime;
     }
 
     protected PeptideConsensusSpectrum(PeptideConsensusSpectrum src, PeakProcessorChain<PepLibPeakAnnotation> peakProcessorChain) {
@@ -151,6 +166,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         status = src.status;
         proteinAccessionNumbers.addAll(src.proteinAccessionNumbers);
         spectrumSource = src.spectrumSource;
+        retentionTime = src.retentionTime;
     }
 
     public static BuilderOld builder() {
@@ -307,6 +323,14 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         this.spectrumSource = spectrumSource;
     }
 
+    public void setRetentionTime(Optional<RetentionTimeDiscrete> retentionTime) {
+        this.retentionTime = retentionTime;
+    }
+
+    public Optional<RetentionTimeDiscrete> getRetentionTime() {
+        return retentionTime;
+    }
+
     /**
      * @author Markus Muller
      * @version 0.0
@@ -460,20 +484,20 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
     public static class Builder implements ConsensusParametersSetter, AnnotationParametersSetter, FilterParametersSetter {
 
-        private final Precision precision;
-        private final URI spectrumSource;
+        protected final Precision precision;
+        protected final URI spectrumSource;
 
-        private double maxMzDiff;
-        private double maxMzClusterWidth;
-        private AbstractMergePeakFilter.IntensityMode intensityMode;
+        protected double maxMzDiff;
+        protected double maxMzClusterWidth;
+        protected AbstractMergePeakFilter.IntensityMode intensityMode;
 
-        private Tolerance fragmentTolerance;
-        private PeptideFragmenter fragmenter;
+        protected Tolerance fragmentTolerance;
+        protected PeptideFragmenter fragmenter;
 
-        private int minPeakCount;
-        private double peakFraction;
+        protected int minPeakCount;
+        protected double peakFraction;
 
-        private Builder(Precision precision, URI spectrumSource) {
+        protected Builder(Precision precision, URI spectrumSource) {
 
             this.precision = precision;
             this.spectrumSource = spectrumSource;
@@ -507,6 +531,15 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
             this.minPeakCount = minPeakCount;
             this.peakFraction = peakFraction;
             return this;
+        }
+
+        public <A extends PeakAnnotation, S extends PeakList<A>> PeptideConsensusSpectrum buildConsensus(int charge, Peptide peptide, Collection<S> spectra, Set<String> proteinAccessionNumbers, RetentionTimeList retentionTimes) {
+
+            PeptideConsensusSpectrum consensusSpectrum = buildConsensus(charge,peptide,spectra,proteinAccessionNumbers);
+
+            consensusSpectrum.setRetentionTime(calculateRetentionTime(retentionTimes));
+
+            return consensusSpectrum;
         }
 
         public <A extends PeakAnnotation, S extends PeakList<A>> PeptideConsensusSpectrum buildConsensus(int charge, Peptide peptide, Collection<S> spectra, Set<String> proteinAccessionNumbers) {
@@ -568,6 +601,23 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
             return new Peak(peptide.calculateMz(charge), sumIntensity, charge);
         }
+
+        private Optional<RetentionTimeDiscrete> calculateRetentionTime(RetentionTimeList retentionTimes) {
+
+            if (retentionTimes==null || retentionTimes.isEmpty()) return Optional.absent();
+
+            double[] rts = new double[retentionTimes.size()];
+
+            for (int i=0;i<retentionTimes.size();i++) {
+                rts[i] = retentionTimes.get(i).getTime();
+            }
+
+            Arrays.sort(rts);
+
+            return Optional.of(new RetentionTimeDiscrete(rts[retentionTimes.size()/2], TimeUnit.SECOND));
+        }
+
+
 
         private static class MergePeakFilter<A extends PeakAnnotation> extends AbstractMergePeakFilter<A, PepLibPeakAnnotation> {
 

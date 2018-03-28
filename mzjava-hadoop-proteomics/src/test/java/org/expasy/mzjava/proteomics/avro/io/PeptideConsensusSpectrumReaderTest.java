@@ -33,16 +33,29 @@ import com.google.common.collect.Sets;
 import org.apache.avro.Schema;
 import org.apache.avro.io.Decoder;
 import org.apache.avro.io.DecoderFactory;
+import org.apache.avro.io.Encoder;
+import org.apache.avro.io.EncoderFactory;
+import org.codehaus.jackson.JsonFactory;
+import org.codehaus.jackson.JsonGenerator;
+import org.codehaus.jackson.util.DefaultPrettyPrinter;
+import org.expasy.mzjava.core.mol.NumericMass;
 import org.expasy.mzjava.core.ms.peaklist.Peak;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.peaklist.PeakProcessor;
-import org.expasy.mzjava.proteomics.avro.io.PeptideConsensusSpectrumReader;
+import org.expasy.mzjava.core.ms.spectrum.FragmentType;
+import org.expasy.mzjava.core.ms.spectrum.IonType;
+import org.expasy.mzjava.core.ms.spectrum.RetentionTimeDiscrete;
+import org.expasy.mzjava.core.ms.spectrum.TimeUnit;
 import org.expasy.mzjava.proteomics.mol.Peptide;
+import org.expasy.mzjava.proteomics.mol.PeptideFragment;
 import org.expasy.mzjava.proteomics.ms.consensus.PeptideConsensusSpectrum;
+import org.expasy.mzjava.proteomics.ms.spectrum.PepFragAnnotation;
 import org.expasy.mzjava.proteomics.ms.spectrum.PepLibPeakAnnotation;
+import org.expasy.mzjava.utils.URIBuilder;
 import org.junit.Assert;
 import org.junit.Test;
 
+import java.io.StringWriter;
 import java.util.*;
 
 import static org.junit.Assert.assertEquals;
@@ -110,6 +123,11 @@ public class PeptideConsensusSpectrumReaderTest {
                 "  \"source\" : \"software://www.expasy.org/liberator\",\n" +
                 "  \"comment\" : \"comment\",\n" +
                 "  \"status\" : \"NORMAL\",\n" +
+                "  \"retentionTime\" : {\n" +
+                "    \"org.expasy.mzjava_avro.core.ms.spectrum.RetentionTimeDiscrete\" : {\n" +
+                "      \"time\" : 100.0\n" +
+                "    }\n" +
+                "  },\n" +
                 "  \"id\" : {\n" +
                 "    \"mostSignificantBits\" : 6881239458523073728,\n" +
                 "    \"leastSignificantBits\" : -6090640400048236173\n" +
@@ -163,7 +181,80 @@ public class PeptideConsensusSpectrumReaderTest {
         ));
         assertEquals(memberIds, spectrum.getMemberIds());
 
+        assertEquals(100.0,spectrum.getRetentionTime().get().getTime(),0.0001);
+
         assertEquals(Sets.newLinkedHashSet(Lists.newArrayList("INS", "PIR52346")), spectrum.getProteinAccessionNumbers());
+    }
+
+    @Test
+    public void testAnnotWriteAndRead() throws Exception {
+
+            UUID[] spectraIds = new UUID[]{
+                    new UUID(6453290794183652199l, -7855891324758780007l)
+            };
+
+            PeptideConsensusSpectrum spectrumIn = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),new HashSet<UUID>());
+
+            spectrumIn.setSpectrumSource(new URIBuilder("www.expasy.org", "liberator").build());
+            spectrumIn.setComment("comment");
+            spectrumIn.setStatus(PeptideConsensusSpectrum.Status.NORMAL);
+            spectrumIn.addMemberIds(Arrays.asList(spectraIds));
+            spectrumIn.setName("name");
+            spectrumIn.setPrecursorStats(3412.96, 0.01);
+            spectrumIn.setScoreStats(0.8, 0.2);
+            spectrumIn.addProteinAccessionNumbers("INS", "PIR52346");
+            spectrumIn.setId(UUID.fromString("5f7f12d4-43ab-4cc0-ab79-b2d3647b5973"));
+            spectrumIn.setMsLevel(2);
+            spectrumIn.getPrecursor().setValues(1789.98765, 875.68, 2);
+
+            PeptideFragment fragment = PeptideFragment.parse("CAR", FragmentType.INTERNAL);
+            PepFragAnnotation annotation1 = new PepFragAnnotation.Builder(IonType.y, 2, fragment).build();
+            PepFragAnnotation annotation2 = new PepFragAnnotation.Builder(IonType.ay_internal, -2, fragment).addC13(2).setNeutralLoss(new NumericMass(0.001)).build();
+
+            spectrumIn.add(12.93234579876, 145.258741256354125);
+            spectrumIn.add(58.92698543776, 145.258741256354125, new PepLibPeakAnnotation(10,1.0, 10.0));
+            spectrumIn.add(152.956783276, 145.258741256354125, new PepLibPeakAnnotation(10,1.0, 10.0,Optional.of(annotation1)));
+            spectrumIn.add(155.956783276, 100.000, new PepLibPeakAnnotation(10,1.0, 10.0,Optional.of(annotation2)));
+            spectrumIn.setRetentionTime(Optional.of(new RetentionTimeDiscrete(100.0, TimeUnit.SECOND)));
+
+            PeptideConsensusSpectrumWriter writer = new PeptideConsensusSpectrumWriter(Optional.<PeakList.Precision>absent());
+
+            StringWriter out = new StringWriter();
+            JsonGenerator gen = new JsonFactory().createJsonGenerator(out);
+            gen.setPrettyPrinter(new DefaultPrettyPrinter());
+            Encoder encoder = EncoderFactory.get().jsonEncoder(writer.createSchema(), gen);
+            writer.write(spectrumIn, encoder);
+            encoder.flush();
+            PeptideConsensusSpectrumReader reader = new PeptideConsensusSpectrumReader(
+                    Optional.<PeakList.Precision>absent(),
+                    Collections.<PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation>>emptyList());
+
+            Decoder in = DecoderFactory.get().jsonDecoder(reader.createSchema(), out.toString());
+
+            PeptideConsensusSpectrum spectrumOut = reader.read(in);
+
+            Assert.assertEquals(spectrumIn.getMsLevel(), spectrumOut.getMsLevel());
+            Assert.assertEquals(spectrumIn.getPeptide(), spectrumOut.getPeptide());
+            Assert.assertEquals(spectrumIn.getComment(), spectrumOut.getComment());
+
+            assertEquals(spectrumIn.size(), spectrumOut.size());
+            assertEquals(spectrumIn.getMz(0), spectrumOut.getMz(0), 0.00001);
+            assertEquals(spectrumIn.getIntensity(0), spectrumOut.getIntensity(0), 0.00001);
+            assertEquals(spectrumIn.getMz(1), spectrumOut.getMz(1), 0.00001);
+            assertEquals(spectrumIn.getIntensity(1), spectrumOut.getIntensity(1), 0.00001);
+            assertEquals(spectrumIn.getMz(2), spectrumOut.getMz(2), 0.00001);
+            assertEquals(spectrumIn.getIntensity(2), spectrumOut.getIntensity(2), 0.00001);
+
+            assertEquals(spectrumIn.getPrecursor(), spectrumOut.getPrecursor());
+
+            assertEquals(spectrumIn.getId(), spectrumOut.getId());
+            assertEquals(spectrumIn.getSpectrumSource().toString(), spectrumOut.getSpectrumSource().toString());
+
+            assertEquals(spectrumIn.getMemberIds(), spectrumOut.getMemberIds());
+
+            assertEquals(spectrumIn.getRetentionTime().get().getTime(),spectrumOut.getRetentionTime().get().getTime(),0.0001);
+
+            assertEquals(spectrumIn.getProteinAccessionNumbers(), spectrumOut.getProteinAccessionNumbers());
     }
 
     @Test
@@ -343,6 +434,18 @@ public class PeptideConsensusSpectrumReaderTest {
                 "      \"namespace\" : \"org.expasy.mzjava.proteomics.ms.consensus\",\n" +
                 "      \"symbols\" : [ \"UNKNOWN\", \"SINGLETON\", \"NORMAL\", \"INQUORATE_UNCONFIRMED\", \"CONFLICTING_ID\", \"IMPURE\", \"DECOY\" ]\n" +
                 "    }\n" +
+                "  }, {\n" +
+                "    \"name\" : \"retentionTime\",\n" +
+                "    \"type\" : [ {\n" +
+                "      \"type\" : \"record\",\n" +
+                "      \"name\" : \"RetentionTimeDiscrete\",\n" +
+                "      \"namespace\" : \"org.expasy.mzjava_avro.core.ms.spectrum\",\n" +
+                "      \"doc\" : \"Retention time in seconds\",\n" +
+                "      \"fields\" : [ {\n" +
+                "        \"name\" : \"time\",\n" +
+                "        \"type\" : \"double\"\n" +
+                "      } ]\n" +
+                "    }, \"int\" ]\n" +
                 "  }, {\n" +
                 "    \"name\" : \"id\",\n" +
                 "    \"type\" : \"java.util.UUID\"\n" +

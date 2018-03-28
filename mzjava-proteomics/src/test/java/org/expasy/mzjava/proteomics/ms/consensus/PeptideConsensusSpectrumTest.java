@@ -35,10 +35,7 @@ import org.expasy.mzjava.core.ms.AbsoluteTolerance;
 import org.expasy.mzjava.core.ms.peaklist.*;
 import org.expasy.mzjava.core.ms.peaklist.peakfilter.AbstractMergePeakFilter;
 import org.expasy.mzjava.core.ms.peaklist.peaktransformer.IdentityPeakProcessor;
-import org.expasy.mzjava.core.ms.spectrum.FragmentType;
-import org.expasy.mzjava.core.ms.spectrum.IonType;
-import org.expasy.mzjava.core.ms.spectrum.MsnSpectrum;
-import org.expasy.mzjava.core.ms.spectrum.Spectrum;
+import org.expasy.mzjava.core.ms.spectrum.*;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 import org.expasy.mzjava.proteomics.mol.Peptide;
 import org.expasy.mzjava.proteomics.mol.PeptideFragment;
@@ -105,6 +102,17 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
 
         Set<UUID> memberIds = new HashSet<>();
         return new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"), initialCapacity, PeakList.Precision.DOUBLE,memberIds);
+    }
+
+    private PeptideConsensusSpectrum newPeakListRT() {
+
+        Set<UUID> memberIds = new HashSet<>();
+        memberIds.add(UUID.randomUUID());
+        memberIds.add(UUID.randomUUID());
+        Set<String> prots = new HashSet<>();
+        prots.add("prot1");
+        prots.add("prot2");
+        return new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"), PeakList.Precision.DOUBLE,memberIds,prots,new RetentionTimeDiscrete(600.0,TimeUnit.SECOND));
     }
 
     @Override
@@ -774,7 +782,7 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
 
         PeptideConsensusSpectrum consensusSpectrum =
                 PeptideConsensusSpectrum.builder(PeakList.Precision.DOUBLE, new URIBuilder("org.expasy.mzjava", "test").build())
-                        .setConsensusParameters(0.2, 0.2,AbstractMergePeakFilter.IntensityMode.MEAN_ALL_INTENSITY)
+                        .setConsensusParameters(0.2, 0.2, AbstractMergePeakFilter.IntensityMode.MEAN_ALL_INTENSITY)
                 .setAnnotationParameters(new AbsoluteTolerance(0.2), new PeptideFragmenter(peakGeneratorList, PeakList.Precision.DOUBLE))
                 .setFilterParameters(0.2, 2)
                 .buildConsensus(2, peptide, spectra, Collections.<String>emptySet());
@@ -834,5 +842,29 @@ public class PeptideConsensusSpectrumTest extends BasePeakListTest {
         Assert.assertEquals(consensusSpectrum.getAnnotations(7).get(0).getMzStd(),0.0,0.00001);
         Assert.assertEquals(consensusSpectrum.getAnnotations(7).get(0).getIntensityStd(),0.0,0.00001);
         Assert.assertFalse(consensusSpectrum.getAnnotations(7).get(0).getOptFragmentAnnotation().isPresent());
+    }
+
+    @Test
+    public void test_retentionTime() {
+        PeptideConsensusSpectrum consensusSpectrum = newPeakList();
+        Assert.assertFalse(consensusSpectrum.getRetentionTime().isPresent());
+
+        PeptideConsensusSpectrum copy = consensusSpectrum.copy(new PeakProcessorChain<PepLibPeakAnnotation>());
+        Assert.assertFalse(copy.getRetentionTime().isPresent());
+
+        consensusSpectrum = newPeakListRT();
+
+        Assert.assertTrue(consensusSpectrum.getRetentionTime().isPresent());
+        Assert.assertEquals(600.0, consensusSpectrum.getRetentionTime().get().getTime(), 0.000001);
+
+        copy = consensusSpectrum.copy(new PeakProcessorChain<PepLibPeakAnnotation>());
+
+        Assert.assertTrue(copy.getRetentionTime().isPresent());
+        Assert.assertEquals(600.0, copy.getRetentionTime().get().getTime(), 0.000001);
+
+        copy = new PeptideConsensusSpectrum(consensusSpectrum,new PeakProcessorChain<PepLibPeakAnnotation>());
+
+        Assert.assertTrue(copy.getRetentionTime().isPresent());
+        Assert.assertEquals(600.0,copy.getRetentionTime().get().getTime(),0.000001);
     }
 }

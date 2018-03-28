@@ -27,6 +27,7 @@
  */
 package org.expasy.mzjava.proteomics.mol;
 
+import com.google.common.base.Optional;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterators;
@@ -41,6 +42,7 @@ import gnu.trove.procedure.TIntProcedure;
 import gnu.trove.procedure.TObjectProcedure;
 import gnu.trove.set.TIntSet;
 import gnu.trove.set.hash.TIntHashSet;
+import org.expasy.mzjava.core.mol.Composition;
 import org.expasy.mzjava.core.mol.SymbolSequence;
 import org.expasy.mzjava.proteomics.mol.modification.ModAttachment;
 import org.expasy.mzjava.proteomics.mol.modification.Modification;
@@ -50,9 +52,7 @@ import org.expasy.mzjava.utils.Counter;
 
 import java.util.*;
 
-import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkElementIndex;
-import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.*;
 
 /**
  * Abstract amino acid sequence base class. This class holds the amino acid sequence
@@ -876,6 +876,56 @@ public abstract class AminoAcidSequence implements SymbolSequence<AminoAcid> {
         }
 
         return count;
+    }
+
+    /**
+     * Calculates and returns the chemical composition of an <code>AminoAcidSequence</code>
+     * <p/>
+     *
+     * @return the chemical composition of an <code>AminoAcidSequence</code>. If there are modifications
+     * with unknown composition, Optional.absent() is returned.
+     */
+    public Optional<Composition> getComposition() {
+
+        Composition.Builder builder = new Composition.Builder();
+
+        for (int i = 0; i < size(); i++) {
+
+            builder.addAll(aminoAcids[i].getCompositionOfMonomer());
+        }
+
+        if (sideChainModMap != null) {
+
+            for (List<Modification> mods : sideChainModMap.valueCollection()) {
+
+                for (Modification mod : mods) {
+
+                    try {
+                        Composition comp = Composition.parseComposition(mod.getMass().getFormula());
+                        builder.addAll(comp);
+                    } catch(IllegalArgumentException e) {
+                        return Optional.absent();
+                    }
+                }
+            }
+        }
+
+        if (termModMap != null) {
+
+            for (List<Modification> mods : termModMap.values()) {
+
+                for (Modification mod : mods) {
+                    try {
+                        Composition comp = Composition.parseComposition(mod.getMass().getFormula());
+                        builder.addAll(comp);
+                    } catch(IllegalArgumentException e) {
+                        return Optional.absent();
+                    }
+                }
+            }
+        }
+
+        return Optional.of(builder.build());
     }
 
     /**

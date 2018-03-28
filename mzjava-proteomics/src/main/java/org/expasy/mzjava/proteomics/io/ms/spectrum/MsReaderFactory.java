@@ -21,7 +21,7 @@ import java.io.IOException;
  */
 public class MsReaderFactory {
 
-    private MsReaderFactory() {
+    public MsReaderFactory() {
 
     }
 

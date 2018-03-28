@@ -94,20 +94,22 @@ public class PeptideProteinMatchTest {
     public void testEqualsAndHash() throws Exception {
 
         PeptideProteinMatch match1 = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), PeptideProteinMatch.HitType.DECOY);
-        PeptideProteinMatch match2 = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("R"), Optional.of("T"), PeptideProteinMatch.HitType.DECOY);
-        PeptideProteinMatch match3 = new PeptideProteinMatch("ACC2", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), PeptideProteinMatch.HitType.DECOY);
-
         PeptideProteinMatch match1Again = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), PeptideProteinMatch.HitType.UNKNOWN);
+        PeptideProteinMatch match2 = new PeptideProteinMatch("ACC1", Optional.<String>absent(), Optional.of("A"), Optional.of("R"), PeptideProteinMatch.HitType.DECOY);
 
-        Assert.assertEquals(true, match1.equals(match1Again));
-        Assert.assertEquals(true, match1Again.equals(match1));
-        Assert.assertEquals(match1.hashCode(), match1Again.hashCode());
+        PeptideProteinMatch match3 = new PeptideProteinMatch("ACC2", Optional.of("db"),Optional.of("A"), Optional.of("R"), 33, 44, PeptideProteinMatch.HitType.DECOY);
+        PeptideProteinMatch match4 = new PeptideProteinMatch("ACC2", Optional.of("db3"), Optional.<String>absent(), Optional.of("T"), 33, 44, PeptideProteinMatch.HitType.DECOY);
 
-        Assert.assertEquals(false, match1.equals(match2));
-        Assert.assertEquals(false, match2.equals(match1));
 
-        Assert.assertEquals(false, match1.equals(match3));
-        Assert.assertEquals(false, match3.equals(match1));
+        Assert.assertFalse(match1.equals(match1Again));
+        Assert.assertFalse(match1Again.equals(match1));
+        Assert.assertNotEquals(match1.hashCode(), match1Again.hashCode());
+
+        Assert.assertTrue(match1.equals(match2));
+        Assert.assertEquals(match1.hashCode(), match2.hashCode());
+
+        Assert.assertTrue(match3.equals(match4));
+        Assert.assertEquals(match3.hashCode(), match4.hashCode());
     }
 
     @Test

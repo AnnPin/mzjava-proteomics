@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<msms_pipeline_analysis xmlns="http://regis-web.systemsbiology.net/pepXML" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://regis-web.systemsbiology.net/pepXML http://cp-mascot:8000/mascot/xmlns/schema/pepXML_v18/pepXML_v18.xsd" date="2016-01-15T13:54:23Z" summary_xml="F085339.xml">
+    <msms_run_summary base_name="" raw_data_type="" raw_data="">
+        <sample_enzyme name="Trypsin/P" description="" fidelity="specific" independent="0">
+            <specificity sense="C" min_spacing="1" cut="KR" no_cut="" />
+        </sample_enzyme>
+        <search_summary base_name="http://cp-mascot:8000/mascot/cgi/master_results.pl?file=../data/20151211/F085339.dat" search_engine="MASCOT" precursor_mass_type="monoisotopic" fragment_mass_type="monoisotopic" out_data_type="" out_data="" search_id="1">
+            <search_database local_path="/local/mascot-2.4/sequence/Human_SP_Iso_D/current/Human_SP_Iso_D_20151030.fasta" database_name="Human_SP_Iso_D" database_release_identifier="Human_SP_Iso_D_20151030.fasta" size_in_db_entries="84456" size_of_residues="48571388" type="AA" />
+            <enzymatic_search_constraint enzyme="Trypsin/P" max_num_internal_cleavages="1" min_number_termini="2" />
+            <aminoacid_modification aminoacid="C" massdiff="+57.0215" mass="160.030649" variable="N" binary="N" description="Carbamidomethyl (C)" />
+            <aminoacid_modification aminoacid="M" massdiff="+15.9949" mass="147.0354" variable="Y" binary="N" description="Oxidation (M)" />
+            <terminal_modification terminus="n" massdiff="+42.0106" mass="43.018390035" variable="Y" protein_terminus="n" description="Acetyl (Protein N-term)" />
+            <parameter name="LICENSE" value="CEA DSV/iRTSV/BGE/EDyP  (7RMT-W3BU-GT7F-5FGP-48VB)" />
+            <parameter name="COM" value="YV_HPP_SPZ_GRE_vs_SP_iso" />
+            <parameter name="TOL" value="5" />
+            <parameter name="TOLU" value="ppm" />
+            <parameter name="ITOL" value="25" />
+            <parameter name="ITOLU" value="mmu" />
+            <parameter name="PFA" value="1" />
+            <parameter name="DB" value="Human_SP_Iso_D" />
+            <parameter name="MODS" value="Carbamidomethyl (C)" />
+            <parameter name="MASS" value="Monoisotopic" />
+            <parameter name="CLE" value="Trypsin/P" />
+            <parameter name="FILE" value="D:\MSData\HPP\mgf_SPZ_GRE_Distiller\QEx2_006880.mgf" />
+            <parameter name="SEARCH" value="MIS" />
+            <parameter name="USERNAME" value="Mascot Daemon" />
+            <parameter name="USEREMAIL" value="yves.vandenbrouck@cea.fr" />
+            <parameter name="CHARGE" value="2+ and 3+" />
+            <parameter name="REPORT" value="AUTO" />
+            <parameter name="FORMAT" value="Mascot generic" />
+            <parameter name="FORMVER" value="1.01" />
+            <parameter name="IT_MODS" value="Acetyl (Protein N-term),Oxidation (M)" />
+            <parameter name="TAXONOMY" value="All entries" />
+            <parameter name="INSTRUMENT" value="ESI-TRAP" />
+            <parameter name="RULES" value="1,2,8,9,10,13,14,15" />
+            <parameter name="INTERNALS" value="0.0,700.0" />
+            <parameter name="_DISTILLER_MDRO_VERSION" value="2.5.0.0" />
+            <parameter name="_DISTILLER_RAWFILE" value="{1}D:\MSData\HPP\QEx2_006880.raw" />
+        </search_summary>
+        <spectrum_query spectrum="6367: Scan 11774 (rt=31.5082) [D:\MSData\HPP\QEx2_006880.raw]" start_scan="0" end_scan="0" precursor_neutral_mass="902.514128" assumed_charge="2" search_specification="intensity(10819368.0000) scans(11774) rawscans(sn11774) rtinseconds(1890.4938) index(6366)" index="2151">
+        <search_result search_id="1">
+            <search_hit hit_rank="1" peptide="LSLVTTNR" peptide_prev_aa="R" peptide_next_aa="L" protein="sp|O75677|RFPL1_HUMAN" num_tot_proteins="3" num_matched_ions="5" calc_neutral_pep_mass="902.518524" massdiff="-0.0044" num_missed_cleavages="0" is_rejected="0" protein_descr="Ret finger protein-like 1 OS=Homo sapiens GN=RFPL1 PE=2 SV=2" protein_mw="36380">
+                <alternative_protein protein="sp|O75679|RFPL3_HUMAN" protein_descr="Ret finger protein-like 3 OS=Homo sapiens GN=RFPL3 PE=1 SV=2" protein_mw="36275" />
+                <alternative_protein protein="sp|O75678-3|RFPL2_HUMAN" protein_descr="Isoform 3 of Ret finger protein-like 2 OS=Homo sapiens GN=RFPL2" protein_mw="36372" />
+                <search_score name="ionscore" value="6.62" />
+                <search_score name="identityscore" value="26" />
+                <search_score name="homologyscore" value="18" />
+                <search_score name="expect" value="0.74" />
+            </search_hit>
+            <search_hit hit_rank="2" peptide="ILFHFAR" peptide_prev_aa="R" peptide_next_aa="D" protein="sp|Q9UJY5|GGA1_HUMAN" num_tot_proteins="5" num_matched_ions="5" calc_neutral_pep_mass="902.51265" massdiff="+0.0015" num_missed_cleavages="0" is_rejected="0" protein_descr="ADP-ribosylation factor-binding protein GGA1 OS=Homo sapiens GN=GGA1 PE=1 SV=1" protein_mw="70625">
+                <alternative_protein protein="sp|Q9UJY5-2|GGA1_HUMAN" protein_descr="Isoform 2 of ADP-ribosylation factor-binding protein GGA1 OS=Homo sapiens GN=GGA1" protein_mw="66692" />
+                <alternative_protein protein="sp|Q9UJY5-3|GGA1_HUMAN" protein_descr="Isoform 3 of ADP-ribosylation factor-binding protein GGA1 OS=Homo sapiens GN=GGA1" protein_mw="62270" />
+                <alternative_protein protein="sp|Q9UJY5-4|GGA1_HUMAN" protein_descr="Isoform 4 of ADP-ribosylation factor-binding protein GGA1 OS=Homo sapiens GN=GGA1" protein_mw="61626" />
+                <alternative_protein protein="sp|Q9UJY5-6|GGA1_HUMAN" protein_descr="Isoform 6 of ADP-ribosylation factor-binding protein GGA1 OS=Homo sapiens GN=GGA1" protein_mw="72574" />
+                <search_score name="ionscore" value="4.89" />
+                <search_score name="identityscore" value="26" />
+                <search_score name="homologyscore" value="18" />
+                <search_score name="expect" value="1.1" />
+            </search_hit>
+            <search_hit hit_rank="3" peptide="LSLSLSQR" peptide_prev_aa="R" peptide_next_aa="L" protein="sp|Q15772|SPEG_HUMAN" num_tot_proteins="2" num_matched_ions="4" calc_neutral_pep_mass="902.518509" massdiff="-0.0044" num_missed_cleavages="0" is_rejected="0" protein_descr="Striated muscle preferentially expressed protein kinase OS=Homo sapiens GN=SPEG PE=1 SV=4" protein_mw="356865">
+                <alternative_protein protein="sp|Q15772-1|SPEG_HUMAN" protein_descr="Isoform 1 of Striated muscle preferentially expressed protein kinase OS=Homo sapiens GN=SPEG" protein_mw="351539" />
+                <search_score name="ionscore" value="1.78" />
+                <search_score name="identityscore" value="26" />
+                <search_score name="homologyscore" value="18" />
+                <search_score name="expect" value="2.2" />
+            </search_hit>
+            <search_hit hit_rank="4" peptide="LISSLSQR" peptide_prev_aa="R" peptide_next_aa="P" protein="###REV###sp|Q70JA7|CHSS3_HUMAN" num_tot_proteins="1" num_matched_ions="4" calc_neutral_pep_mass="902.518509" massdiff="-0.0044" num_missed_cleavages="0" is_rejected="0" protein_descr="Reverse sequence, was Chondroitin sulfate synthase 3 OS=Homo sapiens GN=CHSY3 PE=2 SV=3" protein_mw="100848">
+                <search_score name="ionscore" value="0.05" />
+                <search_score name="identityscore" value="26" />
+                <search_score name="homologyscore" value="18" />
+                <search_score name="expect" value="3.3" />
+            </search_hit>
+        </search_result>
+    </spectrum_query>
+    </msms_run_summary>
+</msms_pipeline_analysis>

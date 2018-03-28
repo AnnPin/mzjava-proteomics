@@ -31,7 +31,6 @@ import com.google.common.base.Optional;
 import org.expasy.mzjava.proteomics.mol.AminoAcid;
 
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
 import static com.google.common.base.Preconditions.checkArgument;
@@ -204,6 +203,29 @@ public class PeptideProteinMatch {
         return start;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof PeptideProteinMatch)) return false;
+
+        PeptideProteinMatch that = (PeptideProteinMatch) o;
+
+        if (start != that.start) return false;
+        if (end != that.end) return false;
+        if (hitType != that.hitType) return false;
+        return accession.equals(that.accession);
+
+    }
+
+    @Override
+    public int hashCode() {
+        int result = hitType.hashCode();
+        result = 31 * result + accession.hashCode();
+        result = 31 * result + start;
+        result = 31 * result + end;
+        return result;
+    }
+
     /**
      * Returns the end position of the peptide within the protein. If the value is not defined, it will be -1.
      *
@@ -231,31 +253,5 @@ public class PeptideProteinMatch {
         return searchDatabase;
     }
 
-
-    @Override
-    public boolean equals(Object o) {
-
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-
-        PeptideProteinMatch that = (PeptideProteinMatch) o;
-
-        return Objects.equals(end, that.end) &&
-                Objects.equals(start, that.start) &&
-                Objects.equals(accession, that.accession) &&
-                Objects.equals(nextAA, that.nextAA) &&
-                Objects.equals(previousAA, that.previousAA);
-    }
-
-    @Override
-    public int hashCode() {
-
-        int result = accession != null ? accession.hashCode() : 0;
-        result = 31 * result + Objects.hashCode(previousAA);
-        result = 31 * result + Objects.hashCode(nextAA);
-        result = 31 * result + start;
-        result = 31 * result + end;
-        return result;
-    }
 
 }
