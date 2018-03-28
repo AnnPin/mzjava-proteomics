@@ -30,7 +30,6 @@ package org.expasy.mzjava.proteomics.hadoop.io;
 import com.google.common.base.Optional;
 import com.google.common.collect.Sets;
 import org.expasy.mzjava.core.ms.peaklist.PeakList;
-import org.expasy.mzjava.core.ms.peaklist.PeakProcessor;
 import org.expasy.mzjava.core.ms.peaklist.peaktransformer.SqrtTransformer;
 import org.expasy.mzjava.core.ms.spectrum.FragmentType;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
@@ -63,15 +62,14 @@ public class PeptideConsensusSpectrumValueTest {
     @Test
     public void testWrite() throws Exception {
 
-        PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("CERM(O)VILAS"));
+        Set<UUID> memberIds = new LinkedHashSet<>();
+        memberIds.add(UUID.fromString("b9f6199c-7d5e-4305-a330-26a480085e6c"));
+        memberIds.add(UUID.fromString("3baf371f-ff67-421d-aba8-649801c6574d"));
+        PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("CERM(O)VILAS"), memberIds);
         spectrum.setSpectrumSource(new URIBuilder("www.expasy.org", "liberator").build());
         spectrum.setPrecursorStats(3412.96, 0.01);
         spectrum.setScoreStats(0.8, 0.2);
         spectrum.setName("test");
-        List<UUID> memberIds = new ArrayList<>();
-        memberIds.add(UUID.fromString("3baf371f-ff67-421d-aba8-649801c6574d"));
-        memberIds.add(UUID.fromString("b9f6199c-7d5e-4305-a330-26a480085e6c"));
-        spectrum.addMemberIds(memberIds);
         spectrum.setId(new UUID(1, 2));
         spectrum.setMsLevel(2);
         spectrum.getPrecursor().setValues(3412.95, 567, 2, 3);
@@ -83,8 +81,8 @@ public class PeptideConsensusSpectrumValueTest {
 
         MockDataOutput out = new MockDataOutput(512);
         PeptideConsensusSpectrumValue value = new PeptideConsensusSpectrumValue(
-                Optional.<PeakList.Precision>absent(),
-                Collections.<PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation>>emptyList());
+                Optional.absent(),
+                Collections.emptyList());
 
         value.set(spectrum);
         value.write(out);
@@ -146,8 +144,8 @@ public class PeptideConsensusSpectrumValueTest {
     public void testReadProcessed() throws Exception {
 
         PeptideConsensusSpectrumValue value = new PeptideConsensusSpectrumValue(
-                Optional.<PeakList.Precision>absent(),
-                Collections.<PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation>>singletonList(new SqrtTransformer<PepLibPeakAnnotation>()));
+                Optional.absent(),
+                Collections.singletonList(new SqrtTransformer<>()));
 
         value.readFields(new MockDataInput(base64));
 
@@ -183,7 +181,7 @@ public class PeptideConsensusSpectrumValueTest {
         assertEquals(spectrum.getSimScoreStdev(),0.2,0.0000001);
 
         assertTrue(spectrum.getName().equals("test"));
-        assertEquals(spectrum.getMemberIds().size(),2);
+        assertEquals(spectrum.getMemberIds().size(), 2);
         assertTrue(spectrum.getMemberIds().contains(UUID.fromString("3baf371f-ff67-421d-aba8-649801c6574d")));
         assertTrue(spectrum.getMemberIds().contains(UUID.fromString("b9f6199c-7d5e-4305-a330-26a480085e6c")));
     }
@@ -193,7 +191,7 @@ public class PeptideConsensusSpectrumValueTest {
 
         PeptideConsensusSpectrumValue value = new PeptideConsensusSpectrumValue(
                 Optional.of(PeakList.Precision.FLOAT),
-                Collections.<PeakProcessor<PepLibPeakAnnotation, PepLibPeakAnnotation>>singletonList(new SqrtTransformer<PepLibPeakAnnotation>()));
+                Collections.singletonList(new SqrtTransformer<>()));
 
         value.readFields(new MockDataInput(base64));
 
