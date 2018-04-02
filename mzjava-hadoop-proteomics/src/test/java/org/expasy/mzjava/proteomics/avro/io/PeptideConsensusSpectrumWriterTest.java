@@ -35,7 +35,6 @@ import org.codehaus.jackson.JsonFactory;
 import org.codehaus.jackson.JsonGenerator;
 import org.codehaus.jackson.util.DefaultPrettyPrinter;
 import org.expasy.mzjava.core.mol.NumericMass;
-import org.expasy.mzjava.core.ms.peaklist.PeakList;
 import org.expasy.mzjava.core.ms.spectrum.FragmentType;
 import org.expasy.mzjava.core.ms.spectrum.IonType;
 import org.expasy.mzjava.core.ms.spectrum.RetentionTimeDiscrete;
@@ -51,7 +50,7 @@ import org.junit.Test;
 
 import java.io.StringWriter;
 import java.util.Arrays;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.UUID;
 
 /**
@@ -63,23 +62,22 @@ public class PeptideConsensusSpectrumWriterTest {
     public void testWrite() throws Exception {
 
         UUID[] spectraIds = new UUID[]{
-                new UUID(6453290794183652199l, -7855891324758780007l),
-                new UUID(- 2330906535205672779l, 3380397291928878215l),
-                new UUID(- 7477072015556504347l, -4759461241505446441l),
-                new UUID(8159020250014517468l, -3276528637398377287l),
-                new UUID(2954576207831929l, -7401919710944613243l),
-                new UUID(- 6464087018820727044l, 9158344342526998714l),
-                new UUID(272555917829435557l, -502732256918155454l),
-                new UUID(- 2439663895838265701l, 5432637156828437242l),
-                new UUID(6906448715414564879l, -3377628232451089806l)
+                new UUID(272555917829435557L, -502732256918155454L),
+                new UUID(2954576207831929L, -7401919710944613243L),
+                new UUID(6906448715414564879L, -3377628232451089806L),
+                new UUID(8159020250014517468L, -3276528637398377287L),
+                new UUID(-6464087018820727044L, 9158344342526998714L),
+                new UUID(-7477072015556504347L, -4759461241505446441L),
+                new UUID(6453290794183652199L, -7855891324758780007L),
+                new UUID(-2330906535205672779L, 3380397291928878215L),
+                new UUID(-2439663895838265701L, 5432637156828437242L)
         };
 
-        PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),new HashSet<UUID>());
+        PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),new LinkedHashSet<>(Arrays.asList(spectraIds)));
 
         spectrum.setSpectrumSource(new URIBuilder("www.expasy.org","liberator").build());
         spectrum.setComment("comment");
         spectrum.setStatus(PeptideConsensusSpectrum.Status.NORMAL);
-        spectrum.addMemberIds(Arrays.asList(spectraIds));
         spectrum.setName("name");
         spectrum.setPrecursorStats(3412.96, 0.01);
         spectrum.setScoreStats(0.8, 0.2);
@@ -92,7 +90,7 @@ public class PeptideConsensusSpectrumWriterTest {
         spectrum.add(152.956783276, 145.258741256354125);
         spectrum.setRetentionTime(Optional.of(new RetentionTimeDiscrete(100.0, TimeUnit.SECOND)));
 
-        PeptideConsensusSpectrumWriter writer = new PeptideConsensusSpectrumWriter(Optional.<PeakList.Precision>absent());
+        PeptideConsensusSpectrumWriter writer = new PeptideConsensusSpectrumWriter(Optional.absent());
 
         StringWriter out = new StringWriter();
         JsonGenerator gen = new JsonFactory().createJsonGenerator(out);
@@ -182,23 +180,22 @@ public class PeptideConsensusSpectrumWriterTest {
     public void testAnnotWrite() throws Exception {
 
         UUID[] spectraIds = new UUID[]{
-                new UUID(6453290794183652199l, -7855891324758780007l),
-                new UUID(- 2330906535205672779l, 3380397291928878215l),
-                new UUID(- 7477072015556504347l, -4759461241505446441l),
-                new UUID(8159020250014517468l, -3276528637398377287l),
-                new UUID(2954576207831929l, -7401919710944613243l),
-                new UUID(- 6464087018820727044l, 9158344342526998714l),
-                new UUID(272555917829435557l, -502732256918155454l),
-                new UUID(- 2439663895838265701l, 5432637156828437242l),
-                new UUID(6906448715414564879l, -3377628232451089806l)
+                new UUID(272555917829435557L, -502732256918155454L),
+                new UUID(2954576207831929L, -7401919710944613243L),
+                new UUID(6906448715414564879L, -3377628232451089806L),
+                new UUID(8159020250014517468L, -3276528637398377287L),
+                new UUID(-6464087018820727044L, 9158344342526998714L),
+                new UUID(-7477072015556504347L, -4759461241505446441L),
+                new UUID(6453290794183652199L, -7855891324758780007L),
+                new UUID(-2330906535205672779L, 3380397291928878215L),
+                new UUID(-2439663895838265701L, 5432637156828437242L)
         };
 
-        PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),new HashSet<UUID>());
+        PeptideConsensusSpectrum spectrum = new PeptideConsensusSpectrum(Peptide.parse("PEPTIDE"),new LinkedHashSet<>(Arrays.asList(spectraIds)));
 
         spectrum.setSpectrumSource(new URIBuilder("www.expasy.org", "liberator").build());
         spectrum.setComment("comment");
         spectrum.setStatus(PeptideConsensusSpectrum.Status.NORMAL);
-        spectrum.addMemberIds(Arrays.asList(spectraIds));
         spectrum.setName("name");
         spectrum.setPrecursorStats(3412.96, 0.01);
         spectrum.setScoreStats(0.8, 0.2);
@@ -215,9 +212,8 @@ public class PeptideConsensusSpectrumWriterTest {
         spectrum.add(58.92698543776, 145.258741256354125, new PepLibPeakAnnotation(10, 1.0, 10.0));
         spectrum.add(152.956783276, 145.258741256354125, new PepLibPeakAnnotation(10,1.0, 10.0,Optional.of(annotation1)));
         spectrum.add(155.956783276, 100.000, new PepLibPeakAnnotation(10,1.0, 10.0,Optional.of(annotation2)));
-        spectrum.setRetentionTime(Optional.of(new RetentionTimeDiscrete(100.0, TimeUnit.SECOND)));
 
-        PeptideConsensusSpectrumWriter writer = new PeptideConsensusSpectrumWriter(Optional.<PeakList.Precision>absent());
+        PeptideConsensusSpectrumWriter writer = new PeptideConsensusSpectrumWriter(Optional.absent());
 
         StringWriter out = new StringWriter();
         JsonGenerator gen = new JsonFactory().createJsonGenerator(out);
@@ -276,11 +272,7 @@ public class PeptideConsensusSpectrumWriterTest {
                 "  \"source\" : \"software://www.expasy.org/liberator\",\n" +
                 "  \"comment\" : \"comment\",\n" +
                 "  \"status\" : \"NORMAL\",\n" +
-                "  \"retentionTime\" : {\n" +
-                "    \"org.expasy.mzjava_avro.core.ms.spectrum.RetentionTimeDiscrete\" : {\n" +
-                "      \"time\" : 100.0\n" +
-                "    }\n" +
-                "  },\n" +
+                "  \"retentionTime\" : null,\n" +
                 "  \"id\" : {\n" +
                 "    \"mostSignificantBits\" : 6881239458523073728,\n" +
                 "    \"leastSignificantBits\" : -6090640400048236173\n" +
@@ -372,7 +364,7 @@ public class PeptideConsensusSpectrumWriterTest {
     }
 
     @Test
-    public void testCreateSchema() throws Exception {
+    public void testCreateSchema() {
 
         Schema expected = new Schema.Parser().parse("{\n" +
                 "  \"type\" : \"record\",\n" +
@@ -559,7 +551,7 @@ public class PeptideConsensusSpectrumWriterTest {
                 "        \"name\" : \"time\",\n" +
                 "        \"type\" : \"double\"\n" +
                 "      } ]\n" +
-                "    }, \"int\" ]\n" +
+                "    }, \"null\" ]\n" +
                 "  }, {\n" +
                 "    \"name\" : \"id\",\n" +
                 "    \"type\" : \"java.util.UUID\"\n" +
@@ -889,7 +881,7 @@ public class PeptideConsensusSpectrumWriterTest {
                 "  } ]\n" +
                 "}");
 
-        String actual = new PeptideConsensusSpectrumWriter(Optional.<PeakList.Precision>absent()).createSchema().toString(true);
+        String actual = new PeptideConsensusSpectrumWriter(Optional.absent()).createSchema().toString(true);
         Assert.assertEquals(expected.toString(true), new Schema.Parser().parse(actual).toString(true));
     }
 }

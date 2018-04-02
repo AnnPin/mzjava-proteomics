@@ -445,7 +445,7 @@ public class PeptideConsensusSpectrumReaderTest {
                 "        \"name\" : \"time\",\n" +
                 "        \"type\" : \"double\"\n" +
                 "      } ]\n" +
-                "    }, \"int\" ]\n" +
+                "    }, \"null\" ]\n" +
                 "  }, {\n" +
                 "    \"name\" : \"id\",\n" +
                 "    \"type\" : \"java.util.UUID\"\n" +
