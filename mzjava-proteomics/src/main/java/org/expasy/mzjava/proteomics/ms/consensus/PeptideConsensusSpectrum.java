@@ -38,7 +38,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
 
     private URI spectrumSource;
 
-    private Optional<RetentionTimeDiscrete> retentionTime = Optional.absent();
+    private RetentionTimeDiscrete retentionTime = null;
 
     /**
      * Construct a LibrarySpectrum for the <code>peptide</code>
@@ -47,7 +47,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
      */
     public PeptideConsensusSpectrum(Peptide peptide) {
 
-        this(peptide, 0, Precision.DOUBLE, new HashSet<UUID>());
+        this(peptide, 0, Precision.DOUBLE, new HashSet<>());
     }
 
     /**
@@ -80,7 +80,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
      */
     public PeptideConsensusSpectrum(Peptide peptide, Precision precision) {
 
-        this(peptide, 0, precision, new HashSet<UUID>());
+        this(peptide, 0, precision, new HashSet<>());
     }
 
     /**
@@ -116,7 +116,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
         this(peptide, precision, memberIDs);
 
         this.proteinAccessionNumbers.addAll(proteinAccessionNumbers);
-        this.retentionTime = Optional.of(retentionTimeDiscrete);
+        this.retentionTime = retentionTimeDiscrete;
     }
 
     /**
@@ -129,7 +129,7 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
      */
     public PeptideConsensusSpectrum(Peptide peptide, int initialCapacity, Precision precision) {
 
-        super(initialCapacity, precision, new HashSet<UUID>());
+        super(initialCapacity, precision, new HashSet<>());
 
         checkNotNull(peptide);
 
@@ -324,11 +324,11 @@ public class PeptideConsensusSpectrum extends ConsensusSpectrum<PepLibPeakAnnota
     }
 
     public void setRetentionTime(Optional<RetentionTimeDiscrete> retentionTime) {
-        this.retentionTime = retentionTime;
+        this.retentionTime = retentionTime.orNull();
     }
 
     public Optional<RetentionTimeDiscrete> getRetentionTime() {
-        return retentionTime;
+        return Optional.fromNullable(retentionTime);
     }
 
     /**
