@@ -121,7 +121,7 @@ public class MODaPsmReader implements PsmReader {
             int startPos = Integer.parseInt(fields[6].substring(0, sepIndex));
             int endPos =  Integer.parseInt(fields[6].substring(sepIndex+1));
 
-            return new PeptideProteinMatch(ac, Optional.<String>absent(), Optional.of(prevAA), Optional.of(nextAA), startPos, endPos, PeptideProteinMatch.HitType.UNKNOWN);
+            return new PeptideProteinMatch(ac, Optional.absent(), Optional.of(prevAA), Optional.of(nextAA), startPos, endPos, PeptideProteinMatch.HitType.UNKNOWN);
 
         }
 
@@ -366,9 +366,7 @@ public class MODaPsmReader implements PsmReader {
         lineNr = 0;
         readFile = file.getName();
 
-        try {
-            BufferedReader psmFileReader
-                    = new BufferedReader(new FileReader(file));
+        try (BufferedReader psmFileReader = new BufferedReader(new FileReader(file))){
 
             while (psmFileReader.ready()) {
                 String line = psmFileReader.readLine();
@@ -387,9 +385,6 @@ public class MODaPsmReader implements PsmReader {
 
                 }
             }
-
-            psmFileReader.close();
-
         } catch (IOException e) {
             throw new CorruptedPSMFileException(e.getMessage());
         }
@@ -401,12 +396,9 @@ public class MODaPsmReader implements PsmReader {
 
         if (psmBuffer.isEmpty()) return;
 
-        Collections.sort(psmBuffer, new Comparator<PeptideMatch>() {
-            @Override
-            public int compare(PeptideMatch peptideMatch1, PeptideMatch peptideMatch2) {
-                // decreasing order
-                return Double.compare(peptideMatch2.getScore(MODA_SCORE),peptideMatch1.getScore(MODA_SCORE));
-            }
+        psmBuffer.sort((peptideMatch1, peptideMatch2) -> {
+            // decreasing order
+            return Double.compare(peptideMatch2.getScore(MODA_SCORE), peptideMatch1.getScore(MODA_SCORE));
         });
 
         int rank = 0;

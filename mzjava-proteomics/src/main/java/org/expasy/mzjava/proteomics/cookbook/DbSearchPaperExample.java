@@ -62,28 +62,28 @@ public class DbSearchPaperExample {
                 .setMissedCleavagesTo(2).generateSpectraWith(peptideFragmenter)
                 .build();
 
-        final MgfReader reader = new MgfReader(new File("C:\\spectra.mgf"), PeakList.Precision.FLOAT,
-                new PeakProcessorChain<>()
-                        .add(new CentroidFilter<>(0.05, CentroidFilter.IntensityMode.HIGHEST))
-                        .add(new NPeaksPerSlidingWindowFilter<>(2, 10))
-                        .add(new SqrtTransformer<>())
-        );
+        final PeakProcessorChain<PeakAnnotation> processorChain = new PeakProcessorChain<>()
+                .add(new CentroidFilter<>(0.05, CentroidFilter.IntensityMode.HIGHEST))
+                .add(new NPeaksPerSlidingWindowFilter<>(2, 10))
+                .add(new SqrtTransformer<>());
 
-        final SimFunc<PepFragAnnotation, PeakAnnotation> simFunc = new NdpSimFunc<>(5, new AbsoluteTolerance(0.02));
-        final PepXmlWriter resultsWriter = PepXmlWriterBuilder.create(EngineType.CUSTOM, "ndp").build();
-        while (reader.hasNext()) {
+        try(final MgfReader reader = new MgfReader(new File("C:\\spectra.mgf"), PeakList.Precision.FLOAT, processorChain)) {
 
-            final MsnSpectrum querySpectrum = reader.next();
-            final List<PeptideMatch> peptideMatchList = new ArrayList<>();
-            for (PeptideSpectrum theoreticalSpectrum : peptideSpectrumDB.getSpectra(querySpectrum.getPrecursor())) {
+            final SimFunc<PepFragAnnotation, PeakAnnotation> simFunc = new NdpSimFunc<>(5, new AbsoluteTolerance(0.02));
+            final PepXmlWriter resultsWriter = PepXmlWriterBuilder.create(EngineType.CUSTOM, "ndp").build();
+            while (reader.hasNext()) {
 
-                double score = simFunc.calcSimilarity(theoreticalSpectrum, querySpectrum);
-                peptideMatchList.add(new PeptideMatch(theoreticalSpectrum, "ndp", score));
+                final MsnSpectrum querySpectrum = reader.next();
+                final List<PeptideMatch> peptideMatchList = new ArrayList<>();
+                for (PeptideSpectrum theoreticalSpectrum : peptideSpectrumDB.getSpectra(querySpectrum.getPrecursor())) {
+
+                    double score = simFunc.calcSimilarity(theoreticalSpectrum, querySpectrum);
+                    peptideMatchList.add(new PeptideMatch(theoreticalSpectrum, "ndp", score));
+                }
+                resultsWriter.add(querySpectrum, peptideMatchList);
             }
-            resultsWriter.add(querySpectrum, peptideMatchList);
-        }
 
-        reader.close();
-        resultsWriter.write(new File("C:\\results.pep.xml"));
+            resultsWriter.write(new File("C:\\results.pep.xml"));
+        }
     }
 }

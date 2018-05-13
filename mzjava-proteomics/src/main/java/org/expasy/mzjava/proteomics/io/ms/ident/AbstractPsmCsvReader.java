@@ -82,39 +82,36 @@ public abstract class AbstractPsmCsvReader implements PsmReader {
             props.put("fileExtension", "." + FilenameUtils.getExtension(file.getName()));
             // create a connection. The first command line parameter is assumed to
             //  be the directory in which the .csv files are held
-            Connection conn = DriverManager.getConnection("jdbc:relique:csv:" + file.getParent() + "?separator=" + URLEncoder.encode(delimiter, "UTF-8"), props);
+            try (Connection conn = DriverManager.getConnection("jdbc:relique:csv:" + file.getParent() + "?separator=" + URLEncoder.encode(delimiter, "UTF-8"), props);
 
-            // create a Statement object to execute the query with
-            Statement stmt = conn.createStatement();
+                 // create a Statement object to execute the query with
+                 Statement stmt = conn.createStatement();
 
-            // Select the ID and NAME columns from sample.csv
-            ResultSet results = stmt.executeQuery("SELECT * FROM " + FilenameUtils.removeExtension(file.getName()));
+                 // Select the ID and NAME columns from sample.csv
+                 ResultSet results = stmt.executeQuery("SELECT * FROM " + FilenameUtils.removeExtension(file.getName()))
+            ) {
 
-            lineNumber = 0;
+                lineNumber = 0;
 
-            while (results.next()) {
+                while (results.next()) {
 
-                Optional<PeptideMatch> peptideMatch = makePeptideMatch(results);
+                    Optional<PeptideMatch> peptideMatch = makePeptideMatch(results);
 
-                if (peptideMatch.isPresent()) {
+                    if (peptideMatch.isPresent()) {
 
-                    for (String accessionNumber : getAccessionNumbers(results)) {
+                        for (String accessionNumber : getAccessionNumbers(results)) {
 
-                        peptideMatch.get().addProteinMatch(new PeptideProteinMatch(accessionNumber, Optional.<String>absent(), Optional.<String>absent(), Optional.<String>absent(), PeptideProteinMatch.HitType.UNKNOWN));
+                            peptideMatch.get().addProteinMatch(new PeptideProteinMatch(accessionNumber, Optional.absent(), Optional.absent(), Optional.absent(), PeptideProteinMatch.HitType.UNKNOWN));
+                        }
+
+                        setValues(peptideMatch.get(), results);
+
+                        callback.resultRead(getSpectrumId(results), peptideMatch.get());
                     }
 
-                    setValues(peptideMatch.get(), results);
-
-                    callback.resultRead(getSpectrumId(results), peptideMatch.get());
+                    lineNumber++;
                 }
-
-                lineNumber++;
             }
-
-            // clean up
-            results.close();
-            stmt.close();
-            conn.close();
         } catch (ClassNotFoundException | SQLException | UnsupportedEncodingException e) {
             throw new IllegalStateException(e);
         }
