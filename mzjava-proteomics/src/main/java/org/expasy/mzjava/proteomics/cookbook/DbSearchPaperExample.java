@@ -67,8 +67,9 @@ public class DbSearchPaperExample {
                 .add(new NPeaksPerSlidingWindowFilter<>(2, 10))
                 .add(new SqrtTransformer<>());
 
-        try(final MgfReader reader = new MgfReader(new File("C:\\spectra.mgf"), PeakList.Precision.FLOAT, processorChain)) {
-
+        // mzjava-core 1.1.0 の MgfReader は AutoCloseable ではない
+        final MgfReader reader = new MgfReader(new File("C:\\spectra.mgf"), PeakList.Precision.FLOAT, processorChain);
+        try {
             final SimFunc<PepFragAnnotation, PeakAnnotation> simFunc = new NdpSimFunc<>(5, new AbsoluteTolerance(0.02));
             final PepXmlWriter resultsWriter = PepXmlWriterBuilder.create(EngineType.CUSTOM, "ndp").build();
             while (reader.hasNext()) {
@@ -84,6 +85,8 @@ public class DbSearchPaperExample {
             }
 
             resultsWriter.write(new File("C:\\results.pep.xml"));
+        } finally {
+            reader.close();
         }
     }
 }
